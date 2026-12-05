@@ -15,7 +15,10 @@ from typing import Any
 
 
 def load(d: str, name: str) -> Any:
+    """A record from a run directory or from an evidence package (records/ and bench/)."""
     p = os.path.join(d, name)
+    if not os.path.exists(p):
+        p = os.path.join(d, "records", name)
     if not os.path.exists(p):
         return None
     with open(p, encoding="ascii") as fh:

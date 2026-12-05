@@ -21,6 +21,10 @@ moment; it is not proof that no vulnerability exists. CI repeats the query on ev
 | CPython | 3.13.14 | 3.13.18 (3.14 and 3.15 also current) | 3.13 is supported until 2029-10 |
 | pip | 26.1.2 | | `pip lock` produced `python/pylock.toml` (PEP 751) |
 
+The crypto-validation evidence (`evidence/crypto-validation-01`) was produced under Linux (WSL2) with
+the same versions: Rust 1.96.0 for `x86_64-unknown-linux-gnu`, and CPython 3.13.14 built from its
+signed release source. Its `inputs/environment.json` records the exact environment.
+
 ## Rust: direct dependencies
 
 | Crate | Version | Licence | Released | Role | Advisory history (none affects the used version) |
@@ -80,7 +84,7 @@ queries); none affects the version used.
 | sha3 | 0.10.9 | MIT OR Apache-2.0 | | pre-hash digests (already resolved for fips204/fips205) | none |
 | hybrid-array, rand_core 0.6.4 and 0.10.1 | | MIT OR Apache-2.0 | | the array type and random-source traits the implementations take | none |
 | dilithium-py | 1.5.1 (hash-pinned) | MIT | 2026-10-13 | ML-DSA under test, pure Python, educational | none |
-| OpenSSL command line | 3.5.6 (Git for Windows, mingw64) | Apache-2.0 | 2026-04-07 | ML-DSA and SLH-DSA under test | system tool, not locked: recorded per run by path, version and SHA-512 |
+| OpenSSL command line | 3.5.6 | Apache-2.0 | 2026-04-07 | ML-DSA and SLH-DSA under test | not locked; recorded per run by path, version, build and SHA-512 (`records/independence.json`). The evidence run used 3.5.6 built from the signed release source under Linux; earlier Windows runs used Git for Windows' build (mingw64) |
 
 **Accepted exception, research only: RUSTSEC-2026-0173.** OSV reports RUSTSEC-2026-0173
 (informational: `proc-macro-error2` is unmaintained; 2.0.1, the locked version, is its last

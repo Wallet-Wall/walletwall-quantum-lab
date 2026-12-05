@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import os
 import re
 import sys
 import time
@@ -54,7 +55,7 @@ def py_packages(path: str) -> list[tuple[str, str]]:
     for line in lines:
         if line and not line.startswith("#") and "==" in line:
             n, v = line.split("==", 1)
-            out.append((n, v))
+            out.append((n.strip(), v.split()[0].rstrip("\\")))
     return out
 
 
@@ -66,6 +67,8 @@ def main(argv: list[str]) -> int:
         return 64
     crates = [(n, v) for n, v, reg in cargo_packages("Cargo.lock") if reg]
     pys = py_packages("python/requirements-lock.txt")
+    if os.path.exists("python/requirements-cv-lock.txt"):
+        pys += py_packages("python/requirements-cv-lock.txt")
     queries = [{"package": {"name": n, "ecosystem": "crates.io"}, "version": v} for n, v in crates]
     queries += [{"package": {"name": n, "ecosystem": "PyPI"}, "version": v} for n, v in pys]
     status, osv = get("https://api.osv.dev/v1/querybatch", {"queries": queries})

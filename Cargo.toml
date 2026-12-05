@@ -6,6 +6,7 @@ members = [
     "crates/lab-resource-models",
     "crates/lab-pqc-bench",
     "crates/lab-cli",
+    "crates/lab-crypto-validation",
 ]
 
 [workspace.package]

@@ -1,10 +1,13 @@
-"""QL-02: exact rational proof that the selected code distances never violate the modeled budget.
+"""QL-02: exact rational checks of the selected code distances against the modeled budget.
+
+The checks cover exactly the inputs listed below. They are empirical coverage of tested inputs,
+not a proof that the guarded rule is safe for every input (research/CORRECTIONS.md, C-010).
 
 - the sealed model 0.1 artifact (all rows);
 - model 0.2 on the published grid (identical distances, budget met exactly);
 - model 0.2 on constructed EXACT boundaries (required rate equal to a (p/p*)^k) and on budgets
-  one part in 10^12 above and below them: the guarded rule must never select a distance whose
-  exact error rate exceeds the budget.
+  one part in 10^12 above and below them: for each tested budget, the guarded rule must not
+  select a distance whose exact error rate exceeds the budget.
 """
 
 from __future__ import annotations

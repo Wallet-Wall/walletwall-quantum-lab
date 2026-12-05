@@ -104,3 +104,37 @@ statement now lives.
   use the WWIP 0.1 construction; they are not registered in WWIP. Registration has been requested
   and is not confirmed. No document claims normative registration.
 - **Now in:** docs/EVIDENCE.md, docs/ARTIFACT-CONTRACT.md, docs/DECISIONS.md.
+
+## C-010 (2026-12-05): tested boundary coverage is not a proof of numerical safety
+
+- **Before:** C-005 and interpretation R1 (section 3) said the guarded rule's margin exceeds the
+  floating-point evaluation error "by about six orders of magnitude, so a selected distance always
+  meets the budget exactly"; `docs/LIMITATIONS.md` said model 0.2 "cannot select a distance
+  violating the modeled budget"; the docstring of `python/tests/test_ql02_exact.py` called the
+  check a proof.
+- **Correction:** two kinds of statement are kept apart.
+  - *Verified, on tested inputs only:* exact rational arithmetic shows that the 18 sealed model 0.1
+    rows and the 18 model 0.2 rows of the published grid meet their budgets, and that model 0.2
+    selected no budget-violating distance on 39 constructed exact and near-boundary budgets. This
+    is empirical coverage of those inputs.
+  - *Argued, not proven:* that no input can make the guarded rule select a budget-violating
+    distance. To first order the rule is safe when the relative errors of the computed error rate,
+    the computed required rate and the guard product together stay below the margin 1e-9. IEEE 754
+    binary64 bounds each correctly rounded operation by 2^-53, but the error rate is evaluated with
+    `f64::powi`, for which the Rust documentation gives no precision guarantee. If `powi` behaves
+    like repeated multiplication, the combined error is at most about 111 x 2^-53 (about 1.2e-14)
+    for exponents up to 26: roughly five orders of magnitude below the margin (the earlier "six"
+    overstated it). The argument rests on that assumption, holds to first order and was not
+    machine-checked.
+- **Affects:** wording only; no number, artifact or evidence package changes.
+- **Now in:** interpretation R2 (amends R1, section 3); docs/LIMITATIONS.md; the docstring of
+  python/tests/test_ql02_exact.py; docs/ROADMAP.md (R-13).
+
+## C-011 (2026-12-05): roadmap wording about the measured parameter sets
+
+- **Before:** docs/ROADMAP.md (R-7) called ML-DSA-65 and SLH-DSA-SHA2-192s "the two Vault-relevant
+  sets".
+- **Correction:** they are the two sets the foundation's scope named. The earlier wording implied a
+  relevance to another WalletWall product that this repository does not document.
+- **Affects:** wording only.
+- **Now in:** docs/ROADMAP.md.

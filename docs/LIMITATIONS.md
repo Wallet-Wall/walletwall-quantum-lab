@@ -24,11 +24,14 @@
 - **QL-02 inputs are 2017 upper bounds.** Later constructions reduce the logical cost of
   ECDLP-256 substantially; the rows describe this one published estimate, not the best known
   attack, and are not predictions of any date.
-- **QL-02 boundary rounding (resolved in model 0.2).** Model 0.1 used the estimator's closed-form
-  distance formula, which rounding can move by one odd step at an exact boundary. Model 0.2 uses a
-  guarded rule (relative margin 1e-9) that cannot select a distance violating the modeled budget;
-  exact rational checks confirm every sealed 0.1 row and every 0.2 row. At an exact boundary the
-  guarded rule is conservative by one odd step.
+- **QL-02 boundary rounding (model 0.2).** Model 0.1 used the estimator's closed-form distance
+  formula, which rounding can move by one odd step at an exact boundary. Model 0.2 uses a guarded
+  rule (relative margin 1e-9). Exact rational checks confirm every sealed 0.1 row, every 0.2 row of
+  the published grid and 39 constructed boundary cases: coverage of tested inputs. That no input
+  can make the guarded rule select a budget-violating distance is argued from a floating-point
+  error estimate that assumes `f64::powi` behaves like repeated multiplication (Rust gives no
+  precision guarantee for it); it is not proven (C-010). At an exact boundary the guarded rule is
+  conservative by one odd step.
 - **QL-03 measures one implementation on one host.** The host was not isolated (other
   processes, antivirus and other agent sessions ran), had no CPU pinning or frequency control,
   and runs Windows. Absolute times are indicative only; ratios between operations measured in

@@ -4,7 +4,8 @@ Verification status:
 **A** = abstract and metadata retrieved from the arXiv API on 2026-12-05;
 **S** = source code read at the pinned commit;
 **R** = registry or advisory database queried on 2026-12-05;
-**K** = bibliographic details known to the authors of this file but not re-fetched.
+**K** = bibliographic details known to the authors of this file but not re-fetched;
+**W** = web page read on 2026-12-05 (its claims are reported, not independently verified).
 
 ## Standards
 
@@ -44,6 +45,13 @@ Verification status:
 | J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt, Phys. Rev. Lett. 23, 880 | peer-reviewed | 1969 | the CHSH inequality (classical bound 2) | K |
 | B. S. Cirel'son (Tsirelson), Lett. Math. Phys. 4, 93 | peer-reviewed | 1980 | the quantum bound 2 sqrt(2) | K |
 | C. J. Clopper, E. S. Pearson, Biometrika 26(4), 404-413 | peer-reviewed | 1934 | exact binomial confidence intervals | K |
+
+## Research context (tracked, not reproduced)
+
+| Source | Class | Date | Relevance | Status |
+| --- | --- | --- | --- | --- |
+| Cryptography Incident Review Group (CIRG), "Initial Assessment of Anthropic's Findings on Lattice Cryptography", cirg.org/statements/1 | statement of an expert group (not peer-reviewed) | 2026-11-30 | Reports a claimed quantum quasi-polynomial-time algorithm for certain module-lattice problems; assesses its cost for the NIST structured-lattice standards (ML-KEM, ML-DSA) as far beyond practical reach, with asymptotic rather than concrete significance; recommends continuing the transition to post-quantum cryptography, the highest security level an application can support, hybrids across different mathematical foundations, and agility. Relevant to the choice of ML-DSA-65 and to roadmap items R-4, R-5 and R-7. | W |
+| RustCrypto/signatures issue 1512 | maintainer tracking issue | 2026-11-29 (closed 2026-12-01) | the ml-dsa maintainers' pointer to the CIRG statement | W |
 
 ## Software and advisories (registry state on 2026-12-05, status R)
 

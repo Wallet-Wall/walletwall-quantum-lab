@@ -78,7 +78,8 @@ artifact identity   = L1("walletwall.quantum-lab/0.1/artifact", whole artifact)
 
 JCS-WW and the construction are those of WWIP 0.1 (sections 3.4 and 8). The three tags are
 lab-owned, as WallPrint owns its tags under the same construction; they are not WWIP registry
-entries (owner decision OD-QL-3 in `docs/OWNER-DECISIONS.md`). The identity is not stored inside
+entries. Registration with WWIP has been requested and is not confirmed (`docs/DECISIONS.md`,
+D-03); no document claims normative registration. The identity is not stored inside
 the artifact; it is recorded outside it (command output, the evidence report, a manifest).
 
 ## 4. Determinism

@@ -28,8 +28,10 @@ WWQL_REQUIRED=1 python -m pytest
 # QL-01: Bell/CHSH control and Grover search, ideal vs synthetic noise (about 10 s)
 python -m walletwall_quantum run-ql01 --params experiments/ql01/entanglement-grover.params.json --out OUT/ql01.json --run-id RUN-ID
 
-# QL-02: surface-code model grid for the ECDLP-256 logical upper bounds (under 1 s)
-wwql model surface-code --params experiments/ql02/ecdlp-256-surface-code.params.json --out OUT/ql02.json --run-id RUN-ID
+# QL-02: surface-code model grid (under 1 s). Model 0.2 (guarded code-distance rule, explicit
+# quantity kinds) is current; model 0.1 stays available to reproduce the sealed 0.1 artifact.
+wwql model surface-code --params experiments/ql02/ecdlp-256-surface-code-v0.2.params.json --out OUT/ql02.json --run-id RUN-ID
+python tools/exact_budget_check.py OUT/exact-budget.json OUT/ql02.json   # exact rational budget check
 
 # QL-03: post-quantum signature measurements (default profiles: seconds)
 wwql bench pqc --scheme ML-DSA-65 --profile default --out-dir OUT/ql03 --run-id RUN-ID

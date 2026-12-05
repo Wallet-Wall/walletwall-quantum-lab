@@ -1,11 +1,17 @@
 # Dependencies
 
-Verified against authoritative upstream sources on **2026-12-05** (UTC): crates.io and PyPI
+Checked against authoritative upstream sources on **2026-12-05** (UTC): crates.io and PyPI
 registry APIs, OSV.dev (which includes the RustSec and GitHub advisory databases) and GitHub
 repository metadata. Tools: `tools/dependency_inventory.py` (candidates) and
-`tools/lock_audit.py` (every locked version). Result of the lock audit: **72 locked packages
-(44 crates, 28 Python distributions), 0 with a known OSV vulnerability, 0 without a declared
-licence.** CI repeats the OSV query on every run.
+`tools/lock_audit.py` (every locked version).
+
+**Point-in-time advisory result, within the scanned coverage only.** OSV.dev returned no known
+advisory for any of the 72 exact versions locked in `Cargo.lock` and
+`python/requirements-lock.txt` (44 crates, 28 Python distributions) when queried at
+2026-12-05T03:14:22Z and again at 2026-12-05T04:36:31Z; every one of them declares a licence.
+The query covers only those lockfiles: not the Rust toolchain, CPython, the operating system,
+GitHub Actions or any other tool. An empty answer means no advisory was known to OSV at that
+moment; it is not proof that no vulnerability exists. CI repeats the query on every run.
 
 ## Toolchains
 

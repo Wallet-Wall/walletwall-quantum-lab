@@ -8,7 +8,7 @@
 //!
 //! This crate PRODUCES those files and runs the lab's own consistency check over them. It is not
 //! a WWIP 0.1 verifier: it implements neither WWIP's admission error classes, nor its coverage
-//! and receipt model, nor its exit contract (EVIDENCE-INTEGRITY-01 owns those). A WWIP verifier
+//! and receipt model, nor its exit contract (those belong to the WWIP verifier work). A WWIP verifier
 //! can check the same package; the lab claims only that its files follow the WWIP formats.
 
 #![forbid(unsafe_code)]

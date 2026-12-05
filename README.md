@@ -3,9 +3,9 @@
 WalletWall's independent research laboratory for quantum computing, post-quantum cryptography,
 computational security and cryptographic resilience.
 
-> **Status: local foundation (lane QUANTUM-LAB-FOUNDATION-01). Not published, not audited, not
-> used by any WalletWall production service.** Research outputs are experimental. Nothing here is
-> a security assessment of any real system.
+> **Status: experimental research foundation (December 2026). Not audited, and not used by any
+> WalletWall production service.** Nothing here is a security assessment of any real system.
+> Simulations are not hardware measurements, and model outputs are not predictions.
 
 The lab produces **reproducible, verifiable research artifacts**: every result states its
 inputs, assumptions, source revision, dependency versions, environment and limitations, and
@@ -15,9 +15,9 @@ carries SHA-512 commitments that any reader can recompute.
 
 | Capability | What it does | Where |
 | --- | --- | --- |
-| QL-01 quantum simulation | Bell/CHSH entanglement control and Grover search (2-4 qubits), ideal versus synthetic-noise simulation with Qiskit Aer; exact statevector checks, Clopper-Pearson intervals, circuit depth and gate counts | `python/walletwall_quantum/ql01.py` |
-| QL-02 resource model | The surface-code model of Beverland et al. (2022), as implemented by the Azure Quantum Resource Estimator, applied to the Roetteler et al. (2017) ECDLP-256 logical upper bounds, with a sensitivity grid | `crates/lab-resource-models` |
-| QL-03 post-quantum benchmarks | ML-DSA-65 (FIPS 204) and SLH-DSA-SHA2-192s (FIPS 205) with RustCrypto implementations: bounded timing, sizes, heap use, and invalid-signature rejection checks | `crates/lab-pqc-bench` |
+| QL-01 quantum simulation | Bell/CHSH entanglement control and Grover search (2-4 qubits) on a classical simulator (Qiskit Aer), ideal versus a synthetic noise model; exact statevector checks, Clopper-Pearson intervals, circuit depth and gate counts | `python/walletwall_quantum/ql01.py` |
+| QL-02 resource model | The surface-code model of Beverland et al. (2022), as implemented by the Azure Quantum Resource Estimator, applied to the Roetteler et al. (2017) logical upper bounds for a 256-bit prime-field elliptic curve: conditional model outputs with a sensitivity grid (model 0.2 adds a guarded code-distance rule with an exact-arithmetic check) | `crates/lab-resource-models` |
+| QL-03 post-quantum benchmarks | ML-DSA-65 (FIPS 204) and SLH-DSA-SHA2-192s (FIPS 205) with RustCrypto implementations: bounded timing (preliminary), sizes, heap use, and invalid-signature rejection checks | `crates/lab-pqc-bench` |
 | Artifact contract | A versioned, number-free JSON envelope shared by Rust and Python, with a JSON Schema | `schemas/`, `crates/lab-core`, `python/walletwall_quantum/artifact.py` |
 | SHA-512 evidence | JCS-WW canonical JSON, SHA-512 commitments with domain separation, WWIP 0.1 format manifests | `crates/lab-core`, `crates/lab-evidence`, `python/walletwall_quantum/evidence.py` |
 
@@ -33,7 +33,9 @@ python -m venv .venv
 WWQL_REQUIRED=1 python -m pytest             # Python tests, including cross-language checks
 ```
 
-The full research workflow (every command, in order) is in `docs/WORKFLOW.md`.
+The full research workflow (every command, in order) is in `docs/WORKFLOW.md`. Current results
+and how to read them: `research/interpretations/ql-foundation-01-r1.md`; every correction made
+after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`.
 
 ## Layout
 

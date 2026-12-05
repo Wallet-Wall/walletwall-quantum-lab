@@ -1,0 +1,19 @@
+# Decisions
+
+Decisions about this repository, recorded when they are made. Decided on 2026-12-05 after review
+of the foundation; status as of that date.
+
+| Id | Decision | Status |
+| --- | --- | --- |
+| D-01 | Publish the laboratory as the public repository `Wallet-Wall/walletwall-quantum-lab`, after the final publication checks pass. | approved; publication follows the checks |
+| D-02 | Keep the research commits and their provenance; make corrections as additive commits. If the public history must be sanitized, preserve the original local history and evidence. | approved |
+| D-03 | The domain tags `walletwall.quantum-lab/0.1/{artifact,inputs,results}` are lab-owned and use the WWIP 0.1 construction. Registration with WWIP is requested and is not confirmed; no document claims normative registration. | approved; registration pending |
+| D-04 | Keep the verified toolchain versions (Rust 1.96.0, CPython 3.13.14) unless a security or compatibility issue requires an upgrade. | approved |
+| D-05 | Enable the lightweight CI with every action pinned to a full commit SHA. | approved |
+| D-06 | Treat all current benchmark timings as preliminary. | approved |
+| D-07 | The QL-02 resource-model results are conditional model outputs, approved subject to the corrections in `research/CORRECTIONS.md`. | approved |
+| D-08 | MIT licence, "Copyright (c) 2026 WalletWall"; third-party notices preserved in `THIRD-PARTY-NOTICES.md`. | approved |
+| D-09 | Independent cryptographic cross-validation (roadmap R-4) is the next research priority. | approved; not started |
+| D-10 | A minimal reproducible report of the slh-dsa 0.2.0 feature-wiring compile failure is prepared and submitted upstream only after review. | approved; not submitted |
+| D-11 | Public material contains no private references and no internal operational identifiers. | approved; applied |
+| D-12 | No external paid audit before 2027; no recurring costs, quantum hardware spending or warehouse execution. | approved |

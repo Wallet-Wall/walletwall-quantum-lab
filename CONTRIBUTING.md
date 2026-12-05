@@ -40,7 +40,10 @@ Thank you for helping the lab stay rigorous. Read `SECURITY.md` and
    python tools/negative_controls.py      # slow: rebuilds once per mutation
    ```
 
-3. When an artifact format changes, change the version: an artifact made under one version is
+3. Never edit a sealed evidence package. Record corrections as new entries at the end of
+   `research/CORRECTIONS.md` (append-only) and as a new interpretation version in
+   `research/interpretations/`.
+4. When an artifact format changes, change the version: an artifact made under one version is
    never reinterpreted under another. Regenerate fixtures with
    `python tools/make_artifact_fixtures.py` and say why in the change description.
 

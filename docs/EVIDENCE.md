@@ -7,7 +7,7 @@ Standing WalletWall owner decision: **SHA-512 by default. Exceptions by justific
 | Object | Digest | Construction | Defined by |
 | --- | --- | --- | --- |
 | a file (L0 fingerprint) | SHA-512 of the raw bytes | none | WWIP 0.1 section 7 |
-| a research artifact's inputs / results | SHA-512 | `tag 0x00 JCS-WW(object)`, lab tags `.../inputs`, `.../results` | WWIP 0.1 section 8 construction; lab-owned tags |
+| a research artifact's inputs / results | SHA-512 | `tag 0x00 JCS-WW(object)`, lab tags `.../inputs`, `.../results` | WWIP 0.1 section 8 construction; lab-owned tags, not registered in WWIP (registration requested, not confirmed) |
 | a research artifact's identity | SHA-512 | same construction, lab tag `.../artifact` | as above |
 | an evidence package | SHA-512 | WWIP Manifest 0.1 identity, tag `walletwall.integrity/0.1/manifest` | WWIP 0.1 sections 8-9 |
 
@@ -41,7 +41,7 @@ cd evidence/ql-foundation-01 && sha512sum -c SHA512SUMS        (independent tool
 
 `wwql evidence check` and its Python twin are the lab's consistency checks. They are not WWIP
 0.1 verifiers: WWIP's admission classes, coverage and receipt model, and exit contract belong to
-EVIDENCE-INTEGRITY-01. A WWIP verifier can check the same package when it exists.
+the WWIP verifier work. A WWIP verifier can check the same package when it exists.
 
 ## What a match establishes, and what it does not
 

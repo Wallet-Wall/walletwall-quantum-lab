@@ -3,25 +3,32 @@
 ## Scientific
 
 - **QL-01 is classical simulation.** Circuits of 2 to 4 qubits run on Qiskit Aer; nothing is
-  physical quantum computation and nothing describes hardware performance.
+  physical quantum computation and nothing describes hardware performance. "Noisy" results come
+  from a synthetic noise model, not from measurements of quantum hardware.
 - **Synthetic noise.** Depolarizing gate errors and symmetric readout flips at chosen rates; no
   correlated, coherent, leakage or crosstalk errors; not calibrated to any device.
 - **No extrapolation.** Grover search over 4 to 16 items shows the algorithm's mechanics only. It
   says nothing about searching for keys or hash preimages at cryptographic sizes.
 - **CHSH on a simulator** checks the simulator and the circuits against quantum predictions; it
-  is not a Bell test and says nothing about nature or devices.
+  is not a Bell test and says nothing about nature or devices. A finite-shot estimate can lie
+  above 2*sqrt(2) by sampling variation (the ideal run's 2.8391 is within its 95% interval of the
+  bound); the simulation never exceeds the quantum bound.
 - **Reproduction scope.** QL-01 samples reproduce exactly for the same seeds, platform and
   dependency versions; across platforms or versions only the statistics are comparable.
 - **QL-02 is a closed-form model**, not a simulation: magic-state factories (qubits and
   throughput), rotation synthesis, routing beyond the layout formula, decoding and control
-  latency are not modelled. Physical qubit counts and runtimes are therefore lower bounds for
-  the stated assumptions.
+  latency are not modelled. Within the model, physical qubit counts and runtimes are therefore
+  lower bounds for the given logical counts; because those counts are 2017 algorithmic upper
+  bounds, the rows are conditional model outputs, neither upper nor lower bounds on any real
+  attack. No row is a minimum attack time.
 - **QL-02 inputs are 2017 upper bounds.** Later constructions reduce the logical cost of
   ECDLP-256 substantially; the rows describe this one published estimate, not the best known
   attack, and are not predictions of any date.
-- **QL-02 boundary rounding.** When a required error rate equals a (p/p*)^k exactly,
-  floating-point rounding can move the estimator's closed-form code distance by one odd step;
-  the model keeps the estimator's formula and the tests document the case.
+- **QL-02 boundary rounding (resolved in model 0.2).** Model 0.1 used the estimator's closed-form
+  distance formula, which rounding can move by one odd step at an exact boundary. Model 0.2 uses a
+  guarded rule (relative margin 1e-9) that cannot select a distance violating the modeled budget;
+  exact rational checks confirm every sealed 0.1 row and every 0.2 row. At an exact boundary the
+  guarded rule is conservative by one odd step.
 - **QL-03 measures one implementation on one host.** The host was not isolated (other
   processes, antivirus and other agent sessions ran), had no CPU pinning or frequency control,
   and runs Windows. Absolute times are indicative only; ratios between operations measured in
@@ -44,13 +51,14 @@
 - **Not a WWIP verifier.** The lab writes WWIP 0.1 formats and checks its own packages; WWIP
   conformance belongs to the WWIP verifier work.
 - **Lab-owned domain tags** (`walletwall.quantum-lab/0.1/...`) use the WWIP construction but are
-  not WWIP registry entries.
+  not WWIP registry entries; registration is requested and not confirmed (D-03).
+- **Advisory checks are point-in-time.** Dependency advisory results cover only the exact versions
+  in the two lockfiles at the time of the query; they are not proof that no vulnerability exists.
 
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).
-  CI targets Linux; the Linux run has not been observed because no remote exists yet.
+  CI targets Linux; a Linux run is recorded only after the public repository exists.
 - `python/pylock.toml` carries hashes for the Windows wheels used on the lab host; Linux uses the
   same pinned versions from `python/requirements-lock.txt`.
-- Python is the Microsoft Store build; a quirk of the tool environment used to build the lab
-  (foreground Store-Python processes returning early) is unrelated to the code but was observed.
+- Python is the Microsoft Store build of CPython on the lab host.

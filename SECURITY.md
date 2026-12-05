@@ -34,7 +34,8 @@ If an experiment suggests a genuine weakness in a standard, an implementation or
 system:
 
 1. Stop and keep the details private: no commit, issue, artifact or message that contains them.
-2. Tell the WalletWall owner through a private channel.
+2. Report it privately: GitHub private vulnerability reporting on this repository, or the
+   private path described in the organization policy.
 3. Coordinate disclosure with the affected maintainer (for example through the upstream
    project's security advisory process) before anything is published.
 4. Publish only after the maintainer agrees or a standard coordinated-disclosure deadline passes,

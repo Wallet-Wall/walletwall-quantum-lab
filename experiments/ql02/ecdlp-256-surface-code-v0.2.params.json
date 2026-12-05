@@ -1,0 +1,26 @@
+{
+  "model": "surface-code-beverland2022-qre-formulas/0.2",
+  "scenario": {
+    "problem": "discrete logarithm on an elliptic curve over a prime field of n = 256 bits",
+    "curveParameters": "field size n = 256 bits; the source simulated the NIST curves P-192 to P-521 (P-256 among them) and states its bounds for any curve over an n-bit prime field; not specific to secp256k1 or to any deployed key",
+    "sourceAlgorithm": "Shor's algorithm with the reversible point-addition circuits of Roetteler, Naehrig, Svore, Lauter (2017), arXiv:1706.06752",
+    "logicalCountsKind": "algorithmic upper bounds (at most) as stated in the source's abstract",
+    "errorCorrection": "gate-based surface code: logical error rate a (p/p*)^((d+1)/2) per logical qubit per cycle with p* = 0.01; 2 d^2 physical qubits per logical patch; 2Q + ceil(sqrt(8Q)) + 1 patches; 3 logical cycles and 4 magic states per CCZ; uniform error budget with one third to logical errors",
+    "omitted": "magic-state factories (qubits and throughput), rotation synthesis, routing beyond the layout formula, decoding and classical control latency",
+    "hardwareTiming": "two-qubit gate 50 ns and measurement 100 ns, so a logical cycle lasts (4 x 50 + 2 x 100) ns x d; hypothetical presets, not measurements of any device"
+  },
+  "logicalEstimate": {
+    "id": "roetteler2017-ecdlp",
+    "curveBits": "256",
+    "source": "Roetteler, Naehrig, Svore, Lauter (2017), arXiv:1706.06752: at most 9n + 2 ceil(log2 n) + 10 logical qubits and 448 n^3 log2(n) + 4090 n^3 Toffoli gates for an n-bit prime-field curve"
+  },
+  "physicalQubits": [
+    {"name": "qubit_gate_ns_e3", "cliffordErrorRate": "1e-3", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "Azure Quantum Resource Estimator preset (hypothetical device)"},
+    {"name": "interpolated_ns_5e-4", "cliffordErrorRate": "5e-4", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "sensitivity point between the presets; not an estimator preset"},
+    {"name": "qubit_gate_ns_e4", "cliffordErrorRate": "1e-4", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "Azure Quantum Resource Estimator preset (hypothetical device)"}
+  ],
+  "crossingPrefactors": ["0.03", "0.1"],
+  "totalErrorBudgets": ["1e-3", "1e-2", "1e-1"],
+  "threshold": "0.01",
+  "maxCodeDistance": "50"
+}

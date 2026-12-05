@@ -91,7 +91,9 @@ pub struct Estimate {
     pub magic_states: u64,
     pub logical_error_budget: f64,
     pub required_logical_error_rate: f64,
-    /// The distance the formula gives (also when it exceeds the maximum).
+    /// The estimator's closed-form inverse formula value (model 0.1's choice).
+    pub formula_distance: u64,
+    /// The selected distance under the rule used (also when it exceeds the maximum).
     pub code_distance: u64,
     pub achieved_logical_error_rate: f64,
     pub physical_qubits_excluding_factories: u64,
@@ -162,12 +164,65 @@ pub fn code_distance_by_search(
         .find(|&d| logical_error_rate(code, p, d) <= required)
 }
 
-/// One estimate. `total_error_budget` is split uniformly: one third to logical errors.
+/// Relative safety margin of the guarded rule (model 0.2). Evaluating a (p/p*)^k and
+/// eps / (3 Q C) in f64 has a relative error of a few tens of units in the last place (about
+/// 1e-14 at most for k <= 32), six orders of magnitude below this margin. A distance accepted by
+/// the guarded check therefore also meets the error budget in exact arithmetic over the stated
+/// decimal parameters (argument and exact-arithmetic tests: research/interpretations).
+pub const GUARD_RELATIVE_MARGIN: f64 = 1e-9;
+
+/// How the code distance is selected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DistanceRule {
+    /// Model 0.1: the estimator's closed-form inverse formula, exactly as published.
+    EstimatorFormula,
+    /// Model 0.2: the smallest odd d whose computed logical error rate is at most
+    /// required x (1 - GUARD_RELATIVE_MARGIN). At an exact boundary (equality) it selects the
+    /// next odd distance: conservative by one step, never below the budget.
+    Guarded,
+}
+
+/// The guarded selection: start at the formula's value, step down while the next smaller odd
+/// distance still passes the guarded check, step up until the current one passes.
+pub fn code_distance_guarded(code: &SurfaceCode, p: f64, required: f64, limit: u64) -> Option<u64> {
+    let target = required * (1.0 - GUARD_RELATIVE_MARGIN);
+    let ok = |d: u64| logical_error_rate(code, p, d) <= target;
+    let mut d = code_distance(code, p, required).max(1) | 1;
+    while d >= 3 && ok(d - 2) {
+        d -= 2;
+    }
+    while !ok(d) {
+        d += 2;
+        if d > limit {
+            return None;
+        }
+    }
+    Some(d)
+}
+
+/// One estimate with the model 0.1 rule (the estimator's formula).
 pub fn estimate(
     counts: &LogicalCounts,
     qubit: &PhysicalQubit,
     code: &SurfaceCode,
     total_error_budget: f64,
+) -> Result<Estimate, ModelError> {
+    estimate_with(
+        counts,
+        qubit,
+        code,
+        total_error_budget,
+        DistanceRule::EstimatorFormula,
+    )
+}
+
+/// One estimate. `total_error_budget` is split uniformly: one third to logical errors.
+pub fn estimate_with(
+    counts: &LogicalCounts,
+    qubit: &PhysicalQubit,
+    code: &SurfaceCode,
+    total_error_budget: f64,
+    rule: DistanceRule,
 ) -> Result<Estimate, ModelError> {
     if counts.qubits == 0 {
         return Err(ModelError("ZERO_LOGICAL_QUBITS"));
@@ -203,6 +258,7 @@ pub fn estimate(
             magic_states: magic,
             logical_error_budget: eps_logical,
             required_logical_error_rate: required,
+            formula_distance: 0,
             code_distance: 0,
             achieved_logical_error_rate: f64::NAN,
             physical_qubits_excluding_factories: 0,
@@ -210,7 +266,12 @@ pub fn estimate(
             runtime_lower_bound_ns: 0,
         });
     }
-    let d = code_distance(code, p, required);
+    let formula_d = code_distance(code, p, required);
+    let d = match rule {
+        DistanceRule::EstimatorFormula => formula_d,
+        DistanceRule::Guarded => code_distance_guarded(code, p, required, 10_001)
+            .ok_or(ModelError("NO_DISTANCE_WITHIN_LIMIT"))?,
+    };
     let status = if d > code.max_distance {
         Status::DistanceAboveMaximum
     } else {
@@ -228,6 +289,7 @@ pub fn estimate(
         magic_states: magic,
         logical_error_budget: eps_logical,
         required_logical_error_rate: required,
+        formula_distance: formula_d,
         code_distance: d,
         achieved_logical_error_rate: logical_error_rate(code, p, d),
         physical_qubits_excluding_factories: physical,
@@ -344,6 +406,70 @@ mod tests {
             "formula {by_formula} search {by_search}"
         );
         assert!([25, 27].contains(&by_formula) && [25, 27].contains(&by_search));
+    }
+
+    #[test]
+    fn guarded_rule_never_accepts_an_exact_boundary_and_steps_one_odd_distance() {
+        let code = SurfaceCode::qre_default();
+        for p in [1e-3, 5e-4, 2e-4, 1e-4, 9e-3] {
+            for d0 in (1..=41u64).step_by(2) {
+                // The required rate equals the logical error rate at d0 (an exact boundary).
+                let required = logical_error_rate(&code, p, d0);
+                let d = code_distance_guarded(&code, p, required, 10_001).expect("found");
+                assert!(
+                    logical_error_rate(&code, p, d) <= required * (1.0 - GUARD_RELATIVE_MARGIN)
+                );
+                assert_eq!(
+                    d,
+                    d0 + 2,
+                    "p={p} d0={d0}: equality must not pass the margin"
+                );
+                // Slightly easier than the boundary: d0 itself is selected again.
+                let easier = required * (1.0 + 1e-6);
+                assert_eq!(
+                    code_distance_guarded(&code, p, easier, 10_001),
+                    Some(d0),
+                    "p={p} d0={d0}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn guarded_rule_equals_the_formula_away_from_boundaries() {
+        let code = SurfaceCode::qre_default();
+        for p in [1e-3, 5e-4, 2e-4, 1e-4, 9e-3, 1e-5] {
+            for required in [1e-6, 1e-9, 1e-12, 3.3e-15, 1.8e-19, 1e-24] {
+                assert_eq!(
+                    code_distance_guarded(&code, p, required, 10_001),
+                    Some(code_distance(&code, p, required)),
+                    "p={p} required={required}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn both_rules_agree_on_every_row_of_the_published_grid() {
+        let c = roetteler_2017_ecdlp(256).expect("counts");
+        for p in [1e-3, 5e-4, 1e-4] {
+            for a in [0.03, 0.1] {
+                for eps in [1e-3, 1e-2, 1e-1] {
+                    let code = SurfaceCode {
+                        crossing_prefactor: a,
+                        threshold: 0.01,
+                        max_distance: 50,
+                    };
+                    let q = qubit_gate_ns(p, "grid");
+                    let f = estimate_with(&c, &q, &code, eps, DistanceRule::EstimatorFormula)
+                        .expect("formula");
+                    let g =
+                        estimate_with(&c, &q, &code, eps, DistanceRule::Guarded).expect("guarded");
+                    assert_eq!(f.code_distance, g.code_distance, "p={p} a={a} eps={eps}");
+                    assert_eq!(g.formula_distance, f.code_distance);
+                }
+            }
+        }
     }
 
     #[test]

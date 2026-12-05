@@ -5,7 +5,9 @@ Reads Cargo.lock and python/requirements-lock.txt, sends one OSV batch query for
 versions, and asks crates.io / PyPI for each package version's licence (crates.io at most one
 request per second, per its crawler policy). Network access is explicit and opt-in.
 Usage: python -I tools/lock_audit.py [--osv-only] OUT.json
-Exit status 1 when any locked version has a known OSV vulnerability (CI fails on it).
+Exit status 1 when a locked version has an OSV entry that is not an accepted exception in
+tools/advisory-exceptions.json, or when an exception no longer matches (CI fails on both); 2 when
+the OSV query fails. Accepted exceptions are printed on every run.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import urllib.error
 import urllib.request
 
 UA = "walletwall-quantum-lab-lock-audit/0.1"
+EXCEPTIONS = "tools/advisory-exceptions.json"
 
 
 def get(url: str, body: dict | None = None) -> tuple[int, dict]:
@@ -57,6 +60,49 @@ def py_packages(path: str) -> list[tuple[str, str]]:
             n, v = line.split("==", 1)
             out.append((n.strip(), v.split()[0].rstrip("\\")))
     return out
+
+
+def load_exceptions(path: str = EXCEPTIONS) -> list[dict]:
+    """The recorded advisory exceptions (none when the file is absent)."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        return list(json.load(fh)["exceptions"])
+
+
+def informational_kind(advisory: dict, ecosystem: str, name: str) -> str | None:
+    """The OSV 'informational' class an advisory gives one package; None for a vulnerability or no data."""
+    for affected in advisory.get("affected", []):
+        pkg = affected.get("package", {})
+        if pkg.get("ecosystem") == ecosystem and pkg.get("name") == name:
+            return (affected.get("database_specific") or {}).get("informational")
+    return None
+
+
+def classify(rows: list[dict], exceptions: list[dict], advisories: dict[str, dict]) -> dict[str, list[str]]:
+    """Split the OSV entries into accepted exceptions and entries that fail the audit.
+
+    An exception covers one advisory for one exact package version, and only while OSV still classes
+    that advisory as the informational kind the exception names; missing advisory data fails closed.
+    An exception that covered nothing is stale and fails the audit too, so the register cannot
+    outlive the dependency it was written for.
+    """
+    accepted: list[str] = []
+    unexcepted: list[str] = []
+    used: set[int] = set()
+    for r in rows:
+        for vid in r["osvVulnerabilities"]:
+            label = f"{vid} {r['ecosystem']}:{r['name']}@{r['version']}"
+            key = (vid, r["ecosystem"], r["name"], r["version"])
+            match = next((i for i, e in enumerate(exceptions) if (e["advisory"], e["ecosystem"], e["package"], e["version"]) == key), None)
+            kind = informational_kind(advisories.get(vid, {}), r["ecosystem"], r["name"])
+            if match is not None and kind is not None and kind == exceptions[match]["informational"]:
+                accepted.append(label)
+                used.add(match)
+            else:
+                unexcepted.append(label)
+    stale = [f"{e['advisory']} {e['ecosystem']}:{e['package']}@{e['version']}" for i, e in enumerate(exceptions) if i not in used]
+    return {"acceptedExceptions": accepted, "unexcepted": unexcepted, "staleExceptions": stale}
 
 
 def main(argv: list[str]) -> int:
@@ -110,6 +156,17 @@ def main(argv: list[str]) -> int:
             "withoutLicense": [] if osv_only else [f"{r['ecosystem']}:{r['name']}@{r['version']}" for r in rows if not r.get("license")],
         },
     }
+    verdict: dict[str, list[str]] = {"acceptedExceptions": [], "unexcepted": [], "staleExceptions": []}
+    if status == 200:
+        exceptions = load_exceptions()
+        advisories: dict[str, dict] = {}
+        for vid in sorted({v for r in rows for v in r["osvVulnerabilities"]} & {e["advisory"] for e in exceptions}):
+            st, doc = get(f"https://api.osv.dev/v1/vulns/{vid}")
+            advisories[vid] = doc if st == 200 else {}
+        verdict = classify(rows, exceptions, advisories)
+    out["summary"]["acceptedExceptions"] = verdict["acceptedExceptions"]
+    out["summary"]["unexceptedVulnerabilities"] = verdict["unexcepted"]
+    out["summary"]["staleExceptions"] = verdict["staleExceptions"]
     with open(args[0], "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2, sort_keys=True)
         fh.write("\n")
@@ -117,7 +174,13 @@ def main(argv: list[str]) -> int:
     if status != 200:
         print("OSV query failed", file=sys.stderr)
         return 2
-    return 1 if out["summary"]["withVulnerabilities"] else 0
+    for label in verdict["acceptedExceptions"]:
+        print(f"accepted exception ({EXCEPTIONS}): {label}")
+    for label in verdict["unexcepted"]:
+        print(f"OSV entry without an accepted exception: {label}", file=sys.stderr)
+    for label in verdict["staleExceptions"]:
+        print(f"stale exception, revisit it: {label}", file=sys.stderr)
+    return 1 if verdict["unexcepted"] or verdict["staleExceptions"] else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,17 @@
+{
+  "format": "walletwall-quantum-lab advisory exceptions 1",
+  "note": "Each entry covers one advisory for one exact package version, only while OSV classes it as the named informational kind. tools/lock_audit.py applies it and fails on every other OSV entry and on a stale entry. Reasons and revisit triggers: docs/DEPENDENCIES.md.",
+  "exceptions": [
+    {
+      "advisory": "RUSTSEC-2026-0173",
+      "ecosystem": "crates.io",
+      "package": "proc-macro-error2",
+      "version": "2.0.1",
+      "informational": "unmaintained",
+      "scope": "Research only: the crypto validation (crates/lab-crypto-validation), through libcrux. Not for production use.",
+      "path": "lab-crypto-validation 0.1.0 -> libcrux-ml-dsa 0.0.12 -> [cfg(hax)] core-models 0.0.7 -> hax-lib 0.3.7 -> hax-lib-macros 0.3.7 -> [cfg(hax)] proc-macro-error2 2.0.1; core-models 0.0.7 is also reached through libcrux-intrinsics 0.0.10 [cfg(hax)], directly and through libcrux-sha3 0.0.12",
+      "approval": "2026-12-05, by the project owner, on three conditions confirmed that day: build-time only, no other known advisory, no compatible maintained alternative",
+      "revisit": "Before any production adoption of libcrux, and on every trigger listed in docs/DEPENDENCIES.md"
+    }
+  ]
+}

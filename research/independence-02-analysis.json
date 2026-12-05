@@ -1,0 +1,457 @@
+{
+  "analysis": "QUANTUM-LAB-INDEPENDENCE-02: the independence matrix recomputed from a record's measurements",
+  "arithmeticProviders": {
+    "RustCrypto": {
+      "crates": [
+        "module-lattice"
+      ],
+      "source": "crate manifest: github.com/RustCrypto/KEMs"
+    }
+  },
+  "documented": {
+    "dilithium-py": {
+      "arithmetic": {
+        "code": "own",
+        "source": "Python integers and its own NTT"
+      },
+      "basis": {
+        "kind": "implementation",
+        "name": "the Dilithium reference implementation (pq-crystals, v3.1)",
+        "source": "README: an educational implementation of FIPS 204 based on the Dilithium reference implementation"
+      },
+      "project": "Giacomo Pope"
+    },
+    "integritychain": {
+      "arithmetic": {
+        "code": "own",
+        "source": "fips204: its own NTT and reductions"
+      },
+      "basis": {
+        "kind": "standard",
+        "name": "FIPS 204 and FIPS 205",
+        "source": "fips204 and fips205 READMEs: implement the released FIPS 204 and FIPS 205 standards in pure Rust"
+      },
+      "project": "IntegrityChain"
+    },
+    "libcrux": {
+      "arithmetic": {
+        "code": "own",
+        "source": "libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README)"
+      },
+      "basis": {
+        "kind": "standard",
+        "name": "FIPS 204",
+        "source": "libcrux-ml-dsa README: implements the three ML-DSA variants of FIPS 204"
+      },
+      "project": "Cryspen"
+    },
+    "openssl": {
+      "arithmetic": {
+        "code": "own",
+        "source": "OpenSSL's own NTT and reductions in C"
+      },
+      "basis": {
+        "kind": "standard",
+        "name": "FIPS 204 and FIPS 205",
+        "source": "crypto/ml_dsa and crypto/slh_dsa comments cite the FIPS algorithms; no statement of derivation from another implementation in the file headers read"
+      },
+      "project": "OpenSSL Project"
+    },
+    "rustcrypto": {
+      "arithmetic": {
+        "code": "own",
+        "source": "ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic"
+      },
+      "basis": {
+        "kind": "standard",
+        "name": "FIPS 204 and FIPS 205",
+        "source": "ml-dsa README: ML-DSA as described in FIPS 204; slh-dsa README: implemented based on the FIPS 205 standard"
+      },
+      "project": "RustCrypto"
+    }
+  },
+  "hashLayerByFamily": {
+    "dilithium-py": {
+      "components": [
+        "OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)"
+      ],
+      "projects": [
+        "OpenSSL Project"
+      ],
+      "unclassified": []
+    },
+    "integritychain": {
+      "components": [
+        "block-buffer 0.10.4",
+        "crypto-common 0.1.7",
+        "digest 0.10.7",
+        "keccak 0.1.6",
+        "sha2 0.10.9",
+        "sha3 0.10.9"
+      ],
+      "projects": [
+        "RustCrypto"
+      ],
+      "unclassified": []
+    },
+    "libcrux": {
+      "components": [
+        "libcrux-sha3 0.0.12"
+      ],
+      "projects": [
+        "Cryspen"
+      ],
+      "unclassified": []
+    },
+    "openssl": {
+      "components": [
+        "OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command)"
+      ],
+      "projects": [
+        "OpenSSL Project"
+      ],
+      "unclassified": []
+    },
+    "rustcrypto": {
+      "components": [
+        "block-buffer 0.12.1",
+        "crypto-common 0.2.2",
+        "digest 0.11.3",
+        "hmac 0.13.0",
+        "keccak 0.2.2",
+        "sha2 0.11.3",
+        "shake 0.1.0",
+        "sponge-cursor 0.1.0"
+      ],
+      "projects": [
+        "RustCrypto"
+      ],
+      "unclassified": []
+    }
+  },
+  "hashProviders": {
+    "Cryspen": {
+      "crates": [
+        "libcrux-sha3"
+      ],
+      "source": "crate manifest: github.com/cryspen/libcrux, Cryspen; README: SHA-3 (FIPS 202), portable and AVX2"
+    },
+    "OpenSSL Project": {
+      "libraries": [
+        "OpenSSL"
+      ],
+      "source": "OpenSSL crypto/sha: keccak1600.c and the SHA-2 code"
+    },
+    "RustCrypto": {
+      "crates": [
+        "block-buffer",
+        "crypto-common",
+        "digest",
+        "hmac",
+        "keccak",
+        "sha2",
+        "sha3",
+        "shake",
+        "sponge-cursor"
+      ],
+      "source": "crate manifests: github.com/RustCrypto (hashes, sponges, XOFs, MACs, traits, utils), RustCrypto Developers"
+    }
+  },
+  "input": {
+    "provenance": {
+      "opensslExecutable": "/root/ql/opt/openssl-3.5.6/bin/openssl",
+      "sourceRevision": {
+        "commit": "c201d616eab54dd3c5aadf7db0d8d5673f79cca0",
+        "dirty": false,
+        "vcs": "git"
+      },
+      "wwcvExecutableSha512": "7e2980cc6d314be1773737b50525d13a198698eb3ce735d021e5835a79507faf704961124b3163652e2ebaf242169d8aa607404603591e1f9f6906de6bae5f41"
+    },
+    "record": "evidence/crypto-validation-01/records/independence.json",
+    "sha512": "8e09589d83164765eaef3889a396873b0a082b5b86e9bc0558f0c8f2af8dbf07aff87a95b5100f06b9b985b4fd84714d3e15ddf07c614b163b2317b7c750f746",
+    "step": "independence"
+  },
+  "pairwise": [
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (RustCrypto, IntegrityChain); rustcrypto: from FIPS 204 and FIPS 205; integritychain: from FIPS 204 and FIPS 205",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; integritychain: fips204: its own NTT and reductions",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured",
+        "detail": "both run RustCrypto hash code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9",
+        "relation": "shared"
+      },
+      "measuredSharedPackages": [
+        "block-buffer",
+        "cfg-if",
+        "cpufeatures",
+        "crypto-common",
+        "digest",
+        "keccak",
+        "libc",
+        "proc-macro2",
+        "quote",
+        "rand_core",
+        "sha2",
+        "syn",
+        "typenum",
+        "unicode-ident",
+        "zeroize",
+        "zeroize_derive"
+      ],
+      "pair": "rustcrypto / integritychain",
+      "source": {
+        "basis": "documented",
+        "detail": "projects RustCrypto and IntegrityChain; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/integritychain/fips204, https://github.com/integritychain/fips205), which alone would not show separate code",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (RustCrypto, Cryspen); rustcrypto: from FIPS 204 and FIPS 205; libcrux: from FIPS 204",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README)",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); libcrux: Cryspen (libcrux-sha3 0.0.12)",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": [
+        "cfg-if",
+        "cpufeatures",
+        "libc",
+        "num-traits",
+        "proc-macro2",
+        "quote",
+        "rand_core",
+        "syn",
+        "unicode-ident",
+        "zeroize",
+        "zeroize_derive"
+      ],
+      "pair": "rustcrypto / libcrux",
+      "source": {
+        "basis": "documented",
+        "detail": "projects RustCrypto and Cryspen; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/cryspen/libcrux), which alone would not show separate code",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (RustCrypto, OpenSSL Project); rustcrypto: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; openssl: OpenSSL's own NTT and reductions in C",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "rustcrypto / openssl",
+      "source": {
+        "basis": "documented",
+        "detail": "projects RustCrypto and OpenSSL Project",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (RustCrypto, Giacomo Pope); rustcrypto: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; dilithium-py: Python integers and its own NTT",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "rustcrypto / dilithium-py",
+      "source": {
+        "basis": "documented",
+        "detail": "projects RustCrypto and Giacomo Pope",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (IntegrityChain, Cryspen); integritychain: from FIPS 204 and FIPS 205; libcrux: from FIPS 204",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README)",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); libcrux: Cryspen (libcrux-sha3 0.0.12)",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": [
+        "cfg-if",
+        "cpufeatures",
+        "getrandom",
+        "libc",
+        "proc-macro2",
+        "quote",
+        "rand_core",
+        "syn",
+        "unicode-ident",
+        "zeroize",
+        "zeroize_derive"
+      ],
+      "pair": "integritychain / libcrux",
+      "source": {
+        "basis": "documented",
+        "detail": "projects IntegrityChain and Cryspen; their roots' repositories differ (https://github.com/integritychain/fips204, https://github.com/integritychain/fips205 / https://github.com/cryspen/libcrux), which alone would not show separate code",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (IntegrityChain, OpenSSL Project); integritychain: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; openssl: OpenSSL's own NTT and reductions in C",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "integritychain / openssl",
+      "source": {
+        "basis": "documented",
+        "detail": "projects IntegrityChain and OpenSSL Project",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (IntegrityChain, Giacomo Pope); integritychain: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; dilithium-py: Python integers and its own NTT",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "integritychain / dilithium-py",
+      "source": {
+        "basis": "documented",
+        "detail": "projects IntegrityChain and Giacomo Pope",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (Cryspen, OpenSSL Project); libcrux: from FIPS 204; openssl: from FIPS 204 and FIPS 205",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); openssl: OpenSSL's own NTT and reductions in C",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "libcrux / openssl",
+      "source": {
+        "basis": "documented",
+        "detail": "projects Cryspen and OpenSSL Project",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (Cryspen, Giacomo Pope); libcrux: from FIPS 204; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); dilithium-py: Python integers and its own NTT",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured and documented",
+        "detail": "no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "relation": "separate"
+      },
+      "measuredSharedPackages": null,
+      "pair": "libcrux / dilithium-py",
+      "source": {
+        "basis": "documented",
+        "detail": "projects Cryspen and Giacomo Pope",
+        "relation": "separate"
+      }
+    },
+    {
+      "algorithm": {
+        "basis": "documented",
+        "detail": "different projects (OpenSSL Project, Giacomo Pope); openssl: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
+        "relation": "separate"
+      },
+      "arithmetic": {
+        "basis": "documented",
+        "detail": "each runs its own; openssl: OpenSSL's own NTT and reductions in C; dilithium-py: Python integers and its own NTT",
+        "relation": "separate"
+      },
+      "hashLayer": {
+        "basis": "measured",
+        "detail": "both run OpenSSL Project hash code; openssl: OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command); dilithium-py: OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)",
+        "relation": "shared"
+      },
+      "measuredSharedPackages": null,
+      "pair": "openssl / dilithium-py",
+      "source": {
+        "basis": "documented",
+        "detail": "projects OpenSSL Project and Giacomo Pope",
+        "relation": "separate"
+      }
+    }
+  ]
+}

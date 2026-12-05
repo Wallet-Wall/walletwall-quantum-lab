@@ -2,6 +2,11 @@
 
 usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
        python -m walletwall_quantum.cv bench-summary --out FILE SESSION.json...
+       python -m walletwall_quantum.cv reanalyze-independence --record INDEPENDENCE.json --out FILE
+
+`reanalyze-independence` recomputes the independence analysis from the measurements an existing
+record holds (its dependency graph and environment), without measuring again; it names the record
+and its SHA-512, and exits 1 when the record holds no measured graph.
 
 `run` exits with status 1, without writing that step's record or the run log, when the independence
 step cannot measure the complete Rust dependency graph.
@@ -66,8 +71,8 @@ def cmd_run(a: argparse.Namespace) -> int:
                 # No record and no run log: a record without the measured graph would read as complete.
                 print(f"independence: {exc}", file=sys.stderr)
                 return 1
-            out = {"lineage": independence.LINEAGE, "rustDependencyGraph": graph, "environment": independence.environment(ssl_exe)}
-            out["pairwise"] = independence.matrix(graph)
+            env = independence.environment(ssl_exe)
+            out = {"lineage": independence.LINEAGE, "rustDependencyGraph": graph, "environment": env, **independence.analyse(graph, env)}
         else:
             print(f"unknown step {step}", file=sys.stderr)
             return 64
@@ -84,6 +89,31 @@ def cmd_run(a: argparse.Namespace) -> int:
         log.append({"step": step, "seconds": out["seconds"]})
         print(f"{step}: {out['seconds']} s", flush=True)
     write(os.path.join(a.out, "run-log.json"), {"steps": log, "finishedAt": stamp()})
+    return 0
+
+
+def cmd_reanalyze_independence(a: argparse.Namespace) -> int:
+    with open(a.record, "rb") as fh:
+        raw = fh.read()
+    record = json.loads(raw.decode("ascii"))
+    result = record.get("result") or {}
+    graph = result.get("rustDependencyGraph") or {}
+    if "crates" not in graph:
+        print(f"reanalyze-independence: {a.record} holds no measured Rust dependency graph", file=sys.stderr)
+        return 1
+    doc = {
+        "analysis": "QUANTUM-LAB-INDEPENDENCE-02: the independence matrix recomputed from a record's measurements",
+        "input": {
+            "record": a.record.replace(os.sep, "/"),
+            "sha512": hashlib.sha512(raw).hexdigest(),
+            "step": record.get("step"),
+            "provenance": record.get("provenance"),
+        },
+        **independence.analyse(graph, result.get("environment") or {}),
+    }
+    with open(a.out, "w", encoding="ascii", newline="\n") as fh:
+        json.dump(doc, fh, sort_keys=True, indent=2, ensure_ascii=True)
+        fh.write("\n")
     return 0
 
 
@@ -143,9 +173,14 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("bench-summary")
     b.add_argument("--out", required=True)
     b.add_argument("sessions", nargs="+")
+    x = sub.add_parser("reanalyze-independence")
+    x.add_argument("--record", required=True)
+    x.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "reanalyze-independence":
+        return cmd_reanalyze_independence(a)
     return cmd_bench_summary(a)
 
 

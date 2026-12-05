@@ -94,5 +94,8 @@ def test_the_run_command_records_a_complete_graph(tmp_path: Path, monkeypatch: p
     graph = independence.dependency_graph(metadata(ROOTS))
     code, out = _run_independence_step(tmp_path, monkeypatch, lambda repo: graph)
     assert code == 0
-    assert json.loads((out / "independence.json").read_text(encoding="ascii"))["result"]["rustDependencyGraph"] == graph
+    result = json.loads((out / "independence.json").read_text(encoding="ascii"))["result"]
+    assert result["rustDependencyGraph"] == graph
+    # INDEPENDENCE-02: no hash code measured anywhere (bare roots, no environment) leaves every hash relation unknown.
+    assert {row["hashLayer"]["relation"] for row in result["pairwise"]} == {"unknown"}
     assert (out / "run-log.json").exists()

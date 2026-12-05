@@ -35,7 +35,8 @@ WWQL_REQUIRED=1 python -m pytest             # Python tests, including cross-lan
 
 The full research workflow (every command, in order) is in `docs/WORKFLOW.md`. Current results
 and how to read them: `research/interpretations/ql-foundation-01-r1.md`; every correction made
-after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`.
+after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`; how this public history
+maps to the reviewed one: `research/PROVENANCE.md`.
 
 ## Layout
 

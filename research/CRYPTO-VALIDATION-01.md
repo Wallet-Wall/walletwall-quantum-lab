@@ -1,9 +1,9 @@
 # Crypto validation 01: ML-DSA and SLH-DSA across separately written implementations
 
-**Status: local research record; not published; not an audit.** This study tests whether separately
-written implementations of ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) agree with the official NIST
-test vectors and with each other, and how they treat malformed input, context strings, pre-hashing
-and keys. It is internal engineering evidence and differential testing. It is not an independent
+**Status: published research record; not an audit.** This study tests whether separately written
+implementations of ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) agree with the official NIST test
+vectors and with each other, and how they treat malformed input, context strings, pre-hashing and
+keys. It is the lab's own engineering evidence and differential testing. It is not an independent
 professional cryptographic review, and agreement between implementations is not a proof of
 correctness or of security: implementations can share a mistake, and a test suite exercises only
 what it contains.
@@ -130,15 +130,20 @@ Figures are from the evidence records; the full tables are in `research/crypto-v
   mu, pre-hash with SHAKE-128 only); `dilithium-py` 468 (no SLH-DSA, no verification from mu,
   pre-hash with SHA2-256, SHA2-512 and SHAKE-128 only).
 - **F-2. Interoperability.** From the same seed, every implementation produced the same key pair
-  (13 of 13). For the same key, message, context and `rnd` / `opt_rand`, every implementation that
-  produced a signature produced the same bytes (320 of 320 cases); every verifier accepted every
-  signature it could process, and every negative control (changed message, changed context) was
-  rejected.
+  (13 of 13). In each of the 320 signature cases, every implementation of the parameter set got the
+  same key, message, context and `rnd` / `opt_rand`. Full agreement, with every implementation
+  producing a signature and all of them byte-identical, holds in 232 of the 320 cases. The other 88
+  are the cases with a zero-length message: the OpenSSL command line refused to sign them (F-3), and
+  the signatures the other implementations produced (five for ML-DSA, two for SLH-DSA) were
+  identical. The signatures that were produced therefore agree in 320 of 320 cases, a count that
+  includes the 88 cases without an OpenSSL signature. Every verifier accepted every signature it
+  could process, none rejected a signature cryptographically, and every negative control (changed
+  message, changed context) was rejected.
 - **F-3. The OpenSSL command line refuses empty messages.** `openssl pkeyutl -rawin` in 3.5.6 does
   not sign or verify a zero-length message with ML-DSA or SLH-DSA ("Could not allocate 0 bytes for
-  oneshot sign/verify buffer"); FIPS 204 and 205 allow empty messages, and the five other
-  implementations handle them identically. Only the command line was tested, not the library API
-  (roadmap R-14).
+  oneshot sign/verify buffer"); FIPS 204 and 205 allow empty messages, and the other
+  implementations (five for ML-DSA, two for SLH-DSA) handle them identically. Only the command
+  line was tested, not the library API (roadmap R-14).
 - **F-4. Malformed input.** 85 of 85 cases behaved as expected: no implementation accepted a
   malformed signature, public key or context, including the four hint encodings FIPS 204
   Algorithm 21 must refuse and z coefficients at the norm bound. The reasons differ: libcrux names
@@ -214,6 +219,16 @@ holds a private key: keys and signatures appear as SHA-512 digests. The package 
 `wwql evidence check`, its Python twin, GNU `sha512sum -c SHA512SUMS` and the public WWIP 0.1
 verifier.
 
+The records keep the name of the commit they were generated at, `c201d616`. Pull request #2
+reached `main` by a rebase merge, which copied each of its commits with a new identifier and an
+identical tree: on `main`, `c201d616` is `b13de976a9ab9ff29b9ee245590d5952ad92c703`. `c201d616`
+itself stays reachable from the pull request's head, `refs/pull/2/head`
+(`521f1e9922b7bd23cfffbc3555d6f42cf6ab27be`). The corrections that followed the merge change how
+the lock audit and the independence step fail, and correct wording in this document. They change
+no experiment, oracle or benchmark code, so the package was not regenerated. Rerun alone on the
+corrected code with the same toolchains, the independence step gave a result identical to the
+sealed record's.
+
 Earlier runs of the same research code natively on Windows gave the same values in every
 deterministic record. There were two: one from an uncommitted tree, and one sealed from the same code
 before it was rebased onto the current foundation. The matching values cover the NIST,
@@ -224,7 +239,7 @@ Windows result is part of this package.
 Reproduce (Linux):
 
 1. Run `cargo fetch --locked`. The independence step reads `cargo metadata --offline`, which needs
-   every locked package.
+   every locked package; without them it stops with exit status 1 and writes no record.
 2. Run `cargo build --release -p lab-cli -p lab-crypto-validation`.
 3. Install `python/requirements-lock.txt` and `python/requirements-cv-lock.txt`.
 4. Run `python -m walletwall_quantum.cv run --vectors DIR --out OUT --openssl OPENSSL`. DIR holds the

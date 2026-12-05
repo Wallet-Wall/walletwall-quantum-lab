@@ -42,8 +42,8 @@ jobs:
       - name: Rust tests (unit, reference vectors, fixtures, tamper detection, smoke benchmarks)
         run: cargo test --workspace --locked
 
-      - name: Build wwql
-        run: cargo build --release -p lab-cli --locked
+      - name: Build wwql and wwcv
+        run: cargo build --release -p lab-cli -p lab-crypto-validation --locked
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -52,6 +52,7 @@ jobs:
       - name: Python environment (pinned versions)
         run: |
           python -m pip install --disable-pip-version-check -r python/requirements-lock.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r python/requirements-cv-lock.txt
           echo "$GITHUB_WORKSPACE/python" > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/walletwall_quantum_dev.pth"
 
       - name: Python lint and types
@@ -60,7 +61,7 @@ jobs:
           python -m ruff format --check python tools
           python -m mypy
 
-      - name: Python tests (QL-01 bounded, cross-language with wwql)
+      - name: Python tests (QL-01 bounded, cross-language with wwql, crypto-validation oracles)
         run: python -m pytest
 
       - name: Source hygiene (ASCII, no CR)

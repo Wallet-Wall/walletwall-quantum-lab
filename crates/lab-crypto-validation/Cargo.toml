@@ -1,0 +1,34 @@
+[package]
+name = "lab-crypto-validation"
+description = "WalletWall Quantum Lab: cross-implementation validation of ML-DSA and SLH-DSA (NIST ACVP vectors, interoperability, malformed-input rejection, benchmarks)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+lab-core.workspace = true
+lab-pqc-bench.workspace = true
+# Implementations under test. RustCrypto: the foundation's pins. The others are separately written
+# implementations, pinned exactly, with their NIST internal-interface hooks enabled.
+ml-dsa.workspace = true
+slh-dsa.workspace = true
+fips204 = { version = "=0.5.0", features = ["acvp-internal"] }
+fips205 = { version = "=0.5.0", features = ["acvp-internal"] }
+libcrux-ml-dsa = { version = "=0.0.12", features = ["acvp", "simd256"] }
+# Support crates, all already resolved for the implementations above: arrays for ml-dsa's types,
+# the two random-source traits the implementations take, and the hash functions for pre-hashing.
+hybrid-array = "=0.4.15"
+rand_core_06 = { package = "rand_core", version = "=0.6.4" }
+rand_core_010 = { package = "rand_core", version = "=0.10.1" }
+sha2.workspace = true
+sha3 = "=0.10.9"
+serde_json.workspace = true
+
+[build-dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true

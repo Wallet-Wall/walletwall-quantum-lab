@@ -1,0 +1,4 @@
+# Crypto validation: Python implementations used as test oracles.
+# Pinned with hashes; installed on top of python/requirements-lock.txt.
+dilithium-py==1.5.1 \
+    --hash=sha256:21ab0cbd56e959d22b9dca59bd8af0e2a6f73703b14ad71d483ecf70438c73d7

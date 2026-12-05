@@ -174,7 +174,10 @@ Figures are from the evidence records; the full tables are in `research/crypto-v
   Keccak with the OpenSSL command line, because CPython's `hashlib` uses it here. libcrux has its own
   SHA-3. libcrux's two back ends are one family with two arithmetic code paths; both pass
   everything. Apart from the hash layer, the resolved Rust dependency graphs share only generic
-  crates (zeroize, cfg-if, libc and the procedural-macro toolchain).
+  crates (among them zeroize, cfg-if, libc, rand_core and the procedural-macro toolchain).
+  `research/INDEPENDENCE-02.md` recomputes the pairwise matrix from these measurements and labels
+  each relation measured, documented or unknown: the conclusions above hold, those on the hash layer
+  as measured, the others as documented.
 - **F-8. Verification bugs happen.** OSV lists 2026 advisories against libcrux-ml-dsa (a norm check,
   a hint-decoding panic, AVX2 edge cases) and against RustCrypto ml-dsa (repeated hint indices,
   UseHint). The versions tested are unaffected, but the history is the case for a differential

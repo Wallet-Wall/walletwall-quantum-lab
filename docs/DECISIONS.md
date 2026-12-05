@@ -18,3 +18,4 @@ of the foundation; status as of that date.
 | D-11 | Public material contains no private references and no internal operational identifiers. | approved; applied |
 | D-12 | No external paid audit before 2027; no recurring costs, quantum hardware spending or warehouse execution. | approved |
 | D-13 | Crypto validation 01 uses only established implementations, synthetic keys and messages and no new cryptographic primitive; it is developed separately and published separately from the foundation. | approved |
+| D-14 | RUSTSEC-2026-0173 (`proc-macro-error2` unmaintained) is accepted as a research-only exception for the crypto validation: only this advisory, for the exact locked version, enforced by `tools/lock_audit.py`; revisited before any production adoption of libcrux (`docs/DEPENDENCIES.md`). | approved 2026-12-05, conditionally; the three conditions (build-time only, no other known advisory, no compatible maintained alternative) confirmed the same day |

@@ -82,11 +82,39 @@ queries); none affects the version used.
 | dilithium-py | 1.5.1 (hash-pinned) | MIT | 2026-10-13 | ML-DSA under test, pure Python, educational | none |
 | OpenSSL command line | 3.5.6 (Git for Windows, mingw64) | Apache-2.0 | 2026-04-07 | ML-DSA and SLH-DSA under test | system tool, not locked: recorded per run by path, version and SHA-512 |
 
-**Open item (lockfile audit).** OSV reports RUSTSEC-2026-0173 (informational: `proc-macro-error2`
-2.0.1 is unmaintained). It is resolved into `Cargo.lock` only through `libcrux-intrinsics`'
-`cfg(hax)` dependencies (the formal-verification build) and is never compiled in this repository's
-builds, but `tools/lock_audit.py` fails on any OSV entry by design. Accepting it as a dated
-exception, or another resolution, is a decision for the maintainer; nothing suppresses it.
+**Accepted exception, research only: RUSTSEC-2026-0173.** OSV reports RUSTSEC-2026-0173
+(informational: `proc-macro-error2` is unmaintained; 2.0.1, the locked version, is its last
+release). The project owner accepted it on 2026-12-05 for the crypto validation only, on three
+conditions, all confirmed that day (decision D-14):
+
+- **Build-time only.** `proc-macro-error2` is a procedural-macro helper: it runs only inside the
+  compiler and is never linked into a binary. This repository never sets `cfg(hax)`, so it is not
+  even compiled here: `cargo tree` for the host target does not list it, and the lab's build
+  directory holds no artifact of it or of `hax-lib`, `hax-lib-macros` or `core-models`.
+- **No other known advisory.** OSV lists only RUSTSEC-2026-0173 for `proc-macro-error2`, and nothing
+  for its companion `proc-macro-error-attr2` 2.0.0 (queried 2026-12-05).
+- **No compatible maintained alternative.** `hax-lib-macros` 0.4.0 and later no longer use the
+  crate. But the latest `libcrux-ml-dsa` (0.0.12) and `libcrux-intrinsics` (0.0.10) require
+  `core-models` 0.0.7, the latest release, and its `hax-lib ^0.3.7` requirement keeps the 0.3 line
+  (crates.io index, 2026-12-05).
+
+Exact path: `lab-crypto-validation` 0.1.0 -> `libcrux-ml-dsa` 0.0.12 -> `core-models` 0.0.7 ->
+`hax-lib` 0.3.7 -> `hax-lib-macros` 0.3.7 -> `proc-macro-error2` 2.0.1 -> `proc-macro-error-attr2`
+2.0.0. `core-models` is also reached through `libcrux-intrinsics` 0.0.10, both directly from
+`libcrux-ml-dsa` and through `libcrux-sha3` 0.0.12. Two edges exist only under `cfg(hax)`, the
+formal-verification build: from `libcrux-ml-dsa` and `libcrux-intrinsics` to `core-models`, and
+from `hax-lib-macros` to `proc-macro-error2`.
+
+`tools/advisory-exceptions.json` records the exception, and `tools/lock_audit.py` applies it
+narrowly. It accepts only this advisory, for this exact package version, and only while OSV still
+classes it as informational "unmaintained". It prints the exception on every run. Any other OSV
+entry still fails the audit, and so does an exception that no longer matches anything.
+
+Revisit the exception before any production adoption of libcrux, and whenever one of these
+happens: the lockfile changes; anything would set `cfg(hax)` (a build flag, a cargo configuration
+file, `cargo hax`, a proof or extraction job); OSV publishes another advisory for either crate, or
+changes or withdraws this one; or a release of `core-models`, `libcrux-ml-dsa` or
+`libcrux-intrinsics` leaves the `hax-lib` 0.3 line.
 
 ## Evaluated and not used
 

@@ -6,9 +6,11 @@ built). Expected outcomes come from FIPS 204 (sections 3.6.2 and 7.2, Algorithms
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -209,6 +211,50 @@ def test_seed_derivation_is_label_bound() -> None:
     # SHAKE-256 over the lab label, the parameter set, the purpose and the index (hand-assembled here).
     want = hashlib.shake_256(b"walletwall-quantum-lab/key-admission-01/ML-DSA-65/keygen/1").digest(32)
     assert ac.seed_for("ML-DSA-65", "keygen", 1) == want
+
+
+SEALED = Path(REPO, "evidence", "key-admission-01")
+
+
+def _report_tool() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("ka_report", os.path.join(REPO, "tools", "ka_report.py"))
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def sealed(step: str) -> Any:
+    return json.loads((SEALED / "records" / f"{step}.json").read_text(encoding="ascii"))["result"]
+
+
+def test_the_sealed_package_still_renders_as_published(tmp_path: Path) -> None:
+    out = tmp_path / "ka01.md"
+    assert _report_tool().main(["ka_report.py", str(SEALED), str(out)]) == 0
+    assert out.read_bytes() == Path(REPO, "research", "key-admission-01-results.md").read_bytes()
+
+
+def test_the_sealed_records_hold_the_expected_outcomes() -> None:
+    impls = set(oracles.ALL_IMPLEMENTATIONS)
+    vec = sealed("ka-vectors")
+    assert all(f["matchesReferenceRecord"] is True for f in vec["files"])
+    assert sorted(vec["keyPairs"].values()) == ["25", "25", "25", "60", "60", "60"]
+    binding = sealed("ka-binding")
+    assert binding["summary"] == {"positiveControlsAccepted": True, "allWrongLengthsRefused": True}
+    assert all(set(c["implementations"]) == impls for c in binding["cases"]) and len(binding["cases"]) == 12
+    for c in sealed("ka-encoding")["cases"]:
+        assert c["official"] == {"encodings": "85", "roundTripIdentical": "85"}
+        assert c["synthetic"]["roundTripIdentical"] == c["synthetic"]["encodings"] == "256"
+    keygen = sealed("ka-keygen")
+    assert all(k["identicalAcrossImplementations"] is True and set(k["implementations"]) == impls for k in keygen["keys"])
+    assert all(v["trMatchesPublicKey"] is True for k in keygen["keys"] for v in k["implementations"].values())
+    assert all(o["trMatchesPublicKey"] == o["keys"] for o in keygen["official"]) and len(keygen["official"]) == 6
+    for c in sealed("ka-possession")["cases"]:
+        assert c["distinctSignatures"] == "1" and set(c["accepted"].values()) == {"1"} and set(c["accepted"]) == impls
+        assert all(v is False for per in c["negativeControls"].values() for v in per.values())
+    for r in sealed("ka-count-rule")["rules"]:
+        assert r["officialAdmitted"] == r["officialPublicKeys"] == "85" and float(r["log2RefusalProbability"]) < -1000
+    assert json.loads((SEALED / "verification" / "reproduction.json").read_text(encoding="ascii"))["allIdentical"] is True
 
 
 def test_cli_writes_number_free_key_admission_records(tmp_path: Path) -> None:

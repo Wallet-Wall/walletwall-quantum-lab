@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from pathlib import Path
 from types import ModuleType
+from typing import Any
 
+import pytest
 from conftest import repo_path
 
 
@@ -84,3 +87,89 @@ def test_the_recorded_exception_matches_the_lockfile() -> None:
     ]
     assert all((e["package"], e["version"]) in locked for e in exceptions)
     assert all(e["scope"] and e["path"] and e["approval"] and e["revisit"] for e in exceptions)
+
+
+# CV-R01: the OSV batch answer must cover every query with a well-formed entry; anything else fails closed.
+QUERIES = [
+    {"package": {"name": "proc-macro-error2", "ecosystem": "crates.io"}, "version": "2.0.1"},
+    {"package": {"name": "serde", "ecosystem": "crates.io"}, "version": "1.0.0"},
+]
+WITH_EXCEPTION = {"vulns": [{"id": "RUSTSEC-2026-0173", "modified": "2026-06-07T21:00:04Z"}]}
+UNMAINTAINED = advisory("unmaintained")
+
+
+def test_a_complete_answer_gives_the_ids_of_every_query() -> None:
+    assert AUDIT.osv_vulns(QUERIES, 200, {"results": [WITH_EXCEPTION, {}]}) == [["RUSTSEC-2026-0173"], []]
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (200, {"results": [WITH_EXCEPTION]}),  # truncated: the unrelated query's entry is missing, the exception's is present
+        (200, {"results": []}),
+        (200, {}),
+        (200, {"results": [WITH_EXCEPTION, {}, {}]}),
+        (200, {"results": "RUSTSEC-2026-0173"}),
+        (200, {"results": [WITH_EXCEPTION, None]}),
+        (200, {"results": [{"vulns": "RUSTSEC-2026-0173"}, {}]}),
+        (200, {"results": [{"vulns": [{"modified": "2026-06-07T21:00:04Z"}]}, {}]}),
+        (200, {"results": [{"vulns": [{"id": 173}]}, {}]}),
+        (200, {"results": [WITH_EXCEPTION, {"vulns": [], "next_page_token": "more"}]}),
+        (503, {}),
+        (0, {"error": "timeout"}),
+    ],
+    ids=[
+        "truncated-with-exception",
+        "empty",
+        "no-results",
+        "extra-entry",
+        "results-not-a-list",
+        "entry-not-an-object",
+        "vulns-not-a-list",
+        "advisory-without-id",
+        "id-not-a-string",
+        "further-page",
+        "http-error",
+        "no-connection",
+    ],
+)
+def test_an_incomplete_or_malformed_answer_is_refused(status: int, body: Any) -> None:
+    with pytest.raises(AUDIT.IncompleteOSVResponse):
+        AUDIT.osv_vulns(QUERIES, status, body)
+
+
+def _run_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shape: str) -> int:
+    """Run the audit over the real lockfiles with a fake OSV service; `shape` picks the batch answer."""
+
+    def fake_get(url: str, body: dict[str, Any] | None = None) -> tuple[int, dict[str, Any]]:
+        if url.endswith("/querybatch"):
+            assert body is not None
+            results: list[dict[str, Any]] = [
+                {"vulns": [{"id": "RUSTSEC-2026-0173"}]} if q["package"]["name"] == "proc-macro-error2" else {} for q in body["queries"]
+            ]
+            if shape == "unrelated-advisory":
+                results[-1] = {"vulns": [{"id": "RUSTSEC-2099-0001"}]}
+            if shape == "truncated":
+                results = results[:-1]
+            return 200, {"results": results}
+        return 200, UNMAINTAINED
+
+    monkeypatch.chdir(repo_path())
+    monkeypatch.setattr(AUDIT, "get", fake_get)
+    return int(AUDIT.main(["lock_audit.py", "--osv-only", str(tmp_path / "audit.json")]))
+
+
+def test_the_audit_fails_closed_on_a_truncated_answer_even_with_the_exception_present(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert _run_main(tmp_path, monkeypatch, "truncated") == 2
+    record = json.loads((tmp_path / "audit.json").read_text(encoding="utf-8"))
+    assert record["osvError"] and record["summary"]["acceptedExceptions"] == []
+
+
+def test_the_audit_accepts_a_complete_answer_with_only_the_exception(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run_main(tmp_path, monkeypatch, "complete") == 0
+
+
+def test_the_audit_fails_on_an_unrelated_advisory_beside_the_exception(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run_main(tmp_path, monkeypatch, "unrelated-advisory") == 1

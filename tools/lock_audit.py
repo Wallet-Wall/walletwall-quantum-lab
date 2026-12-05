@@ -7,7 +7,8 @@ request per second, per its crawler policy). Network access is explicit and opt-
 Usage: python -I tools/lock_audit.py [--osv-only] OUT.json
 Exit status 1 when a locked version has an OSV entry that is not an accepted exception in
 tools/advisory-exceptions.json, or when an exception no longer matches (CI fails on both); 2 when
-the OSV query fails. Accepted exceptions are printed on every run.
+the OSV query fails or its answer is not one well-formed result for every query. Accepted
+exceptions are printed on every run.
 """
 
 from __future__ import annotations
@@ -60,6 +61,38 @@ def py_packages(path: str) -> list[tuple[str, str]]:
             n, v = line.split("==", 1)
             out.append((n.strip(), v.split()[0].rstrip("\\")))
     return out
+
+
+class IncompleteOSVResponse(Exception):
+    """The OSV batch answer does not give every query exactly one well-formed result."""
+
+
+def osv_vulns(queries: list[dict], status: int, body: object) -> list[list[str]]:
+    """The advisory ids OSV gives each query, in query order.
+
+    OSV answers a batch with one result per query, in query order. Any other answer is refused: a
+    failed request, a missing, extra or malformed result, or a result continued on a further page.
+    Read leniently, a missing result would pass as "no advisories" for its package.
+    """
+    if status != 200:
+        raise IncompleteOSVResponse(f"HTTP status {status}")
+    results = body.get("results") if isinstance(body, dict) else None
+    if not isinstance(results, list):
+        raise IncompleteOSVResponse("no results list")
+    if len(results) != len(queries):
+        raise IncompleteOSVResponse(f"{len(results)} results for {len(queries)} queries")
+    found: list[list[str]] = []
+    for q, result in zip(queries, results, strict=True):
+        where = f"the result for {q['package']['ecosystem']}:{q['package']['name']}@{q['version']}"
+        if not isinstance(result, dict):
+            raise IncompleteOSVResponse(f"{where} is not an object")
+        if result.get("next_page_token"):
+            raise IncompleteOSVResponse(f"{where} continues on a further page")
+        vulns = result.get("vulns", [])
+        if not isinstance(vulns, list) or not all(isinstance(v, dict) and isinstance(v.get("id"), str) and v["id"] for v in vulns):
+            raise IncompleteOSVResponse(f"{where} has a malformed vulns list")
+        found.append([v["id"] for v in vulns])
+    return found
 
 
 def load_exceptions(path: str = EXCEPTIONS) -> list[dict]:
@@ -118,17 +151,21 @@ def main(argv: list[str]) -> int:
     queries = [{"package": {"name": n, "ecosystem": "crates.io"}, "version": v} for n, v in crates]
     queries += [{"package": {"name": n, "ecosystem": "PyPI"}, "version": v} for n, v in pys]
     status, osv = get("https://api.osv.dev/v1/querybatch", {"queries": queries})
-    results = osv.get("results", []) if status == 200 else []
+    osv_error: str | None = None
+    try:
+        found = osv_vulns(queries, status, osv)
+    except IncompleteOSVResponse as exc:
+        found, osv_error = [], str(exc)
     rows = []
     for i, q in enumerate(queries):
-        vulns = [v.get("id") for v in (results[i].get("vulns", []) if i < len(results) else [])]
         rows.append(
             {
                 "ecosystem": q["package"]["ecosystem"],
                 "name": q["package"]["name"],
                 "version": q["version"],
-                "osvVulnerabilities": vulns,
-                "osvQueried": status == 200,
+                # null, not [], without a usable answer: unknown is not "no advisories".
+                "osvVulnerabilities": found[i] if osv_error is None else None,
+                "osvQueried": osv_error is None,
             }
         )
     for row in [] if osv_only else rows:
@@ -148,6 +185,7 @@ def main(argv: list[str]) -> int:
         "tool": "tools/lock_audit.py",
         "queriedAt": _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "osvStatus": status,
+        "osvError": osv_error,
         "packages": rows,
         "summary": {
             "crates": len(crates),
@@ -157,7 +195,7 @@ def main(argv: list[str]) -> int:
         },
     }
     verdict: dict[str, list[str]] = {"acceptedExceptions": [], "unexcepted": [], "staleExceptions": []}
-    if status == 200:
+    if osv_error is None:
         exceptions = load_exceptions()
         advisories: dict[str, dict] = {}
         for vid in sorted({v for r in rows for v in r["osvVulnerabilities"]} & {e["advisory"] for e in exceptions}):
@@ -171,8 +209,8 @@ def main(argv: list[str]) -> int:
         json.dump(out, fh, indent=2, sort_keys=True)
         fh.write("\n")
     print(f"wrote {args[0]}: {len(rows)} packages, {len(out['summary']['withVulnerabilities'])} with OSV entries")
-    if status != 200:
-        print("OSV query failed", file=sys.stderr)
+    if osv_error is not None:
+        print(f"OSV batch answer refused: {osv_error}", file=sys.stderr)
         return 2
     for label in verdict["acceptedExceptions"]:
         print(f"accepted exception ({EXCEPTIONS}): {label}")

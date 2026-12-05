@@ -6,9 +6,10 @@ statements come from each project's own documentation and are cited, not inferre
 that wrap the same implementation count as one implementation family.
 
 The pairwise matrix (INDEPENDENCE-02) reads the measurements: each relation is shared, separate or
-unknown, labelled with what supports it. Measurement can show sharing; a relation is separate only
-when documentation covers every component involved; a different package name or version alone is
-never taken as separation.
+unknown, labelled with what supports it. Measurement can show sharing. A relation is separate only
+when every measured identity of both families has been reviewed by name and version; an unreviewed
+identity, whatever its name, and a new version of a reviewed one leave it unknown. A separate
+relation is documented separation, never demonstrated implementation independence.
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ import hashlib
 import importlib.metadata
 import json
 import os
-import re
 import shutil
 import ssl
 import subprocess
@@ -33,6 +33,7 @@ RUST_ROOTS = {
     "libcrux-ml-dsa": "libcrux",
 }
 HASH_CRATES = ("keccak", "sha2", "sha3", "shake", "libcrux-sha3")
+CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 # Lineage statements, each with where it comes from. "independent of" means a separately written
 # code base; it says nothing about correctness.
@@ -89,11 +90,19 @@ def cargo_closure(repo: str) -> dict[str, Any]:
     return dependency_graph(meta)
 
 
+def _package_identity(pkg: Mapping[str, Any]) -> str:
+    """ "name version", followed by the package's source unless that is crates.io: a patched, vendored or local copy is
+    another identity than the crates.io release of the same name and version."""
+    base = f"{pkg['name']} {pkg['version']}"
+    return base if pkg.get("source") == CRATES_IO else f"{base} ({pkg.get('source') or 'local path'})"
+
+
 def dependency_graph(meta: Mapping[str, Any]) -> dict[str, Any]:
     """Each Rust root's normal-dependency closure in one ``cargo metadata`` document.
 
     Every root must resolve to exactly one package: a missing root would drop an implementation from
     the record without a trace, and with two versions of one the closure would depend on which came first.
+    A package not from crates.io keeps its source in the record (dependencies and a root's "source").
     """
     try:
         by_id = {pkg["id"]: pkg for pkg in meta["packages"]}
@@ -121,7 +130,7 @@ def dependency_graph(meta: Mapping[str, Any]) -> dict[str, Any]:
                 continue
             seen.add(pid)
             stack.extend(normal_deps(pid))
-        pkgs = sorted({f"{by_id[i]['name']} {by_id[i]['version']}" for i in seen if i != root_id})
+        pkgs = sorted({_package_identity(by_id[i]) for i in seen if i != root_id})
         out[root] = {
             "version": by_id[root_id]["version"],
             "repository": by_id[root_id].get("repository") or "",
@@ -129,6 +138,8 @@ def dependency_graph(meta: Mapping[str, Any]) -> dict[str, Any]:
             "dependencies": pkgs,
             "hashCrates": [p for p in pkgs if p.split()[0] in HASH_CRATES],
         }
+        if by_id[root_id].get("source") != CRATES_IO:
+            out[root]["source"] = by_id[root_id].get("source") or "local path"
     shared: dict[str, list[str]] = {}
     roots = list(out)
     for i, a in enumerate(roots):
@@ -157,7 +168,8 @@ def environment(openssl_exe: str) -> dict[str, Any]:
 # What the lineage statements above establish, as data the matrix reads: "project" is who wrote the family's
 # code; "basis" is what its documentation says the implementation was written from (a standard, or another
 # implementation it follows); "arithmetic" is whose arithmetic code it runs. A field the documentation does not
-# support is left out, and a relation that needs it is unknown.
+# support is left out, and a relation that needs it is unknown. The statements were reviewed for the implementation
+# versions REVIEWED names for each family (below) and apply to no other version.
 DOCUMENTED: dict[str, dict[str, Any]] = {
     "rustcrypto": {
         "project": "RustCrypto",
@@ -209,43 +221,46 @@ DOCUMENTED: dict[str, dict[str, Any]] = {
     },
 }
 
-# Documented providers of hash and arithmetic code: the project that wrote each crate or library, as the crate's
-# own manifest names it (repository and authors in `cargo metadata` of the locked graph, read 2026-12-05). A
-# relation is separate only between components listed here under different projects; a component not listed has no
-# documented provider, so it can make a relation unknown but never separate.
-HASH_PROVIDERS: dict[str, dict[str, Any]] = {
-    "RustCrypto": {
-        "crates": ["block-buffer", "crypto-common", "digest", "hmac", "keccak", "sha2", "sha3", "shake", "sponge-cursor"],
-        "source": "crate manifests: github.com/RustCrypto (hashes, sponges, XOFs, MACs, traits, utils), RustCrypto Developers",
-    },
-    "Cryspen": {
-        "crates": ["libcrux-sha3"],
-        "source": "crate manifest: github.com/cryspen/libcrux, Cryspen; README: SHA-3 (FIPS 202), portable and AVX2",
-    },
-    "OpenSSL Project": {"libraries": ["OpenSSL"], "source": "OpenSSL crypto/sha: keccak1600.c and the SHA-2 code"},
-}
-ARITHMETIC_PROVIDERS: dict[str, dict[str, Any]] = {
-    "RustCrypto": {"crates": ["module-lattice"], "source": "crate manifest: github.com/RustCrypto/KEMs"},
-}
+# The reviewed identities (reviewed-identities.json, beside this module): every crate, library, package and
+# interpreter the crypto validation 01 measurement found, each bound to its name and version (a crate also to its
+# crates.io checksum) and reviewed from its manifest or release metadata for the code it carries: "hash code",
+# "lattice arithmetic", or neither. No source code was read. An identity that is not listed, a new version of a listed
+# one included, has not been reviewed: it can make a relation unknown, never separate. An implementation's entry
+# names its family, and that family's documentation above applies only to exactly those implementation identities.
+with open(os.path.join(os.path.dirname(__file__), "reviewed-identities.json"), encoding="ascii") as _fh:
+    _INVENTORY = json.load(_fh)
+REVIEWED: dict[str, dict[str, Any]] = _INVENTORY["identities"]
+REVIEW_METHOD: str = _INVENTORY["method"]
+HASH_CODE, LATTICE_ARITHMETIC = "hash code", "lattice arithmetic"
 
-# Safety net for hash code the providers table does not list: a crate whose name has one of these parts (split at
-# "-" and "_") is taken to carry hash code, so an unlisted one makes its family's hash layer unknown.
-HASH_NAME_PART = re.compile(
-    r"sha\d*|keccak\w*|shake\w*|sponge\w*|digest|hmac|blake\d*\w*|md\d+|ripemd\d*|sm3|k12|kangarootwelve|turboshake\w*"
-    r"|cshake\w*|kmac\w*|hacl\w*|openssl\w*|boringssl|boring|ring|aws|nettle\w*|botan\w*|wolfssl\w*|mbedtls\w*",
-    re.ASCII,
+# What each claim in the matrix means. A separate relation is documented separation: no relation here is demonstrated
+# implementation independence.
+CLAIMS: dict[str, str] = {
+    "measured sharing": "the same package or library, in any version, is in both families' measured code",
+    "measured sharing within one documented project": "the two families' measured code holds different packages or libraries that the review attributes to one project",
+    "documented sharing": "the documentation, reviewed for the measured implementation versions, says the two families share this level",
+    "documented provider separation": "every identity in both families' measured code is reviewed and the providers of this code differ; documented, not demonstrated implementation independence",
+    "documented separation": "the documentation, reviewed for the measured implementation versions, separates the two families; documented, not demonstrated implementation independence",
+    "no conclusion": "measurement and documentation do not settle the relation, so it is unknown",
+}
+DEMONSTRATED_INDEPENDENCE = (
+    "none: showing that two implementations are independent would need their code compared, which this analysis does not do"
 )
 
-# A measured component: kind ("crate", "library" or "module"), name, and the text the record shows.
-Component = tuple[str, str, str]
+# A family's measured identities: its implementation, and the code that implementation runs on.
+Measured = tuple[list[str], list[str]]
 
 
-def looks_like_hash_code(crate: str) -> bool:
-    return any(HASH_NAME_PART.fullmatch(part) for part in re.split(r"[-_]", crate))
+def _rel(relation: str, basis: str, claim: str, detail: str) -> dict[str, str]:
+    return {"relation": relation, "basis": basis, "claim": claim, "detail": detail}
 
 
-def _rel(relation: str, basis: str, detail: str) -> dict[str, str]:
-    return {"relation": relation, "basis": basis, "detail": detail}
+def _unknown(detail: str) -> dict[str, str]:
+    return _rel("unknown", "none", "no conclusion", detail)
+
+
+def _name(identity: str) -> str:
+    return identity.split(" ", 1)[0]
 
 
 def _roots(family: str) -> list[str]:
@@ -253,124 +268,143 @@ def _roots(family: str) -> list[str]:
 
 
 def _closure(family: str, graph: Mapping[str, Any]) -> list[str] | None:
-    """The resolved closure ("name version") of a Rust family's roots; None when nothing was measured for it."""
+    """The resolved closure of a Rust family's roots; None when nothing was measured for it."""
     roots, crates = _roots(family), graph.get("crates") or {}
     if not roots or any(r not in crates for r in roots):
         return None
     return sorted({d for r in roots for d in crates[r].get("dependencies", [])})
 
 
-def _provider(table: Mapping[str, Mapping[str, Any]], kind: str, name: str) -> str | None:
-    key = {"crate": "crates", "library": "libraries"}.get(kind)
-    return next((project for project, entry in table.items() if key and name in entry.get(key, ())), None)
-
-
-def _projects(table: Mapping[str, Mapping[str, Any]], comps: list[Component]) -> set[str]:
-    return {p for kind, name, _ in comps if (p := _provider(table, kind, name)) is not None}
-
-
-def _texts(comps: list[Component]) -> str:
-    return ", ".join(text for _, _, text in comps)
-
-
-def _openssl_command(env: Mapping[str, Any]) -> list[Component]:
-    """The library the openssl command reports: the "Library:" part of its version line, else the line itself."""
+def _openssl_library(env: Mapping[str, Any]) -> str:
+    """ "name version" of the library the openssl command reports: the "Library:" part of its version line, else the line."""
     first = str(((env.get("opensslCommand") or {}).get("version") or [""])[0])
-    lib = (first.split("(Library: ", 1)[1].rstrip(")") if "(Library: " in first else first).strip()
-    return [("library", lib.split()[0], f"{lib} (library of the openssl command)")] if lib else []
+    words = (first.split("(Library: ", 1)[1].rstrip(")") if "(Library: " in first else first).split()
+    return " ".join(words[:2]) if len(words) >= 2 else ""
 
 
-def _python_hashlib(env: Mapping[str, Any]) -> list[Component]:
-    """What CPython's hashlib SHAKE runs: for the _hashlib module, the library the ssl module reports."""
+def _hashlib_backend(env: Mapping[str, Any]) -> str:
+    """What CPython's hashlib SHAKE runs: for the _hashlib module, "name version" of the library the ssl module reports."""
     py = env.get("python") or {}
     shake = str(py.get("hashlibShakeType") or "")
     if not shake:
-        return []
-    lib = str(py.get("sslModuleOpenssl") or "").strip()
-    if shake.split(".", 1)[0] == "_hashlib" and lib:
-        return [("library", lib.split()[0], f"{lib} (CPython hashlib {shake}, as the ssl module reports it)")]
-    return [("module", shake.split(".", 1)[0], f"CPython hashlib {shake} (no library measured behind it)")]
+        return ""
+    words = str(py.get("sslModuleOpenssl") or "").split()
+    if shake.split(".", 1)[0] == "_hashlib" and len(words) >= 2:
+        return " ".join(words[:2])
+    return f"CPython-hashlib {shake}"
 
 
-def _hash_components(family: str, graph: Mapping[str, Any], env: Mapping[str, Any]) -> list[Component]:
+def family_identities(family: str, graph: Mapping[str, Any], env: Mapping[str, Any]) -> Measured:
+    """The identities measured for one family: its implementation, and the code that implementation runs on."""
+    crates = graph.get("crates") or {}
     if _roots(family):
-        deps = _closure(family, graph) or []
-        return [
-            ("crate", d.split()[0], d)
-            for d in deps
-            if _provider(HASH_PROVIDERS, "crate", d.split()[0]) or looks_like_hash_code(d.split()[0])
+        impl = [
+            f"{r} {crates[r].get('version')}" + (f" ({crates[r]['source']})" if crates[r].get("source") else "")
+            for r in _roots(family)
+            if r in crates
         ]
+        return impl, _closure(family, graph) or []
     if family == "openssl":
-        return _openssl_command(env)
+        lib = _openssl_library(env)
+        return ([lib] if lib else []), []
     if family == "dilithium-py":
-        return _python_hashlib(env)
-    return []
+        version = (env.get("pythonPackages") or {}).get("dilithium-py")
+        interpreter = (env.get("python") or {}).get("version")
+        deps = [f"CPython {interpreter}"] if interpreter else []
+        backend = _hashlib_backend(env)
+        return ([f"dilithium-py {version}"] if version else []), deps + ([backend] if backend else [])
+    return [], []
 
 
-def _arithmetic_components(family: str, graph: Mapping[str, Any]) -> list[Component]:
-    deps = _closure(family, graph) or []
-    return [("crate", d.split()[0], d) for d in deps if _provider(ARITHMETIC_PROVIDERS, "crate", d.split()[0])]
+def _binding_gap(family: str, impl: list[str]) -> str:
+    """Empty when the measured implementation is exactly the reviewed one, else why the documentation does not apply."""
+    reviewed = sorted(i for i, entry in REVIEWED.items() if entry.get("family") == family)
+    if impl and sorted(impl) == reviewed:
+        return ""
+    return f"{family}: documentation reviewed for {', '.join(reviewed) or 'nothing'}, measured {', '.join(sorted(impl)) or 'nothing'}"
 
 
-def _hash_gap(family: str, comps: list[Component]) -> str:
-    if not comps:
-        return f"{family}: no hash code measured"
-    unlisted = [text for kind, name, text in comps if _provider(HASH_PROVIDERS, kind, name) is None]
-    return f"{family}: no documented provider for {', '.join(unlisted)}" if unlisted else ""
+def _carriers(identities: list[str], code: str) -> dict[str, set[str]]:
+    """The measured identities that carry `code`, with their projects: those reviewed as carrying it, and an unreviewed
+    version of a name reviewed as carrying it in some version (so sharing by name survives a version change)."""
+    by_name: dict[str, set[str]] = {}
+    for identity, entry in REVIEWED.items():
+        if code in entry.get("carries", []):
+            by_name.setdefault(_name(identity), set()).add(entry["project"])
+    out: dict[str, set[str]] = {}
+    for identity in identities:
+        reviewed = REVIEWED.get(identity)
+        if reviewed is not None:
+            if code in reviewed.get("carries", []):
+                out[identity] = {reviewed["project"]}
+        elif _name(identity) in by_name:
+            out[identity] = by_name[_name(identity)]
+    return out
 
 
-def _hash_relation(a: str, b: str, ca: list[Component], cb: list[Component]) -> dict[str, str]:
-    pa, pb = _projects(HASH_PROVIDERS, ca), _projects(HASH_PROVIDERS, cb)
-    common = sorted(pa & pb)
-    if common:
-        same = {(k, n) for k, n, _ in ca} & {(k, n) for k, n, _ in cb}
-        detail = f"both run {', '.join(common)} hash code; {a}: {_texts(ca)}; {b}: {_texts(cb)}"
-        return _rel("shared", "measured" if same else "measured and documented", detail)
-    gaps = [g for g in (_hash_gap(a, ca), _hash_gap(b, cb)) if g]
+def _review_gap(family: str, measured: Measured, carriers: dict[str, set[str]], code: str) -> str:
+    impl, deps = measured
+    unreviewed = [i for i in impl + deps if i not in REVIEWED]
+    if unreviewed:
+        return f"{family}: not reviewed: {', '.join(unreviewed)}"
+    if _binding_gap(family, impl):
+        return _binding_gap(family, impl)
+    return "" if carriers else f"{family}: no {code} measured"
+
+
+def _projects(carriers: dict[str, set[str]]) -> set[str]:
+    return {p for projects in carriers.values() for p in projects}
+
+
+def _code_relation(a: str, b: str, ma: Measured, mb: Measured, code: str) -> dict[str, str]:
+    """Hash code or lattice arithmetic: shared when measured, separate only when every identity of both is reviewed."""
+    ca, cb = _carriers(ma[0] + ma[1], code), _carriers(mb[0] + mb[1], code)
+    listed = f"{a}: {', '.join(sorted(ca)) or 'none'}; {b}: {', '.join(sorted(cb)) or 'none'}"
+    same = sorted({_name(i) for i in ca} & {_name(i) for i in cb})
+    if same:
+        return _rel("shared", "measured", "measured sharing", f"both run {', '.join(same)}; {listed}")
+    projects = sorted(_projects(ca) & _projects(cb))
+    if projects:
+        return _rel(
+            "shared",
+            "measured and documented",
+            "measured sharing within one documented project",
+            f"both run {', '.join(projects)} {code}; {listed}",
+        )
+    gaps = [g for g in (_review_gap(a, ma, ca, code), _review_gap(b, mb, cb, code)) if g]
     if gaps:
-        return _rel("unknown", "none", "; ".join(gaps))
-    detail = f"no hash code in common; {a}: {', '.join(sorted(pa))} ({_texts(ca)}); {b}: {', '.join(sorted(pb))} ({_texts(cb)})"
-    return _rel("separate", "measured and documented", detail)
+        return _unknown("; ".join(gaps))
+    detail = f"every identity reviewed, no {code} in common: {a} runs {', '.join(sorted(_projects(ca)))} code, {b} runs {', '.join(sorted(_projects(cb)))} code; {listed}"
+    return _rel("separate", "measured and documented", "documented provider separation", detail)
 
 
 def _missing(a: str, b: str, field: str) -> list[str]:
     return [f for f in (a, b) if not (DOCUMENTED.get(f, {}).get(field) and DOCUMENTED.get(f, {}).get("project"))]
 
 
-def _arithmetic_relation(a: str, b: str, ca: list[Component], cb: list[Component]) -> dict[str, str]:
-    common = sorted(_projects(ARITHMETIC_PROVIDERS, ca) & _projects(ARITHMETIC_PROVIDERS, cb))
-    if common:
-        same = {(k, n) for k, n, _ in ca} & {(k, n) for k, n, _ in cb}
-        detail = f"both resolve {', '.join(common)} arithmetic code; {a}: {_texts(ca)}; {b}: {_texts(cb)}"
-        return _rel("shared", "measured" if same else "measured and documented", detail)
-    missing = _missing(a, b, "arithmetic")
-    if missing:
-        return _rel("unknown", "none", f"no documented arithmetic for {', '.join(missing)}")
-    da, db = DOCUMENTED[a], DOCUMENTED[b]
-    detail = f"{a}: {da['arithmetic']['source']}; {b}: {db['arithmetic']['source']}"
-    if da["project"] == db["project"]:
-        return _rel("shared", "documented", f"one project: {da['project']}")
-    if da["arithmetic"]["code"] == db["arithmetic"]["code"] == "own":
-        return _rel("separate", "documented", f"each runs its own; {detail}")
-    return _rel("unknown", "none", detail)
+def _documentation_gaps(a: str, b: str, measures: Mapping[str, Measured]) -> list[str]:
+    return [g for g in (_binding_gap(a, measures[a][0]), _binding_gap(b, measures[b][0])) if g]
 
 
 def _basis_text(basis: Mapping[str, str]) -> str:
     return f"from {basis['name']}" if basis["kind"] == "standard" else f"follows {basis['name']}"
 
 
-def _algorithm_relation(a: str, b: str) -> dict[str, str]:
+def _algorithm_relation(a: str, b: str, measures: Mapping[str, Measured]) -> dict[str, str]:
+    gaps = _documentation_gaps(a, b, measures)
+    if gaps:
+        return _unknown("; ".join(gaps))
     missing = _missing(a, b, "basis")
     if missing:
-        return _rel("unknown", "none", f"no documented basis for {', '.join(missing)}")
+        return _unknown(f"no documented basis for {', '.join(missing)}")
     da, db = DOCUMENTED[a], DOCUMENTED[b]
     ba, bb = da["basis"], db["basis"]
     if ba["kind"] == bb["kind"] == "implementation" and ba["name"] == bb["name"]:
-        return _rel("shared", "documented", f"both follow {ba['name']}")
+        return _rel("shared", "documented", "documented sharing", f"both follow {ba['name']}")
     if da["project"] == db["project"]:
-        return _rel("shared", "documented", f"one project: {da['project']}")
+        return _rel("shared", "documented", "documented sharing", f"one project: {da['project']}")
     detail = f"different projects ({da['project']}, {db['project']}); {a}: {_basis_text(ba)}; {b}: {_basis_text(bb)}"
-    return _rel("separate", "documented", detail)
+    return _rel("separate", "documented", "documented separation", detail)
 
 
 def _repositories(family: str, graph: Mapping[str, Any]) -> set[str]:
@@ -379,48 +413,56 @@ def _repositories(family: str, graph: Mapping[str, Any]) -> set[str]:
     return urls - {""}
 
 
-def _source_relation(a: str, b: str, graph: Mapping[str, Any]) -> dict[str, str]:
+def _source_relation(a: str, b: str, graph: Mapping[str, Any], measures: Mapping[str, Measured]) -> dict[str, str]:
     ra, rb = _repositories(a, graph), _repositories(b, graph)
     common = sorted(ra & rb)
     if common:
-        return _rel("shared", "measured", f"both have roots from {', '.join(common)}")
+        return _rel("shared", "measured", "measured sharing", f"both have roots from {', '.join(common)}")
+    gaps = _documentation_gaps(a, b, measures)
+    if gaps:
+        return _unknown("; ".join(gaps))
     missing = _missing(a, b, "project")
     if missing:
-        return _rel("unknown", "none", f"no documented project for {', '.join(missing)}")
+        return _unknown(f"no documented project for {', '.join(missing)}")
     pa, pb = DOCUMENTED[a]["project"], DOCUMENTED[b]["project"]
     if pa == pb:
-        return _rel("shared", "documented", f"one project: {pa}")
+        return _rel("shared", "documented", "documented sharing", f"one project: {pa}")
     detail = f"projects {pa} and {pb}"
     if ra and rb:
         detail += f"; their roots' repositories differ ({', '.join(sorted(ra))} / {', '.join(sorted(rb))}), which alone would not show separate code"
-    return _rel("separate", "documented", detail)
+    return _rel("separate", "documented", "documented separation", detail)
 
 
-def hash_layer(graph: Mapping[str, Any], env: Mapping[str, Any]) -> dict[str, dict[str, list[str]]]:
-    """Each family's hash code as measured, with the documented project of each component."""
-    out: dict[str, dict[str, list[str]]] = {}
+def families(graph: Mapping[str, Any], env: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Each family's measured identities: the implementation, whether its documentation applies, what carries hash code
+    or lattice arithmetic, and what has not been reviewed."""
+    out: dict[str, dict[str, Any]] = {}
     for family in LINEAGE:
-        comps = _hash_components(family, graph, env)
+        impl, deps = family_identities(family, graph, env)
+        examined = impl + deps
         out[family] = {
-            "components": [text for _, _, text in comps],
-            "projects": sorted(_projects(HASH_PROVIDERS, comps)),
-            "unclassified": [text for kind, name, text in comps if _provider(HASH_PROVIDERS, kind, name) is None],
+            "implementation": impl,
+            "documentationApplies": not _binding_gap(family, impl),
+            "identities": len(examined),
+            "hashCode": sorted(_carriers(examined, HASH_CODE)),
+            "latticeArithmetic": sorted(_carriers(examined, LATTICE_ARITHMETIC)),
+            "notReviewed": [i for i in examined if i not in REVIEWED],
         }
     return out
 
 
 def matrix(graph: Mapping[str, Any], env: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Pairwise independence at the four levels, from the measured graph and environment and the documented lineage.
+    """Pairwise independence at the four levels, from the measured graph and environment and the reviewed documentation.
 
-    Each relation is shared, separate or unknown, with its basis: measured (the dependency graph or the environment
-    shows it), documented (the tables above), both, or none. Measurement can show sharing. A relation is separate
-    only when documentation covers every component involved, and unknown when it does not; a different package name
-    or version is never taken as separation.
+    Each relation is shared, separate or unknown, with its basis (measured, documented, both, or none) and its claim
+    (CLAIMS). Measurement can show sharing. A relation is separate only when every measured identity of both families
+    is reviewed by name and version and the documentation applies to the measured implementation versions; anything
+    else is unknown. A different package name or version is never taken as separation, and separation is documented,
+    never demonstrated implementation independence.
     """
     fams = list(LINEAGE)
-    hashes = {f: _hash_components(f, graph, env) for f in fams}
-    arith = {f: _arithmetic_components(f, graph) for f in fams}
-    names = {f: (None if (c := _closure(f, graph)) is None else {d.split()[0] for d in c}) for f in fams}
+    measures = {f: family_identities(f, graph, env) for f in fams}
+    names = {f: (None if (c := _closure(f, graph)) is None else {_name(d) for d in c}) for f in fams}
     rows: list[dict[str, Any]] = []
     for i, a in enumerate(fams):
         for b in fams[i + 1 :]:
@@ -428,22 +470,36 @@ def matrix(graph: Mapping[str, Any], env: Mapping[str, Any]) -> list[dict[str, A
             rows.append(
                 {
                     "pair": f"{a} / {b}",
-                    "source": _source_relation(a, b, graph),
-                    "algorithm": _algorithm_relation(a, b),
-                    "arithmetic": _arithmetic_relation(a, b, arith[a], arith[b]),
-                    "hashLayer": _hash_relation(a, b, hashes[a], hashes[b]),
+                    "source": _source_relation(a, b, graph, measures),
+                    "algorithm": _algorithm_relation(a, b, measures),
+                    "arithmetic": _code_relation(a, b, measures[a], measures[b], LATTICE_ARITHMETIC),
+                    "hashLayer": _code_relation(a, b, measures[a], measures[b], HASH_CODE),
                     "measuredSharedPackages": sorted(na & nb) if na is not None and nb is not None else None,
                 }
             )
     return rows
 
 
+def checksum_mismatches(reviewed: Mapping[str, Mapping[str, Any]], lock: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[str]:
+    """Reviewed crates that the lockfile pins, by name and version, to another source or checksum."""
+    bad = []
+    for identity, entry in reviewed.items():
+        if entry.get("kind") != "crate":
+            continue
+        name, version = identity.split(" ", 1)
+        locked = lock.get((name, version))
+        if locked is not None and (locked.get("source") != CRATES_IO or locked.get("checksum") != entry.get("checksum")):
+            bad.append(identity)
+    return sorted(bad)
+
+
 def analyse(graph: Mapping[str, Any], env: Mapping[str, Any]) -> dict[str, Any]:
-    """The matrix of one measurement, with the documented tables it was computed from."""
+    """The matrix of one measurement, with the reviewed and documented inputs it was computed from."""
     return {
+        "claims": CLAIMS,
+        "demonstratedIndependence": DEMONSTRATED_INDEPENDENCE,
         "documented": DOCUMENTED,
-        "hashProviders": HASH_PROVIDERS,
-        "arithmeticProviders": ARITHMETIC_PROVIDERS,
-        "hashLayerByFamily": hash_layer(graph, env),
+        "reviewedIdentities": {"method": REVIEW_METHOD, "identities": REVIEWED},
+        "families": families(graph, env),
         "pairwise": matrix(graph, env),
     }

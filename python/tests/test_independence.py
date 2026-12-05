@@ -15,13 +15,20 @@ from walletwall_quantum.cv import independence, oracles
 
 CVMAIN = importlib.import_module("walletwall_quantum.cv.__main__")
 ROOTS = [("ml-dsa", "0.1.2"), ("slh-dsa", "0.2.0"), ("fips204", "0.5.0"), ("fips205", "0.5.0"), ("libcrux-ml-dsa", "0.0.12")]
+CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
-def metadata(packages: list[tuple[str, str]], deps: dict[str, list[str]] | None = None) -> dict[str, Any]:
-    """A minimal `cargo metadata` document: package ids are "name version"."""
-    deps = deps or {}
+def metadata(
+    packages: list[tuple[str, str]], deps: dict[str, list[str]] | None = None, sources: dict[str, str | None] | None = None
+) -> dict[str, Any]:
+    """A minimal `cargo metadata` document: package ids are "name version"; every package is from crates.io unless
+    `sources` gives another source (None: a local path)."""
+    deps, sources = deps or {}, sources or {}
     return {
-        "packages": [{"id": f"{n} {v}", "name": n, "version": v, "repository": "", "license": "MIT"} for n, v in packages],
+        "packages": [
+            {"id": f"{n} {v}", "name": n, "version": v, "source": sources.get(f"{n} {v}", CRATES_IO), "repository": "", "license": "MIT"}
+            for n, v in packages
+        ],
         "resolve": {
             "nodes": [
                 {"id": f"{n} {v}", "deps": [{"pkg": d, "dep_kinds": [{"kind": None}]} for d in deps.get(f"{n} {v}", [])]}
@@ -35,6 +42,14 @@ def test_a_complete_graph_lists_every_root_and_its_hash_crates() -> None:
     graph = independence.dependency_graph(metadata([*ROOTS, ("sha3", "0.10.9")], {"fips204 0.5.0": ["sha3 0.10.9"]}))
     assert sorted(graph["crates"]) == sorted(independence.RUST_ROOTS)
     assert graph["crates"]["fips204"]["hashCrates"] == ["sha3 0.10.9"]
+
+
+def test_a_package_from_another_source_keeps_its_source_in_the_graph() -> None:
+    sources: dict[str, str | None] = {"sha3 0.10.9": "git+https://example.invalid/hashes#0", "ml-dsa 0.1.2": None}
+    graph = independence.dependency_graph(metadata([*ROOTS, ("sha3", "0.10.9")], {"fips204 0.5.0": ["sha3 0.10.9"]}, sources))
+    assert graph["crates"]["fips204"]["dependencies"] == ["sha3 0.10.9 (git+https://example.invalid/hashes#0)"]
+    assert graph["crates"]["ml-dsa"]["source"] == "local path"
+    assert "source" not in graph["crates"]["fips204"]
 
 
 def test_a_missing_root_fails() -> None:

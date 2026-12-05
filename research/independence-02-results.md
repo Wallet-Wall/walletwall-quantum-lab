@@ -7,75 +7,86 @@ Input: `evidence/crypto-validation-01/records/independence.json`, SHA-512 `8e095
 ## Pairwise relations
 
 Each cell is the relation and what supports it: measured (the dependency graph or the environment),
-documented (the lineage tables below), both, or none, in which case the relation is unknown.
+documented (the reviewed identities and lineage below), both, or none, in which case the relation is unknown.
 
 | Pair | Source | Algorithm | Arithmetic | Hash layer |
 | --- | --- | --- | --- | --- |
-| rustcrypto / integritychain | separate (documented) | separate (documented) | separate (documented) | shared (measured) |
-| rustcrypto / libcrux | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| rustcrypto / openssl | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| rustcrypto / dilithium-py | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| integritychain / libcrux | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| integritychain / openssl | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| integritychain / dilithium-py | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| libcrux / openssl | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| libcrux / dilithium-py | separate (documented) | separate (documented) | separate (documented) | separate (measured and documented) |
-| openssl / dilithium-py | separate (documented) | separate (documented) | separate (documented) | shared (measured) |
+| rustcrypto / integritychain | separate (documented) | separate (documented) | separate (measured and documented) | shared (measured) |
+| rustcrypto / libcrux | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| rustcrypto / openssl | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| rustcrypto / dilithium-py | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| integritychain / libcrux | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| integritychain / openssl | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| integritychain / dilithium-py | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| libcrux / openssl | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| libcrux / dilithium-py | separate (documented) | separate (documented) | separate (measured and documented) | separate (measured and documented) |
+| openssl / dilithium-py | separate (documented) | separate (documented) | separate (measured and documented) | shared (measured) |
 
-## Hash layer by family (measured)
+Claims (the Details table gives each relation's):
 
-| Family | Measured hash components | Documented projects | Without a documented provider |
-| --- | --- | --- | --- |
-| dilithium-py | OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it) | OpenSSL Project | none |
-| integritychain | block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9 | RustCrypto | none |
-| libcrux | libcrux-sha3 0.0.12 | Cryspen | none |
-| openssl | OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command) | OpenSSL Project | none |
-| rustcrypto | block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0 | RustCrypto | none |
+- documented provider separation: every identity in both families' measured code is reviewed and the providers of this code differ; documented, not demonstrated implementation independence.
+- documented separation: the documentation, reviewed for the measured implementation versions, separates the two families; documented, not demonstrated implementation independence.
+- documented sharing: the documentation, reviewed for the measured implementation versions, says the two families share this level.
+- measured sharing: the same package or library, in any version, is in both families' measured code.
+- measured sharing within one documented project: the two families' measured code holds different packages or libraries that the review attributes to one project.
+- no conclusion: measurement and documentation do not settle the relation, so it is unknown.
+
+Demonstrated implementation independence: none: showing that two implementations are independent would need their code compared, which this analysis does not do.
+
+## Families (measured identities)
+
+| Family | Implementation | Documentation applies | Identities | Hash code | Lattice arithmetic | Not reviewed |
+| --- | --- | --- | --- | --- | --- | --- |
+| dilithium-py | dilithium-py 1.5.1 | yes | 3 | OpenSSL 3.0.13 | dilithium-py 1.5.1 | none |
+| integritychain | fips204 0.5.0, fips205 0.5.0 | yes | 22 | block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9 | fips204 0.5.0 | none |
+| libcrux | libcrux-ml-dsa 0.0.12 | yes | 57 | libcrux-sha3 0.0.12 | libcrux-ml-dsa 0.0.12 | none |
+| openssl | OpenSSL 3.5.6 | yes | 1 | OpenSSL 3.5.6 | OpenSSL 3.5.6 | none |
+| rustcrypto | ml-dsa 0.1.2, slh-dsa 0.2.0 | yes | 34 | block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0 | ml-dsa 0.1.2, module-lattice 0.2.4 | none |
 
 ## Details
 
-| Pair | Level | Relation | Basis | Detail |
-| --- | --- | --- | --- | --- |
-| rustcrypto / integritychain | source | separate | documented | projects RustCrypto and IntegrityChain; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/integritychain/fips204, https://github.com/integritychain/fips205), which alone would not show separate code |
-| rustcrypto / integritychain | algorithm | separate | documented | different projects (RustCrypto, IntegrityChain); rustcrypto: from FIPS 204 and FIPS 205; integritychain: from FIPS 204 and FIPS 205 |
-| rustcrypto / integritychain | arithmetic | separate | documented | each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; integritychain: fips204: its own NTT and reductions |
-| rustcrypto / integritychain | hashLayer | shared | measured | both run RustCrypto hash code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9 |
-| rustcrypto / libcrux | source | separate | documented | projects RustCrypto and Cryspen; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/cryspen/libcrux), which alone would not show separate code |
-| rustcrypto / libcrux | algorithm | separate | documented | different projects (RustCrypto, Cryspen); rustcrypto: from FIPS 204 and FIPS 205; libcrux: from FIPS 204 |
-| rustcrypto / libcrux | arithmetic | separate | documented | each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README) |
-| rustcrypto / libcrux | hashLayer | separate | measured and documented | no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); libcrux: Cryspen (libcrux-sha3 0.0.12) |
-| rustcrypto / openssl | source | separate | documented | projects RustCrypto and OpenSSL Project |
-| rustcrypto / openssl | algorithm | separate | documented | different projects (RustCrypto, OpenSSL Project); rustcrypto: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205 |
-| rustcrypto / openssl | arithmetic | separate | documented | each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; openssl: OpenSSL's own NTT and reductions in C |
-| rustcrypto / openssl | hashLayer | separate | measured and documented | no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command)) |
-| rustcrypto / dilithium-py | source | separate | documented | projects RustCrypto and Giacomo Pope |
-| rustcrypto / dilithium-py | algorithm | separate | documented | different projects (RustCrypto, Giacomo Pope); rustcrypto: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
-| rustcrypto / dilithium-py | arithmetic | separate | documented | each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; dilithium-py: Python integers and its own NTT |
-| rustcrypto / dilithium-py | hashLayer | separate | measured and documented | no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)) |
-| integritychain / libcrux | source | separate | documented | projects IntegrityChain and Cryspen; their roots' repositories differ (https://github.com/integritychain/fips204, https://github.com/integritychain/fips205 / https://github.com/cryspen/libcrux), which alone would not show separate code |
-| integritychain / libcrux | algorithm | separate | documented | different projects (IntegrityChain, Cryspen); integritychain: from FIPS 204 and FIPS 205; libcrux: from FIPS 204 |
-| integritychain / libcrux | arithmetic | separate | documented | each runs its own; integritychain: fips204: its own NTT and reductions; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README) |
-| integritychain / libcrux | hashLayer | separate | measured and documented | no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); libcrux: Cryspen (libcrux-sha3 0.0.12) |
-| integritychain / openssl | source | separate | documented | projects IntegrityChain and OpenSSL Project |
-| integritychain / openssl | algorithm | separate | documented | different projects (IntegrityChain, OpenSSL Project); integritychain: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205 |
-| integritychain / openssl | arithmetic | separate | documented | each runs its own; integritychain: fips204: its own NTT and reductions; openssl: OpenSSL's own NTT and reductions in C |
-| integritychain / openssl | hashLayer | separate | measured and documented | no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command)) |
-| integritychain / dilithium-py | source | separate | documented | projects IntegrityChain and Giacomo Pope |
-| integritychain / dilithium-py | algorithm | separate | documented | different projects (IntegrityChain, Giacomo Pope); integritychain: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
-| integritychain / dilithium-py | arithmetic | separate | documented | each runs its own; integritychain: fips204: its own NTT and reductions; dilithium-py: Python integers and its own NTT |
-| integritychain / dilithium-py | hashLayer | separate | measured and documented | no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)) |
-| libcrux / openssl | source | separate | documented | projects Cryspen and OpenSSL Project |
-| libcrux / openssl | algorithm | separate | documented | different projects (Cryspen, OpenSSL Project); libcrux: from FIPS 204; openssl: from FIPS 204 and FIPS 205 |
-| libcrux / openssl | arithmetic | separate | documented | each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); openssl: OpenSSL's own NTT and reductions in C |
-| libcrux / openssl | hashLayer | separate | measured and documented | no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command)) |
-| libcrux / dilithium-py | source | separate | documented | projects Cryspen and Giacomo Pope |
-| libcrux / dilithium-py | algorithm | separate | documented | different projects (Cryspen, Giacomo Pope); libcrux: from FIPS 204; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
-| libcrux / dilithium-py | arithmetic | separate | documented | each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); dilithium-py: Python integers and its own NTT |
-| libcrux / dilithium-py | hashLayer | separate | measured and documented | no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)) |
-| openssl / dilithium-py | source | separate | documented | projects OpenSSL Project and Giacomo Pope |
-| openssl / dilithium-py | algorithm | separate | documented | different projects (OpenSSL Project, Giacomo Pope); openssl: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
-| openssl / dilithium-py | arithmetic | separate | documented | each runs its own; openssl: OpenSSL's own NTT and reductions in C; dilithium-py: Python integers and its own NTT |
-| openssl / dilithium-py | hashLayer | shared | measured | both run OpenSSL Project hash code; openssl: OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command); dilithium-py: OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it) |
+| Pair | Level | Relation | Basis | Claim | Detail |
+| --- | --- | --- | --- | --- | --- |
+| rustcrypto / integritychain | source | separate | documented | documented separation | projects RustCrypto and IntegrityChain; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/integritychain/fips204, https://github.com/integritychain/fips205), which alone would not show separate code |
+| rustcrypto / integritychain | algorithm | separate | documented | documented separation | different projects (RustCrypto, IntegrityChain); rustcrypto: from FIPS 204 and FIPS 205; integritychain: from FIPS 204 and FIPS 205 |
+| rustcrypto / integritychain | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, integritychain runs IntegrityChain code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; integritychain: fips204 0.5.0 |
+| rustcrypto / integritychain | hashLayer | shared | measured | measured sharing | both run block-buffer, crypto-common, digest, keccak, sha2; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9 |
+| rustcrypto / libcrux | source | separate | documented | documented separation | projects RustCrypto and Cryspen; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/cryspen/libcrux), which alone would not show separate code |
+| rustcrypto / libcrux | algorithm | separate | documented | documented separation | different projects (RustCrypto, Cryspen); rustcrypto: from FIPS 204 and FIPS 205; libcrux: from FIPS 204 |
+| rustcrypto / libcrux | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, libcrux runs Cryspen code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; libcrux: libcrux-ml-dsa 0.0.12 |
+| rustcrypto / libcrux | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, libcrux runs Cryspen code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; libcrux: libcrux-sha3 0.0.12 |
+| rustcrypto / openssl | source | separate | documented | documented separation | projects RustCrypto and OpenSSL Project |
+| rustcrypto / openssl | algorithm | separate | documented | documented separation | different projects (RustCrypto, OpenSSL Project); rustcrypto: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205 |
+| rustcrypto / openssl | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, openssl runs OpenSSL Project code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; openssl: OpenSSL 3.5.6 |
+| rustcrypto / openssl | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, openssl runs OpenSSL Project code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; openssl: OpenSSL 3.5.6 |
+| rustcrypto / dilithium-py | source | separate | documented | documented separation | projects RustCrypto and Giacomo Pope |
+| rustcrypto / dilithium-py | algorithm | separate | documented | documented separation | different projects (RustCrypto, Giacomo Pope); rustcrypto: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
+| rustcrypto / dilithium-py | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, dilithium-py runs Giacomo Pope code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; dilithium-py: dilithium-py 1.5.1 |
+| rustcrypto / dilithium-py | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, dilithium-py runs OpenSSL Project code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; dilithium-py: OpenSSL 3.0.13 |
+| integritychain / libcrux | source | separate | documented | documented separation | projects IntegrityChain and Cryspen; their roots' repositories differ (https://github.com/integritychain/fips204, https://github.com/integritychain/fips205 / https://github.com/cryspen/libcrux), which alone would not show separate code |
+| integritychain / libcrux | algorithm | separate | documented | documented separation | different projects (IntegrityChain, Cryspen); integritychain: from FIPS 204 and FIPS 205; libcrux: from FIPS 204 |
+| integritychain / libcrux | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, libcrux runs Cryspen code; integritychain: fips204 0.5.0; libcrux: libcrux-ml-dsa 0.0.12 |
+| integritychain / libcrux | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: integritychain runs RustCrypto code, libcrux runs Cryspen code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; libcrux: libcrux-sha3 0.0.12 |
+| integritychain / openssl | source | separate | documented | documented separation | projects IntegrityChain and OpenSSL Project |
+| integritychain / openssl | algorithm | separate | documented | documented separation | different projects (IntegrityChain, OpenSSL Project); integritychain: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205 |
+| integritychain / openssl | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, openssl runs OpenSSL Project code; integritychain: fips204 0.5.0; openssl: OpenSSL 3.5.6 |
+| integritychain / openssl | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: integritychain runs RustCrypto code, openssl runs OpenSSL Project code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; openssl: OpenSSL 3.5.6 |
+| integritychain / dilithium-py | source | separate | documented | documented separation | projects IntegrityChain and Giacomo Pope |
+| integritychain / dilithium-py | algorithm | separate | documented | documented separation | different projects (IntegrityChain, Giacomo Pope); integritychain: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
+| integritychain / dilithium-py | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, dilithium-py runs Giacomo Pope code; integritychain: fips204 0.5.0; dilithium-py: dilithium-py 1.5.1 |
+| integritychain / dilithium-py | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: integritychain runs RustCrypto code, dilithium-py runs OpenSSL Project code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; dilithium-py: OpenSSL 3.0.13 |
+| libcrux / openssl | source | separate | documented | documented separation | projects Cryspen and OpenSSL Project |
+| libcrux / openssl | algorithm | separate | documented | documented separation | different projects (Cryspen, OpenSSL Project); libcrux: from FIPS 204; openssl: from FIPS 204 and FIPS 205 |
+| libcrux / openssl | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: libcrux runs Cryspen code, openssl runs OpenSSL Project code; libcrux: libcrux-ml-dsa 0.0.12; openssl: OpenSSL 3.5.6 |
+| libcrux / openssl | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: libcrux runs Cryspen code, openssl runs OpenSSL Project code; libcrux: libcrux-sha3 0.0.12; openssl: OpenSSL 3.5.6 |
+| libcrux / dilithium-py | source | separate | documented | documented separation | projects Cryspen and Giacomo Pope |
+| libcrux / dilithium-py | algorithm | separate | documented | documented separation | different projects (Cryspen, Giacomo Pope); libcrux: from FIPS 204; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
+| libcrux / dilithium-py | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: libcrux runs Cryspen code, dilithium-py runs Giacomo Pope code; libcrux: libcrux-ml-dsa 0.0.12; dilithium-py: dilithium-py 1.5.1 |
+| libcrux / dilithium-py | hashLayer | separate | measured and documented | documented provider separation | every identity reviewed, no hash code in common: libcrux runs Cryspen code, dilithium-py runs OpenSSL Project code; libcrux: libcrux-sha3 0.0.12; dilithium-py: OpenSSL 3.0.13 |
+| openssl / dilithium-py | source | separate | documented | documented separation | projects OpenSSL Project and Giacomo Pope |
+| openssl / dilithium-py | algorithm | separate | documented | documented separation | different projects (OpenSSL Project, Giacomo Pope); openssl: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1) |
+| openssl / dilithium-py | arithmetic | separate | measured and documented | documented provider separation | every identity reviewed, no lattice arithmetic in common: openssl runs OpenSSL Project code, dilithium-py runs Giacomo Pope code; openssl: OpenSSL 3.5.6; dilithium-py: dilithium-py 1.5.1 |
+| openssl / dilithium-py | hashLayer | shared | measured | measured sharing | both run OpenSSL; openssl: OpenSSL 3.5.6; dilithium-py: OpenSSL 3.0.13 |
 
 ## Packages both families resolve (measured, compared by name)
 
@@ -92,7 +103,7 @@ documented (the lineage tables below), both, or none, in which case the relation
 | libcrux / dilithium-py | not measured |
 | openssl / dilithium-py | not measured |
 
-## Documented inputs
+## Documented lineage
 
 | Family | Project | Written from | Arithmetic code |
 | --- | --- | --- | --- |
@@ -102,9 +113,106 @@ documented (the lineage tables below), both, or none, in which case the relation
 | openssl | OpenSSL Project | FIPS 204 and FIPS 205 (standard; crypto/ml_dsa and crypto/slh_dsa comments cite the FIPS algorithms; no statement of derivation from another implementation in the file headers read) | own (OpenSSL's own NTT and reductions in C) |
 | rustcrypto | RustCrypto | FIPS 204 and FIPS 205 (standard; ml-dsa README: ML-DSA as described in FIPS 204; slh-dsa README: implemented based on the FIPS 205 standard) | own (ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic) |
 
-| Level | Project | Crates or libraries | Source |
-| --- | --- | --- | --- |
-| hash layer | Cryspen | libcrux-sha3 | crate manifest: github.com/cryspen/libcrux, Cryspen; README: SHA-3 (FIPS 202), portable and AVX2 |
-| hash layer | OpenSSL Project | OpenSSL | OpenSSL crypto/sha: keccak1600.c and the SHA-2 code |
-| hash layer | RustCrypto | block-buffer, crypto-common, digest, hmac, keccak, sha2, sha3, shake, sponge-cursor | crate manifests: github.com/RustCrypto (hashes, sponges, XOFs, MACs, traits, utils), RustCrypto Developers |
-| arithmetic | RustCrypto | module-lattice | crate manifest: github.com/RustCrypto/KEMs |
+## Reviewed identities
+
+Each identity was reviewed from its manifest or release metadata (repository, authors, description) and its place in the measured graph; no source code was read. carries names the code it holds that the independence levels compare.
+
+| Identity | Kind | Project | Carries | Implementation of | Note |
+| --- | --- | --- | --- | --- | --- |
+| CPython 3.13.14 | interpreter | Python Software Foundation | neither |  | runs dilithium-py, built from the signed release source; its hashlib backend is recorded separately |
+| OpenSSL 3.0.13 | library | OpenSSL Project | hash code |  | the library behind CPython's hashlib, as the ssl module reports it (Ubuntu 24.04) |
+| OpenSSL 3.5.6 | library | OpenSSL Project | hash code, lattice arithmetic | openssl | the library of the openssl command under test, built from the signed 3.5.6 release source |
+| base64ct 1.8.3 | crate | RustCrypto | neither |  | constant-time Base64 encoding |
+| block-buffer 0.10.4 | crate | RustCrypto | hash code |  | block buffering inside RustCrypto hash functions |
+| block-buffer 0.12.1 | crate | RustCrypto | hash code |  | block buffering inside RustCrypto hash functions |
+| bumpalo 3.20.4 | crate | fitzgen | neither |  | bump allocator |
+| cfg-if 1.0.5 | crate | rust-lang | neither |  | conditional-compilation macro |
+| chacha20 0.10.2 | crate | RustCrypto | neither |  | ChaCha20 stream cipher |
+| cmov 0.5.4 | crate | RustCrypto | neither |  | constant-time conditional moves |
+| const-oid 0.10.3 | crate | RustCrypto | neither |  | object identifier encoding |
+| core-models 0.0.7 | crate | Cryspen | neither |  | models of Rust's core library for hax |
+| cpufeatures 0.2.17 | crate | RustCrypto | neither |  | CPU feature detection |
+| cpufeatures 0.3.1 | crate | RustCrypto | neither |  | CPU feature detection |
+| crabgrind 0.4.0 | crate | 2dav | neither |  | Valgrind client-request bindings |
+| crypto-common 0.1.7 | crate | RustCrypto | hash code |  | traits shared by RustCrypto algorithms, hash functions included |
+| crypto-common 0.2.2 | crate | RustCrypto | hash code |  | traits shared by RustCrypto algorithms, hash functions included |
+| ctutils 0.4.8 | crate | RustCrypto | neither |  | constant-time selection and comparison |
+| der 0.8.3 | crate | RustCrypto | neither |  | DER encoding |
+| digest 0.10.7 | crate | RustCrypto | hash code |  | hash-function and MAC traits with their buffering wrappers |
+| digest 0.11.3 | crate | RustCrypto | hash code |  | hash-function and MAC traits with their buffering wrappers |
+| dilithium-py 1.5.1 | python package | Giacomo Pope | lattice arithmetic | dilithium-py | ML-DSA implementation under test, pure Python; hash-pinned in python/requirements-cv-lock.txt; no dependencies without extras |
+| fips204 0.5.0 | crate | IntegrityChain | lattice arithmetic | integritychain | ML-DSA implementation under test |
+| fips205 0.5.0 | crate | IntegrityChain | neither | integritychain | SLH-DSA implementation under test; hash code comes from its hash crates |
+| futures-core 0.3.34 | crate | rust-lang | neither |  | asynchronous futures support |
+| futures-task 0.3.34 | crate | rust-lang | neither |  | asynchronous futures support |
+| futures-util 0.3.34 | crate | rust-lang | neither |  | asynchronous futures support |
+| generic-array 0.14.7 | crate | fizyk20 | neither |  | type-level array types |
+| getrandom 0.2.17 | crate | rust-random | neither |  | operating-system randomness |
+| getrandom 0.4.3 | crate | rust-random | neither |  | operating-system randomness |
+| hax-lib 0.3.7 | crate | hacspec | neither |  | hax verification helpers |
+| hax-lib 0.4.2 | crate | Cryspen | neither |  | hax verification helpers |
+| hax-lib-macros 0.3.7 | crate | hacspec | neither |  | hax verification macros |
+| hax-lib-macros 0.4.2 | crate | Cryspen | neither |  | hax verification macros |
+| hax-lib-macros-types 0.3.7 | crate | hacspec | neither |  | types for the hax verification macros |
+| hax-lib-macros-types 0.4.2 | crate | Cryspen | neither |  | types for the hax verification macros |
+| hmac 0.13.0 | crate | RustCrypto | hash code |  | HMAC over a hash function |
+| hybrid-array 0.4.15 | crate | RustCrypto | neither |  | fixed-size array types |
+| itoa 1.0.19 | crate | dtolnay | neither |  | integer formatting |
+| js-sys 0.3.107 | crate | wasm-bindgen | neither |  | JavaScript bindings for WebAssembly |
+| keccak 0.1.6 | crate | RustCrypto | hash code |  | Keccak permutation |
+| keccak 0.2.2 | crate | RustCrypto | hash code |  | Keccak permutation |
+| libc 0.2.191 | crate | rust-lang | neither |  | C library bindings |
+| libcrux-intrinsics 0.0.10 | crate | Cryspen | neither |  | SIMD intrinsic wrappers for libcrux |
+| libcrux-macros 0.0.4 | crate | Cryspen | neither |  | macros for libcrux |
+| libcrux-ml-dsa 0.0.12 | crate | Cryspen | lattice arithmetic | libcrux | ML-DSA implementation under test, portable and AVX2 |
+| libcrux-platform 0.0.4 | crate | Cryspen | neither |  | platform and CPU detection for libcrux |
+| libcrux-secrets 0.0.8 | crate | Cryspen | neither |  | secret-integer types for libcrux |
+| libcrux-sha3 0.0.12 | crate | Cryspen | hash code |  | SHA-3 and SHAKE |
+| libcrux-traits 0.0.10 | crate | Cryspen | neither |  | cryptographic traits for libcrux |
+| memchr 2.8.3 | crate | BurntSushi | neither |  | byte search |
+| ml-dsa 0.1.2 | crate | RustCrypto | lattice arithmetic | rustcrypto | ML-DSA implementation under test |
+| module-lattice 0.2.4 | crate | RustCrypto | lattice arithmetic |  | lattice arithmetic shared by RustCrypto's ML-KEM and ML-DSA |
+| num-bigint 0.4.8 | crate | rust-num | neither |  | arbitrary-precision integers |
+| num-integer 0.1.47 | crate | rust-num | neither |  | integer traits and functions |
+| num-traits 0.2.19 | crate | rust-num | neither |  | generic numeric traits |
+| pastey 0.2.3 | crate | as1100k | neither |  | token-pasting macros |
+| pin-project-lite 0.2.19 | crate | taiki-e | neither |  | pin projection for asynchronous code |
+| pkcs8 0.11.0 | crate | RustCrypto | neither |  | PKCS #8 key encoding |
+| proc-macro-error-attr2 2.0.0 | crate | GnomedDev | neither |  | procedural-macro error reporting |
+| proc-macro-error2 2.0.1 | crate | GnomedDev | neither |  | procedural-macro error reporting |
+| proc-macro2 1.0.107 | crate | dtolnay | neither |  | procedural-macro toolchain |
+| quote 1.0.47 | crate | dtolnay | neither |  | procedural-macro toolchain |
+| r-efi 6.0.0 | crate | r-efi | neither |  | UEFI definitions |
+| rand 0.10.4 | crate | rust-random | neither |  | random number generation |
+| rand_core 0.10.1 | crate | rust-random | neither |  | random-number-generator traits |
+| rand_core 0.6.4 | crate | rust-random | neither |  | random-number-generator traits |
+| serde 1.0.229 | crate | serde-rs | neither |  | serialization framework |
+| serde_core 1.0.229 | crate | serde-rs | neither |  | serialization framework |
+| serde_derive 1.0.229 | crate | serde-rs | neither |  | serialization framework |
+| serde_json 1.0.154 | crate | serde-rs | neither |  | JSON serialization |
+| sha2 0.10.9 | crate | RustCrypto | hash code |  | SHA-2 |
+| sha2 0.11.3 | crate | RustCrypto | hash code |  | SHA-2 |
+| sha3 0.10.9 | crate | RustCrypto | hash code |  | SHA-3 and SHAKE |
+| shake 0.1.0 | crate | RustCrypto | hash code |  | SHAKE extendable-output functions |
+| signature 3.0.0 | crate | RustCrypto | neither |  | signature traits |
+| slab 0.4.12 | crate | tokio-rs | neither |  | slab storage for asynchronous code |
+| slh-dsa 0.2.0 | crate | RustCrypto | neither | rustcrypto | SLH-DSA implementation under test; hash code comes from its hash crates |
+| spki 0.8.1 | crate | RustCrypto | neither |  | public-key information encoding |
+| sponge-cursor 0.1.0 | crate | RustCrypto | hash code |  | absorb and squeeze cursor for sponge functions |
+| syn 2.0.119 | crate | dtolnay | neither |  | procedural-macro toolchain |
+| syn 3.0.10 | crate | dtolnay | neither |  | procedural-macro toolchain |
+| tls_codec 0.5.0 | crate | RustCrypto | neither |  | TLS encoding |
+| tls_codec_derive 0.5.0 | crate | RustCrypto | neither |  | TLS encoding |
+| typenum 1.20.1 | crate | paholg | neither |  | type-level numbers |
+| unicode-ident 1.0.27 | crate | dtolnay | neither |  | procedural-macro toolchain |
+| uuid 1.26.1 | crate | uuid-rs | neither |  | UUID generation and parsing |
+| wasi 0.11.1+wasi-snapshot-preview1 | crate | bytecodealliance | neither |  | WASI bindings |
+| wasm-bindgen 0.2.130 | crate | wasm-bindgen | neither |  | WebAssembly and JavaScript bindings |
+| wasm-bindgen-macro 0.2.130 | crate | wasm-bindgen | neither |  | WebAssembly and JavaScript bindings |
+| wasm-bindgen-macro-support 0.2.130 | crate | wasm-bindgen | neither |  | WebAssembly and JavaScript bindings |
+| wasm-bindgen-shared 0.2.130 | crate | wasm-bindgen | neither |  | WebAssembly and JavaScript bindings |
+| zerocopy 0.8.66 | crate | google | neither |  | zero-copy byte conversions |
+| zerocopy-derive 0.8.66 | crate | google | neither |  | zero-copy byte conversions |
+| zeroize 1.9.2 | crate | RustCrypto | neither |  | memory zeroing for secrets |
+| zeroize_derive 1.5.0 | crate | RustCrypto | neither |  | memory zeroing for secrets |
+| zmij 1.0.23 | crate | dtolnay | neither |  | floating-point formatting |

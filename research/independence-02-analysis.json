@@ -1,13 +1,14 @@
 {
   "analysis": "QUANTUM-LAB-INDEPENDENCE-02: the independence matrix recomputed from a record's measurements",
-  "arithmeticProviders": {
-    "RustCrypto": {
-      "crates": [
-        "module-lattice"
-      ],
-      "source": "crate manifest: github.com/RustCrypto/KEMs"
-    }
+  "claims": {
+    "documented provider separation": "every identity in both families' measured code is reviewed and the providers of this code differ; documented, not demonstrated implementation independence",
+    "documented separation": "the documentation, reviewed for the measured implementation versions, separates the two families; documented, not demonstrated implementation independence",
+    "documented sharing": "the documentation, reviewed for the measured implementation versions, says the two families share this level",
+    "measured sharing": "the same package or library, in any version, is in both families' measured code",
+    "measured sharing within one documented project": "the two families' measured code holds different packages or libraries that the review attributes to one project",
+    "no conclusion": "measurement and documentation do not settle the relation, so it is unknown"
   },
+  "demonstratedIndependence": "none: showing that two implementations are independent would need their code compared, which this analysis does not do",
   "documented": {
     "dilithium-py": {
       "arithmetic": {
@@ -70,18 +71,24 @@
       "project": "RustCrypto"
     }
   },
-  "hashLayerByFamily": {
+  "families": {
     "dilithium-py": {
-      "components": [
-        "OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)"
+      "documentationApplies": true,
+      "hashCode": [
+        "OpenSSL 3.0.13"
       ],
-      "projects": [
-        "OpenSSL Project"
+      "identities": 3,
+      "implementation": [
+        "dilithium-py 1.5.1"
       ],
-      "unclassified": []
+      "latticeArithmetic": [
+        "dilithium-py 1.5.1"
+      ],
+      "notReviewed": []
     },
     "integritychain": {
-      "components": [
+      "documentationApplies": true,
+      "hashCode": [
         "block-buffer 0.10.4",
         "crypto-common 0.1.7",
         "digest 0.10.7",
@@ -89,31 +96,47 @@
         "sha2 0.10.9",
         "sha3 0.10.9"
       ],
-      "projects": [
-        "RustCrypto"
+      "identities": 22,
+      "implementation": [
+        "fips204 0.5.0",
+        "fips205 0.5.0"
       ],
-      "unclassified": []
+      "latticeArithmetic": [
+        "fips204 0.5.0"
+      ],
+      "notReviewed": []
     },
     "libcrux": {
-      "components": [
+      "documentationApplies": true,
+      "hashCode": [
         "libcrux-sha3 0.0.12"
       ],
-      "projects": [
-        "Cryspen"
+      "identities": 57,
+      "implementation": [
+        "libcrux-ml-dsa 0.0.12"
       ],
-      "unclassified": []
+      "latticeArithmetic": [
+        "libcrux-ml-dsa 0.0.12"
+      ],
+      "notReviewed": []
     },
     "openssl": {
-      "components": [
-        "OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command)"
+      "documentationApplies": true,
+      "hashCode": [
+        "OpenSSL 3.5.6"
       ],
-      "projects": [
-        "OpenSSL Project"
+      "identities": 1,
+      "implementation": [
+        "OpenSSL 3.5.6"
       ],
-      "unclassified": []
+      "latticeArithmetic": [
+        "OpenSSL 3.5.6"
+      ],
+      "notReviewed": []
     },
     "rustcrypto": {
-      "components": [
+      "documentationApplies": true,
+      "hashCode": [
         "block-buffer 0.12.1",
         "crypto-common 0.2.2",
         "digest 0.11.3",
@@ -123,38 +146,16 @@
         "shake 0.1.0",
         "sponge-cursor 0.1.0"
       ],
-      "projects": [
-        "RustCrypto"
+      "identities": 34,
+      "implementation": [
+        "ml-dsa 0.1.2",
+        "slh-dsa 0.2.0"
       ],
-      "unclassified": []
-    }
-  },
-  "hashProviders": {
-    "Cryspen": {
-      "crates": [
-        "libcrux-sha3"
+      "latticeArithmetic": [
+        "ml-dsa 0.1.2",
+        "module-lattice 0.2.4"
       ],
-      "source": "crate manifest: github.com/cryspen/libcrux, Cryspen; README: SHA-3 (FIPS 202), portable and AVX2"
-    },
-    "OpenSSL Project": {
-      "libraries": [
-        "OpenSSL"
-      ],
-      "source": "OpenSSL crypto/sha: keccak1600.c and the SHA-2 code"
-    },
-    "RustCrypto": {
-      "crates": [
-        "block-buffer",
-        "crypto-common",
-        "digest",
-        "hmac",
-        "keccak",
-        "sha2",
-        "sha3",
-        "shake",
-        "sponge-cursor"
-      ],
-      "source": "crate manifests: github.com/RustCrypto (hashes, sponges, XOFs, MACs, traits, utils), RustCrypto Developers"
+      "notReviewed": []
     }
   },
   "input": {
@@ -175,17 +176,20 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (RustCrypto, IntegrityChain); rustcrypto: from FIPS 204 and FIPS 205; integritychain: from FIPS 204 and FIPS 205",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; integritychain: fips204: its own NTT and reductions",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, integritychain runs IntegrityChain code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; integritychain: fips204 0.5.0",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured",
-        "detail": "both run RustCrypto hash code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9",
+        "claim": "measured sharing",
+        "detail": "both run block-buffer, crypto-common, digest, keccak, sha2; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9",
         "relation": "shared"
       },
       "measuredSharedPackages": [
@@ -209,6 +213,7 @@
       "pair": "rustcrypto / integritychain",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects RustCrypto and IntegrityChain; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/integritychain/fips204, https://github.com/integritychain/fips205), which alone would not show separate code",
         "relation": "separate"
       }
@@ -216,17 +221,20 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (RustCrypto, Cryspen); rustcrypto: from FIPS 204 and FIPS 205; libcrux: from FIPS 204",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README)",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, libcrux runs Cryspen code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; libcrux: libcrux-ml-dsa 0.0.12",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); libcrux: Cryspen (libcrux-sha3 0.0.12)",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, libcrux runs Cryspen code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; libcrux: libcrux-sha3 0.0.12",
         "relation": "separate"
       },
       "measuredSharedPackages": [
@@ -245,6 +253,7 @@
       "pair": "rustcrypto / libcrux",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects RustCrypto and Cryspen; their roots' repositories differ (https://github.com/rustcrypto/signatures / https://github.com/cryspen/libcrux), which alone would not show separate code",
         "relation": "separate"
       }
@@ -252,23 +261,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (RustCrypto, OpenSSL Project); rustcrypto: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; openssl: OpenSSL's own NTT and reductions in C",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, openssl runs OpenSSL Project code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, openssl runs OpenSSL Project code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "rustcrypto / openssl",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects RustCrypto and OpenSSL Project",
         "relation": "separate"
       }
@@ -276,23 +289,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (RustCrypto, Giacomo Pope); rustcrypto: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; rustcrypto: ml-dsa: the module-lattice crate (RustCrypto); slh-dsa: hash-based, no lattice arithmetic; dilithium-py: Python integers and its own NTT",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: rustcrypto runs RustCrypto code, dilithium-py runs Giacomo Pope code; rustcrypto: ml-dsa 0.1.2, module-lattice 0.2.4; dilithium-py: dilithium-py 1.5.1",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; rustcrypto: RustCrypto (block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: rustcrypto runs RustCrypto code, dilithium-py runs OpenSSL Project code; rustcrypto: block-buffer 0.12.1, crypto-common 0.2.2, digest 0.11.3, hmac 0.13.0, keccak 0.2.2, sha2 0.11.3, shake 0.1.0, sponge-cursor 0.1.0; dilithium-py: OpenSSL 3.0.13",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "rustcrypto / dilithium-py",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects RustCrypto and Giacomo Pope",
         "relation": "separate"
       }
@@ -300,17 +317,20 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (IntegrityChain, Cryspen); integritychain: from FIPS 204 and FIPS 205; libcrux: from FIPS 204",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README)",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, libcrux runs Cryspen code; integritychain: fips204 0.5.0; libcrux: libcrux-ml-dsa 0.0.12",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); libcrux: Cryspen (libcrux-sha3 0.0.12)",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: integritychain runs RustCrypto code, libcrux runs Cryspen code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; libcrux: libcrux-sha3 0.0.12",
         "relation": "separate"
       },
       "measuredSharedPackages": [
@@ -329,6 +349,7 @@
       "pair": "integritychain / libcrux",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects IntegrityChain and Cryspen; their roots' repositories differ (https://github.com/integritychain/fips204, https://github.com/integritychain/fips205 / https://github.com/cryspen/libcrux), which alone would not show separate code",
         "relation": "separate"
       }
@@ -336,23 +357,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (IntegrityChain, OpenSSL Project); integritychain: from FIPS 204 and FIPS 205; openssl: from FIPS 204 and FIPS 205",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; openssl: OpenSSL's own NTT and reductions in C",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, openssl runs OpenSSL Project code; integritychain: fips204 0.5.0; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: integritychain runs RustCrypto code, openssl runs OpenSSL Project code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "integritychain / openssl",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects IntegrityChain and OpenSSL Project",
         "relation": "separate"
       }
@@ -360,23 +385,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (IntegrityChain, Giacomo Pope); integritychain: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; integritychain: fips204: its own NTT and reductions; dilithium-py: Python integers and its own NTT",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: integritychain runs IntegrityChain code, dilithium-py runs Giacomo Pope code; integritychain: fips204 0.5.0; dilithium-py: dilithium-py 1.5.1",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; integritychain: RustCrypto (block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: integritychain runs RustCrypto code, dilithium-py runs OpenSSL Project code; integritychain: block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, keccak 0.1.6, sha2 0.10.9, sha3 0.10.9; dilithium-py: OpenSSL 3.0.13",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "integritychain / dilithium-py",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects IntegrityChain and Giacomo Pope",
         "relation": "separate"
       }
@@ -384,23 +413,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (Cryspen, OpenSSL Project); libcrux: from FIPS 204; openssl: from FIPS 204 and FIPS 205",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); openssl: OpenSSL's own NTT and reductions in C",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: libcrux runs Cryspen code, openssl runs OpenSSL Project code; libcrux: libcrux-ml-dsa 0.0.12; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); openssl: OpenSSL Project (OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: libcrux runs Cryspen code, openssl runs OpenSSL Project code; libcrux: libcrux-sha3 0.0.12; openssl: OpenSSL 3.5.6",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "libcrux / openssl",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects Cryspen and OpenSSL Project",
         "relation": "separate"
       }
@@ -408,23 +441,27 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (Cryspen, Giacomo Pope); libcrux: from FIPS 204; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; libcrux: libcrux-ml-dsa: portable and AVX2 field arithmetic and NTT, verified with hax (README); dilithium-py: Python integers and its own NTT",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: libcrux runs Cryspen code, dilithium-py runs Giacomo Pope code; libcrux: libcrux-ml-dsa 0.0.12; dilithium-py: dilithium-py 1.5.1",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured and documented",
-        "detail": "no hash code in common; libcrux: Cryspen (libcrux-sha3 0.0.12); dilithium-py: OpenSSL Project (OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it))",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no hash code in common: libcrux runs Cryspen code, dilithium-py runs OpenSSL Project code; libcrux: libcrux-sha3 0.0.12; dilithium-py: OpenSSL 3.0.13",
         "relation": "separate"
       },
       "measuredSharedPackages": null,
       "pair": "libcrux / dilithium-py",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects Cryspen and Giacomo Pope",
         "relation": "separate"
       }
@@ -432,26 +469,855 @@
     {
       "algorithm": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "different projects (OpenSSL Project, Giacomo Pope); openssl: from FIPS 204 and FIPS 205; dilithium-py: follows the Dilithium reference implementation (pq-crystals, v3.1)",
         "relation": "separate"
       },
       "arithmetic": {
-        "basis": "documented",
-        "detail": "each runs its own; openssl: OpenSSL's own NTT and reductions in C; dilithium-py: Python integers and its own NTT",
+        "basis": "measured and documented",
+        "claim": "documented provider separation",
+        "detail": "every identity reviewed, no lattice arithmetic in common: openssl runs OpenSSL Project code, dilithium-py runs Giacomo Pope code; openssl: OpenSSL 3.5.6; dilithium-py: dilithium-py 1.5.1",
         "relation": "separate"
       },
       "hashLayer": {
         "basis": "measured",
-        "detail": "both run OpenSSL Project hash code; openssl: OpenSSL 3.5.6 7 Apr 2026 (library of the openssl command); dilithium-py: OpenSSL 3.0.13 30 Jan 2024 (CPython hashlib _hashlib.HASHXOF, as the ssl module reports it)",
+        "claim": "measured sharing",
+        "detail": "both run OpenSSL; openssl: OpenSSL 3.5.6; dilithium-py: OpenSSL 3.0.13",
         "relation": "shared"
       },
       "measuredSharedPackages": null,
       "pair": "openssl / dilithium-py",
       "source": {
         "basis": "documented",
+        "claim": "documented separation",
         "detail": "projects OpenSSL Project and Giacomo Pope",
         "relation": "separate"
       }
     }
-  ]
+  ],
+  "reviewedIdentities": {
+    "identities": {
+      "CPython 3.13.14": {
+        "carries": [],
+        "kind": "interpreter",
+        "note": "runs dilithium-py, built from the signed release source; its hashlib backend is recorded separately",
+        "project": "Python Software Foundation"
+      },
+      "OpenSSL 3.0.13": {
+        "carries": [
+          "hash code"
+        ],
+        "kind": "library",
+        "note": "the library behind CPython's hashlib, as the ssl module reports it (Ubuntu 24.04)",
+        "project": "OpenSSL Project"
+      },
+      "OpenSSL 3.5.6": {
+        "carries": [
+          "hash code",
+          "lattice arithmetic"
+        ],
+        "family": "openssl",
+        "kind": "library",
+        "note": "the library of the openssl command under test, built from the signed 3.5.6 release source",
+        "project": "OpenSSL Project"
+      },
+      "base64ct 1.8.3": {
+        "carries": [],
+        "checksum": "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06",
+        "kind": "crate",
+        "note": "constant-time Base64 encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "block-buffer 0.10.4": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+        "kind": "crate",
+        "note": "block buffering inside RustCrypto hash functions",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "block-buffer 0.12.1": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
+        "kind": "crate",
+        "note": "block buffering inside RustCrypto hash functions",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "bumpalo 3.20.4": {
+        "carries": [],
+        "checksum": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+        "kind": "crate",
+        "note": "bump allocator",
+        "project": "fitzgen",
+        "source": "crates.io"
+      },
+      "cfg-if 1.0.5": {
+        "carries": [],
+        "checksum": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+        "kind": "crate",
+        "note": "conditional-compilation macro",
+        "project": "rust-lang",
+        "source": "crates.io"
+      },
+      "chacha20 0.10.2": {
+        "carries": [],
+        "checksum": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+        "kind": "crate",
+        "note": "ChaCha20 stream cipher",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "cmov 0.5.4": {
+        "carries": [],
+        "checksum": "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a",
+        "kind": "crate",
+        "note": "constant-time conditional moves",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "const-oid 0.10.3": {
+        "carries": [],
+        "checksum": "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a",
+        "kind": "crate",
+        "note": "object identifier encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "core-models 0.0.7": {
+        "carries": [],
+        "checksum": "ee3344d349528f449816cfa85e558c439bdca5a6d8a738cfb21e69f0b2b1952f",
+        "kind": "crate",
+        "note": "models of Rust's core library for hax",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "cpufeatures 0.2.17": {
+        "carries": [],
+        "checksum": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+        "kind": "crate",
+        "note": "CPU feature detection",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "cpufeatures 0.3.1": {
+        "carries": [],
+        "checksum": "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566",
+        "kind": "crate",
+        "note": "CPU feature detection",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "crabgrind 0.4.0": {
+        "carries": [],
+        "checksum": "e3f4bc9b199b6cfdf87ef7960ac7be99306a1ad4d6c442b1c3701cddb22ea47d",
+        "kind": "crate",
+        "note": "Valgrind client-request bindings",
+        "project": "2dav",
+        "source": "crates.io"
+      },
+      "crypto-common 0.1.7": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+        "kind": "crate",
+        "note": "traits shared by RustCrypto algorithms, hash functions included",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "crypto-common 0.2.2": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453",
+        "kind": "crate",
+        "note": "traits shared by RustCrypto algorithms, hash functions included",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "ctutils 0.4.8": {
+        "carries": [],
+        "checksum": "261af4dc7a06ea8a527a8717d8cbba3417530d6ea14e1edb3de6b67806be474f",
+        "kind": "crate",
+        "note": "constant-time selection and comparison",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "der 0.8.3": {
+        "carries": [],
+        "checksum": "6a996a108feb8b427a6e12fcf6af4aa83409b79d72c15337d7741368131ee004",
+        "kind": "crate",
+        "note": "DER encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "digest 0.10.7": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+        "kind": "crate",
+        "note": "hash-function and MAC traits with their buffering wrappers",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "digest 0.11.3": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2",
+        "kind": "crate",
+        "note": "hash-function and MAC traits with their buffering wrappers",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "dilithium-py 1.5.1": {
+        "carries": [
+          "lattice arithmetic"
+        ],
+        "family": "dilithium-py",
+        "kind": "python package",
+        "note": "ML-DSA implementation under test, pure Python; hash-pinned in python/requirements-cv-lock.txt; no dependencies without extras",
+        "project": "Giacomo Pope"
+      },
+      "fips204 0.5.0": {
+        "carries": [
+          "lattice arithmetic"
+        ],
+        "checksum": "a823e139c2d539b1b735d31cdce8b0b356671585eac3d54dec79d1d15052093b",
+        "family": "integritychain",
+        "kind": "crate",
+        "note": "ML-DSA implementation under test",
+        "project": "IntegrityChain",
+        "source": "crates.io"
+      },
+      "fips205 0.5.0": {
+        "carries": [],
+        "checksum": "4a5a5dcc490a93ad15deabf0534af8b2b6e9d20e01e8066f6fcba4da7e316100",
+        "family": "integritychain",
+        "kind": "crate",
+        "note": "SLH-DSA implementation under test; hash code comes from its hash crates",
+        "project": "IntegrityChain",
+        "source": "crates.io"
+      },
+      "futures-core 0.3.34": {
+        "carries": [],
+        "checksum": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+        "kind": "crate",
+        "note": "asynchronous futures support",
+        "project": "rust-lang",
+        "source": "crates.io"
+      },
+      "futures-task 0.3.34": {
+        "carries": [],
+        "checksum": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+        "kind": "crate",
+        "note": "asynchronous futures support",
+        "project": "rust-lang",
+        "source": "crates.io"
+      },
+      "futures-util 0.3.34": {
+        "carries": [],
+        "checksum": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+        "kind": "crate",
+        "note": "asynchronous futures support",
+        "project": "rust-lang",
+        "source": "crates.io"
+      },
+      "generic-array 0.14.7": {
+        "carries": [],
+        "checksum": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+        "kind": "crate",
+        "note": "type-level array types",
+        "project": "fizyk20",
+        "source": "crates.io"
+      },
+      "getrandom 0.2.17": {
+        "carries": [],
+        "checksum": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+        "kind": "crate",
+        "note": "operating-system randomness",
+        "project": "rust-random",
+        "source": "crates.io"
+      },
+      "getrandom 0.4.3": {
+        "carries": [],
+        "checksum": "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+        "kind": "crate",
+        "note": "operating-system randomness",
+        "project": "rust-random",
+        "source": "crates.io"
+      },
+      "hax-lib 0.3.7": {
+        "carries": [],
+        "checksum": "01a33cb227f97ee5c419064c31d7c55a7d895f28d8019ccdadc311cc036500c4",
+        "kind": "crate",
+        "note": "hax verification helpers",
+        "project": "hacspec",
+        "source": "crates.io"
+      },
+      "hax-lib 0.4.2": {
+        "carries": [],
+        "checksum": "fb3bfcfc915e894c331662e4ac76706b777a5956535ea24535f4df30da04b1bf",
+        "kind": "crate",
+        "note": "hax verification helpers",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "hax-lib-macros 0.3.7": {
+        "carries": [],
+        "checksum": "28da835a5f153e9f3d0cc1f42ee605a1cfa9093c93348193793d60a1b0908b51",
+        "kind": "crate",
+        "note": "hax verification macros",
+        "project": "hacspec",
+        "source": "crates.io"
+      },
+      "hax-lib-macros 0.4.2": {
+        "carries": [],
+        "checksum": "6e9010990fcba1d1494047fa433a433be0a5df23653a9784c739f7bba270272e",
+        "kind": "crate",
+        "note": "hax verification macros",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "hax-lib-macros-types 0.3.7": {
+        "carries": [],
+        "checksum": "eed327e9a28d6ee018a4a9ba842d4ee27e378c8a591d2beb6f42f32b24a02fcb",
+        "kind": "crate",
+        "note": "types for the hax verification macros",
+        "project": "hacspec",
+        "source": "crates.io"
+      },
+      "hax-lib-macros-types 0.4.2": {
+        "carries": [],
+        "checksum": "e053e3a5aeb92df47b07323180c5088edc488ca49883a234f6c73255c54cc520",
+        "kind": "crate",
+        "note": "types for the hax verification macros",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "hmac 0.13.0": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f",
+        "kind": "crate",
+        "note": "HMAC over a hash function",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "hybrid-array 0.4.15": {
+        "carries": [],
+        "checksum": "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17",
+        "kind": "crate",
+        "note": "fixed-size array types",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "itoa 1.0.19": {
+        "carries": [],
+        "checksum": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+        "kind": "crate",
+        "note": "integer formatting",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "js-sys 0.3.107": {
+        "carries": [],
+        "checksum": "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a",
+        "kind": "crate",
+        "note": "JavaScript bindings for WebAssembly",
+        "project": "wasm-bindgen",
+        "source": "crates.io"
+      },
+      "keccak 0.1.6": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653",
+        "kind": "crate",
+        "note": "Keccak permutation",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "keccak 0.2.2": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "d8f198d1db720e4940b5a493201d199d9f24f568f8f746bd13706243a2f71598",
+        "kind": "crate",
+        "note": "Keccak permutation",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "libc 0.2.191": {
+        "carries": [],
+        "checksum": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+        "kind": "crate",
+        "note": "C library bindings",
+        "project": "rust-lang",
+        "source": "crates.io"
+      },
+      "libcrux-intrinsics 0.0.10": {
+        "carries": [],
+        "checksum": "93e52c8c9f6647d6a288272a4384d1c0163a81df32d248e9be84ac65dee8246b",
+        "kind": "crate",
+        "note": "SIMD intrinsic wrappers for libcrux",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-macros 0.0.4": {
+        "carries": [],
+        "checksum": "2afdd4da30d6e23f76bd6f3ad61be5c773720349eef3e791f8b79cfea3fe1436",
+        "kind": "crate",
+        "note": "macros for libcrux",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-ml-dsa 0.0.12": {
+        "carries": [
+          "lattice arithmetic"
+        ],
+        "checksum": "dd80cac96e7f4a231afcb3369332c3f0718dfba76cf03312506f4388c9de91fa",
+        "family": "libcrux",
+        "kind": "crate",
+        "note": "ML-DSA implementation under test, portable and AVX2",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-platform 0.0.4": {
+        "carries": [],
+        "checksum": "8bf8bee8c35d34867a3762d6ee7b74e8523a882855c3cfce30484e9554342206",
+        "kind": "crate",
+        "note": "platform and CPU detection for libcrux",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-secrets 0.0.8": {
+        "carries": [],
+        "checksum": "38ae376c1514520cad255b2b199f9163c1825822df7d42efb9c835b0332af546",
+        "kind": "crate",
+        "note": "secret-integer types for libcrux",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-sha3 0.0.12": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "90b0cf80f6519037036d7a6ccfb9e0e38364584f185c03ee53a09f593578fa32",
+        "kind": "crate",
+        "note": "SHA-3 and SHAKE",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "libcrux-traits 0.0.10": {
+        "carries": [],
+        "checksum": "14512aa663bde41efb5ec4a709f768530441ec25b7159d3bb8fe4145081c6b3d",
+        "kind": "crate",
+        "note": "cryptographic traits for libcrux",
+        "project": "Cryspen",
+        "source": "crates.io"
+      },
+      "memchr 2.8.3": {
+        "carries": [],
+        "checksum": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+        "kind": "crate",
+        "note": "byte search",
+        "project": "BurntSushi",
+        "source": "crates.io"
+      },
+      "ml-dsa 0.1.2": {
+        "carries": [
+          "lattice arithmetic"
+        ],
+        "checksum": "6f6d49c3f3f0e10e18ca975ffda66f8da0ec36521c1d911adcbc521bf0743f5c",
+        "family": "rustcrypto",
+        "kind": "crate",
+        "note": "ML-DSA implementation under test",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "module-lattice 0.2.4": {
+        "carries": [
+          "lattice arithmetic"
+        ],
+        "checksum": "c4a1e412c8ee83a1c678f427806219c49c96b2511b9f07497514f0e43fb26155",
+        "kind": "crate",
+        "note": "lattice arithmetic shared by RustCrypto's ML-KEM and ML-DSA",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "num-bigint 0.4.8": {
+        "carries": [],
+        "checksum": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+        "kind": "crate",
+        "note": "arbitrary-precision integers",
+        "project": "rust-num",
+        "source": "crates.io"
+      },
+      "num-integer 0.1.47": {
+        "carries": [],
+        "checksum": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+        "kind": "crate",
+        "note": "integer traits and functions",
+        "project": "rust-num",
+        "source": "crates.io"
+      },
+      "num-traits 0.2.19": {
+        "carries": [],
+        "checksum": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+        "kind": "crate",
+        "note": "generic numeric traits",
+        "project": "rust-num",
+        "source": "crates.io"
+      },
+      "pastey 0.2.3": {
+        "carries": [],
+        "checksum": "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4",
+        "kind": "crate",
+        "note": "token-pasting macros",
+        "project": "as1100k",
+        "source": "crates.io"
+      },
+      "pin-project-lite 0.2.19": {
+        "carries": [],
+        "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+        "kind": "crate",
+        "note": "pin projection for asynchronous code",
+        "project": "taiki-e",
+        "source": "crates.io"
+      },
+      "pkcs8 0.11.0": {
+        "carries": [],
+        "checksum": "451913da69c775a56034ea8d9003d27ee8948e12443eae7c038ba100a4f21cb7",
+        "kind": "crate",
+        "note": "PKCS #8 key encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "proc-macro-error-attr2 2.0.0": {
+        "carries": [],
+        "checksum": "96de42df36bb9bba5542fe9f1a054b8cc87e172759a1868aa05c1f3acc89dfc5",
+        "kind": "crate",
+        "note": "procedural-macro error reporting",
+        "project": "GnomedDev",
+        "source": "crates.io"
+      },
+      "proc-macro-error2 2.0.1": {
+        "carries": [],
+        "checksum": "11ec05c52be0a07b08061f7dd003e7d7092e0472bc731b4af7bb1ef876109802",
+        "kind": "crate",
+        "note": "procedural-macro error reporting",
+        "project": "GnomedDev",
+        "source": "crates.io"
+      },
+      "proc-macro2 1.0.107": {
+        "carries": [],
+        "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+        "kind": "crate",
+        "note": "procedural-macro toolchain",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "quote 1.0.47": {
+        "carries": [],
+        "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+        "kind": "crate",
+        "note": "procedural-macro toolchain",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "r-efi 6.0.0": {
+        "carries": [],
+        "checksum": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+        "kind": "crate",
+        "note": "UEFI definitions",
+        "project": "r-efi",
+        "source": "crates.io"
+      },
+      "rand 0.10.4": {
+        "carries": [],
+        "checksum": "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11",
+        "kind": "crate",
+        "note": "random number generation",
+        "project": "rust-random",
+        "source": "crates.io"
+      },
+      "rand_core 0.10.1": {
+        "carries": [],
+        "checksum": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+        "kind": "crate",
+        "note": "random-number-generator traits",
+        "project": "rust-random",
+        "source": "crates.io"
+      },
+      "rand_core 0.6.4": {
+        "carries": [],
+        "checksum": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+        "kind": "crate",
+        "note": "random-number-generator traits",
+        "project": "rust-random",
+        "source": "crates.io"
+      },
+      "serde 1.0.229": {
+        "carries": [],
+        "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+        "kind": "crate",
+        "note": "serialization framework",
+        "project": "serde-rs",
+        "source": "crates.io"
+      },
+      "serde_core 1.0.229": {
+        "carries": [],
+        "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+        "kind": "crate",
+        "note": "serialization framework",
+        "project": "serde-rs",
+        "source": "crates.io"
+      },
+      "serde_derive 1.0.229": {
+        "carries": [],
+        "checksum": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+        "kind": "crate",
+        "note": "serialization framework",
+        "project": "serde-rs",
+        "source": "crates.io"
+      },
+      "serde_json 1.0.154": {
+        "carries": [],
+        "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+        "kind": "crate",
+        "note": "JSON serialization",
+        "project": "serde-rs",
+        "source": "crates.io"
+      },
+      "sha2 0.10.9": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+        "kind": "crate",
+        "note": "SHA-2",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "sha2 0.11.3": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c",
+        "kind": "crate",
+        "note": "SHA-2",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "sha3 0.10.9": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874",
+        "kind": "crate",
+        "note": "SHA-3 and SHAKE",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "shake 0.1.0": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "09057cb2149ad4cbd2da1e26b351f9a4c354219421229c69c3063e6f61947c4a",
+        "kind": "crate",
+        "note": "SHAKE extendable-output functions",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "signature 3.0.0": {
+        "carries": [],
+        "checksum": "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5",
+        "kind": "crate",
+        "note": "signature traits",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "slab 0.4.12": {
+        "carries": [],
+        "checksum": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+        "kind": "crate",
+        "note": "slab storage for asynchronous code",
+        "project": "tokio-rs",
+        "source": "crates.io"
+      },
+      "slh-dsa 0.2.0": {
+        "carries": [],
+        "checksum": "0dd7976c8380341ee0de5d3f492465e8dd7d4f8a8d77819676346de9143313a8",
+        "family": "rustcrypto",
+        "kind": "crate",
+        "note": "SLH-DSA implementation under test; hash code comes from its hash crates",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "spki 0.8.1": {
+        "carries": [],
+        "checksum": "7ef958a98b9d5da290cfc78946e9f3e61e1e62a18db0d92cac0b83cc161491a9",
+        "kind": "crate",
+        "note": "public-key information encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "sponge-cursor 0.1.0": {
+        "carries": [
+          "hash code"
+        ],
+        "checksum": "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620",
+        "kind": "crate",
+        "note": "absorb and squeeze cursor for sponge functions",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "syn 2.0.119": {
+        "carries": [],
+        "checksum": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+        "kind": "crate",
+        "note": "procedural-macro toolchain",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "syn 3.0.10": {
+        "carries": [],
+        "checksum": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+        "kind": "crate",
+        "note": "procedural-macro toolchain",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "tls_codec 0.5.0": {
+        "carries": [],
+        "checksum": "18cc98286004cea38f717e2b03d990fc774fbfd38a82720de40e5c94365067c8",
+        "kind": "crate",
+        "note": "TLS encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "tls_codec_derive 0.5.0": {
+        "carries": [],
+        "checksum": "674f41dd95f76cdeb005c83f9444e20cf43daebef37cde9e49a9ca6f4e87b423",
+        "kind": "crate",
+        "note": "TLS encoding",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "typenum 1.20.1": {
+        "carries": [],
+        "checksum": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+        "kind": "crate",
+        "note": "type-level numbers",
+        "project": "paholg",
+        "source": "crates.io"
+      },
+      "unicode-ident 1.0.27": {
+        "carries": [],
+        "checksum": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+        "kind": "crate",
+        "note": "procedural-macro toolchain",
+        "project": "dtolnay",
+        "source": "crates.io"
+      },
+      "uuid 1.26.1": {
+        "carries": [],
+        "checksum": "2ef6dac1e96601b4fb3acccccff2139741fcb757cb9a36089bf5be91cfb285ce",
+        "kind": "crate",
+        "note": "UUID generation and parsing",
+        "project": "uuid-rs",
+        "source": "crates.io"
+      },
+      "wasi 0.11.1+wasi-snapshot-preview1": {
+        "carries": [],
+        "checksum": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+        "kind": "crate",
+        "note": "WASI bindings",
+        "project": "bytecodealliance",
+        "source": "crates.io"
+      },
+      "wasm-bindgen 0.2.130": {
+        "carries": [],
+        "checksum": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c",
+        "kind": "crate",
+        "note": "WebAssembly and JavaScript bindings",
+        "project": "wasm-bindgen",
+        "source": "crates.io"
+      },
+      "wasm-bindgen-macro 0.2.130": {
+        "carries": [],
+        "checksum": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
+        "kind": "crate",
+        "note": "WebAssembly and JavaScript bindings",
+        "project": "wasm-bindgen",
+        "source": "crates.io"
+      },
+      "wasm-bindgen-macro-support 0.2.130": {
+        "carries": [],
+        "checksum": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",
+        "kind": "crate",
+        "note": "WebAssembly and JavaScript bindings",
+        "project": "wasm-bindgen",
+        "source": "crates.io"
+      },
+      "wasm-bindgen-shared 0.2.130": {
+        "carries": [],
+        "checksum": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e",
+        "kind": "crate",
+        "note": "WebAssembly and JavaScript bindings",
+        "project": "wasm-bindgen",
+        "source": "crates.io"
+      },
+      "zerocopy 0.8.66": {
+        "carries": [],
+        "checksum": "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a",
+        "kind": "crate",
+        "note": "zero-copy byte conversions",
+        "project": "google",
+        "source": "crates.io"
+      },
+      "zerocopy-derive 0.8.66": {
+        "carries": [],
+        "checksum": "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94",
+        "kind": "crate",
+        "note": "zero-copy byte conversions",
+        "project": "google",
+        "source": "crates.io"
+      },
+      "zeroize 1.9.2": {
+        "carries": [],
+        "checksum": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+        "kind": "crate",
+        "note": "memory zeroing for secrets",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "zeroize_derive 1.5.0": {
+        "carries": [],
+        "checksum": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328",
+        "kind": "crate",
+        "note": "memory zeroing for secrets",
+        "project": "RustCrypto",
+        "source": "crates.io"
+      },
+      "zmij 1.0.23": {
+        "carries": [],
+        "checksum": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+        "kind": "crate",
+        "note": "floating-point formatting",
+        "project": "dtolnay",
+        "source": "crates.io"
+      }
+    },
+    "method": "Each identity was reviewed from its manifest or release metadata (repository, authors, description) and its place in the measured graph; no source code was read. carries names the code it holds that the independence levels compare."
+  }
 }

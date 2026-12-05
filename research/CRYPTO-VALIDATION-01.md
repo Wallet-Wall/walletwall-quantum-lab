@@ -118,3 +118,116 @@ robust than absolute values.
   `hashlib`, which here is OpenSSL's Keccak, so it shares the hash layer with the OpenSSL command
   line. libcrux's two back ends come from one source tree and count as one family with two
   arithmetic code paths.
+
+## 5. Findings
+
+Figures are from the evidence records; the full tables are in `research/crypto-validation-01-results.md`.
+
+- **F-1. NIST conformance.** Across 1,863 ACVP tests (75, 360 and 180 for ML-DSA; 120, 624 and 504
+  for SLH-DSA), no implementation failed a test or reported an error. Each passed every test it
+  supports: `integritychain` all 1,863; `rustcrypto` and `openssl` 1,272 (the others are pre-hash
+  tests they do not offer); `libcrux-portable` and `libcrux-avx2` 357 each (no SLH-DSA, no external
+  mu, pre-hash with SHAKE-128 only); `dilithium-py` 468 (no SLH-DSA, no verification from mu,
+  pre-hash with SHA2-256, SHA2-512 and SHAKE-128 only).
+- **F-2. Interoperability.** From the same seed, every implementation produced the same key pair
+  (13 of 13). For the same key, message, context and `rnd` / `opt_rand`, every implementation that
+  produced a signature produced the same bytes (320 of 320 cases); every verifier accepted every
+  signature it could process, and every negative control (changed message, changed context) was
+  rejected.
+- **F-3. The OpenSSL command line refuses empty messages.** `openssl pkeyutl -rawin` in 3.5.6 does
+  not sign or verify a zero-length message with ML-DSA or SLH-DSA ("Could not allocate 0 bytes for
+  oneshot sign/verify buffer"); FIPS 204 and 205 allow empty messages, and the five other
+  implementations handle them identically. Only the command line was tested, not the library API
+  (roadmap R-14).
+- **F-4. Malformed input.** 85 of 85 cases behaved as expected: no implementation accepted a
+  malformed signature, public key or context, including the four hint encodings FIPS 204
+  Algorithm 21 must refuse and z coefficients at the norm bound. The reasons differ: libcrux names
+  the failing check (`MalformedHintError`, `SignerResponseExceedsBoundError`,
+  `CommitmentHashesDontMatchError`, `VerificationContextTooLongError`); RustCrypto refuses some at
+  signature decoding; the others return a plain rejection.
+- **F-5. Context and pre-hash semantics.** 26 of 26 checks hold: the context is bound; 255-byte
+  contexts work everywhere and 256-byte contexts are refused everywhere; the external interface
+  equals the internal one on M'; signing the external mu reproduces the external signature in the
+  four families that accept mu; pre-hash signatures agree where several implementations produce
+  them; and neither a pure nor a pre-hash signature verifies as the other. Support differs widely:
+  HashML-DSA with all twelve allowed hash functions only in `integritychain`; SHAKE-128 only in
+  libcrux; three in `dilithium-py`; none in RustCrypto and the OpenSSL command line.
+- **F-6. Key admission.** Every implementation accepts any byte string of the right length as a
+  public key; verification then simply fails. That follows from FIPS 204 and 205, whose public-key
+  decoding cannot fail, so admitting a public key needs explicit parameter-set binding and a proof
+  of possession rather than a structural check. Private keys are treated differently: the OpenSSL
+  command line refuses an expanded ML-DSA key whose `tr` does not match or whose s1 is out of
+  range; `fips204` refuses the out-of-range coefficient but not the mismatched `tr`; `fips205`
+  refuses an SLH-DSA key whose `PK.root` does not match; the others sign with such keys and produce
+  signatures that do not verify. RustCrypto `ml-dsa` 0.1.2 panics on the out-of-range coefficient
+  (`assertion failed: z.0 <= (a + b).0` in BitUnPack, reached through the deprecated expanded-key
+  API). This is known upstream: RustCrypto/signatures issue 1133, closed as not planned, after which
+  the expanded-key API was deprecated in favour of seeds (pull request 1145). Storing the 32-byte
+  seed, as FIPS 204 recommends, avoids the whole class.
+- **F-7. Independence.** Five families. At the hash layer, RustCrypto and IntegrityChain share the
+  RustCrypto Keccak and SHA-2 crates (different major versions), and `dilithium-py` shares OpenSSL's
+  Keccak with the OpenSSL command line, because CPython's `hashlib` uses it here. libcrux has its own
+  SHA-3. libcrux's two back ends are one family with two arithmetic code paths; both pass
+  everything. Apart from the hash layer, the resolved Rust dependency graphs share only generic
+  crates (zeroize, cfg-if, libc and the procedural-macro toolchain).
+- **F-8. Verification bugs happen.** OSV lists 2026 advisories against libcrux-ml-dsa (a norm check,
+  a hint-decoding panic, AVX2 edge cases) and against RustCrypto ml-dsa (repeated hint indices,
+  UseHint). The versions tested are unaffected, but the history is the case for a differential
+  corpus run on every release.
+- **F-9. ML-DSA-87 feasibility (preliminary).** On this host, measured under Linux (WSL2), ML-DSA-87
+  costs 1.35 to 1.38 times ML-DSA-65 to sign, 1.62 to 1.71 times to verify and 1.41 to 1.61 times to
+  generate a key, in every implementation (session medians varied by at most 13 percent between
+  sessions); keys and signatures
+  are 2,592 / 4,896 / 4,627 bytes against 1,952 / 4,032 / 3,309. Every benchmark sample produced
+  identical signatures across the four Rust implementations in all three sessions, so their ratios
+  compare identical work.
+- **F-10. Lockfile advisory: an accepted research-only exception.** The lockfile audit reports
+  RUSTSEC-2026-0173 (informational: `proc-macro-error2` is unmaintained). The crate is reached only
+  through libcrux's `cfg(hax)` verification build and is never compiled here. The project owner
+  accepted it as a research-only exception on three conditions, all confirmed on 2026-12-05
+  (decision D-14). `tools/lock_audit.py` accepts exactly that advisory for that version and still
+  fails on any other entry. The exact path and the revisit triggers are in `docs/DEPENDENCIES.md`.
+
+## 6. Not shown by this study
+
+No correctness or security proof; no constant-time or side-channel evaluation; nothing about the
+OpenSSL library API beyond its command line; nothing about deployed systems; timings only for this
+host. `dilithium-py` is educational code and is used here only as a test oracle.
+
+## 7. Evidence
+
+`evidence/crypto-validation-01` (WWIP Manifest 0.1 format), manifest identity
+`b1e065d99764c60d0aa0e45433a3bcc16eef997afa44649f51ba5ff66d6027825c46b713385bacfa60302e4846e66969158c0a0d4bc45352c2645f84e3a21fed`.
+
+The package was produced natively under Linux: WSL2 on the lab machine (Ubuntu 24.04.4, kernel
+6.18.33.1), on the Linux file system, with Rust 1.96.0 (`x86_64-unknown-linux-gnu`), the pinned Python
+lockfiles, and CPython 3.13.14 and the OpenSSL 3.5.6 command line, both built from their signed release
+sources. `inputs/environment.json` records that environment: the toolchains and libraries, the hashes
+of the binaries and lockfiles, and the sources the toolchains were built from.
+
+Every record names its source: commit `c201d616eab54dd3c5aadf7db0d8d5673f79cca0` (clean), the SHA-512
+of the `wwcv` executable, and the OpenSSL executable, whose SHA-512 `independence.json` records. The
+package holds the six experiment records (`records/`), the three benchmark sessions with raw samples
+and their summary (`bench/`), and the inputs (`inputs/`): the NIST download record with the SHA-512 of
+each vector file, `wwcv info` (crate versions, build, platform) and the environment record. No record
+holds a private key: keys and signatures appear as SHA-512 digests. The package checks with
+`wwql evidence check`, its Python twin, GNU `sha512sum -c SHA512SUMS` and the public WWIP 0.1
+verifier.
+
+Earlier runs of the same research code natively on Windows gave the same values in every
+deterministic record. There were two: one from an uncommitted tree, and one sealed from the same code
+before it was rebased onto the current foundation. The matching values cover the NIST,
+interoperability, malformed-input, semantics and key-admission results, and the dependency graph of
+the independence record. Only times, paths, executable hashes and build descriptions differed. No
+Windows result is part of this package.
+
+Reproduce (Linux):
+
+1. Run `cargo fetch --locked`. The independence step reads `cargo metadata --offline`, which needs
+   every locked package.
+2. Run `cargo build --release -p lab-cli -p lab-crypto-validation`.
+3. Install `python/requirements-lock.txt` and `python/requirements-cv-lock.txt`.
+4. Run `python -m walletwall_quantum.cv run --vectors DIR --out OUT --openssl OPENSSL`. DIR holds the
+   six ACVP `internalProjection.json` files under their ACVP-Server directory names; OPENSSL is an
+   `openssl` command of version 3.5 or later.
+5. Run `wwcv bench --out FILE --label cv01` three times.

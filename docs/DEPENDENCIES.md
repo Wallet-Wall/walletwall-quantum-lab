@@ -1,0 +1,79 @@
+# Dependencies
+
+Verified against authoritative upstream sources on **2026-12-05** (UTC): crates.io and PyPI
+registry APIs, OSV.dev (which includes the RustSec and GitHub advisory databases) and GitHub
+repository metadata. Tools: `tools/dependency_inventory.py` (candidates) and
+`tools/lock_audit.py` (every locked version). Result of the lock audit: **72 locked packages
+(44 crates, 28 Python distributions), 0 with a known OSV vulnerability, 0 without a declared
+licence.** CI repeats the OSV query on every run.
+
+## Toolchains
+
+| Tool | Used | Upstream at verification | Note |
+| --- | --- | --- | --- |
+| Rust | 1.96.0 (2026-05-25), x86_64-pc-windows-msvc | 1.100.1 (2026-11-27) | the installed toolchain; workspace MSRV 1.88 (sha2 0.11 needs 1.88). Upgrading is roadmap item R-1 |
+| CPython | 3.13.14 | 3.13.18 (3.14 and 3.15 also current) | 3.13 is supported until 2029-10 |
+| pip | 26.1.2 | | `pip lock` produced `python/pylock.toml` (PEP 751) |
+
+## Rust: direct dependencies
+
+| Crate | Version | Licence | Released | Role | Advisory history (none affects the used version) |
+| --- | --- | --- | --- | --- | --- |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | 2026-11-30 | SHA-512 | RUSTSEC-2021-0100 / GHSA-xpww-g9jx-hp8r (AVX2 backend miscomputation, 2021), GHSA-fc7x-2cmc-8j2g (2022) |
+| serde | 1.0.229 | MIT OR Apache-2.0 | 2026-07-18 | parser plumbing | none |
+| serde_json | 1.0.154 | MIT OR Apache-2.0 | 2026-10-11 | JSON tokenizer for strict admission | none |
+| ml-dsa | 0.1.2 | Apache-2.0 OR MIT | 2026-10-31 | ML-DSA-65 | GHSA-5x2r-hc65-25f9 (accepted repeated hint indices, 2026-01-28), GHSA-h37v-hp6w-2pp8 (UseHint off by two, 2026-02-02), RUSTSEC-2025-0144 / GHSA-hcp2-x6j4-29j7 (timing side channel in decomposition) |
+| slh-dsa | 0.2.0 | Apache-2.0 OR MIT | 2026-12-03 | SLH-DSA-SHA2-192s | none (released two days before verification: little field exposure) |
+| getrandom | 0.4.3 | MIT OR Apache-2.0 | 2026-06-17 | OS entropy (`sys_rng`) | none |
+
+Features: `ml-dsa` without defaults, with `alloc`, `rand_core`, `zeroize`; `slh-dsa` with its
+defaults plus `zeroize` (finding: slh-dsa 0.2.0 does not compile with default features off and
+`alloc` on, because its alloc-gated code needs `pkcs8/alloc`); `getrandom` with `sys_rng`.
+
+Transitive crates (from `Cargo.lock`): block-buffer, cfg-if, cmov, const-oid, cpufeatures,
+crypto-common, ctutils, der, digest, hmac, hybrid-array, itoa, keccak, libc, memchr,
+module-lattice, num-traits, pkcs8, proc-macro2, quote, r-efi (UEFI targets only), rand_core,
+serde_core, serde_derive, shake, signature, spki, sponge-cursor, syn, typenum, unicode-ident,
+zerocopy, zerocopy-derive, zeroize, zmij and others; the complete list with licences and OSV
+results is the lock audit output. Licences: MIT and/or Apache-2.0 for all, plus
+BSD-2-Clause alternatives (zerocopy), Unicode-3.0 (unicode-ident) and an LGPL alternative
+(r-efi, used under MIT/Apache-2.0).
+
+## Python: direct dependencies
+
+| Package | Version | Licence | Released | Role | Advisory history (none affects the used version) |
+| --- | --- | --- | --- | --- | --- |
+| qiskit | 2.6.3 | Apache-2.0 | 2026-12-03 | circuits, transpiler, statevector | GHSA-6m2c-76ff-6vrf (code execution decoding QPY < 13), GHSA-fpmr-m242-xm7x (QPY denial of service): the lab never loads QPY |
+| qiskit-aer | 0.18.4 | Apache-2.0 | 2026-11-17 | local simulation | none |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | 2026-11-15 | numerics | historical only |
+| scipy | 1.18.1 | BSD-3-Clause | 2026-08-21 | Clopper-Pearson intervals | historical only |
+| jsonschema | 4.26.0 | MIT | 2026-01-07 | JSON Schema check of artifacts | none |
+| pytest | 9.2.0 | MIT | 2026-10-27 | tests | GHSA-6w46-j5rx-g56g (tmpdir handling; fixed) |
+| ruff | 0.17.6 | MIT | 2026-11-19 | lint, format | none |
+| mypy | 2.4.1 | MIT | 2026-10-28 | type checking | none |
+
+All 28 pinned distributions (including transitive ones such as rustworkx 0.18.1, psutil,
+dill, stevedore, python-dateutil, attrs, referencing, rpds-py, typing_extensions, pathspec) are
+in `python/requirements-lock.txt`; `python/pylock.toml` adds their SHA-256 hashes for the lab
+host platform. Licences: permissive (MIT, BSD, Apache-2.0, PSF-2.0) except pathspec (MPL-2.0,
+a development-only dependency of mypy, never redistributed).
+
+## Evaluated and not used
+
+| Candidate | Version | Decision |
+| --- | --- | --- |
+| pqcrypto-mldsa | 0.1.2 | **Excluded.** RUSTSEC-2026-0166 (unmaintained: upstream PQClean archived) and RUSTSEC-2026-0586 (with the `avx2` feature, verification accepts non-conforming signatures) both affect the latest version. |
+| fips204 / fips205 (integritychain) | 0.5.0 | Maintained, permissive; small community. Candidate second implementations for cross-implementation interoperability tests (roadmap R-4). |
+| aws-lc-rs | 1.19.0 | ML-DSA from a FIPS-validated module lineage; needs a C toolchain and CMake. Candidate for a later comparison (R-4). |
+| oqs (liboqs bindings) | 0.11.0 | No release in the year before verification; C build. Not used. |
+| criterion | 0.8.2 | Not used: the lab keeps raw per-operation samples in its own artifact format with a small harness, avoiding a large dependency tree. |
+| clap | 4.6.10 | Not used: a 40-line argument parser keeps `wwql`'s tree to the research crates. |
+| rand | 0.10.4 | Not needed (getrandom directly). Note RUSTSEC-2026-0097 (fixed in current versions). |
+| qsharp (Microsoft QDK, includes the Resource Estimator) | 1.31.0 (2026-07-31), MIT (repository licence) | Investigated, not installed. The lab implements only the estimator's documented closed-form surface-code formulas, pinned to commit 2f390c28 and cited line by line; running the real estimator as a cross-check is roadmap item R-3. It runs locally and needs no Azure account for estimation. |
+| qiskit-ibm-runtime | 0.52.1 | Deliberately not used: no IBM Quantum account and no hardware access are required by the lab. |
+
+## Hash algorithm exceptions
+
+`Cargo.lock` (SHA-256 checksums) and `python/pylock.toml` (SHA-256 hashes) use the algorithms
+their ecosystems publish; they are justified exceptions to SHA-512 by default
+(`docs/EVIDENCE.md`). The SHA-512 of `Cargo.lock` is recorded in every benchmark artifact.

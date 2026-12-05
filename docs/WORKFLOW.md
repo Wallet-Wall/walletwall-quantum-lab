@@ -1,0 +1,70 @@
+# Local research workflow
+
+Every command runs locally, from the repository root. Nothing needs a cloud account, quantum
+hardware or a paid service.
+
+## 1. Environment (once)
+
+```text
+cargo build --release -p lab-cli                     # wwql (target/release/wwql)
+python -m venv .venv
+.venv/Scripts/python -m pip install -r python/requirements-lock.txt      (Linux/macOS: .venv/bin/python)
+# make python/ importable (what an editable install does):
+.venv/Scripts/python -c "import sysconfig,os; open(os.path.join(sysconfig.get_paths()['purelib'],'walletwall_quantum_dev.pth'),'w').write(os.path.abspath('python'))"
+```
+
+## 2. Verify the code
+
+```text
+cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+python -m ruff check python tools && python -m mypy
+WWQL_REQUIRED=1 python -m pytest
+```
+
+## 3. Run the experiments (bounded defaults)
+
+```text
+# QL-01: Bell/CHSH control and Grover search, ideal vs synthetic noise (about 10 s)
+python -m walletwall_quantum run-ql01 --params experiments/ql01/entanglement-grover.params.json --out OUT/ql01.json --run-id RUN-ID
+
+# QL-02: surface-code model grid for the ECDLP-256 logical upper bounds (under 1 s)
+wwql model surface-code --params experiments/ql02/ecdlp-256-surface-code.params.json --out OUT/ql02.json --run-id RUN-ID
+
+# QL-03: post-quantum signature measurements (default profiles: seconds)
+wwql bench pqc --scheme ML-DSA-65 --profile default --out-dir OUT/ql03 --run-id RUN-ID
+wwql bench pqc --scheme SLH-DSA-SHA2-192s --profile default --out-dir OUT/ql03 --run-id RUN-ID
+# expensive profiles need an explicit opt-in:  --profile full --allow-expensive
+```
+
+Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the
+platform, compiler, binary digest and dependency versions automatically.
+
+## 4. Verify artifacts (either language)
+
+```text
+wwql artifact verify OUT/ql02.json
+python -m walletwall_quantum verify OUT/ql02.json      # also checks the JSON Schema
+wwql bench summarize --raw OUT/ql03/ml-dsa-65.raw.json # recompute a summary from raw samples
+```
+
+## 5. Package and check the evidence
+
+```text
+wwql evidence build OUT --kind EVIDENCE_PACKAGE --id SUBJECT-ID
+wwql evidence check OUT
+python -m walletwall_quantum evidence check OUT
+(cd OUT && sha512sum -c SHA512SUMS)                    # independent L0 check
+```
+
+The manifest identity printed by `evidence build` is the commitment to record in the review
+channel; a check is meaningful only against an identity obtained from a trusted place.
+
+## 6. Negative controls (slow)
+
+```text
+python tools/negative_controls.py SCRATCH_DIR OUT/negative-controls.json
+```
+
+Copies the repository into SCRATCH_DIR, applies each deliberate defect in turn, and records the
+named tests that catch it. The checkout itself is never modified.

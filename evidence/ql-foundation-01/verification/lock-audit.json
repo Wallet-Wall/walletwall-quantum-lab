@@ -1,0 +1,589 @@
+{
+  "osvStatus": 200,
+  "packages": [
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "autocfg",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.5.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "base64ct",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.8.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "block-buffer",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.12.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "cfg-if",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.5"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "cmov",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.5.4"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "const-oid",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.10.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "cpufeatures",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.3.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "crypto-common",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "ctutils",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.4.8"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "der",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.8.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "digest",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.11.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "getrandom",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.4.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "hmac",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.13.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "hybrid-array",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.4.15"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "itoa",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.19"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "keccak",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "libc",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.191"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Unlicense OR MIT",
+      "name": "memchr",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.8.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "ml-dsa",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.1.2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "module-lattice",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.4"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "num-traits",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.19"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "pkcs8",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.11.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "proc-macro2",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.107"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "quote",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.47"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "name": "r-efi",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "6.0.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "rand_core",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.10.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "serde",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.229"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "serde_core",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.229"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "serde_derive",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.229"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "serde_json",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.154"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "sha2",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.11.3"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "shake",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.1.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "signature",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "3.0.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "slh-dsa",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.2.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "spki",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.8.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "sponge-cursor",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.1.0"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "syn",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.0.119"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "syn",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "3.0.10"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT OR Apache-2.0",
+      "name": "typenum",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.20.1"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "name": "unicode-ident",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.27"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "name": "zerocopy",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.8.66"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "name": "zerocopy-derive",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.8.66"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "Apache-2.0 OR MIT",
+      "name": "zeroize",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.9.2"
+    },
+    {
+      "ecosystem": "crates.io",
+      "license": "MIT",
+      "name": "zmij",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.0.23"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "ast_serialize",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.13.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "attrs",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "26.1.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD License",
+      "name": "colorama",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.4.6"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD-3-Clause",
+      "name": "dill",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.4.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "iniconfig",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.3.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "jsonschema",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "4.26.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "jsonschema-specifications",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2025.9.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "librt",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.17.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "mypy",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.4.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "mypy_extensions",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.2.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "name": "numpy",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.5.5"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "name": "packaging",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "26.4"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Mozilla Public License 2.0 (MPL 2.0)",
+      "name": "pathspec",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.1.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "pluggy",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.7.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD-3-Clause",
+      "name": "psutil",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "7.2.2"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD-2-Clause",
+      "name": "Pygments",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.21.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "pytest",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "9.2.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD-3-Clause",
+      "name": "python-dateutil",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "4.0.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache-2.0",
+      "name": "qiskit",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2.6.3"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache 2.0",
+      "name": "qiskit-aer",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.18.4"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "referencing",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.37.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "rpds-py",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2026.9.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "MIT",
+      "name": "ruff",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.17.6"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache-2.0",
+      "name": "rustworkx",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "0.18.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "BSD License",
+      "name": "scipy",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "1.18.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache-2.0",
+      "name": "stevedore",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "5.10.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "PSF-2.0",
+      "name": "typing_extensions",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "4.16.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "license": "Apache-2.0",
+      "name": "tzdata",
+      "osvQueried": true,
+      "osvVulnerabilities": [],
+      "version": "2026.6"
+    }
+  ],
+  "queriedAt": "2026-12-05T03:14:22Z",
+  "summary": {
+    "crates": 44,
+    "python": 28,
+    "withVulnerabilities": [],
+    "withoutLicense": []
+  },
+  "tool": "tools/lock_audit.py"
+}

@@ -1,0 +1,1554 @@
+{
+  "githubRepos": [
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": null,
+      "openIssues": 42,
+      "pushedAt": "2026-12-03T22:12:55Z",
+      "repo": "RustCrypto/signatures",
+      "stars": 680
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": null,
+      "openIssues": 36,
+      "pushedAt": "2026-12-01T12:25:30Z",
+      "repo": "RustCrypto/hashes",
+      "stars": 2398
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 414,
+      "pushedAt": "2026-11-24T07:13:16Z",
+      "repo": "serde-rs/serde",
+      "stars": 11112
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 262,
+      "pushedAt": "2026-11-16T05:16:36Z",
+      "repo": "serde-rs/json",
+      "stars": 5765
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 2,
+      "pushedAt": "2026-11-23T15:37:39Z",
+      "repo": "integritychain/fips204",
+      "stars": 32
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 1,
+      "pushedAt": "2026-11-26T15:44:54Z",
+      "repo": "integritychain/fips205",
+      "stars": 17
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 1105,
+      "pushedAt": "2026-12-04T21:34:42Z",
+      "repo": "Qiskit/qiskit",
+      "stars": 8016
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "Apache-2.0",
+      "openIssues": 247,
+      "pushedAt": "2026-11-24T13:36:49Z",
+      "repo": "Qiskit/qiskit-aer",
+      "stars": 720
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "NOASSERTION",
+      "openIssues": 2262,
+      "pushedAt": "2026-12-04T23:53:49Z",
+      "repo": "numpy/numpy",
+      "stars": 33645
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "BSD-3-Clause",
+      "openIssues": 1963,
+      "pushedAt": "2026-12-04T22:57:56Z",
+      "repo": "scipy/scipy",
+      "stars": 15281
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "MIT",
+      "openIssues": 63,
+      "pushedAt": "2026-11-30T09:38:44Z",
+      "repo": "python-jsonschema/jsonschema",
+      "stars": 5007
+    },
+    {
+      "archived": false,
+      "httpStatus": 200,
+      "license": "MIT",
+      "openIssues": 338,
+      "pushedAt": "2026-12-05T01:19:43Z",
+      "repo": "microsoft/qsharp",
+      "stars": 1050
+    }
+  ],
+  "pythonLifecycle": [
+    {
+      "cycle": "3.15",
+      "eol": "2031-10-31",
+      "latest": "3.15.2",
+      "latestReleaseDate": "2026-10-25",
+      "lts": false,
+      "pep": "PEP-0790",
+      "releaseDate": "2026-10-09",
+      "support": "2028-10-09"
+    },
+    {
+      "cycle": "3.14",
+      "eol": "2030-10-31",
+      "latest": "3.14.10",
+      "latestReleaseDate": "2026-10-25",
+      "lts": false,
+      "pep": "PEP-0745",
+      "releaseDate": "2025-10-07",
+      "support": "2027-10-01"
+    },
+    {
+      "cycle": "3.13",
+      "eol": "2029-10-31",
+      "latest": "3.13.18",
+      "latestReleaseDate": "2026-10-25",
+      "lts": false,
+      "pep": "PEP-0719",
+      "releaseDate": "2024-10-07",
+      "support": "2026-10-01"
+    },
+    {
+      "cycle": "3.12",
+      "eol": "2028-10-31",
+      "latest": "3.12.16",
+      "latestReleaseDate": "2026-10-25",
+      "lts": false,
+      "pep": "PEP-0693",
+      "releaseDate": "2023-10-02",
+      "support": "2025-04-02"
+    }
+  ],
+  "queriedAt": "2026-12-05T02:27:58Z",
+  "records": [
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.11.3",
+      "maxVersion": "0.11.3",
+      "name": "sha2",
+      "newestPrerelease": {
+        "checksumSha256": "7c5f3b1e2dc8aad28310d8410bd4d7e180eca65fca176c52ab00d364475d0024",
+        "createdAt": "2026-02-02T17:13:45.044660Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.11.0-rc.5",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c",
+        "createdAt": "2026-11-30T15:13:54.363111Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.11.3",
+        "rustVersion": "1.88",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.11.3",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2021-45696",
+              "GHSA-xpww-g9jx-hp8r",
+              "RUSTSEC-2021-0100"
+            ],
+            "id": "GHSA-fc7x-2cmc-8j2g",
+            "modified": "2023-11-08T04:07:22.441009Z",
+            "published": "2022-01-06T22:10:26Z",
+            "summary": "Incorrect hash in sha2"
+          },
+          {
+            "aliases": [
+              "CVE-2021-45696",
+              "GHSA-fc7x-2cmc-8j2g",
+              "RUSTSEC-2021-0100"
+            ],
+            "id": "GHSA-xpww-g9jx-hp8r",
+            "modified": "2023-11-08T04:07:22.441009Z",
+            "published": "2022-06-17T00:19:35Z",
+            "summary": "Miscomputed sha2 results when using AVX2 backend"
+          },
+          {
+            "aliases": [
+              "CVE-2021-45696",
+              "GHSA-fc7x-2cmc-8j2g",
+              "GHSA-xpww-g9jx-hp8r"
+            ],
+            "id": "RUSTSEC-2021-0100",
+            "modified": "2023-11-08T04:07:22.441009Z",
+            "published": "2021-09-08T12:00:00Z",
+            "summary": "Miscomputed results when using AVX2 backend"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 453677090,
+      "repository": "https://github.com/RustCrypto/hashes",
+      "role": "SHA-512 / SHA-384 / SHA-256 (RustCrypto)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 53,
+      "updatedAt": "2026-11-30T15:13:54.363111Z",
+      "versionsPublishedLast365Days": 6
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "1.0.229",
+      "maxVersion": "1.0.229",
+      "name": "serde",
+      "newestPrerelease": {
+        "checksumSha256": "0c4d129c1e009c34022bfa546ef5f80a299e232db60e57fcdffed0882d736d16",
+        "createdAt": "2023-07-19T21:03:53.726968Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "1.0.172-alpha.0",
+        "rustVersion": "1.19",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+        "createdAt": "2026-07-18T23:05:13.266456Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "1.0.229",
+        "rustVersion": "1.56",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "1.0.229",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 490612338,
+      "repository": "https://github.com/serde-rs/serde",
+      "role": "serialization framework",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 316,
+      "updatedAt": "2026-07-18T23:05:13.266456Z",
+      "versionsPublishedLast365Days": 1
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "1.0.154",
+      "maxVersion": "1.0.154",
+      "name": "serde_json",
+      "newestPrerelease": {
+        "checksumSha256": "bbb09b0f1d49448cc4a40630f9097e0001012a5dd224168d3cc723a7069df17e",
+        "createdAt": "2017-01-25T18:36:06.463435Z",
+        "license": "MIT/Apache-2.0",
+        "num": "0.9.0-rc3",
+        "rustVersion": null,
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+        "createdAt": "2026-10-11T15:31:46.076577Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "1.0.154",
+        "rustVersion": "1.71",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "1.0.154",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 494487039,
+      "repository": "https://github.com/serde-rs/json",
+      "role": "JSON text parsing",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 186,
+      "updatedAt": "2026-10-11T15:31:46.076577Z",
+      "versionsPublishedLast365Days": 9
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.1.2",
+      "maxVersion": "0.1.2",
+      "name": "ml-dsa",
+      "newestPrerelease": {
+        "checksumSha256": "163f15320f3fba11760c373af52d7f69d638482c2c350d877fb06513b1c3137c",
+        "createdAt": "2026-05-10T21:54:53.050783Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "0.1.0-rc.11",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "6f6d49c3f3f0e10e18ca975ffda66f8da0ec36521c1d911adcbc521bf0743f5c",
+        "createdAt": "2026-10-31T22:52:18.689090Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "0.1.2",
+        "rustVersion": "1.87",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.1.2",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2026-24850"
+            ],
+            "id": "GHSA-5x2r-hc65-25f9",
+            "modified": "2026-02-03T03:06:29.257366Z",
+            "published": "2026-01-28T16:44:47Z",
+            "summary": "ML-DSA Signature Verification Accepts Signatures with Repeated Hint Indices"
+          },
+          {
+            "aliases": [],
+            "id": "GHSA-h37v-hp6w-2pp8",
+            "modified": "2026-02-03T17:53:20.898470Z",
+            "published": "2026-02-02T20:33:08Z",
+            "summary": "ml-dsa's UseHint function has off by two error when r0 equals zero"
+          },
+          {
+            "aliases": [
+              "CVE-2026-22705",
+              "RUSTSEC-2025-0144"
+            ],
+            "id": "GHSA-hcp2-x6j4-29j7",
+            "modified": "2026-05-05T15:56:15.591690Z",
+            "published": "2026-01-13T15:10:03Z",
+            "summary": "RustCrypto: Signatures has timing side-channel in ML-DSA decomposition"
+          },
+          {
+            "aliases": [
+              "CVE-2026-22705",
+              "GHSA-hcp2-x6j4-29j7"
+            ],
+            "id": "RUSTSEC-2025-0144",
+            "modified": "2026-10-12T18:00:13.061349808Z",
+            "published": "2025-12-12T12:00:00Z",
+            "summary": "Timing side-channel in ML-DSA decomposition"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 4986391,
+      "repository": "https://github.com/RustCrypto/signatures",
+      "role": "ML-DSA (FIPS 204), RustCrypto",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 22,
+      "updatedAt": "2026-10-31T22:52:18.689090Z",
+      "versionsPublishedLast365Days": 12
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.2.0",
+      "maxVersion": "0.2.0",
+      "name": "slh-dsa",
+      "newestPrerelease": {
+        "checksumSha256": "371c02fe34044d8866ddf7cb0e8204a87ef31a39f0408bed41c4253ea9dd61ed",
+        "createdAt": "2026-04-28T16:17:41.711624Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "0.2.0-rc.5",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "0dd7976c8380341ee0de5d3f492465e8dd7d4f8a8d77819676346de9143313a8",
+        "createdAt": "2026-12-03T20:34:08.710500Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "0.2.0",
+        "rustVersion": "1.87",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.2.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 1011051,
+      "repository": "https://github.com/RustCrypto/signatures",
+      "role": "SLH-DSA (FIPS 205), RustCrypto",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 11,
+      "updatedAt": "2026-12-03T20:34:08.710500Z",
+      "versionsPublishedLast365Days": 5
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "3.0.0",
+      "maxVersion": "3.0.0",
+      "name": "signature",
+      "newestPrerelease": {
+        "checksumSha256": "7f1880df446116126965eeec169136b2e0251dba37c6223bcc819569550edea3",
+        "createdAt": "2026-02-01T14:56:21.323639Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "3.0.0-rc.10",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5",
+        "createdAt": "2026-05-02T16:30:00.281044Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "3.0.0",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "3.0.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 184064948,
+      "repository": "https://github.com/RustCrypto/traits",
+      "role": "signature traits (RustCrypto)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 55,
+      "updatedAt": "2026-05-02T16:30:00.281044Z",
+      "versionsPublishedLast365Days": 6
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.10.1",
+      "maxVersion": "0.10.1",
+      "name": "rand_core",
+      "newestPrerelease": {
+        "checksumSha256": "70765ff7112b0fb2d272d24d9a2f907fc206211304328fe58b2db15a5649ef28",
+        "createdAt": "2026-01-24T09:27:40.959246Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.10.0-rc-6",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "ee1a8a8a24e6349e38057abe223807798ffd2148d6a946e646d0e0c00fc8f12e",
+        "createdAt": "2026-09-02T08:19:21.552477Z",
+        "license": "MIT/Apache-2.0",
+        "num": "0.1.1",
+        "rustVersion": null,
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [
+          "GHSA-mmc9-pwm7-qj5w",
+          "RUSTSEC-2019-0035"
+        ],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.1.1",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2020-25576",
+              "RUSTSEC-2019-0035"
+            ],
+            "id": "GHSA-mmc9-pwm7-qj5w",
+            "modified": "2023-11-08T04:03:10.161773Z",
+            "published": "2021-08-25T20:56:50Z",
+            "summary": "Unaligned memory access in rand_core"
+          },
+          {
+            "aliases": [
+              "CVE-2021-27378",
+              "RUSTSEC-2021-0023"
+            ],
+            "id": "GHSA-w7j2-35mf-95p7",
+            "modified": "2023-11-08T04:05:24.551510Z",
+            "published": "2021-08-25T20:52:16Z",
+            "summary": "Incorrect check on buffer length in rand_core"
+          },
+          {
+            "aliases": [
+              "CVE-2020-25576",
+              "GHSA-mmc9-pwm7-qj5w"
+            ],
+            "id": "RUSTSEC-2019-0035",
+            "modified": "2023-11-08T04:03:10.161773Z",
+            "published": "2019-04-19T12:00:00Z",
+            "summary": "Unaligned memory access"
+          },
+          {
+            "aliases": [
+              "CVE-2021-27378",
+              "GHSA-w7j2-35mf-95p7"
+            ],
+            "id": "RUSTSEC-2021-0023",
+            "modified": "2023-11-08T04:05:24.551510Z",
+            "published": "2021-02-12T12:00:00Z",
+            "summary": "Incorrect check on buffer length when seeding RNGs"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 733866537,
+      "repository": "https://github.com/rust-lang-nursery/rand",
+      "role": "RNG traits",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 42,
+      "updatedAt": "2026-09-02T08:19:33.285884Z",
+      "versionsPublishedLast365Days": 12
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.4.3",
+      "maxVersion": "0.4.3",
+      "name": "getrandom",
+      "newestPrerelease": {
+        "checksumSha256": "74f70a332ddf75e5e5e43284304179ba02f391f82f692f030b08a8378adf3c99",
+        "createdAt": "2026-01-24T15:28:58.198185Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.4.0-rc.1",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+        "createdAt": "2026-06-17T18:01:59.979552Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.4.3",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.4.3",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 941519504,
+      "repository": "https://github.com/rust-random/getrandom",
+      "role": "OS entropy",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 48,
+      "updatedAt": "2026-06-17T18:01:59.979552Z",
+      "versionsPublishedLast365Days": 7
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.10.4",
+      "maxVersion": "0.10.4",
+      "name": "rand",
+      "newestPrerelease": {
+        "checksumSha256": "9a8cd8be2e7e2fd2ee3e09045798e65c906682ec9f16293defc4790dd775d5a3",
+        "createdAt": "2026-02-04T16:41:49.423337Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.10.0-rc.9",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11",
+        "createdAt": "2026-11-15T13:54:26.803018Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.10.4",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.10.4",
+        "allKnown": [
+          {
+            "aliases": [
+              "RUSTSEC-2026-0097"
+            ],
+            "id": "GHSA-cq8v-f236-94qc",
+            "modified": "2026-09-10T03:50:43.958966498Z",
+            "published": "2026-04-14T01:03:36Z",
+            "summary": "Rand is unsound with a custom logger using rand::rng()"
+          },
+          {
+            "aliases": [
+              "GHSA-cq8v-f236-94qc"
+            ],
+            "id": "RUSTSEC-2026-0097",
+            "modified": "2026-07-17T16:00:04.554426493Z",
+            "published": "2026-04-09T12:00:00Z",
+            "summary": "Rand is unsound with a custom logger using `rand::rng()`"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 731696260,
+      "repository": "https://github.com/rust-random/rand",
+      "role": "RNG convenience (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 95,
+      "updatedAt": "2026-11-15T13:54:26.803018Z",
+      "versionsPublishedLast365Days": 15
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.5.0",
+      "maxVersion": "0.5.0",
+      "name": "fips204",
+      "newestPrerelease": null,
+      "newestStable": {
+        "checksumSha256": "a823e139c2d539b1b735d31cdce8b0b356671585eac3d54dec79d1d15052093b",
+        "createdAt": "2026-10-23T17:05:41.688846Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.5.0",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.5.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 976629,
+      "repository": "https://github.com/integritychain/fips204",
+      "role": "alternative ML-DSA implementation (evaluate)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 14,
+      "updatedAt": "2026-10-23T17:05:41.688846Z",
+      "versionsPublishedLast365Days": 1
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.5.0",
+      "maxVersion": "0.5.0",
+      "name": "fips205",
+      "newestPrerelease": null,
+      "newestStable": {
+        "checksumSha256": "4a5a5dcc490a93ad15deabf0534af8b2b6e9d20e01e8066f6fcba4da7e316100",
+        "createdAt": "2026-10-23T17:05:55.574768Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.5.0",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.5.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 625782,
+      "repository": "https://github.com/integritychain/fips205",
+      "role": "alternative SLH-DSA implementation (evaluate)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 6,
+      "updatedAt": "2026-10-23T17:05:55.574768Z",
+      "versionsPublishedLast365Days": 1
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.1.2",
+      "maxVersion": "0.1.2",
+      "name": "pqcrypto-mldsa",
+      "newestPrerelease": null,
+      "newestStable": {
+        "checksumSha256": "f9f812cd126a2582599478a434fea75937b4b05d234c64a49e0cea129e130528",
+        "createdAt": "2025-08-05T09:43:19.586380Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.1.2",
+        "rustVersion": null,
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [
+          "RUSTSEC-2026-0166",
+          "RUSTSEC-2026-0586"
+        ],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.1.2",
+        "allKnown": [
+          {
+            "aliases": [],
+            "id": "RUSTSEC-2026-0166",
+            "modified": "2026-06-04T15:00:04.606674095Z",
+            "published": "2026-06-04T12:00:00Z",
+            "summary": "`pqcrypto-mldsa` is unmaintained: upstream PQClean project being archived"
+          },
+          {
+            "aliases": [],
+            "id": "RUSTSEC-2026-0586",
+            "modified": "2026-11-20T13:00:02.892612535Z",
+            "published": "2026-11-20T12:00:00Z",
+            "summary": "ML-DSA verification accepts non-conforming signatures with the `avx2` feature"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 207537,
+      "repository": "https://github.com/rustpq/pqcrypto/",
+      "role": "PQClean bindings (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 3,
+      "updatedAt": "2025-08-05T09:43:19.586380Z",
+      "versionsPublishedLast365Days": 0
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "1.19.0",
+      "maxVersion": "1.19.0",
+      "name": "aws-lc-rs",
+      "newestPrerelease": {
+        "checksumSha256": "6e638b17f82291c2bef2d73dfe95b9fc610b0ebd5c312ca592edf309abb72c98",
+        "createdAt": "2023-04-19T16:34:33.581047Z",
+        "license": "ISC AND (Apache-2.0 OR ISC)",
+        "num": "1.0.0-rc1",
+        "rustVersion": "1.60",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53",
+        "createdAt": "2026-10-28T15:48:44.285686Z",
+        "license": "ISC AND (Apache-2.0 OR ISC)",
+        "num": "1.19.0",
+        "rustVersion": "1.71.0",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "1.19.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 140187986,
+      "repository": "https://github.com/aws/aws-lc-rs",
+      "role": "AWS-LC bindings (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 59,
+      "updatedAt": "2026-10-28T15:48:44.285686Z",
+      "versionsPublishedLast365Days": 16
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.11.0",
+      "maxVersion": "0.11.0",
+      "name": "oqs",
+      "newestPrerelease": null,
+      "newestStable": {
+        "checksumSha256": "48caac02cf42ba00b865a747e332828a75341d97ae35ad1ae9785e56de212e78",
+        "createdAt": "2025-05-01T21:12:57.313541Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "0.11.0",
+        "rustVersion": null,
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.11.0",
+        "allKnown": [
+          {
+            "aliases": [
+              "RUSTSEC-2022-0047"
+            ],
+            "id": "GHSA-h864-m8vm-3xvj",
+            "modified": "2023-11-08T04:19:57.153953Z",
+            "published": "2022-08-18T19:06:39Z",
+            "summary": "oqs's Post-Quantum Signature scheme Rainbow level I parametersets broken"
+          },
+          {
+            "aliases": [
+              "RUSTSEC-2022-0045"
+            ],
+            "id": "GHSA-hrjv-pf36-jpmr",
+            "modified": "2023-11-08T04:20:13.312979Z",
+            "published": "2022-08-18T19:01:15Z",
+            "summary": "oqs's Post-Quantum Key Encapsulation Mechanism SIKE broken"
+          },
+          {
+            "aliases": [
+              "GHSA-hrjv-pf36-jpmr"
+            ],
+            "id": "RUSTSEC-2022-0045",
+            "modified": "2023-11-08T04:20:13.312979Z",
+            "published": "2022-07-30T12:00:00Z",
+            "summary": "Post-Quantum Key Encapsulation Mechanism SIKE broken"
+          },
+          {
+            "aliases": [
+              "GHSA-h864-m8vm-3xvj"
+            ],
+            "id": "RUSTSEC-2022-0047",
+            "modified": "2023-11-08T04:19:57.153953Z",
+            "published": "2022-02-25T12:00:00Z",
+            "summary": "Post-Quantum Signature scheme Rainbow level I parametersets broken"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 148132,
+      "repository": "https://github.com/open-quantum-safe/liboqs-rust",
+      "role": "liboqs bindings (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 13,
+      "updatedAt": "2025-05-01T21:12:57.313541Z",
+      "versionsPublishedLast365Days": 0
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "0.8.2",
+      "maxVersion": "0.8.2",
+      "name": "criterion",
+      "newestPrerelease": null,
+      "newestStable": {
+        "checksumSha256": "950046b2aa2492f9a536f5f4f9a3de7b9e2476e575e05bd6c333371add4d98f3",
+        "createdAt": "2026-02-04T10:43:03.398729Z",
+        "license": "Apache-2.0 OR MIT",
+        "num": "0.8.2",
+        "rustVersion": "1.86",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.8.2",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 89770500,
+      "repository": "https://github.com/criterion-rs/criterion.rs",
+      "role": "benchmark harness (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 30,
+      "updatedAt": "2026-02-04T10:43:03.398729Z",
+      "versionsPublishedLast365Days": 2
+    },
+    {
+      "ecosystem": "crates.io",
+      "httpStatus": 200,
+      "maxStableVersion": "4.6.10",
+      "maxVersion": "4.6.10",
+      "name": "clap",
+      "newestPrerelease": {
+        "checksumSha256": "7233bf306993c874a6edc363281e83770889877c9d5ee7f656249c65d7e7aa62",
+        "createdAt": "2022-09-26T18:42:40.240135Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "4.0.0-rc.3",
+        "rustVersion": "1.60.0",
+        "yanked": false
+      },
+      "newestStable": {
+        "checksumSha256": "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3",
+        "createdAt": "2026-11-24T21:41:19.477913Z",
+        "license": "MIT OR Apache-2.0",
+        "num": "4.6.10",
+        "rustVersion": "1.85",
+        "yanked": false
+      },
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "4.6.10",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "recentDownloads": 317466936,
+      "repository": "https://github.com/clap-rs/clap",
+      "role": "CLI parsing (evaluate only)",
+      "selected": null,
+      "selectedRequested": null,
+      "totalVersions": 465,
+      "updatedAt": "2026-11-24T21:41:19.477913Z",
+      "versionsPublishedLast365Days": 19
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "2.6.3",
+      "latestUploadTime": "2026-12-03T15:43:08.025807Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "Apache-2.0",
+      "name": "qiskit",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "2.6.3",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2025-2000",
+              "PYSEC-2026-510",
+              "PYSEC-2026-511"
+            ],
+            "id": "GHSA-6m2c-76ff-6vrf",
+            "modified": "2026-11-16T16:30:03.648932747Z",
+            "published": "2025-03-14T19:56:14Z",
+            "summary": "Qiskit allows arbitrary code execution decoding QPY format versions < 13"
+          },
+          {
+            "aliases": [
+              "CVE-2025-1403",
+              "PYSEC-2026-1859",
+              "PYSEC-2026-3045"
+            ],
+            "id": "GHSA-fpmr-m242-xm7x",
+            "modified": "2026-07-13T16:42:48.365672107Z",
+            "published": "2025-02-21T21:42:43Z",
+            "summary": "Malciously crafted QPY files can allows Remote Attackers to Cause Denial of Service in Qiskit"
+          },
+          {
+            "aliases": [
+              "CVE-2025-1403",
+              "GHSA-fpmr-m242-xm7x",
+              "PYSEC-2026-1859"
+            ],
+            "id": "PYSEC-2026-3045",
+            "modified": "2026-07-13T16:42:48.365672107Z",
+            "published": "2026-07-13T14:36:33.479101Z",
+            "summary": "Malciously crafted QPY files can allows Remote Attackers to Cause Denial of Service in Qiskit"
+          },
+          {
+            "aliases": [
+              "CVE-2025-2000",
+              "GHSA-6m2c-76ff-6vrf",
+              "PYSEC-2026-511"
+            ],
+            "id": "PYSEC-2026-510",
+            "modified": "2026-07-02T13:00:06.397787881Z",
+            "published": "2026-06-29T11:50:34.769394Z",
+            "summary": "Qiskit allows arbitrary code execution decoding QPY format versions < 13"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "API Reference": "https://quantum.cloud.ibm.com/docs/api/qiskit",
+        "Changelog": "https://quantum.cloud.ibm.com/docs/api/qiskit/release-notes",
+        "Documentation": "https://quantum.cloud.ibm.com/docs",
+        "Homepage": "https://www.ibm.com/quantum/qiskit",
+        "Issues": "https://github.com/Qiskit/qiskit/issues",
+        "Repository": "https://github.com/Qiskit/qiskit"
+      },
+      "requiresPython": ">=3.10",
+      "role": "quantum circuits",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "0.18.4",
+      "latestUploadTime": "2026-11-17T04:13:56.736969Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": "Apache 2.0",
+      "licenseExpression": null,
+      "name": "qiskit-aer",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.18.4",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "Homepage": "https://github.com/Qiskit/qiskit-aer"
+      },
+      "requiresPython": ">=3.11",
+      "role": "local simulation",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "2.5.5",
+      "latestUploadTime": "2026-11-15T21:30:10.113098Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "name": "numpy",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "2.5.5",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2014-1859",
+              "PYSEC-2018-34"
+            ],
+            "id": "GHSA-2fc2-6r4j-p65h",
+            "modified": "2024-10-01T21:25:39.590447Z",
+            "published": "2022-05-14T01:08:34Z",
+            "summary": "Numpy arbitrary file write via symlink attack"
+          },
+          {
+            "aliases": [
+              "CVE-2021-41495",
+              "PYSEC-2021-856"
+            ],
+            "id": "GHSA-5545-2q6w-2gh6",
+            "modified": "2023-11-08T04:06:59.212424Z",
+            "published": "2022-02-08T00:00:56Z",
+            "summary": "NumPy NULL Pointer Dereference"
+          },
+          {
+            "aliases": [
+              "CVE-2021-33430",
+              "PYSEC-2021-854"
+            ],
+            "id": "GHSA-6p56-wp2h-9hxr",
+            "modified": "2024-09-26T15:01:21.525444Z",
+            "published": "2022-01-07T00:09:39Z",
+            "summary": "NumPy Buffer Overflow (Disputed)"
+          },
+          {
+            "aliases": [
+              "CVE-2019-6446",
+              "PYSEC-2019-108"
+            ],
+            "id": "GHSA-9fq2-x9r6-wfmf",
+            "modified": "2026-07-06T15:30:15.818392869Z",
+            "published": "2022-05-24T22:00:57Z",
+            "summary": "Numpy Deserialization of Untrusted Data"
+          },
+          {
+            "aliases": [
+              "CVE-2014-1858",
+              "PYSEC-2018-33"
+            ],
+            "id": "GHSA-cw6w-4rcx-xphc",
+            "modified": "2024-10-07T21:24:52.642615Z",
+            "published": "2022-05-14T03:48:04Z",
+            "summary": "Arbitrary file write in NumPy"
+          },
+          {
+            "aliases": [
+              "CVE-2021-41496",
+              "PYSEC-2021-857"
+            ],
+            "id": "GHSA-f7c7-j99h-c22f",
+            "modified": "2023-11-08T04:06:59.274139Z",
+            "published": "2022-02-08T00:00:56Z",
+            "summary": "Buffer Copy without Checking Size of Input in NumPy"
+          },
+          {
+            "aliases": [
+              "CVE-2021-34141",
+              "PYSEC-2021-855"
+            ],
+            "id": "GHSA-fpfv-jqm9-f5jm",
+            "modified": "2023-11-08T04:06:07.388275Z",
+            "published": "2021-12-18T00:00:41Z",
+            "summary": "Incorrect Comparison in NumPy"
+          },
+          {
+            "aliases": [
+              "CVE-2017-12852",
+              "PYSEC-2017-1"
+            ],
+            "id": "GHSA-frgw-fgh6-9g52",
+            "modified": "2023-11-08T03:58:54.336802Z",
+            "published": "2022-05-13T01:42:46Z",
+            "summary": "Numpy missing input validation"
+          },
+          {
+            "aliases": [
+              "CVE-2017-12852",
+              "GHSA-frgw-fgh6-9g52"
+            ],
+            "id": "PYSEC-2017-1",
+            "modified": "2023-11-08T03:58:54.336802Z",
+            "published": "2017-08-15T16:29:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2014-1858",
+              "GHSA-cw6w-4rcx-xphc"
+            ],
+            "id": "PYSEC-2018-33",
+            "modified": "2023-11-08T03:57:35.308828Z",
+            "published": "2018-01-08T19:29:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2014-1859",
+              "GHSA-2fc2-6r4j-p65h"
+            ],
+            "id": "PYSEC-2018-34",
+            "modified": "2023-11-08T03:57:35.369858Z",
+            "published": "2018-01-08T19:29:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2019-6446",
+              "GHSA-9fq2-x9r6-wfmf"
+            ],
+            "id": "PYSEC-2019-108",
+            "modified": "2026-06-10T17:02:26.371473951Z",
+            "published": "2019-01-16T05:29:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2021-33430",
+              "GHSA-6p56-wp2h-9hxr"
+            ],
+            "id": "PYSEC-2021-854",
+            "modified": "2023-11-08T04:06:04.438690Z",
+            "published": "2021-12-17T19:15:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2021-34141",
+              "GHSA-fpfv-jqm9-f5jm"
+            ],
+            "id": "PYSEC-2021-855",
+            "modified": "2023-11-08T04:06:07.388275Z",
+            "published": "2021-12-17T19:15:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2021-41495",
+              "GHSA-5545-2q6w-2gh6"
+            ],
+            "id": "PYSEC-2021-856",
+            "modified": "2023-11-08T04:06:59.212424Z",
+            "published": "2021-12-17T20:15:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2021-41496",
+              "GHSA-f7c7-j99h-c22f"
+            ],
+            "id": "PYSEC-2021-857",
+            "modified": "2023-11-08T04:06:59.274139Z",
+            "published": "2021-12-17T20:15:00Z",
+            "summary": null
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "documentation": "https://numpy.org/doc/",
+        "download": "https://pypi.org/project/numpy/#files",
+        "homepage": "https://numpy.org",
+        "release notes": "https://numpy.org/doc/stable/release",
+        "source": "https://github.com/numpy/numpy",
+        "tracker": "https://github.com/numpy/numpy/issues"
+      },
+      "requiresPython": ">=3.12",
+      "role": "numerics",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable",
+        "License :: OSI Approved :: BSD License"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "1.18.1",
+      "latestUploadTime": "2026-08-21T23:23:44.522812Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.\n         All rights reserved.\n         \n         Redistribution and use in source and binary forms, with or without\n         modificatio",
+      "licenseExpression": null,
+      "name": "scipy",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "1.18.1",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2013-4251",
+              "PYSEC-2019-156"
+            ],
+            "id": "GHSA-xp76-357g-9wqq",
+            "modified": "2024-10-22T17:10:52.066559Z",
+            "published": "2022-05-05T00:28:59Z",
+            "summary": "SciPy creates insecure temporary directories"
+          },
+          {
+            "aliases": [
+              "CVE-2013-4251",
+              "GHSA-xp76-357g-9wqq"
+            ],
+            "id": "PYSEC-2019-156",
+            "modified": "2026-06-10T17:02:46.015942867Z",
+            "published": "2019-11-04T20:15:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2023-25399",
+              "GHSA-9jx5-6pgf-crrp"
+            ],
+            "id": "PYSEC-2023-102",
+            "modified": "2026-06-10T17:11:23.230726715Z",
+            "published": "2023-07-05T17:15:00Z",
+            "summary": null
+          },
+          {
+            "aliases": [
+              "CVE-2023-29824",
+              "GHSA-jrfm-2h82-xg28"
+            ],
+            "id": "PYSEC-2023-114",
+            "modified": "2026-06-10T17:11:12.706043830Z",
+            "published": "2023-07-06T21:15:00Z",
+            "summary": null
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "documentation": "https://docs.scipy.org/doc/scipy/",
+        "download": "https://github.com/scipy/scipy/releases",
+        "homepage": "https://scipy.org/",
+        "source": "https://github.com/scipy/scipy",
+        "tracker": "https://github.com/scipy/scipy/issues"
+      },
+      "requiresPython": ">=3.12",
+      "role": "statistics (Clopper-Pearson intervals)",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "4.26.0",
+      "latestUploadTime": "2026-01-07T13:41:05.306692Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "MIT",
+      "name": "jsonschema",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "4.26.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "Changelog": "https://github.com/python-jsonschema/jsonschema/blob/main/CHANGELOG.rst",
+        "Documentation": "https://python-jsonschema.readthedocs.io/",
+        "Funding": "https://github.com/sponsors/Julian",
+        "Homepage": "https://github.com/python-jsonschema/jsonschema",
+        "Issues": "https://github.com/python-jsonschema/jsonschema/issues/",
+        "Source": "https://github.com/python-jsonschema/jsonschema",
+        "Tidelift": "https://tidelift.com/subscription/pkg/pypi-jsonschema?utm_source=pypi-jsonschema&utm_medium=referral&utm_campaign=pypi-link"
+      },
+      "requiresPython": ">=3.10",
+      "role": "JSON Schema validation of artifacts",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 6 - Mature"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "9.2.0",
+      "latestUploadTime": "2026-10-27T21:30:19.131148Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "MIT",
+      "name": "pytest",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "9.2.0",
+        "allKnown": [
+          {
+            "aliases": [
+              "CVE-2025-71176",
+              "PYSEC-2026-1845"
+            ],
+            "id": "GHSA-6w46-j5rx-g56g",
+            "modified": "2026-09-10T03:50:32.768043789Z",
+            "published": "2026-01-22T06:30:29Z",
+            "summary": "pytest has vulnerable tmpdir handling"
+          },
+          {
+            "aliases": [
+              "CVE-2025-71176",
+              "GHSA-6w46-j5rx-g56g"
+            ],
+            "id": "PYSEC-2026-1845",
+            "modified": "2026-07-07T17:47:51.848748359Z",
+            "published": "2026-07-07T16:03:19.758250Z",
+            "summary": "pytest has vulnerable tmpdir handling"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "Changelog": "https://docs.pytest.org/en/stable/changelog.html",
+        "Contact": "https://docs.pytest.org/en/stable/contact.html",
+        "Funding": "https://docs.pytest.org/en/stable/sponsor.html",
+        "Homepage": "https://docs.pytest.org/en/latest/",
+        "Source": "https://github.com/pytest-dev/pytest",
+        "Tracker": "https://github.com/pytest-dev/pytest/issues"
+      },
+      "requiresPython": ">=3.10",
+      "role": "tests (dev)",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "0.17.6",
+      "latestUploadTime": "2026-11-19T15:55:52.414980Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": false,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "MIT",
+      "name": "ruff",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.17.6",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "Changelog": "https://github.com/astral-sh/ruff/blob/main/CHANGELOG.md",
+        "Documentation": "https://docs.astral.sh/ruff/",
+        "Homepage": "https://docs.astral.sh/ruff",
+        "Repository": "https://github.com/astral-sh/ruff"
+      },
+      "requiresPython": ">=3.7",
+      "role": "lint/format (dev)",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "2.4.1",
+      "latestUploadTime": "2026-10-28T19:21:04.779148Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": "MIT",
+      "name": "mypy",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "2.4.1",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "Changelog": "https://github.com/python/mypy/blob/master/CHANGELOG.md",
+        "Documentation": "https://mypy.readthedocs.io/en/stable/index.html",
+        "Homepage": "https://www.mypy-lang.org/",
+        "Issues": "https://github.com/python/mypy/issues",
+        "Repository": "https://github.com/python/mypy"
+      },
+      "requiresPython": ">=3.10",
+      "role": "type checking (dev)",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable",
+        "License :: OSI Approved :: MIT License"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "1.31.0",
+      "latestUploadTime": "2026-07-31T00:30:11.657781Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": null,
+      "licenseExpression": null,
+      "name": "qsharp",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "1.31.0",
+        "allKnown": [],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": null,
+      "requiresPython": ">=3.10",
+      "role": "Microsoft Quantum Development Kit / Resource Estimator (investigate only)",
+      "selectedRequested": null,
+      "yanked": false
+    },
+    {
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "ecosystem": "PyPI",
+      "httpStatus": 200,
+      "latest": "0.52.1",
+      "latestUploadTime": "2026-11-12T10:04:35.046085Z",
+      "latestWheelAvailability": {
+        "cp313_win_amd64_or_abi3_or_pure": true,
+        "linux_x86_64_wheel": true
+      },
+      "license": "Apache 2.0",
+      "licenseExpression": null,
+      "name": "qiskit-ibm-runtime",
+      "osv": {
+        "affecting": [],
+        "affectingHttpStatus": 200,
+        "affectingVersion": "0.52.1",
+        "allKnown": [
+          {
+            "aliases": [],
+            "id": "GHSA-cq96-9974-v8hm",
+            "modified": "2024-11-29T05:41:07.076314Z",
+            "published": "2024-03-20T15:41:26Z",
+            "summary": "Dynamic Variable Evaluation in qiskit-ibm-runtime"
+          },
+          {
+            "aliases": [
+              "CVE-2024-29032",
+              "PYSEC-2026-1858"
+            ],
+            "id": "GHSA-x4x5-jv3x-9c7m",
+            "modified": "2026-09-10T03:49:24.724667698Z",
+            "published": "2024-03-20T15:44:22Z",
+            "summary": "`qiskit_ibm_runtime.RuntimeDecoder` can execute arbitrary code"
+          },
+          {
+            "aliases": [
+              "CVE-2024-29032",
+              "GHSA-x4x5-jv3x-9c7m"
+            ],
+            "id": "PYSEC-2026-1858",
+            "modified": "2026-07-07T17:48:08.008702852Z",
+            "published": "2026-07-07T11:45:35.805433Z",
+            "summary": "`qiskit_ibm_runtime.RuntimeDecoder` can execute arbitrary code"
+          }
+        ],
+        "allKnownHttpStatus": 200
+      },
+      "projectUrls": {
+        "documentation": "https://quantum.cloud.ibm.com/docs/",
+        "issues": "https://github.com/Qiskit/qiskit-ibm-runtime/issues",
+        "repository": "https://github.com/Qiskit/qiskit-ibm-runtime"
+      },
+      "requiresPython": ">=3.10",
+      "role": "IBM Quantum access (deliberately NOT used)",
+      "selectedRequested": null,
+      "yanked": false
+    }
+  ],
+  "rustLatestRelease": {
+    "publishedAt": "2026-11-27T19:31:41Z",
+    "tag": "1.100.1"
+  },
+  "tool": "tools/dependency_inventory.py"
+}

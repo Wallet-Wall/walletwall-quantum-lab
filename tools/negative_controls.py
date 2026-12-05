@@ -271,7 +271,9 @@ def copy_repo(dst: str) -> None:
         rel = os.path.relpath(dirpath, REPO)
         os.makedirs(os.path.join(dst, rel), exist_ok=True)
         for f in filenames:
-            shutil.copy2(os.path.join(dirpath, f), os.path.join(dst, rel, f))
+            # copy, not copy2: fresh modification times, so cargo can never reuse a build made from
+            # a mutated file of an earlier (interrupted) run that had a newer time stamp.
+            shutil.copy(os.path.join(dirpath, f), os.path.join(dst, rel, f))
 
 
 def run_rust(repo: str, target: str, crate: str) -> dict:
@@ -279,7 +281,15 @@ def run_rust(repo: str, target: str, crate: str) -> dict:
     cargo = shutil.which("cargo") or os.path.join(os.path.expanduser("~"), ".cargo", "bin", "cargo")
     t0 = time.monotonic()
     p = subprocess.run(
-        [cargo, "test", "-p", crate, "--no-fail-fast"], cwd=repo, env=env, capture_output=True, text=True, timeout=1800, check=False
+        [cargo, "test", "-p", crate, "--no-fail-fast"],
+        cwd=repo,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=1800,
+        check=False,
     )
     results = [m.groups() for m in (RUST_TEST_LINE.match(line) for line in p.stdout.splitlines()) if m]
     compile_error = "could not compile" in p.stderr or "error[E" in p.stderr
@@ -299,6 +309,8 @@ def run_python(repo: str, target: str, junit: str) -> dict:
         cwd=repo,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=1800,
         check=False,
     )

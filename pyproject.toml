@@ -42,6 +42,7 @@ ignore = ["E501", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR200
 "tools/lock_audit.py" = ["S310"]
 # Parses only the JUnit XML that pytest writes locally during the run.
 "tools/negative_controls.py" = ["S314"]
+"tools/summarize_test_runs.py" = ["S314"]
 "tools/fetch_arxiv_metadata.py" = ["S310", "S314"]
 
 [tool.mypy]

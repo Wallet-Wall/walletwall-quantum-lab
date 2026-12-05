@@ -117,6 +117,12 @@ def test_a_complete_answer_gives_the_ids_of_every_query() -> None:
         (200, {"results": [WITH_EXCEPTION, {"vulns": [], "next_page_token": "more"}]}),
         (503, {}),
         (0, {"error": "timeout"}),
+        # INDEPENDENCE-02: a result object that carries an error, alone or beside vulns, is not an empty advisory list.
+        (200, {"results": [{"error": "internal error"}, {}]}),
+        (200, {"results": [WITH_EXCEPTION, {"error": {"code": 13, "message": "internal error"}}]}),
+        (200, {"results": [WITH_EXCEPTION, {"code": 13, "message": "internal error"}]}),
+        (200, {"results": [WITH_EXCEPTION, {"vulns": [], "error": "partial"}]}),
+        (200, {"results": [WITH_EXCEPTION, {}], "error": "partial"}),
     ],
     ids=[
         "truncated-with-exception",
@@ -131,6 +137,11 @@ def test_a_complete_answer_gives_the_ids_of_every_query() -> None:
         "further-page",
         "http-error",
         "no-connection",
+        "error-only-result",
+        "error-only-result-beside-the-exception",
+        "status-only-result",
+        "error-beside-vulns",
+        "error-beside-results",
     ],
 )
 def test_an_incomplete_or_malformed_answer_is_refused(status: int, body: Any) -> None:
@@ -151,6 +162,8 @@ def _run_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shape: str) -> in
                 results[-1] = {"vulns": [{"id": "RUSTSEC-2099-0001"}]}
             if shape == "truncated":
                 results = results[:-1]
+            if shape == "error-only":
+                results[-1] = {"error": {"code": 13, "message": "internal error"}}
             return 200, {"results": results}
         return 200, UNMAINTAINED
 
@@ -165,6 +178,12 @@ def test_the_audit_fails_closed_on_a_truncated_answer_even_with_the_exception_pr
     assert _run_main(tmp_path, monkeypatch, "truncated") == 2
     record = json.loads((tmp_path / "audit.json").read_text(encoding="utf-8"))
     assert record["osvError"] and record["summary"]["acceptedExceptions"] == []
+
+
+def test_the_audit_fails_closed_on_an_error_only_result(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run_main(tmp_path, monkeypatch, "error-only") == 2
+    record = json.loads((tmp_path / "audit.json").read_text(encoding="utf-8"))
+    assert "error" in record["osvError"] and record["summary"]["acceptedExceptions"] == []
 
 
 def test_the_audit_accepts_a_complete_answer_with_only_the_exception(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

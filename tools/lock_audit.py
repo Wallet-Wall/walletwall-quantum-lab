@@ -24,6 +24,10 @@ import urllib.request
 
 UA = "walletwall-quantum-lab-lock-audit/0.1"
 EXCEPTIONS = "tools/advisory-exceptions.json"
+# The fields of an OSV batch answer and of each of its results (api.osv.dev/v1/querybatch). Any other field, such
+# as an error object, means the answer is not a plain list of advisories.
+OSV_BATCH_FIELDS = frozenset({"results"})
+OSV_RESULT_FIELDS = frozenset({"vulns", "next_page_token"})
 
 
 def get(url: str, body: dict | None = None) -> tuple[int, dict]:
@@ -71,12 +75,18 @@ def osv_vulns(queries: list[dict], status: int, body: object) -> list[list[str]]
     """The advisory ids OSV gives each query, in query order.
 
     OSV answers a batch with one result per query, in query order. Any other answer is refused: a
-    failed request, a missing, extra or malformed result, or a result continued on a further page.
-    Read leniently, a missing result would pass as "no advisories" for its package.
+    failed request, a missing, extra or malformed result, a result continued on a further page, or a
+    field the answer format does not have, such as an error object. Read leniently, a missing result
+    or an error-only result would pass as "no advisories" for its package.
     """
     if status != 200:
         raise IncompleteOSVResponse(f"HTTP status {status}")
-    results = body.get("results") if isinstance(body, dict) else None
+    if not isinstance(body, dict):
+        raise IncompleteOSVResponse("the answer is not an object")
+    unexpected = sorted(set(body) - OSV_BATCH_FIELDS)
+    if unexpected:
+        raise IncompleteOSVResponse(f"unexpected field(s) beside the results: {', '.join(unexpected)}")
+    results = body.get("results")
     if not isinstance(results, list):
         raise IncompleteOSVResponse("no results list")
     if len(results) != len(queries):
@@ -86,6 +96,9 @@ def osv_vulns(queries: list[dict], status: int, body: object) -> list[list[str]]
         where = f"the result for {q['package']['ecosystem']}:{q['package']['name']}@{q['version']}"
         if not isinstance(result, dict):
             raise IncompleteOSVResponse(f"{where} is not an object")
+        unexpected = sorted(set(result) - OSV_RESULT_FIELDS)
+        if unexpected:
+            raise IncompleteOSVResponse(f"{where} has unexpected field(s): {', '.join(unexpected)}")
         if result.get("next_page_token"):
             raise IncompleteOSVResponse(f"{where} continues on a further page")
         vulns = result.get("vulns", [])

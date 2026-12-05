@@ -1,8 +1,15 @@
 """Run the crypto-validation experiments and write their records (number-free JSON).
 
 usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
+       python -m walletwall_quantum.cv key-admission --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
+                                       [--reference-record FILE] [--quick]
        python -m walletwall_quantum.cv bench-summary --out FILE SESSION.json...
        python -m walletwall_quantum.cv reanalyze-independence --record INDEPENDENCE.json --out FILE
+
+`key-admission` runs the key admission 01 steps (``admission_conformance``) on the ML-DSA key-generation and
+signature-verification vector files in DIR (ACVP layout) and writes one record per step and a run log. It compares
+each vector file with the SHA-512 in the reference record (by default crypto validation 01's download record).
+`--quick` shrinks the synthetic counts for tests.
 
 `reanalyze-independence` recomputes the independence analysis from the measurements an existing
 record holds (its dependency graph and environment), without measuring again; it names the record
@@ -24,10 +31,13 @@ from typing import Any
 
 from .. import provenance
 from . import acvp, experiments, independence, oracles
+from . import admission_conformance as ac
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))
 ML_PARAMS = ("ML-DSA-44", "ML-DSA-65", "ML-DSA-87")
 SLH_PARAMS = ("SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-128f")
+KA_STEPS = ("ka-vectors", "ka-binding", "ka-encoding", "ka-keygen", "ka-possession", "ka-count-rule")
+KA_REFERENCE = "evidence/crypto-validation-01/inputs/acvp-download-record.json"
 
 
 def write(path: str, obj: Any) -> None:
@@ -76,6 +86,51 @@ def cmd_run(a: argparse.Namespace) -> int:
         else:
             print(f"unknown step {step}", file=sys.stderr)
             return 64
+        out = {
+            "step": step,
+            "provenance": prov,
+            "implementations": names,
+            "startedAt": started,
+            "finishedAt": stamp(),
+            "seconds": f"{time.time() - t0:.1f}",
+            "result": out,
+        }
+        write(os.path.join(a.out, f"{step}.json"), out)
+        log.append({"step": step, "seconds": out["seconds"]})
+        print(f"{step}: {out['seconds']} s", flush=True)
+    write(os.path.join(a.out, "run-log.json"), {"steps": log, "finishedAt": stamp()})
+    return 0
+
+
+def cmd_key_admission(a: argparse.Namespace) -> int:
+    os.makedirs(a.out, exist_ok=True)
+    names = a.only.split(",") if a.only else list(oracles.ALL_IMPLEMENTATIONS)
+    ors = oracles.make(names, REPO, a.openssl)
+    o = ors.get("openssl")
+    ssl_exe = o.exe if isinstance(o, oracles.OpenSSLOracle) else None
+    with open(oracles.find_wwcv(REPO), "rb") as fh:
+        wwcv_sha512 = hashlib.sha512(fh.read()).hexdigest()
+    prov = {"sourceRevision": provenance.source_revision(REPO), "wwcvExecutableSha512": wwcv_sha512, "opensslExecutable": ssl_exe}
+    reference = a.reference_record or os.path.join(REPO, *KA_REFERENCE.split("/"))
+    reference_name = KA_REFERENCE if a.reference_record is None else os.path.basename(a.reference_record)
+    seeds, encodings = (1, 4) if a.quick else (3, 256)
+    official, _ = ac.load_official(a.vectors)
+    log: list[dict[str, str]] = []
+    for step in KA_STEPS:
+        t0 = time.time()
+        started = stamp()
+        if step == "ka-vectors":
+            out: Any = ac.official_vectors(a.vectors, reference, reference_name)
+        elif step == "ka-binding":
+            out = ac.parameter_binding(ors, ML_PARAMS)
+        elif step == "ka-encoding":
+            out = ac.encoding_round_trip(ML_PARAMS, encodings, official)
+        elif step == "ka-keygen":
+            out = ac.key_generation(ors, ML_PARAMS, seeds, official)
+        elif step == "ka-possession":
+            out = ac.proof_of_possession(ors, ML_PARAMS)
+        else:
+            out = ac.count_rule(ML_PARAMS, official)
         out = {
             "step": step,
             "provenance": prov,
@@ -170,6 +225,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--only", default="")
     r.add_argument("--openssl", default=None)
     r.add_argument("--steps", default="acvp,interop,malformed,semantics,admission,independence")
+    k = sub.add_parser("key-admission")
+    k.add_argument("--vectors", required=True)
+    k.add_argument("--out", required=True)
+    k.add_argument("--only", default="")
+    k.add_argument("--openssl", default=None)
+    k.add_argument("--reference-record", default=None)
+    k.add_argument("--quick", action="store_true")
     b = sub.add_parser("bench-summary")
     b.add_argument("--out", required=True)
     b.add_argument("sessions", nargs="+")
@@ -179,6 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "key-admission":
+        return cmd_key_admission(a)
     if a.cmd == "reanalyze-independence":
         return cmd_reanalyze_independence(a)
     return cmd_bench_summary(a)

@@ -38,6 +38,7 @@ and how to read them: `research/interpretations/ql-foundation-01-r1.md`, amended
 `research/interpretations/ql-foundation-01-r2.md`; every correction made
 after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`; how this public history
 maps to the reviewed one: `research/PROVENANCE.md`.
+The validation of ML-DSA and SLH-DSA across implementations: `research/CRYPTO-VALIDATION-01.md`.
 
 ## Layout
 
@@ -47,7 +48,9 @@ crates/lab-evidence        WWIP 0.1 format evidence packages (build and consiste
 crates/lab-resource-models QL-02 surface-code model
 crates/lab-pqc-bench       QL-03 ML-DSA-65 / SLH-DSA-SHA2-192s measurements
 crates/lab-cli             the wwql binary
+crates/lab-crypto-validation  the wwcv binary: ML-DSA and SLH-DSA across implementations
 python/walletwall_quantum  QL-01 experiment and the Python mirror of the contract
+python/walletwall_quantum/cv  OpenSSL and dilithium-py oracles, NIST ACVP runner, experiments
 python/tests               Python tests (including Rust <-> Python compatibility)
 schemas/                   artifact contract 0.1 (JSON Schema 2020-12)
 experiments/               parameter files (the inputs of QL-01 and QL-02)

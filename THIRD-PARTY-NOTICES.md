@@ -5,8 +5,10 @@ Original WalletWall code in this repository is under the MIT License (`LICENSE`)
 ## Dependencies
 
 No third-party source code is vendored in this repository. Rust crates and Python packages are
-fetched by Cargo and pip at the exact versions in `Cargo.lock` and
-`python/requirements-lock.txt`, each under its own licence. The versions, licences and the
+fetched by Cargo and pip at the exact versions in `Cargo.lock`, `python/requirements-lock.txt`
+and `python/requirements-cv-lock.txt`, each under its own licence. The OpenSSL command line used
+by the crypto validation is a system tool, recorded by path, version and SHA-512, and not
+distributed here. The versions, licences and the
 point-in-time advisory query are listed in `docs/DEPENDENCIES.md`; the evidence package records
 the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.json`).
 
@@ -21,6 +23,10 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   e26d3ef14b07255d1ef874d2634a0c65549381d4), Apache License 2.0. The file
   `tests/vectors/jcs-ww-reference.json` contains outputs that this code produced for the listed
   inputs; the generator is `tools/jcs_reference_vectors.mjs`.
+- **NIST ACVP test vectors** (`usnistgov/ACVP-Server`, `gen-val/json-files`, commit
+  c719d09ba78c58c8a2083f0967c23fafb2e088bc). Used by the crypto validation as test inputs and
+  expected outputs; not redistributed. The evidence records their SHA-512 digests and the outcome
+  of every test.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

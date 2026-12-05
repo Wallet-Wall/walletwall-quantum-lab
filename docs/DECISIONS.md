@@ -13,7 +13,8 @@ of the foundation; status as of that date.
 | D-06 | Treat all current benchmark timings as preliminary. | approved |
 | D-07 | The QL-02 resource-model results are conditional model outputs, approved subject to the corrections in `research/CORRECTIONS.md`. | approved |
 | D-08 | MIT licence, "Copyright (c) 2026 WalletWall"; third-party notices preserved in `THIRD-PARTY-NOTICES.md`. | approved |
-| D-09 | Independent cryptographic cross-validation (roadmap R-4) is the next research priority. | approved; not started |
+| D-09 | Independent cryptographic cross-validation (roadmap R-4) is the next research priority. | approved; first iteration done (crypto validation 01) |
 | D-10 | A minimal reproducible report of the slh-dsa 0.2.0 feature-wiring compile failure is prepared and submitted upstream only after review. | approved; not submitted |
 | D-11 | Public material contains no private references and no internal operational identifiers. | approved; applied |
 | D-12 | No external paid audit before 2027; no recurring costs, quantum hardware spending or warehouse execution. | approved |
+| D-13 | Crypto validation 01 uses only established implementations, synthetic keys and messages and no new cryptographic primitive; it is developed separately and published separately from the foundation. | approved |

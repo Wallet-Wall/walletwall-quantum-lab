@@ -112,7 +112,9 @@ from `hax-lib-macros` to `proc-macro-error2`.
 `tools/advisory-exceptions.json` records the exception, and `tools/lock_audit.py` applies it
 narrowly. It accepts only this advisory, for this exact package version, and only while OSV still
 classes it as informational "unmaintained". It prints the exception on every run. Any other OSV
-entry still fails the audit, and so does an exception that no longer matches anything.
+entry still fails the audit, and so does an exception that no longer matches anything. The audit
+also fails, with exit status 2, unless OSV's batch answer holds exactly one well-formed result for
+every locked version, so a missing result cannot pass as "no advisories".
 
 Revisit the exception before any production adoption of libcrux, and whenever one of these
 happens: the lockfile changes; anything would set `cfg(hax)` (a build flag, a cargo configuration

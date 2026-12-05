@@ -1,0 +1,52 @@
+[project]
+name = "walletwall-quantum"
+version = "0.1.0"
+description = "WalletWall Quantum Lab: Qiskit experiments and the research artifact contract (Python side)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "qiskit>=2.6.3,<3",
+    "qiskit-aer>=0.18.4,<0.19",
+    "numpy>=2.5.5,<3",
+    "scipy>=1.18.1,<2",
+    "jsonschema>=4.26.0,<5",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6", "mypy>=2.4.1"]
+
+# The package lives in python/ and is used in place (a .pth file in the virtual environment,
+# or PYTHONPATH=python); no build backend is needed to run or test it.
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+pythonpath = ["python", "python/tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+src = ["python", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP", "S", "PL"]
+# E501: the formatter owns code width; long lines left are prose strings. PLR0911/PLR0917:
+# validators and fixture builders are clearer as flat checks. S603/S607: tests run git and wwql.
+ignore = ["E501", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "S101", "S311", "S603", "S607", "PLC0415", "PLW0603"]
+
+[tool.ruff.lint.per-file-ignores]
+# Opt-in network tools: fixed https URLs only; arXiv API XML parsed with the stdlib parser, whose
+# expat (>= 2.4.1) limits entity expansion and resolves no external entities.
+"tools/dependency_inventory.py" = ["S310"]
+"tools/lock_audit.py" = ["S310"]
+# Parses only the JUnit XML that pytest writes locally during the run.
+"tools/negative_controls.py" = ["S314"]
+"tools/fetch_arxiv_metadata.py" = ["S310", "S314"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["python/walletwall_quantum"]
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = false

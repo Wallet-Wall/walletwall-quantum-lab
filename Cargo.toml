@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/lab-core",
+    "crates/lab-evidence",
+    "crates/lab-resource-models",
+    "crates/lab-pqc-bench",
+    "crates/lab-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+lab-core = { path = "crates/lab-core" }
+lab-evidence = { path = "crates/lab-evidence" }
+lab-resource-models = { path = "crates/lab-resource-models" }
+lab-pqc-bench = { path = "crates/lab-pqc-bench" }
+sha2 = "0.11.3"
+serde = "1.0.229"
+serde_json = "1.0.154"
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+# slh-dsa 0.2.0 does not compile with default features off and "alloc" on (its alloc-gated code needs pkcs8/alloc), so its defaults stay on.
+slh-dsa = { version = "0.2.0", features = ["zeroize"] }
+getrandom = { version = "0.4.3", features = ["sys_rng"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+# Dependencies (the cryptographic implementations) are optimized even in test builds, so the
+# test suite exercises them at realistic speed; the lab's own crates stay unoptimized there.
+[profile.dev.package."*"]
+opt-level = 3
+
+# Benchmarks are measured with the release profile: one codegen unit and thin LTO reduce
+# layout-dependent variance between builds. Recorded in every benchmark artifact.
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+debug = false
+panic = "unwind"

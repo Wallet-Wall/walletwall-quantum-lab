@@ -1,0 +1,46 @@
+{
+  "crates": [
+    {"name": "sha2", "role": "SHA-512 / SHA-384 / SHA-256 (RustCrypto)"},
+    {"name": "serde", "role": "serialization framework"},
+    {"name": "serde_json", "role": "JSON text parsing"},
+    {"name": "ml-dsa", "role": "ML-DSA (FIPS 204), RustCrypto"},
+    {"name": "slh-dsa", "role": "SLH-DSA (FIPS 205), RustCrypto"},
+    {"name": "signature", "role": "signature traits (RustCrypto)"},
+    {"name": "rand_core", "role": "RNG traits"},
+    {"name": "getrandom", "role": "OS entropy"},
+    {"name": "rand", "role": "RNG convenience (evaluate only)"},
+    {"name": "fips204", "role": "alternative ML-DSA implementation (evaluate)"},
+    {"name": "fips205", "role": "alternative SLH-DSA implementation (evaluate)"},
+    {"name": "pqcrypto-mldsa", "role": "PQClean bindings (evaluate only)"},
+    {"name": "aws-lc-rs", "role": "AWS-LC bindings (evaluate only)"},
+    {"name": "oqs", "role": "liboqs bindings (evaluate only)"},
+    {"name": "criterion", "role": "benchmark harness (evaluate only)"},
+    {"name": "clap", "role": "CLI parsing (evaluate only)"}
+  ],
+  "pypi": [
+    {"name": "qiskit", "role": "quantum circuits"},
+    {"name": "qiskit-aer", "role": "local simulation"},
+    {"name": "numpy", "role": "numerics"},
+    {"name": "scipy", "role": "statistics (Clopper-Pearson intervals)"},
+    {"name": "jsonschema", "role": "JSON Schema validation of artifacts"},
+    {"name": "pytest", "role": "tests (dev)"},
+    {"name": "ruff", "role": "lint/format (dev)"},
+    {"name": "mypy", "role": "type checking (dev)"},
+    {"name": "qsharp", "role": "Microsoft Quantum Development Kit / Resource Estimator (investigate only)"},
+    {"name": "qiskit-ibm-runtime", "role": "IBM Quantum access (deliberately NOT used)"}
+  ],
+  "githubRepos": [
+    "RustCrypto/signatures",
+    "RustCrypto/hashes",
+    "serde-rs/serde",
+    "serde-rs/json",
+    "integritychain/fips204",
+    "integritychain/fips205",
+    "Qiskit/qiskit",
+    "Qiskit/qiskit-aer",
+    "numpy/numpy",
+    "scipy/scipy",
+    "python-jsonschema/jsonschema",
+    "microsoft/qsharp"
+  ]
+}

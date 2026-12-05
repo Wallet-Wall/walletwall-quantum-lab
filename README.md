@@ -1,0 +1,79 @@
+# WalletWall Quantum Lab
+
+WalletWall's independent research laboratory for quantum computing, post-quantum cryptography,
+computational security and cryptographic resilience.
+
+> **Status: local foundation (lane QUANTUM-LAB-FOUNDATION-01). Not published, not audited, not
+> used by any WalletWall production service.** Research outputs are experimental. Nothing here is
+> a security assessment of any real system.
+
+The lab produces **reproducible, verifiable research artifacts**: every result states its
+inputs, assumptions, source revision, dependency versions, environment and limitations, and
+carries SHA-512 commitments that any reader can recompute.
+
+## What exists today
+
+| Capability | What it does | Where |
+| --- | --- | --- |
+| QL-01 quantum simulation | Bell/CHSH entanglement control and Grover search (2-4 qubits), ideal versus synthetic-noise simulation with Qiskit Aer; exact statevector checks, Clopper-Pearson intervals, circuit depth and gate counts | `python/walletwall_quantum/ql01.py` |
+| QL-02 resource model | The surface-code model of Beverland et al. (2022), as implemented by the Azure Quantum Resource Estimator, applied to the Roetteler et al. (2017) ECDLP-256 logical upper bounds, with a sensitivity grid | `crates/lab-resource-models` |
+| QL-03 post-quantum benchmarks | ML-DSA-65 (FIPS 204) and SLH-DSA-SHA2-192s (FIPS 205) with RustCrypto implementations: bounded timing, sizes, heap use, and invalid-signature rejection checks | `crates/lab-pqc-bench` |
+| Artifact contract | A versioned, number-free JSON envelope shared by Rust and Python, with a JSON Schema | `schemas/`, `crates/lab-core`, `python/walletwall_quantum/artifact.py` |
+| SHA-512 evidence | JCS-WW canonical JSON, SHA-512 commitments with domain separation, WWIP 0.1 format manifests | `crates/lab-core`, `crates/lab-evidence`, `python/walletwall_quantum/evidence.py` |
+
+QL-04 (cryptographic security margins) is designed in `docs/ROADMAP.md` and not implemented.
+
+## Quick start (local only)
+
+```text
+cargo test --workspace                       # Rust: unit, vector, fixture and tamper tests
+cargo build --release -p lab-cli             # the wwql command-line tool
+python -m venv .venv
+.venv/Scripts/python -m pip install -r python/requirements-lock.txt   (Linux/macOS: .venv/bin/python)
+WWQL_REQUIRED=1 python -m pytest             # Python tests, including cross-language checks
+```
+
+The full research workflow (every command, in order) is in `docs/WORKFLOW.md`.
+
+## Layout
+
+```text
+crates/lab-core            strict JSON, JCS-WW, SHA-512 L0/L1, artifact contract, provenance
+crates/lab-evidence        WWIP 0.1 format evidence packages (build and consistency check)
+crates/lab-resource-models QL-02 surface-code model
+crates/lab-pqc-bench       QL-03 ML-DSA-65 / SLH-DSA-SHA2-192s measurements
+crates/lab-cli             the wwql binary
+python/walletwall_quantum  QL-01 experiment and the Python mirror of the contract
+python/tests               Python tests (including Rust <-> Python compatibility)
+schemas/                   artifact contract 0.1 (JSON Schema 2020-12)
+experiments/               parameter files (the inputs of QL-01 and QL-02)
+tests/vectors/             reference JCS vectors and the cross-language fixture corpus
+evidence/                  generated research artifacts and their SHA-512 manifest
+research/                  methodology and sources
+docs/                      architecture, contract, evidence, dependencies, limitations, roadmap
+tools/                     dependency inventory, vector generators, negative controls, hygiene
+```
+
+## Principles
+
+- **Scientific integrity.** Simulation is never presented as physical quantum computation; small
+  demonstrations are never extrapolated to attack timelines; every number carries its
+  assumptions and uncertainty.
+- **SHA-512 by default.** WalletWall-controlled commitments use SHA-512; algorithms fixed by a
+  standard or an ecosystem (for example SHAKE inside ML-DSA, SHA-256 checksums in Cargo.lock)
+  are kept and recorded as justified exceptions.
+- **One evidence architecture.** Canonicalization and the commitment construction are those of
+  the WalletWall Integrity Profile (WWIP) 0.1; the lab does not define its own.
+- **Synthetic inputs only.** No real wallet, key, person or system is ever a target.
+- **Build Before Subscribe.** Local execution, no paid quantum hardware, no cloud accounts.
+
+## Boundaries
+
+No production service may depend on this repository, on Qiskit, or on quantum hardware.
+Research results reach WalletWall products only through explicitly reviewed, versioned artifact
+interfaces, never automatically. See `SECURITY.md` for the research and disclosure rules.
+
+## License
+
+MIT for original WalletWall code (see `LICENSE`). Third-party dependencies keep their own
+licences (`docs/DEPENDENCIES.md`).

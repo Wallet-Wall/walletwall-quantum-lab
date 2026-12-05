@@ -1,0 +1,63 @@
+# Architecture
+
+## Components
+
+```text
+                      experiments/*.params.json (inputs, number-free JSON)
+                                   |
+        +--------------------------+---------------------------+
+        |                          |                           |
+  python -m walletwall_quantum   wwql model surface-code   wwql bench pqc
+  run-ql01 (Qiskit, Aer)         (lab-resource-models)     (lab-pqc-bench)
+        |                          |                           |
+  SIMULATION_RESULT           RESOURCE_ESTIMATE         BENCHMARK_RAW --> BENCHMARK_SUMMARY
+        |                          |                           |      (wwql bench summarize)
+        +--------------------------+---------------------------+
+                                   |
+                    research artifacts (contract 0.1, JCS-WW text + LF)
+                                   |
+             wwql evidence build / python -m walletwall_quantum evidence build
+                                   |
+       MANIFEST.wwip.json + SHA512SUMS + MANIFEST.wwip.identity.txt (WWIP 0.1 formats)
+                                   |
+         wwql evidence check  ==  python -m walletwall_quantum evidence check
+```
+
+| Crate / package | Responsibility | Depends on |
+| --- | --- | --- |
+| `lab-core` | strict JSON admission, JCS-WW, SHA-512 L0/L1, the artifact contract, decimal strings, provenance | `sha2`, `serde`, `serde_json` |
+| `lab-evidence` | WWIP 0.1 format packages: build, write, consistency check, tamper detection | `lab-core` |
+| `lab-resource-models` | QL-02 surface-code model and its sensitivity grid | `lab-core` |
+| `lab-pqc-bench` | QL-03 schemes, bounded timing harness, rejection checks, heap counter, artifacts | `lab-core`, `ml-dsa`, `slh-dsa`, `getrandom` |
+| `lab-cli` (`wwql`) | the command-line workflow; installs the counting allocator | all crates |
+| `walletwall_quantum` (Python) | QL-01 experiment; mirrors of admission, JCS-WW, digests, contract and evidence | `qiskit`, `qiskit-aer`, `numpy`, `scipy`, `jsonschema` |
+
+Why five crates: the four proposed crates plus a binary crate. A binary that links every
+research crate cannot live inside `lab-core` without a dependency cycle, and keeping the
+cryptographic dependencies out of `lab-core` keeps the evidence code small and auditable.
+
+## Exchange between Rust and Python
+
+Only versioned JSON artifacts cross the language boundary: no shared memory, no bindings (no
+PyO3 or maturin). Both sides implement the same contract and are tested against:
+
+- `tests/vectors/jcs-ww-reference.json`: canonical texts and L1 digests produced by the
+  WalletWall reference implementation (copilot `canonical.ts` and `preimage.ts`);
+- `tests/vectors/artifacts/`: byte-exact valid and invalid artifacts with declared outcomes;
+- `python/tests/test_cross_language.py`: artifacts and evidence packages produced by one
+  language are verified by the other with identical identities, and the package files the two
+  languages write are byte-identical.
+
+## Determinism and provenance
+
+Every artifact records the git commit and whether the tree was dirty (untracked files under
+`evidence/` excepted), the producer version, dependency versions (Rust versions are read from
+`Cargo.lock` at build time, together with the SHA-512 of `Cargo.lock`), the platform, the
+compiler or interpreter, and the SHA-512 of the `wwql` executable that produced it.
+
+## Isolation from production
+
+No WalletWall production service depends on this repository. Research outputs may inform the
+Vault, Quantum Wall, Evidence, the Exposure Journal and assurance research only through
+reviewed, versioned artifact interfaces; nothing is admitted into a production security
+assessment automatically.

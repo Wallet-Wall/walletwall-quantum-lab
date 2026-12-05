@@ -1,0 +1,7 @@
+# Text files are stored and checked out with LF.
+* text=auto eol=lf
+
+# Byte-exact files: their SHA-512 digests are committed (manifests, vectors, fixtures), so git must
+# never convert their line endings on checkout or in archives.
+/evidence/** -text
+/tests/vectors/** -text

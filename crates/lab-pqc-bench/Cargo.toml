@@ -1,0 +1,21 @@
+[package]
+name = "lab-pqc-bench"
+description = "WalletWall Quantum Lab: bounded ML-DSA-65 and SLH-DSA-SHA2-192s measurements with invalid-signature rejection checks (QL-03)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+lab-core.workspace = true
+ml-dsa.workspace = true
+slh-dsa.workspace = true
+getrandom.workspace = true
+
+[build-dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+{
+  "model": "surface-code-beverland2022-qre-formulas/0.1",
+  "logicalEstimate": {
+    "id": "roetteler2017-ecdlp",
+    "curveBits": "256",
+    "source": "Roetteler, Naehrig, Svore, Lauter (2017), arXiv:1706.06752: at most 9n + 2 ceil(log2 n) + 10 logical qubits and 448 n^3 log2(n) + 4090 n^3 Toffoli gates for an n-bit prime-field curve"
+  },
+  "physicalQubits": [
+    {"name": "qubit_gate_ns_e3", "cliffordErrorRate": "1e-3", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "Azure Quantum Resource Estimator preset"},
+    {"name": "interpolated_ns_5e-4", "cliffordErrorRate": "5e-4", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "sensitivity point between the presets; not an estimator preset"},
+    {"name": "qubit_gate_ns_e4", "cliffordErrorRate": "1e-4", "twoQubitGateNs": "50", "measurementNs": "100", "provenance": "Azure Quantum Resource Estimator preset"}
+  ],
+  "crossingPrefactors": ["0.03", "0.1"],
+  "totalErrorBudgets": ["1e-3", "1e-2", "1e-1"],
+  "threshold": "0.01",
+  "maxCodeDistance": "50"
+}

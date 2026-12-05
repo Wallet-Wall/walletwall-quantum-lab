@@ -1,0 +1,12 @@
+# Top-level Python dependencies of the WalletWall Quantum Lab, pinned to the versions verified
+# against PyPI and OSV on 2026-12-05 (see docs/DEPENDENCIES.md). The complete transitive set is
+# pinned in requirements-lock.txt; pylock.toml (PEP 751) adds hashes for the lab host platform.
+qiskit==2.6.3
+qiskit-aer==0.18.4
+numpy==2.5.5
+scipy==1.18.1
+jsonschema==4.26.0
+# development and verification tooling
+pytest==9.2.0
+ruff==0.17.6
+mypy==2.4.1

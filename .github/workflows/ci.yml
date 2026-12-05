@@ -1,0 +1,70 @@
+# Lightweight verification only: formatting, lints, type checks, unit/vector/fixture tests,
+# cross-language checks and a dependency advisory query. No heavy simulation, no benchmark
+# campaign, no network beyond package installation and one OSV query. Expected runtime: about
+# 5-8 minutes on one Linux runner.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CARGO_TERM_COLOR: never
+      WWQL_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain (pinned)
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal --component rustfmt --component clippy
+          rustup default 1.96.0
+
+      - name: Rust format
+        run: cargo fmt --all --check
+
+      - name: Rust lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Rust tests (unit, reference vectors, fixtures, tamper detection, smoke benchmarks)
+        run: cargo test --workspace --locked
+
+      - name: Build wwql
+        run: cargo build --release -p lab-cli --locked
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Python environment (pinned versions)
+        run: |
+          python -m pip install --disable-pip-version-check -r python/requirements-lock.txt
+          echo "$GITHUB_WORKSPACE/python" > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/walletwall_quantum_dev.pth"
+
+      - name: Python lint and types
+        run: |
+          python -m ruff check python tools
+          python -m ruff format --check python tools
+          python -m mypy
+
+      - name: Python tests (QL-01 bounded, cross-language with wwql)
+        run: python -m pytest
+
+      - name: Source hygiene (ASCII, no CR)
+        run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
+
+      - name: Dependency advisories (OSV, every locked version)
+        run: python -I tools/lock_audit.py --osv-only lock-audit.json

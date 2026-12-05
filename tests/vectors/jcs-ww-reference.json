@@ -1,0 +1,330 @@
+{
+  "generator": "tools/jcs_reference_vectors.mjs",
+  "reference": {
+    "repository": "Wallet-Wall/walletwall-copilot",
+    "commit": "e26d3ef14b07255d1ef874d2634a0c65549381d4",
+    "files": {
+      "packages/mcp/src/canonical.ts": "937c72529f95514e4c2f2e587301612885a5771869e6482323e66ffce01584ae85460884314c663e7d75d6756743614dc7d7cb8057af5d73794ea24e5de04284",
+      "packages/mcp/src/preimage.ts": "56dcfd49915f8e47dff5cc8ff340a951028a3e041262407e6b317bd66eae309de1bb465d4d7b177f9a79ed020994573c834efb7304279ffa4da0fa23250b072d"
+    }
+  },
+  "node": "v24.16.0",
+  "vectors": [
+    {
+      "name": "empty-object",
+      "input": "{}",
+      "canonical": "{}",
+      "l0": "27c74670adb75075fad058d5ceaf7b20c4e7786c83bae8a32f626f9782af34c9a33c2046ef60fd2a7878d378e29fec851806bbd9a67878f3a9f1cda4830763fd",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "dfd9961393484f41c587f72216ac31f45de657c968dd1fb8be6ad983f9e7352166d04b870a7d52e96f5ee8a8816e621314cf29cf5500205c32166eae5c03eb40",
+        "walletwall.quantum-lab/0.1/artifact": "c56ecbe5707d0f39a798b86761f685abbafb608bafe34195ebc8041fdcaccc37849ebf01dd02b102fca1ca9692a4a07faa74ef0f8f24848e908e9fbb87c1e022",
+        "walletwall.quantum-lab/0.1/inputs": "9920e0f5d2969362366dde1a0f5a117a2b6ac2f57d2413392314cb8a78beb27ef892b819f3321064641077492847ebb865759e6441b66e77d4224b63145a5143",
+        "walletwall.quantum-lab/0.1/results": "b55aafe03889eab197c2806fcc63afb07635c6a87e67bd3d29d562449168232f2a2a19fca8f7b708171ca399b5184b8b5ada312c5b29f0d0dc3a8cebe47a382b"
+      }
+    },
+    {
+      "name": "empty-array",
+      "input": "[]",
+      "canonical": "[]",
+      "l0": "b25b294cb4deb69ea00a4c3cf3113904801b6015e5956bd019a8570b1fe1d6040e944ef3cdee16d0a46503ca6e659a25f21cf9ceddc13f352a3c98138c15d6af",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "17b30ec8f4b5fcc36b8b72492a4eeb8f447517fad8a0a598d3f5c03c4be450fc0616559f60b176c015e03479f4d5ba938c11a26dde3c42c636f57311918c1bab",
+        "walletwall.quantum-lab/0.1/artifact": "10a9e5b638d38e6397bd65d71514b65288b815f96903d3dc4dc7b86a9cc89d99aa0780ed1079b23fd4d42f590040e07a1836630223b443dc61f3547757248b03",
+        "walletwall.quantum-lab/0.1/inputs": "4b7e9d125263c926b7045b1594ce5574ee7825d3a0554cdbb495397cc07eb76156ef0d228c2bb940353d2c262c64190d0721c467845c201fddd65f3b4eef7db6",
+        "walletwall.quantum-lab/0.1/results": "a2b5650b3609d900921c9a5cc41591a7ef7188675b608ac5308d290f4645f115c57440311e9a8b68702bced2afcfbd0cde1d3e240fc984f63d54290f9c9ecd2f"
+      }
+    },
+    {
+      "name": "null",
+      "input": "null",
+      "canonical": "null",
+      "l0": "04f8ff2682604862e405bf88de102ed7710ac45c1205957625e4ee3e5f5a2241e453614acc451345b91bafc88f38804019c7492444595674e94e8cf4be53817f",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "c30964c565b257f46efb9c2ff3ed6ba7f3e64f3793980156cc2ba6fde8192f7e64efafb8cf4fdf65e78f8d89bf946274ad14e199029523f6e64ff62cc38e0f91",
+        "walletwall.quantum-lab/0.1/artifact": "e5dc6ea7d827dab8143f437607973e393763ff17996f7b17290728ccbe06abfadb23eff3f6c367e9ceca8486e1cacd0522dbb6c93b42db9d87047cdeca4de225",
+        "walletwall.quantum-lab/0.1/inputs": "530d94c575813ae291787fc444c469bcddefcccf41b926f77b2c155064c0b363183650254513fb2bf282b1e481d45d71dbeb7204fb82da9f2e04b150cd67874e",
+        "walletwall.quantum-lab/0.1/results": "c824c8282d272ca9f36546fd2375efbf5f572d0bfdabce1f4600a59fd829cfe090aa43e1fb85f3bd60f98081a8b2156a5a4b1eb06a96c73fe29268da2437c81e"
+      }
+    },
+    {
+      "name": "true",
+      "input": "true",
+      "canonical": "true",
+      "l0": "9120cd5faef07a08e971ff024a3fcbea1e3a6b44142a6d82ca28c6c42e4f852595bcf53d81d776f10541045abdb7c37950629415d0dc66c8d86c64a5606d32de",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "1adcdbbebbd202fd9b403fde97346ecfb6eaa0dfc869e916ea1f4c3c29ab69ca45b01d9ee84660a4a4923e5a9766b478c6466ee0d714a56847401fd6c6b1a924",
+        "walletwall.quantum-lab/0.1/artifact": "17ad1c972651f50d801c1066d35cb995cdd457074d747751d74ff393bf5dc58d37acf7c28db77f675185907ec23d7681931ab23f068b38b2f1d3a9ea3da640dd",
+        "walletwall.quantum-lab/0.1/inputs": "62e0565d42ab1a4a9c7c0dcff1a82c560b4238f47266d14afd48f77abd6a935684b78086ca6da30aec5298cf0fc1009c16d9a47e1f7e611f94a1b632c9ab03c3",
+        "walletwall.quantum-lab/0.1/results": "5c31ebc4c85648e067b95028475a8f1c0cb58fbca04c7237513dcebd9cae2bfd7a1dffaee86431e1e08f076bd509e45e35e000b244ea8ab783e7dbcf9727f25c"
+      }
+    },
+    {
+      "name": "false",
+      "input": "false",
+      "canonical": "false",
+      "l0": "719fa67eef49c4b2a2b83f0c62bddd88c106aaadb7e21ae057c8802b700e36f81fe3f144812d8b05d66dc663d908b25645e153262cf6d457aa34e684af9e328d",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "c6915a38034569d4f33408c0ad1505ad31570a1e267294f18bb5a42e27eaee47832ab1302876c7d4b0ddcd283cda68fa5ad2ee69a69ccc5406145bfd986dbc26",
+        "walletwall.quantum-lab/0.1/artifact": "85462f29fb68605db6be924d8a9d7a6297287c1e23cef87038f927381436a8cc5d8e57d8cfb11daabeaf9f293fc5e05f992000fd109baa5981e2bdf3482f46ad",
+        "walletwall.quantum-lab/0.1/inputs": "63db57b3a2adcbf283949d8852cf35aed68fb5e6b1aa92faabefeb37839fcf3db2d7467c74add6c8e55345fe7091ab9794c44255b5724292fba49da171faebb8",
+        "walletwall.quantum-lab/0.1/results": "a886a77415e28834489d03fada3ba0c8fb483ef3793e321adb73c5d7fc6bbc73d986bc2a7b1c6546a30008fb76c8fb85525d6eb949431480b8eb443f81683b3b"
+      }
+    },
+    {
+      "name": "string",
+      "input": "\"abc\"",
+      "canonical": "\"abc\"",
+      "l0": "60b7e079eb5dbdb674156850d75d3eae2dc16e08a70aeeb9a658fa5a7546fbc8c5f14328cf5d5321451fec7deba5258a56d81c1ac70b064facba8127da5c18e8",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "3a065f07593260a04bdce89c7660a7f7b39714900abbc54790ebdd92e9f048df0b291b0f72e84943fef8ae7ae85541ef5f243f1daf8f013560ec9b74d5cef515",
+        "walletwall.quantum-lab/0.1/artifact": "38fb875a88279b94bd22b0a9d3bcfdd5324f496f9246758a04cb2ef621956889b1bae0529224ad60a19a4d49da8ce909c79fd4d7d8548747c4e49f75090f54e0",
+        "walletwall.quantum-lab/0.1/inputs": "c3bf76047f3a6f568ec1dcfacd44ec93808075af933ebfcb8668946971735bfff17d1ea56529379257740cdc7476c07e08fbfaf0df6887a7ce3972aa1e2e5441",
+        "walletwall.quantum-lab/0.1/results": "4386dca68da44c1c7b9b45f44c966e2e078b53c600471036346098e9e1d1a1f4b255dad728ccb1815a0163ce282e3b4206b08ea3573576894916eae583ce0cb7"
+      }
+    },
+    {
+      "name": "member-order",
+      "input": "{\"b\":\"1\",\"a\":\"2\",\"c\":{\"z\":\"\",\"y\":[]}}",
+      "canonical": "{\"a\":\"2\",\"b\":\"1\",\"c\":{\"y\":[],\"z\":\"\"}}",
+      "l0": "411254eb0cffe588756b61ebaf79709d469464f376dfab3ddbc21e0b213c415ca069bafc78d971b2c259c0c123cecb286b59d4bf9f356cad8fa9011ec9772834",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "1e5a23a9581427a262668dcdc2a80fd293ecfcbd4332f235b40183ae3380d9744805f2b4d8cd539dfe2d1d33afba62755e16cdbe0981b1d2d42047ad84c85ecf",
+        "walletwall.quantum-lab/0.1/artifact": "cb31210826d2f67fa14fd33d6351cbb616bc2a7398ddf11329b9d6cd1fffc013c6dea4bf3cc7d7410d4204f2ad5f3db70d556807851420db8e8bccdd8efaec47",
+        "walletwall.quantum-lab/0.1/inputs": "552af290ddfbb4b054d12da64af8436996e499661f0fce60a4b275529c87f30ae8d2eababf5c5bcb122eca063c4b6bd6f31afb9c5d0652fd03df19891e41b7c3",
+        "walletwall.quantum-lab/0.1/results": "2c2f50e6799c6ded81621d6bd820294c9f639001eddb6ae5c7950d21eac03333690cc60177e8b018cc596cae0a1ea1e42791a2f75214deb154def9fa398aa63c"
+      }
+    },
+    {
+      "name": "utf16-order",
+      "input": "{\"\\u00e9\":\"1\",\"e\":\"2\",\"\\ud83d\\ude00\":\"3\",\"\\ufb01\":\"4\",\"Z\":\"5\"}",
+      "canonical": "{\"Z\":\"5\",\"e\":\"2\",\"\u00e9\":\"1\",\"\ud83d\ude00\":\"3\",\"\ufb01\":\"4\"}",
+      "l0": "bd46c9213429a34a598760fd25dbc8ba79698fb602195a9b733e3c97628872b4b9dd824eb5015c145dac8b358c91f4ee04deaebaef620a4f6e8147d980514412",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "e18f861c452ca98296eee663a34fc9fbaa170bae1040e9215b1a40738b1223b84c5d5b7910ca6e5a0e01d602b93a57f437c3f32a3fa6d949135b94d6d8ba129b",
+        "walletwall.quantum-lab/0.1/artifact": "5906bf2fe15b1c93b01d0b12f884846afb02ab73b3b6aa37baa29268dea6ac53545c6212516f8ea1fec121eae2d38e84606b1ae2f2021feb3ae745962f3b7f50",
+        "walletwall.quantum-lab/0.1/inputs": "38ecfb854df657cf4e2ef3be9d224e77e95b0e18a7fb5622c3fcfb60fb27683b4222c24fa1d2d5e9f093ec2a714781e7b79ceccaa959f5b4d94ebffdbb50f41d",
+        "walletwall.quantum-lab/0.1/results": "51fe93ac0912e02587955172c32c7c0fc7749aeb48bd0b9dfe178f59d5a9ed87596f079f3d2f26afa1154bb67c5d40a6586113a67a5e3af817fafdb0cca6621e"
+      }
+    },
+    {
+      "name": "case-order",
+      "input": "{\"a\":\"1\",\"A\":\"2\",\"b\":\"3\",\"B\":\"4\"}",
+      "canonical": "{\"A\":\"2\",\"B\":\"4\",\"a\":\"1\",\"b\":\"3\"}",
+      "l0": "9e62c7244dd76fe09d44a8d93832c3628fe5605f35a29672b7b40655dbe55fc24a2867ce63904b2cd64f8021c3e87b4d6a3f9ceac6a3806546e1b6e653f6e08c",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "9e7c83949125ae4df23e2ade5b3ba7d0bc63b70040048e8cea78da6158c06e6017be5c447e8bd6cb158a421e3b17c07404277225d508c230c5a32758d476b890",
+        "walletwall.quantum-lab/0.1/artifact": "dd1e7a8266e2c555f7a87aaa2d8e4581bea5db79a1e0540683042a13c8b65940b9de7023ebee8db8ff1d30ed7a32a026c7e2837060afdb9e90af34a9e1bb0aae",
+        "walletwall.quantum-lab/0.1/inputs": "cdb081b5529da49dd45e4f7f6d78ee2a3ad3949cf6283d9c4c3bd6a7c3766204eb03e955aaeb296b05ac8e17e07ef5da685cb68c2c95106dfc8223422215199f",
+        "walletwall.quantum-lab/0.1/results": "f28048bae22a4ed327128c08aa0794fe769360ab927cb6042fd76148faa6c65d03f15ab007d213fd979f2310b1404f9d1f340a5cab7a5fa6b895516131beccc2"
+      }
+    },
+    {
+      "name": "del-before-latin1",
+      "input": "{\"\\u0080\":\"1\",\"\\u007f\":\"2\"}",
+      "canonical": "{\"\u007f\":\"2\",\"\u0080\":\"1\"}",
+      "l0": "7646533e106529d5e7a1faeceece143d60b9ae1db10300f401f14a54b7c8d01c07a78bf5285530cebd41534c2fa34c0e574f29a23537b7d3fcf242e361784ce2",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "d1351ba3f3e1bb0320779681a69bb0b9df67ac883fba6ad7ac24050b5b6a867a2b70efca5623cede4958d5af7456d579216484af04cea36794bec59ac6ecb017",
+        "walletwall.quantum-lab/0.1/artifact": "fcc7fd395fb4397ed7543013523cde1a61f17d89617f12dbfb26c46d7e114f04336031cc357ec48c723ed7ac61d47c109a7554d5e84eea88dd88356f087f6992",
+        "walletwall.quantum-lab/0.1/inputs": "a6e1870cce592bff5e5b64d104c942ce24e86a06641735c2d53931290241edc41d5ab03a9d2577a4aa6df2ae20b3dda5d708a61b2090ddaf90a8bc835bb1a590",
+        "walletwall.quantum-lab/0.1/results": "9baf91bf0c62315ffea4671d38dcb2a777fef45a115b4d658fabfa1d7648b13e0daa4c5b19691023269f6988ee84bd3c65cfac9c50653c2767f447eaed80bc17"
+      }
+    },
+    {
+      "name": "astral-before-ffff",
+      "input": "{\"\\uffff\":\"1\",\"\\ud800\\udc00\":\"2\"}",
+      "canonical": "{\"\ud800\udc00\":\"2\",\"\uffff\":\"1\"}",
+      "l0": "265358476e7af3bcdb49520004449037950c68968a43238cad7e42243a0ccbcb28002a13f9b2750d2d56aa8b4501a0d6ee3bca6119a19c070328d04e5fc7f391",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "993e3bc9158f32de437ce18a64b696c3119a07fae1bbaee833599e7635c4a724a9378f626dc1e0b79451f2eed1f7d183aa0cab4dadef11d70feb9c967e5b7b5a",
+        "walletwall.quantum-lab/0.1/artifact": "06d4192eab643ea474fafaa15c4cf45994de75db12a7b215a92c207fadfd0d604cebf66a1aefd0871dc788007a6c4e238022041cb251087655c3f9d63a174947",
+        "walletwall.quantum-lab/0.1/inputs": "4e279f96e7304fdb27ee6c768d0b6b894c2d10779c9164191be89fb85c5c777b14e974770c0ec86bc2511fc96f1239fae6ca176a2ba5e64e3c2c774cbaf82012",
+        "walletwall.quantum-lab/0.1/results": "644d628674b6dc813a1eabbbd6b61d8deb761f5fc26398851831a5b1ae899339f7114940b01c93bdb160758dfb32d0d2c6718bc7837bfe5538773c6ba8c2669a"
+      }
+    },
+    {
+      "name": "controls",
+      "input": "[\"\\u0000\\u0001\\u001f\\u007f\\b\\f\\n\\r\\t\\\"\\\\/\"]",
+      "canonical": "[\"\\u0000\\u0001\\u001f\u007f\\b\\f\\n\\r\\t\\\"\\\\/\"]",
+      "l0": "c1b2aada1b8b242b7561561ddd335c8437a83f15a82b8568a4fdef63c4d0e4d446d5f3364d52b2f185dbd3ea769729111e44f8a3b088f5a769d321b3a1fa0935",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "dac5e9f84fe0f40ea862ffe8caf4c7b96e98dab61d246198354fab3846e856fa552807dbe3e1c47f612f203ae75d839e083db73fb5c7d97bc547bb6c18b87ecc",
+        "walletwall.quantum-lab/0.1/artifact": "9429acd48a1962ca8dfb1b759c0f36d645163b5bc6040c98ebfa80600a035823f8f4c82121f85fcb06fafd1d194d01ed22c74e7458e4113031b3164ea9692a18",
+        "walletwall.quantum-lab/0.1/inputs": "f09d473c5ead493675741b9c7535149c627229f667dbf1c78904ce87d3f488d72c9799e19ea82d80fbf9af2c957f8c0da9494cf0d4fc27b5fafbc0faf2fc39df",
+        "walletwall.quantum-lab/0.1/results": "04d97dce4597b11f8f23ba012d2866b85a420c96b5fa3bdef1fe2396a735e8e64a91de4f4be1005791581423311355ee9c3ae4aeab09da24e0146d6b5ca66ef5"
+      }
+    },
+    {
+      "name": "line-separators",
+      "input": "[\"\\u2028\\u2029\"]",
+      "canonical": "[\"\u2028\u2029\"]",
+      "l0": "67e8eb0f2dff079b73f30f7a882671b7474a22079b3509f00061d2b6226db8627667c532ff5e297b8112cec2a4b679543f29e5c104a80f9fc4257f3afb8e120d",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "f464fe638b41ceedf841bb3a930ae55ae31c911d0d0ec4368af807e350cc71e3306e9d036058542c242a44b55439bf9cc780d305b986a1b8205fbf54a22719ee",
+        "walletwall.quantum-lab/0.1/artifact": "f503b06894a00c31b57dc97f28b70b3746e8896ef3fc45313112ae8d2438367f65cd2d1ca0750f77e755c83d7465bb142c7fb851db69799668c3ad6942882d42",
+        "walletwall.quantum-lab/0.1/inputs": "6345d6b90051d275a4efc433243203afcc51644d317fdca144122afd924b374d8eaf7b6794de408aef39f8cc57daa7565956c3cd60e41a771abe244b44a269b8",
+        "walletwall.quantum-lab/0.1/results": "5f57c2aa075eaba18b38353a26d9c810961177ac515a4fed95f3bd6c40a61bd54d3bc1a886de4e9ec615269b7a5435ea9f78b0e82da5672abca78a9c26bbd0e4"
+      }
+    },
+    {
+      "name": "escaped-letters",
+      "input": "\"\\u0061\\u0062\"",
+      "canonical": "\"ab\"",
+      "l0": "59ede3559dc0d2a71c4b057b73c93afa8b29c7a8203f884a75fb72d5cfdf7b1df8615952a3b6bfbb2e16a1ec70b5fa8daabfb4a10407ec39b50a20e123dd6a53",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "3c11b348f7ac611657f28d0455c5c3974fdd3adf3bb3d8fb563bee930bd61ce327710a4736f260750f627fd5785369a04fcff511d6d984bcad614124e59caa7b",
+        "walletwall.quantum-lab/0.1/artifact": "5df82c4dfd42e87f1e79235710940dbf7d05623acf92f446ac71610ac475d1266c111bd5e09e95796f41367673c3e10a4275b799c36839e66e49c94fb8222dbc",
+        "walletwall.quantum-lab/0.1/inputs": "eb9375ca803ef2d3f705c8c644ea1ae89bb312f6b8f2e95d63a1538757c60ad4f0b968a7588082f00ae27c4960c37054839d1ef9da6ee060138b5d2d7ef36190",
+        "walletwall.quantum-lab/0.1/results": "f25e16290bbcf13d5820c85d199edeac346d9a1b4c06f258d8314f7452d91ac24ba85dc933239ab1a0d4e7c13e40b07367a1ddd0c7bdc5fce5406ddbe7e76666"
+      }
+    },
+    {
+      "name": "upper-hex-escape",
+      "input": "\"\\u00C9\"",
+      "canonical": "\"\u00c9\"",
+      "l0": "2ed43d0492f2195bd89e81fd1d9f4a368f8fe8d4b69f2504687085c021730d2f124a789f15cd9fd3a3df71489827291a561ddb46f14ec2e15d64bc784e6c216b",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "ac3fa15c6278c6fda365f0c6f5f81508dae46f3e607ca0e8c97afbd9169c243d427799982585e78f33f21005103900d3ade5636931de17c83b97dc287895c9b7",
+        "walletwall.quantum-lab/0.1/artifact": "c2ce05b2e408b6a8af27f9620b9f08b86ccacc24b63c5650c61a822917ac8b65b951ecb3cb5532e4cec6f2b85002b643d047d4fe203a0dfb63b866024c9947fc",
+        "walletwall.quantum-lab/0.1/inputs": "020c640368f118e6661baa9a047aed14b444a94e01f828bdc01f36abe736cac2eca2ad46109c141d07d72febce6ebd3f89b2b9a92e99da96d64072999ff5fb41",
+        "walletwall.quantum-lab/0.1/results": "d8d5573681cefeecd3cd278cb6bdc2c13956c60c70f1fc8e5a195197403c04ca133d5b60630bcd55cc12eb01e8d7faf9cd4e2c87f57c1077e5a84192d7d1a3d0"
+      }
+    },
+    {
+      "name": "escaped-solidus",
+      "input": "\"\\/\"",
+      "canonical": "\"/\"",
+      "l0": "7281f02a828edbc6d04a9d08f985d4f843d7fa50fc9efb060423101812ca80d36750b27f2067ff6d40adf0d8134f9c7c7eb4c73613be66d4d2e2b5c205037b95",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "d4a079500bfa191f6b5cc48cef9c7b9e98b983abb105fef50b97cbee8f57dde3b9ae2403898b27fd4160f7d9e85365e4d19ddb8e36680b0746bacba8e920e2e8",
+        "walletwall.quantum-lab/0.1/artifact": "35267b954fa85ca5adafc71af843e17453ada1762c9bf839f4fee38a71ba5d7efaff6d52c9d7391b22fd32faf6ef1e04ed06aa958f2108b1cc0797a1428d5759",
+        "walletwall.quantum-lab/0.1/inputs": "088275adf03fa0280d412e67ed6475b3f6cb12fdd6ef18560a674b5b1e849417c579a9111386f39abc9cdc50e48a379300e0d06536f855691b3f16bffc829a84",
+        "walletwall.quantum-lab/0.1/results": "48c51e40b5b1bad2ab9c69dce0e450329d71da9ed1622813c82eb443e47e27ade99e37cac06c4caa78809d8bafb29b460bf2d62d70135d0758d1550b756fd96f"
+      }
+    },
+    {
+      "name": "empty-key",
+      "input": "{\"\":\"x\",\"a\":\"y\"}",
+      "canonical": "{\"\":\"x\",\"a\":\"y\"}",
+      "l0": "3d8bf75ba86a52ee7e11d0752e438d8cfc1d80f11b4ac50889941c8c4ec63b5cbaaab78501901e16f55360c8bfd1fe3eb561b8dd3f77a345bf0abc8a0e90a4f3",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "7a3fe6e6265c2938e407c51246b1836076fec415a53c1014c5c476b77e5d083c8c856268c1c132fa60dc966210bb763e568523e814563b4009285be508ece1f4",
+        "walletwall.quantum-lab/0.1/artifact": "49b9030079f221cfab010f0bbb57b48c7b902b555347ce355fcb2a2636101ddffcdb23d9ffe7929a5c4537b4d047af904c80db27459f8eaf672720591fafb519",
+        "walletwall.quantum-lab/0.1/inputs": "f542193eebdb5b99162066472b80288eba8249049a5efe80f3a7a6cdd60ade5c237243571150f746766b98570a0fa00a34ec69fd034ee293e89457f75601809c",
+        "walletwall.quantum-lab/0.1/results": "b6f825b19d568301f824832114550e6db1e57fac1759c0c114ee1c276d8a1f1fb67f574b08908e0b66ab47537a8bc6027376a8edbf06393e422f1da77368b550"
+      }
+    },
+    {
+      "name": "whitespace",
+      "input": " { \"a\" : [ true , false , null ] } ",
+      "canonical": "{\"a\":[true,false,null]}",
+      "l0": "7f3a8d03f5253dd4660e49ab74be4eb3f42f71c82947d817083283fbb447eb1346fd03d6dbc715a951bc4a9e1e40ff3e44a05d867611f9a7afbfba0d0d809670",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "08e5f418d666fb3825d758459b71b5921f5c3c5b70ff34b5304de31f19f0968a4f54963d564d0d06adf1970400bd7a386c331e3805aefd887ea5b41f99222422",
+        "walletwall.quantum-lab/0.1/artifact": "1dca95f1b6bc254cf7c58b75ef2112782ca505fbb2e57951888440ffb57c55ae93b05135f3aaf0d6fc1acf85bd91ae5272ecc1dbccaed8e6fe81c3a6a49c3b5f",
+        "walletwall.quantum-lab/0.1/inputs": "47d6180f72939c6e7824bee9c89f6371cf6ffec22cc0139bf12a3b10c3a43969edbfda1725c70a7ac963a394c320f56d8e79e47dc7cf63344ffd5b9bae4bb201",
+        "walletwall.quantum-lab/0.1/results": "95c2c62062a55faf27afc8ef8e2c58f403a92022fc5879cb01182e495e953150df883573189bd68aaca555f4f5589a50af4570b2ee6cc95cae0ecae9acd28aa1"
+      }
+    },
+    {
+      "name": "nested",
+      "input": "{\"a\":{\"b\":{\"c\":[true,false,null,\"x\"]}}}",
+      "canonical": "{\"a\":{\"b\":{\"c\":[true,false,null,\"x\"]}}}",
+      "l0": "85adcd019140bef132f1a449656647583afb0ed3aa31db89cfbbe6b80cd55d94710b2dfb30f46b00d6808f81be0bf736a02f38c9731366fd9db3e615f41e57ea",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "b0787970d70ca86212764ef244a28079b8d3b3fe12a97261817633f60e150f46fdf27940ad1094e9c937321e2d221dbac6aa024036a57a279da0b24d18cfad30",
+        "walletwall.quantum-lab/0.1/artifact": "6ec5414ff953d4e846a079af46315dc8cb9dd628b9382b9336fbe59472572f48f423918f2b58347d8d0657becec0af1eed3a722d59ef303fcd20debb5032fc7a",
+        "walletwall.quantum-lab/0.1/inputs": "cf22637353d7fcac8f41853db7061844037239017772ed0da25178e0cbb5b4b86efe10504b3996b2b5a94bff107da25bab9df0de3e9079a46178ba1faafe90fa",
+        "walletwall.quantum-lab/0.1/results": "f70f27d326c7a4ac163f5559234dc2ac15f1e48821f5abbc8c783ed7d47261c685c780c23b7b340ac6b1568e022570d5044dd77134e7e07f3eb9572fe9b9b839"
+      }
+    },
+    {
+      "name": "emoji",
+      "input": "\"\\ud83d\\ude00\"",
+      "canonical": "\"\ud83d\ude00\"",
+      "l0": "11ee07451c4ad5e9c13254b6a57cbe3bc61a02d2cc3581344022be9f81cca5e04153d152f8388810f30b68006c09ccb1f0497d7a328539d58d17be7c51097b5d",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "7223c085d434a37d82c172acea24301f31439a9aa61badc3404eaf7eb17e9d63ab5ad665a62a37e08b1679f2317eafb5cb3de9572f2a8bcbf500c81c63b78ab1",
+        "walletwall.quantum-lab/0.1/artifact": "796775ea4f71080106a29427870004eaba801ae530b4b9e437a91d8f27a627285f07468a3acf8864c9ac68bd1aa323ee200e745fad46223ff89b10c782dee89f",
+        "walletwall.quantum-lab/0.1/inputs": "3eb0968b3ee72c6db61eedf7e1f954e16df825144c3226801bcc1ef940ccd7be4540fbad19293016de7a26c51dbfbb5d9e0743b3854dd62b059e3cc4c4755d67",
+        "walletwall.quantum-lab/0.1/results": "ba7d025119948d06e81ebf6555e70aa0a88a5d75dd9a2d99e148abd0986552c6d83848d43acf70d3f61234bf2a772d0f0ea76436b37283c3db6f9a6e72120116"
+      }
+    },
+    {
+      "name": "long-string",
+      "input": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "canonical": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "l0": "14af8f3ac480db43ceeb628cb9c6e24784663deac70d55c203e3f48d938533acc1ebdb7f658ced57b05aba28c3f02855c24b459cc338c9bc018dc373660a0087",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "85f3533e5260044d7feecbdbc47ece78dba1846deee1db20e5ed508a2a84f97361795b0ff10719b94eed9576afae30e8bc8b4aa78b1611e4bb605fe03b54ac4b",
+        "walletwall.quantum-lab/0.1/artifact": "c5df526f6573810784f3a1cb44a300d8ec64473c4e7629392f9b9589ade7f6c61a281fbe3dbef74c7ac777c9d00b5950ab43e246c26bcb9be42af9782f989212",
+        "walletwall.quantum-lab/0.1/inputs": "45200190b09e9ae9b2236515901c2f0adbb553e6b3fe7297a46bd032c5e1b0b8c6c0c57ab3aa3eea3989302fa51aa80774b3129c3f546b8dca2c6dd607fa844e",
+        "walletwall.quantum-lab/0.1/results": "acf22062db690ccb4e4127055d29caf8f650ae41861948d43ba2614c562172fca6365dc8c4124dbfda4fafa1402c6b4f072841c8bc6836b2bc66beb4557ff9d8"
+      }
+    },
+    {
+      "name": "depth-64",
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[null]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "canonical": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[null]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "l0": "340c8ed9faf8a6df7a0cd619b52e0e15c4bbc7d0f67d692b6477669b2f89ca768441535a3ad8be68abb442f954cd78899e5e5d81a2a4a5db4af9b9cfda771b2d",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "192d578d13d898f0230b6afe8a6654e6a7998c88a857bb7f7f7318e65232ea22e147d4c96ef3ca95bb8d296e098203d8c34d00f9680c0f0def2fc9dc1a5ce894",
+        "walletwall.quantum-lab/0.1/artifact": "af394be36cde2045bd7f5ccb3c2804f53a1093bdb3d20ebf7e08007c7d36c2e68f2365d4f44e057522ef4d8e2f1473a7f55038834ef7d3fa94bfdeed17509160",
+        "walletwall.quantum-lab/0.1/inputs": "50297df5347c5f3b724f7cdaf6a565f60fb2ac358e92699f3fa14ea75def8b94df3396cc187abe218546c22b05f783cb860f396c0cdf72a682865f8ee1e948f3",
+        "walletwall.quantum-lab/0.1/results": "455a7600ed3375f543ff720ad34f99f3c48364fa647bce439791ee5f04b0d170e3a79233dcd2e6f4a78df330614d44ff8158af8850937ec79a18fce45d97d6ac"
+      }
+    },
+    {
+      "name": "depth-65",
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[null]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "depth-65-empty-innermost",
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "canonical": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "l0": "4e278ebae71c47f47085a53752d6db80c77e8a731612b57bd733fbaeaf1c4994636e4b9abfefd325d2df98c17860fef2a3c31413a37c926a1b269fcd280f9ab7",
+      "l1": {
+        "walletwall.integrity/0.1/manifest": "90fcee99c2a47d6ece1e174ba4cc11fe6418b8f22e9a368e5e49b7b7173835cf7330ce0199fb80056db22ea7b19c888fa24b614ef8b8dcaad6f449a9381bca3b",
+        "walletwall.quantum-lab/0.1/artifact": "ce1302627b3d2e5e7658df02e4798bb031426d9326a448262fc4ac5d870b1e3ebc483342fda837500d06cbae9a8f78e91d2d24ecea75895b47386eb2d1432f15",
+        "walletwall.quantum-lab/0.1/inputs": "778c58906781796e22a4337200250c6a5e259212cb30b40eae0609ae6c8f15868bd0f0bbc2e72fcc6b4f33637fc83deb56000875a60685282ad9eed17a2d690c",
+        "walletwall.quantum-lab/0.1/results": "d5b8a71e56e0e087b83ee3783874e5e1288712e8c6dc13ac1e09a4493e6c3eafa4135ace3538ff27fe7b51ea7ee23bf2a038a571c5eced600f1d3922ff27c4fa"
+      }
+    },
+    {
+      "name": "depth-66-empty-innermost",
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "number",
+      "input": "{\"a\":1}",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "number-zero",
+      "input": "[0]",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "number-fraction",
+      "input": "[\"x\",0.5]",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "lone-high-surrogate",
+      "input": "\"\\ud800\"",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "lone-low-surrogate",
+      "input": "\"\\udc00\"",
+      "error": "CANONICALIZATION_FAILED"
+    },
+    {
+      "name": "lone-surrogate-key",
+      "input": "{\"\\ud800\":\"x\"}",
+      "error": "CANONICALIZATION_FAILED"
+    }
+  ]
+}

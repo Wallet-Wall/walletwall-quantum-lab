@@ -1,0 +1,19 @@
+{
+  "experiment": "ql01-entanglement-and-grover/0.1",
+  "shots": "8192",
+  "seedSimulator": "20261205",
+  "seedTranspiler": "11",
+  "optimizationLevel": "1",
+  "basisGates": ["cx", "rz", "sx", "x"],
+  "noise": {
+    "model": "synthetic depolarizing gate errors plus symmetric readout flips; not calibrated to any device",
+    "oneQubitDepolarizing": "0.001",
+    "twoQubitDepolarizing": "0.01",
+    "readoutFlip": "0.02"
+  },
+  "grover": [
+    {"qubits": "2", "marked": "11"},
+    {"qubits": "3", "marked": "101"},
+    {"qubits": "4", "marked": "0110"}
+  ]
+}

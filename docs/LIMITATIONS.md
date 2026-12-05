@@ -52,9 +52,11 @@
 - **Integrity, not authenticity.** SHA-512 manifests show that bytes match a commitment; nothing
   is signed, and a manifest identity must come from a trusted channel to mean anything.
 - **Not a WWIP verifier.** The lab writes WWIP 0.1 formats and checks its own packages; WWIP
-  conformance belongs to the WWIP verifier work.
+  conformance is for the WWIP verifier to judge. The public WWIP 0.1 verifier accepted both
+  packages (C-012); that verifier is itself experimental, pre-release and unaudited.
 - **Lab-owned domain tags** (`walletwall.quantum-lab/0.1/...`) use the WWIP construction but are
-  not WWIP registry entries; registration is requested and not confirmed (D-03).
+  not WWIP registry entries; WWIP 0.1's registry is closed, and registration would need a new
+  WWIP version (D-03, C-012).
 - **Advisory checks are point-in-time.** Dependency advisory results cover only the exact versions
   in the two lockfiles at the time of the query; they are not proof that no vulnerability exists.
 

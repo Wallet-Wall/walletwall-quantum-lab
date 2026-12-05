@@ -15,6 +15,6 @@ its own approval. Independent cryptographic cross-validation (R-4) is the next p
 | R-8 | Benchmark host discipline | isolated runs, CPU pinning, frequency control, repeated sessions, Linux | needed before any absolute timing is quoted outside the lab |
 | R-9 | Stack-usage measurement | heap figures miss most of the working state | for example a guarded-stack probe in a child process |
 | R-10 | Richer noise models | correlated and coherent errors, device-calibrated snapshots | only as clearly labelled scenarios |
-| R-11 | WWIP verifier interoperability | check the lab's packages with the WWIP verifier once it exists | coordinate with the WWIP verifier work |
+| R-11 | WWIP verifier interoperability | first check done: the public WWIP 0.1 verifier accepted both packages (C-012); repeat for every new package and WWIP version | the WWIP verifier is experimental and unaudited |
 | R-12 | Signed attestations of evidence packages | authenticity, not only integrity | only after the WWIP and WallPrint attestation decisions |
 | R-13 | Code-distance selection that is safe by construction | select the distance in exact rational arithmetic, or bound every floating-point step with a machine-checked argument | turns the error argument of C-010 into a guarantee for every input; model 0.1 and 0.2 stay reproducible |

@@ -7,7 +7,7 @@ of the foundation; status as of that date.
 | --- | --- | --- |
 | D-01 | Publish the laboratory as the public repository `Wallet-Wall/walletwall-quantum-lab`, after the final publication checks pass. | approved; publication follows the checks |
 | D-02 | Keep the research commits and their provenance; make corrections as additive commits. If the public history must be sanitized, preserve the original local history and evidence. | approved |
-| D-03 | The domain tags `walletwall.quantum-lab/0.1/{artifact,inputs,results}` are lab-owned and use the WWIP 0.1 construction. Registration with WWIP is requested and is not confirmed; no document claims normative registration. | approved; registration pending |
+| D-03 | The domain tags `walletwall.quantum-lab/0.1/{artifact,inputs,results}` are lab-owned and use the WWIP 0.1 construction. Registration with WWIP is requested and is not confirmed; no document claims normative registration. | approved; WWIP 0.1's registry is closed, so the tags stay lab-owned; registering them would need a new WWIP version, a decision not taken (C-012) |
 | D-04 | Keep the verified toolchain versions (Rust 1.96.0, CPython 3.13.14) unless a security or compatibility issue requires an upgrade. | approved |
 | D-05 | Enable the lightweight CI with every action pinned to a full commit SHA. | approved |
 | D-06 | Treat all current benchmark timings as preliminary. | approved |

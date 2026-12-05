@@ -7,7 +7,7 @@ Standing WalletWall owner decision: **SHA-512 by default. Exceptions by justific
 | Object | Digest | Construction | Defined by |
 | --- | --- | --- | --- |
 | a file (L0 fingerprint) | SHA-512 of the raw bytes | none | WWIP 0.1 section 7 |
-| a research artifact's inputs / results | SHA-512 | `tag 0x00 JCS-WW(object)`, lab tags `.../inputs`, `.../results` | WWIP 0.1 section 8 construction; lab-owned tags, not registered in WWIP (registration requested, not confirmed) |
+| a research artifact's inputs / results | SHA-512 | `tag 0x00 JCS-WW(object)`, lab tags `.../inputs`, `.../results` | WWIP 0.1 section 8 construction; lab-owned tags, outside WWIP's closed registry (C-012) |
 | a research artifact's identity | SHA-512 | same construction, lab tag `.../artifact` | as above |
 | an evidence package | SHA-512 | WWIP Manifest 0.1 identity, tag `walletwall.integrity/0.1/manifest` | WWIP 0.1 sections 8-9 |
 
@@ -41,7 +41,19 @@ cd evidence/ql-foundation-01 && sha512sum -c SHA512SUMS        (independent tool
 
 `wwql evidence check` and its Python twin are the lab's consistency checks. They are not WWIP
 0.1 verifiers: WWIP's admission classes, coverage and receipt model, and exit contract belong to
-the WWIP verifier work. A WWIP verifier can check the same package when it exists.
+the WWIP verifier. The public WWIP 0.1 verifier checks the same packages (C-012). From a checkout
+of Wallet-Wall/walletwall-copilot at a commit you trust:
+
+```text
+node scripts/evidence-verify.ts check --manifest PKG/MANIFEST.wwip.json --root PKG --expect-manifest IDENTITY
+```
+
+IDENTITY is the full 128-character manifest identity, taken from a trusted record.
+`--expect-sums PKG/MANIFEST.wwip.identity.txt` is also admitted (one line), but it only compares
+the package with itself. `SHA512SUMS` is a declared sidecar: outside the manifest's coverage and
+not read by the WWIP verifier, it remains for GNU `sha512sum -c`. Abbreviated digests in this
+repository's prose are presentation only; every tool takes the full value. The WWIP verifier is
+itself experimental, pre-release and unaudited.
 
 ## What a match establishes, and what it does not
 

@@ -76,9 +76,12 @@ commitments.results = L1("walletwall.quantum-lab/0.1/results",  results)
 artifact identity   = L1("walletwall.quantum-lab/0.1/artifact", whole artifact)
 ```
 
-JCS-WW and the construction are those of WWIP 0.1 (sections 3.4 and 8). The three tags are
-lab-owned, as WallPrint owns its tags under the same construction; they are not WWIP registry
-entries. Registration with WWIP has been requested and is not confirmed (`docs/DECISIONS.md`,
+JCS-WW and the construction are those of WWIP 0.1, section 3.4 (TU-4) and section 8, as
+published at commit `3c2474e6` (experimental, pre-release and unaudited; `research/SOURCES.md`).
+The three tags are lab-owned, as WallPrint owns its tags under the same construction; they are
+not WWIP registry entries. WWIP 0.1's registry is closed (section 8, invariant I-5), and a WWIP
+0.1 verifier never computes an L1 digest under them (TU-6). Registering them, or naming their
+namespace in WWIP, would need a new WWIP version, a decision not taken (`docs/DECISIONS.md`,
 D-03); no document claims normative registration. The identity is not stored inside
 the artifact; it is recorded outside it (command output, the evidence report, a manifest).
 

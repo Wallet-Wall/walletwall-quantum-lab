@@ -138,3 +138,29 @@ statement now lives.
   relevance to another WalletWall product that this repository does not document.
 - **Affects:** wording only.
 - **Now in:** docs/ROADMAP.md.
+
+## C-012 (2026-12-05): WWIP 0.1 is published; citation, tag status and a check by its verifier
+
+- **Before:** research/SOURCES.md cited WWIP 0.1 as a draft specification before publication;
+  documents said that registering the lab's tags had been requested and was not confirmed, and
+  that a WWIP verifier could check the evidence packages "when it exists".
+- **Correction:** WWIP 0.1 was published on 2026-12-05 as `spec/INTEGRITY_PROFILE.md` in
+  Wallet-Wall/walletwall-copilot (merge commit 3c2474e66fdeb40307c34e7572f358c818ccbfaa), with the
+  status experimental, pre-release and unaudited, and is cited that way. The section numbers the
+  lab cites are unchanged (JCS-WW is section 3.4, clause TU-4; the L1 construction and the tag
+  registry are section 8). The registry is closed (invariant I-5): the lab's three tags remain
+  lab-owned tags using the section 8 construction, a WWIP 0.1 verifier never computes an L1 digest
+  under them (TU-6), and registering them would need a new WWIP version, a decision not taken.
+  The public verifier at that commit (evidence-verify 0.1.0, which passed its own 184 conformance
+  vectors) checked both packages from a clean export of this repository with the expected
+  identity given: SUCCESS for `evidence/ql-foundation-01`, manifest identity
+  `1b4769e7b06b18b57b281e37acdd06cbabf3823d356df05f05901d6cd2ce29a22a7316518836de75b67a4df825b95b965d244edd3d02811aa5998df14e074b00`
+  (11 of 11 files), and for `evidence/ql-foundation-01-r1`, manifest identity
+  `55d52fe2d582443f650768e5ffb26991aee95cf1e123ce2eb41adcf7c5f3fc169221d96673d9cbb5e39cb15b56165c1c69eada57cae69517baa04e5c37912a1b`
+  (5 of 5 files). The identities it computed equal the lab's. A copy with one changed byte gave
+  NEGATIVE. This shows format compatibility and agreement on the manifest identity with an
+  independent implementation; it shows neither authenticity nor an audit (the verifier states
+  that it is unaudited).
+- **Affects:** documents only; no evidence package changes.
+- **Now in:** research/SOURCES.md, docs/ARTIFACT-CONTRACT.md, docs/EVIDENCE.md,
+  docs/LIMITATIONS.md, docs/ROADMAP.md (R-11), docs/DECISIONS.md (D-03 status), README.

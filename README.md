@@ -67,7 +67,8 @@ tools/                     dependency inventory, vector generators, negative con
   standard or an ecosystem (for example SHAKE inside ML-DSA, SHA-256 checksums in Cargo.lock)
   are kept and recorded as justified exceptions.
 - **One evidence architecture.** Canonicalization and the commitment construction are those of
-  the WalletWall Integrity Profile (WWIP) 0.1; the lab does not define its own.
+  the WalletWall Integrity Profile (WWIP) 0.1, published in Wallet-Wall/walletwall-copilot
+  (experimental, pre-release and unaudited); the lab does not define its own.
 - **Synthetic inputs only.** No real wallet, key, person or system is ever a target.
 - **Build Before Subscribe.** Local execution, no paid quantum hardware, no cloud accounts.
 

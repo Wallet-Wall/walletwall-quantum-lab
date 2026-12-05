@@ -22,7 +22,7 @@ Verification status:
 
 | Source | Class | Date / revision | Used for | Status |
 | --- | --- | --- | --- | --- |
-| WalletWall Integrity Profile (WWIP) 0.1 | draft specification (pre-publication; not adopted) | revision of 2026-12-04 and its amendment of 2026-12-05 | JCS-WW rules, L0/L1 construction, Manifest 0.1 schema, RelPath grammar, registry tag `walletwall.integrity/0.1/manifest` | read (pre-publication draft) |
+| WalletWall Integrity Profile (WWIP) 0.1 | specification; experimental, pre-release and unaudited | published 2026-12-05: `spec/INTEGRITY_PROFILE.md` in Wallet-Wall/walletwall-copilot at merge commit 3c2474e66fdeb40307c34e7572f358c818ccbfaa | JCS-WW rules (section 3.4, TU-4), L0 (section 7), L1 construction and the closed tag registry (section 8, TU-6, invariant I-5), Manifest 0.1 schema (section 9.1), RelPath grammar (section 6.1), registry tag `walletwall.integrity/0.1/manifest` | read; both evidence packages checked with its public verifier (C-012) |
 | Wallet-Wall/walletwall-copilot `packages/mcp/src/canonical.ts`, `preimage.ts` | implementation | commit e26d3ef1, a parent of main merge 09f842f9 with the identical tree 20368fca (checked with the GitHub API on 2026-12-05) | reference outputs in `tests/vectors/jcs-ww-reference.json` | S (file SHA-512s recorded in the vector file) |
 
 ## Quantum resource estimation

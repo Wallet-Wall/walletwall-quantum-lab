@@ -64,12 +64,36 @@ in `python/requirements-lock.txt`; `python/pylock.toml` adds their SHA-256 hashe
 host platform. Licences: permissive (MIT, BSD, Apache-2.0, PSF-2.0) except pathspec (MPL-2.0,
 a development-only dependency of mypy, never redistributed).
 
+## Crypto validation: implementations under test and their support crates
+
+Used only by `crates/lab-crypto-validation` and `python/walletwall_quantum/cv`
+(`research/CRYPTO-VALIDATION-01.md`). Advisory history from OSV on 2026-12-05 (package-level
+queries); none affects the version used.
+
+| Package | Version | Licence | Released | Role | Advisory history |
+| --- | --- | --- | --- | --- | --- |
+| fips204 | 0.5.0 | MIT OR Apache-2.0 | 2026-10-23 | ML-DSA under test (feature `acvp-internal`) | none |
+| fips205 | 0.5.0 | MIT OR Apache-2.0 | 2026-10-23 | SLH-DSA under test (feature `acvp-internal`) | none |
+| libcrux-ml-dsa | 0.0.12 | Apache-2.0 | 2026-11-19 | ML-DSA under test, portable and AVX2 (features `acvp`, `simd256`) | RUSTSEC-2026-0076 / GHSA-xrf2-5r3p-5wgj (panic in hint decoding) and RUSTSEC-2026-0077 / GHSA-cp57-fq8g-qh6v (signer-response norm check), fixed in 0.0.8; RUSTSEC-2026-0125 / GHSA-fhvh-vw7h-9xf3 (AVX2 verification edge case) and RUSTSEC-2026-0126 (AVX2 incomplete reduction), fixed in 0.0.9 |
+| libcrux-sha3 (transitive) | 0.0.12 | Apache-2.0 | 2026-11-19 | libcrux's SHA-3 | RUSTSEC-2026-0074 / GHSA-q29p-9pfr-j652 (incremental portable SHAKE output), fixed in 0.0.8; RUSTSEC-2026-0207 (repeated squeeze) and RUSTSEC-2026-0208 (AVX2 SHAKE-256 panic), fixed in 0.0.10 |
+| libcrux-intrinsics (transitive) | 0.0.10 | Apache-2.0 | | libcrux's SIMD intrinsics | RUSTSEC-2025-0133 / GHSA-2cgv-28vr-rv6j (aarch64 miscalculation), does not affect 0.0.10 |
+| sha3 | 0.10.9 | MIT OR Apache-2.0 | | pre-hash digests (already resolved for fips204/fips205) | none |
+| hybrid-array, rand_core 0.6.4 and 0.10.1 | | MIT OR Apache-2.0 | | the array type and random-source traits the implementations take | none |
+| dilithium-py | 1.5.1 (hash-pinned) | MIT | 2026-10-13 | ML-DSA under test, pure Python, educational | none |
+| OpenSSL command line | 3.5.6 (Git for Windows, mingw64) | Apache-2.0 | 2026-04-07 | ML-DSA and SLH-DSA under test | system tool, not locked: recorded per run by path, version and SHA-512 |
+
+**Open item (lockfile audit).** OSV reports RUSTSEC-2026-0173 (informational: `proc-macro-error2`
+2.0.1 is unmaintained). It is resolved into `Cargo.lock` only through `libcrux-intrinsics`'
+`cfg(hax)` dependencies (the formal-verification build) and is never compiled in this repository's
+builds, but `tools/lock_audit.py` fails on any OSV entry by design. Accepting it as a dated
+exception, or another resolution, is a decision for the maintainer; nothing suppresses it.
+
 ## Evaluated and not used
 
 | Candidate | Version | Decision |
 | --- | --- | --- |
 | pqcrypto-mldsa | 0.1.2 | **Excluded.** RUSTSEC-2026-0166 (unmaintained: upstream PQClean archived) and RUSTSEC-2026-0586 (with the `avx2` feature, verification accepts non-conforming signatures) both affect the latest version. |
-| fips204 / fips205 (integritychain) | 0.5.0 | Maintained, permissive; small community. Candidate second implementations for cross-implementation interoperability tests (roadmap R-4). |
+| fips204 / fips205 (integritychain) | 0.5.0 | Not used by the foundation's measurements; now used by the crypto validation (section above). |
 | aws-lc-rs | 1.19.0 | ML-DSA from a FIPS-validated module lineage; needs a C toolchain and CMake. Candidate for a later comparison (R-4). |
 | oqs (liboqs bindings) | 0.11.0 | No release in the year before verification; C build. Not used. |
 | criterion | 0.8.2 | Not used: the lab keeps raw per-operation samples in its own artifact format with a small harness, avoiding a large dependency tree. |

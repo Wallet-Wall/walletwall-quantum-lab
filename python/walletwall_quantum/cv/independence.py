@@ -64,38 +64,62 @@ LINEAGE: dict[str, dict[str, str]] = {
 }
 
 
+class IndependenceError(RuntimeError):
+    """The Rust dependency graph could not be measured completely, so no independence record is made."""
+
+
 def cargo_closure(repo: str) -> dict[str, Any]:
+    """Each Rust root's resolved dependency closure, from ``cargo metadata`` (locked, offline)."""
     cargo = shutil.which("cargo") or os.path.expanduser("~/.cargo/bin/cargo.exe")
     p = subprocess.run(
         [cargo, "metadata", "--format-version", "1", "--locked", "--offline"], cwd=repo, capture_output=True, text=True, check=False
     )
     if p.returncode != 0:
-        return {"error": p.stderr.strip()[:300]}
-    meta = json.loads(p.stdout)
-    by_id = {pkg["id"]: pkg for pkg in meta["packages"]}
-    nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
+        raise IndependenceError(f"cargo metadata failed with exit status {p.returncode}: {p.stderr.strip()[:300]}")
+    try:
+        meta = json.loads(p.stdout)
+    except json.JSONDecodeError as exc:
+        raise IndependenceError(f"cargo metadata did not print JSON: {exc}") from exc
+    return dependency_graph(meta)
+
+
+def dependency_graph(meta: Mapping[str, Any]) -> dict[str, Any]:
+    """Each Rust root's normal-dependency closure in one ``cargo metadata`` document.
+
+    Every root must resolve to exactly one package: a missing root would drop an implementation from
+    the record without a trace, and with two versions of one the closure would depend on which came first.
+    """
+    try:
+        by_id = {pkg["id"]: pkg for pkg in meta["packages"]}
+        nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
+    except (KeyError, TypeError) as exc:
+        raise IndependenceError(f"cargo metadata has no resolved dependency graph ({exc!r})") from exc
 
     def normal_deps(pid: str) -> list[str]:
+        if pid not in nodes or pid not in by_id:
+            raise IndependenceError(f"cargo metadata does not describe package {pid}")
         return [d["pkg"] for d in nodes[pid]["deps"] if any(k.get("kind") in (None, "normal") for k in d["dep_kinds"])]
 
     out: dict[str, Any] = {}
     for root in RUST_ROOTS:
         ids = [pid for pid, pkg in by_id.items() if pkg["name"] == root]
-        if not ids:
-            continue
+        if len(ids) != 1:
+            found = ", ".join(sorted(f"{by_id[i]['name']} {by_id[i]['version']}" for i in ids)) or "none"
+            raise IndependenceError(f"Rust root {root}: expected exactly one resolved package, found {found}")
+        root_id = ids[0]
         seen: set[str] = set()
-        stack = [ids[0]]
+        stack = [root_id]
         while stack:
             pid = stack.pop()
             if pid in seen:
                 continue
             seen.add(pid)
             stack.extend(normal_deps(pid))
-        pkgs = sorted({f"{by_id[i]['name']} {by_id[i]['version']}" for i in seen if i != ids[0]})
+        pkgs = sorted({f"{by_id[i]['name']} {by_id[i]['version']}" for i in seen if i != root_id})
         out[root] = {
-            "version": by_id[ids[0]]["version"],
-            "repository": by_id[ids[0]].get("repository") or "",
-            "license": by_id[ids[0]].get("license") or "",
+            "version": by_id[root_id]["version"],
+            "repository": by_id[root_id].get("repository") or "",
+            "license": by_id[root_id].get("license") or "",
             "dependencies": pkgs,
             "hashCrates": [p for p in pkgs if p.split()[0] in HASH_CRATES],
         }

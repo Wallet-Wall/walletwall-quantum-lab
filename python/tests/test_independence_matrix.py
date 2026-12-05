@@ -12,6 +12,7 @@ import hashlib
 import importlib
 import importlib.util
 import json
+import tomllib
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -30,6 +31,8 @@ FAMILY_ROOTS = {"rustcrypto": ("ml-dsa", "slh-dsa"), "integritychain": ("fips204
 RUSTCRYPTO_HASH = {"block-buffer", "crypto-common", "digest", "hmac", "keccak", "sha2", "sha3", "shake", "sponge-cursor"}
 FAMILIES = ["rustcrypto", "integritychain", "libcrux", "openssl", "dilithium-py"]
 PAIRS = [f"{a} / {b}" for i, a in enumerate(FAMILIES) for b in FAMILIES[i + 1 :]]
+SHARED_HASH = {"rustcrypto / integritychain", "openssl / dilithium-py"}
+LEVELS = ("source", "algorithm", "arithmetic", "hashLayer")
 
 
 def _report_tool() -> ModuleType:
@@ -72,12 +75,103 @@ def relations(rows: list[dict[str, Any]], level: str) -> dict[str, str]:
 def test_the_sealed_measurements_keep_the_published_conclusions_with_their_basis() -> None:
     rows = independence.matrix(*measured())
     assert [r["pair"] for r in rows] == PAIRS
-    shared = {"rustcrypto / integritychain", "openssl / dilithium-py"}
-    hashes = {r["pair"]: (r["hashLayer"]["relation"], r["hashLayer"]["basis"]) for r in rows}
-    assert {p for p, v in hashes.items() if v == ("shared", "measured")} == shared
-    assert all(v == ("separate", "measured and documented") for p, v in hashes.items() if p not in shared)
-    for level in ("source", "algorithm", "arithmetic"):
-        assert {(r[level]["relation"], r[level]["basis"]) for r in rows} == {("separate", "documented")}
+    hashes = {r["pair"]: (r["hashLayer"]["relation"], r["hashLayer"]["basis"], r["hashLayer"]["claim"]) for r in rows}
+    assert {p for p, v in hashes.items() if v == ("shared", "measured", "measured sharing")} == SHARED_HASH
+    assert all(
+        v == ("separate", "measured and documented", "documented provider separation") for p, v in hashes.items() if p not in SHARED_HASH
+    )
+    for level in ("source", "algorithm"):
+        assert {(r[level]["relation"], r[level]["basis"], r[level]["claim"]) for r in rows} == {
+            ("separate", "documented", "documented separation")
+        }
+    arithmetic = {(r["arithmetic"]["relation"], r["arithmetic"]["basis"], r["arithmetic"]["claim"]) for r in rows}
+    assert arithmetic == {("separate", "measured and documented", "documented provider separation")}
+
+
+def test_every_identity_of_the_sealed_record_is_reviewed() -> None:
+    graph, env = measured()
+    for family in FAMILIES:
+        implementation, dependencies = independence.family_identities(family, graph, env)
+        assert implementation, family
+        assert [i for i in implementation + dependencies if i not in independence.REVIEWED] == [], family
+        assert {independence.REVIEWED[i].get("family") for i in implementation} == {family}
+
+
+@pytest.mark.parametrize("arbitrary", ["quux 1.0.0", "fast-permutation 0.3.1", "util 2.0.0"])
+def test_an_arbitrarily_named_dependency_does_not_preserve_a_separation(arbitrary: str) -> None:
+    graph, env = measured()
+    change(graph, "libcrux", add=(arbitrary,))
+    rows = independence.matrix(graph, env)
+    for other in ("rustcrypto", "integritychain", "openssl", "dilithium-py"):
+        for level in ("hashLayer", "arithmetic"):
+            c = cell(rows, pair(other, "libcrux"), level)
+            assert (c["relation"], c["basis"], c["claim"]) == ("unknown", "none", "no conclusion")
+            assert arbitrary in c["detail"]
+
+
+@pytest.mark.parametrize(
+    ("family", "old", "new"),
+    [
+        ("libcrux", "libcrux-sha3", "libcrux-sha3 0.0.13"),
+        ("libcrux", "zeroize", "zeroize 1.9.3"),
+        ("integritychain", "keccak", "keccak 0.1.7"),
+    ],
+    ids=["hash-crate", "other-crate", "shared-hash-crate"],
+)
+def test_a_changed_version_of_a_known_dependency_is_not_reviewed(family: str, old: str, new: str) -> None:
+    graph, env = measured()
+    change(graph, family, drop={old}, add=(new,))
+    rows = independence.matrix(graph, env)
+    hashes = relations(rows, "hashLayer")
+    separated = [pair(f, family) for f in FAMILIES if f != family and pair(f, family) not in SHARED_HASH]
+    assert {hashes[p] for p in separated} == {"unknown"}
+    assert {relations(rows, "arithmetic")[pair(f, family)] for f in FAMILIES if f != family} == {"unknown"}
+    # the implementation itself did not change, so its documentation still applies
+    assert {relations(rows, "algorithm")[pair(f, family)] for f in FAMILIES if f != family} == {"separate"}
+    # sharing a crate stays measured whatever its version: a new version of a shared hash crate is still shared
+    assert all(hashes[p] == "shared" for p in SHARED_HASH)
+
+
+def test_a_changed_implementation_version_unbinds_its_documentation() -> None:
+    graph, env = measured()
+    graph["crates"]["ml-dsa"]["version"] = "0.1.3"
+    rows = independence.matrix(graph, env)
+    for level in LEVELS:
+        c = cell(rows, "rustcrypto / libcrux", level)
+        assert c["relation"] == "unknown", level
+        assert "ml-dsa 0.1.3" in c["detail"], level
+
+
+def test_a_changed_openssl_version_keeps_the_measured_sharing_but_no_separation() -> None:
+    graph, env = measured()
+    env["opensslCommand"]["version"] = ["OpenSSL 3.5.7 2 Jun 2026 (Library: OpenSSL 3.5.7 2 Jun 2026)"]
+    rows = independence.matrix(graph, env)
+    assert cell(rows, "openssl / dilithium-py", "hashLayer")["relation"] == "shared"
+    for level in LEVELS:
+        assert cell(rows, "rustcrypto / openssl", level)["relation"] == "unknown", level
+
+
+def test_a_dependency_from_another_source_is_another_identity() -> None:
+    graph, env = measured()
+    change(graph, "libcrux", drop={"libcrux-sha3"}, add=("libcrux-sha3 0.0.12 (git+https://example.invalid/libcrux#0)",))
+    assert relations(independence.matrix(graph, env), "hashLayer")["rustcrypto / libcrux"] == "unknown"
+
+
+def test_separation_is_documented_never_demonstrated() -> None:
+    analysis = independence.analyse(*measured())
+    claims = {r[level]["claim"] for r in analysis["pairwise"] for level in LEVELS if r[level]["relation"] == "separate"}
+    assert claims == {"documented provider separation", "documented separation"}
+    assert {r[level]["claim"] for r in analysis["pairwise"] for level in LEVELS} <= set(analysis["claims"])
+    assert analysis["demonstratedIndependence"].startswith("none")
+
+
+def test_reviewed_crates_are_bound_to_the_lockfile_checksums() -> None:
+    with open(repo_path("Cargo.lock"), "rb") as fh:
+        lock = {(p["name"], p["version"]): p for p in tomllib.load(fh)["package"]}
+    assert independence.checksum_mismatches(independence.REVIEWED, lock) == []
+    tampered = copy.deepcopy(independence.REVIEWED)
+    tampered["keccak 0.2.2"]["checksum"] = "0" * 64
+    assert independence.checksum_mismatches(tampered, lock) == ["keccak 0.2.2"]
 
 
 def test_hash_crates_from_another_project_end_a_separate_conclusion() -> None:

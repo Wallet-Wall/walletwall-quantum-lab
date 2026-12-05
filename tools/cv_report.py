@@ -174,12 +174,21 @@ def cell(v: Any) -> str:
     return f"{v['relation']} ({v['basis']})" if isinstance(v, dict) else str(v)
 
 
-def hash_layer_table(layers: Any) -> str:
+def families_table(fams: Any) -> str:
     rows = [
-        [fam, ", ".join(v["components"]) or "none measured", ", ".join(v["projects"]) or "none", ", ".join(v["unclassified"]) or "none"]
-        for fam, v in layers.items()
+        [
+            fam,
+            ", ".join(v["implementation"]) or "not measured",
+            "yes" if v["documentationApplies"] else "no",
+            str(v["identities"]),
+            ", ".join(v["hashCode"]) or "none",
+            ", ".join(v["latticeArithmetic"]) or "none",
+            ", ".join(v["notReviewed"]) or "none",
+        ]
+        for fam, v in fams.items()
     ]
-    return table(["Family", "Measured hash components", "Documented projects", "Without a documented provider"], rows)
+    head = ["Family", "Implementation", "Documentation applies", "Identities", "Hash code", "Lattice arithmetic", "Not reviewed"]
+    return table(head, rows)
 
 
 def independence_section(x: Any) -> str:
@@ -191,8 +200,8 @@ def independence_section(x: Any) -> str:
     rows = [[p["pair"], *(cell(p[level]) for level in LEVELS)] for p in r["pairwise"]]
     lines.append(table(["Pair", "Source", "Algorithm", "Arithmetic", "Hash layer"], rows))
     lines.append("")
-    if "hashLayerByFamily" in r:
-        lines.append(hash_layer_table(r["hashLayerByFamily"]))
+    if "families" in r:
+        lines.append(families_table(r["families"]))
         lines.append("")
     g = r["rustDependencyGraph"]
     if "crates" in g:
@@ -251,22 +260,28 @@ def independence_analysis_report(x: Any) -> str:
         "## Pairwise relations",
         "",
         "Each cell is the relation and what supports it: measured (the dependency graph or the environment),",
-        "documented (the lineage tables below), both, or none, in which case the relation is unknown.",
+        "documented (the reviewed identities and lineage below), both, or none, in which case the relation is unknown.",
         "",
         table(
             ["Pair", "Source", "Algorithm", "Arithmetic", "Hash layer"],
             [[p["pair"], *(cell(p[lv]) for lv in LEVELS)] for p in x["pairwise"]],
         ),
         "",
-        "## Hash layer by family (measured)",
+        "Claims (the Details table gives each relation's):",
         "",
-        hash_layer_table(x["hashLayerByFamily"]),
+        *(f"- {claim}: {meaning}." for claim, meaning in x["claims"].items()),
+        "",
+        f"Demonstrated implementation independence: {x['demonstratedIndependence']}.",
+        "",
+        "## Families (measured identities)",
+        "",
+        families_table(x["families"]),
         "",
         "## Details",
         "",
         table(
-            ["Pair", "Level", "Relation", "Basis", "Detail"],
-            [[p["pair"], lv, p[lv]["relation"], p[lv]["basis"], p[lv]["detail"]] for p in x["pairwise"] for lv in LEVELS],
+            ["Pair", "Level", "Relation", "Basis", "Claim", "Detail"],
+            [[p["pair"], lv, p[lv]["relation"], p[lv]["basis"], p[lv]["claim"], p[lv]["detail"]] for p in x["pairwise"] for lv in LEVELS],
         ),
         "",
         "## Packages both families resolve (measured, compared by name)",
@@ -279,7 +294,7 @@ def independence_analysis_report(x: Any) -> str:
             ],
         ),
         "",
-        "## Documented inputs",
+        "## Documented lineage",
         "",
         table(
             ["Family", "Project", "Written from", "Arithmetic code"],
@@ -294,12 +309,15 @@ def independence_analysis_report(x: Any) -> str:
             ],
         ),
         "",
+        "## Reviewed identities",
+        "",
+        f"{x['reviewedIdentities']['method']}",
+        "",
         table(
-            ["Level", "Project", "Crates or libraries", "Source"],
+            ["Identity", "Kind", "Project", "Carries", "Implementation of", "Note"],
             [
-                [level, project, ", ".join(entry.get("crates", []) + entry.get("libraries", [])), entry["source"]]
-                for level, providers in (("hash layer", x["hashProviders"]), ("arithmetic", x["arithmeticProviders"]))
-                for project, entry in providers.items()
+                [identity, e["kind"], e["project"], ", ".join(e["carries"]) or "neither", e.get("family", ""), e["note"]]
+                for identity, e in x["reviewedIdentities"]["identities"].items()
             ],
         ),
     ]

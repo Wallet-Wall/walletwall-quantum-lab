@@ -176,8 +176,9 @@ Figures are from the evidence records; the full tables are in `research/crypto-v
   everything. Apart from the hash layer, the resolved Rust dependency graphs share only generic
   crates (among them zeroize, cfg-if, libc, rand_core and the procedural-macro toolchain).
   `research/INDEPENDENCE-02.md` recomputes the pairwise matrix from these measurements and labels
-  each relation measured, documented or unknown: the conclusions above hold, those on the hash layer
-  as measured, the others as documented.
+  each relation measured, documented or unknown: the conclusions above hold, the shared hash layers
+  as measured, every separation as documented separation of reviewed identities, which is not
+  demonstrated implementation independence.
 - **F-8. Verification bugs happen.** OSV lists 2026 advisories against libcrux-ml-dsa (a norm check,
   a hint-decoding panic, AVX2 edge cases) and against RustCrypto ml-dsa (repeated hint indices,
   UseHint). The versions tested are unaffected, but the history is the case for a differential

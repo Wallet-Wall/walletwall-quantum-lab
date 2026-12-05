@@ -5,7 +5,8 @@ Verification status:
 **S** = source code read at the pinned commit;
 **R** = registry or advisory database queried on 2026-12-05;
 **K** = bibliographic details known to the authors of this file but not re-fetched;
-**W** = web page read on 2026-12-05 (its claims are reported, not independently verified).
+**W** = web page read on 2026-12-05 (its claims are reported, not independently verified);
+**P** = sections of a standard read in a local copy whose SHA-256 and SHA-512 are recorded in the row.
 
 ## Standards
 
@@ -45,6 +46,21 @@ Verification status:
 | J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt, Phys. Rev. Lett. 23, 880 | peer-reviewed | 1969 | the CHSH inequality (classical bound 2) | K |
 | B. S. Cirel'son (Tsirelson), Lett. Math. Phys. 4, 93 | peer-reviewed | 1980 | the quantum bound 2 sqrt(2) | K |
 | C. J. Clopper, E. S. Pearson, Biometrika 26(4), 404-413 | peer-reviewed | 1934 | exact binomial confidence intervals | K |
+
+## Public-key admission (key admission 01)
+
+The three NIST documents were downloaded from nvlpubs.nist.gov on 2026-11-13 (HTTP 200), unmodified; the
+file name is the one shown. Prose that cites them is in `research/KEY-ADMISSION-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204, `NIST.FIPS.204.pdf`, 3,291,746 bytes, DOI 10.6028/NIST.FIPS.204 | standard | Aug 2024 | sections 3.5, 3.6.1, 3.6.2, 4 and 7.2, Algorithms 2, 3, 6, 7, 8, 22 and 23, Appendix D.3: lengths, pkEncode and pkDecode, KeyGen and tr, signing and verification, seed generation, the absence of a public-key validation procedure | P; SHA-256 `57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b`, SHA-512 `bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c` |
+| NIST FIPS 186-5, `NIST.FIPS.186-5.pdf`, 1,844,414 bytes | standard | Feb 2023 | section 3.3 (assurances before a verified signature is accepted) and the definition of assurance of public-key validity | P; SHA-256 `fbb9c7c2ba442f03c57b63b43c888311903c9d0f29f89b06efdebd9b619140c5`, SHA-512 `14129b0c3fd283c17014ff091f1d62d2593553ed6f0420d632003cfd2238d531bca9dd6cc1d56574ecc615b2cb63de5a4cb882947f8abf5eecd1a87d9e44e4f6` |
+| NIST SP 800-89, Recommendation for Obtaining Assurances for Digital Signature Applications, `nistspecialpublication800-89.pdf`, 226,272 bytes | standard (recommendation) | Nov 2006 | sections 5 (public-key validity: 5.1, 5.2, 5.3), 6 (possession: 6.1, 6.3.1.1, 6.3.2) and 7 | P; SHA-256 `5fe82a3a38701547d96f3f0e810b7df5637d5c6723b7c30e17bc9caf4b613810`, SHA-512 `8e4a2f2c2b7208596630bfa5e715d29c7327c940c89f7d4d0b2fe955044a2cf47c6535d313f69ba174c0c55c05ae7684b525bf6055cd6ac6e27454c50a8d46fe` |
+| RFC 9881, ML-DSA algorithm identifiers and key formats for X.509 certificates and CRLs (J. Massimo, P. Kampanakis, S. Turner, B. E. Westerbaan), rfc-editor.org | standard (IETF, Standards Track) | Oct 2025 | sections 2 to 4, 6, 8 and 9: raw public-key encoding, empty context, private-key forms and consistency check, properties beyond unforgeability | W; sections 1 to 9 read on 2026-12-05, the appendices were not |
+| C. Cremers, S. Duzlu, R. Fiedler, M. Fischlin, C. Janson, "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures", IEEE S&P 2021, IACR ePrint 2020/1525 (version 1.4.1) | peer-reviewed | 2021 (version of 2023-10-23) | the analysis that RFC 9881 section 9 cites for properties beyond unforgeability | W; abstract page only, its scheme-specific analysis was not read |
+| usnistgov/ACVP-Server at commit c719d09ba78c58c8a2083f0967c23fafb2e088bc, `gen-val/json-files/ML-DSA-keyGen-FIPS204` and `ML-DSA-sigVer-FIPS204` (`internalProjection.json`) | official test vectors | release 1.1.0.44 | the 255 key pairs used by the conformance steps | R; each file's SHA-512 equals the value in `evidence/crypto-validation-01/inputs/acvp-download-record.json` (step `ka-vectors`) |
+| Immunefi report 88227, Quantus audit competition, on a third-party ML-DSA library's public-key filtering | public report (bug-bounty submission) | submitted 2026-08-12 | only the definition and thresholds of the coefficient-count filter whose arithmetic step E-5 computes on honest keys | W; page read once; its claims were not reproduced or tested, and no conclusion is drawn from it |
 
 ## Research context (tracked, not reproduced)
 

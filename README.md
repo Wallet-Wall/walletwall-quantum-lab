@@ -39,6 +39,7 @@ and how to read them: `research/interpretations/ql-foundation-01-r1.md`, amended
 after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`; how this public history
 maps to the reviewed one: `research/PROVENANCE.md`.
 The validation of ML-DSA and SLH-DSA across implementations: `research/CRYPTO-VALIDATION-01.md`.
+The conformance validation of ML-DSA public-key handling, and what admission still needs: `research/KEY-ADMISSION-01.md`.
 
 ## Layout
 

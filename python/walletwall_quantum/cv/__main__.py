@@ -2,6 +2,9 @@
 
 usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
        python -m walletwall_quantum.cv bench-summary --out FILE SESSION.json...
+
+`run` exits with status 1, without writing that step's record or the run log, when the independence
+step cannot measure the complete Rust dependency graph.
 """
 
 from __future__ import annotations
@@ -57,12 +60,14 @@ def cmd_run(a: argparse.Namespace) -> int:
         elif step == "admission":
             out = experiments.admission(ors, ("ML-DSA-65", "ML-DSA-87"), ("SLH-DSA-SHA2-192s",))
         elif step == "independence":
-            out = {
-                "lineage": independence.LINEAGE,
-                "rustDependencyGraph": independence.cargo_closure(REPO),
-                "environment": independence.environment(ssl_exe),
-            }
-            out["pairwise"] = independence.matrix(out["rustDependencyGraph"])
+            try:
+                graph = independence.cargo_closure(REPO)
+            except independence.IndependenceError as exc:
+                # No record and no run log: a record without the measured graph would read as complete.
+                print(f"independence: {exc}", file=sys.stderr)
+                return 1
+            out = {"lineage": independence.LINEAGE, "rustDependencyGraph": graph, "environment": independence.environment(ssl_exe)}
+            out["pairwise"] = independence.matrix(graph)
         else:
             print(f"unknown step {step}", file=sys.stderr)
             return 64

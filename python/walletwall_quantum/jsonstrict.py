@@ -50,18 +50,23 @@ def _has_lone_surrogate(s: str) -> bool:
 
 
 def _check_surrogates(raw: Any, pointer: str) -> None:
-    if isinstance(raw, str):
-        if _has_lone_surrogate(raw):
-            raise AdmissionError("LONE_SURROGATE", pointer)
-    elif isinstance(raw, _Obj):
-        for k, v in raw:
-            p = push_token(pointer, k)
-            if _has_lone_surrogate(k):
+    # An explicit stack, not recursion: this pass runs before the depth check, so it must handle any
+    # nesting the parser accepted. Same order as a recursive walk: document order, each member name
+    # before its value, so the first violation keeps the same pointer.
+    stack: list[tuple[bool, Any, str]] = [(False, raw, pointer)]
+    while stack:
+        is_name, node, p = stack.pop()
+        if is_name or isinstance(node, str):
+            if _has_lone_surrogate(node):
                 raise AdmissionError("LONE_SURROGATE", p)
-            _check_surrogates(v, p)
-    elif isinstance(raw, list):
-        for i, v in enumerate(raw):
-            _check_surrogates(v, push_token(pointer, str(i)))
+        elif isinstance(node, _Obj):
+            for k, v in reversed(node):
+                q = push_token(p, k)
+                stack.append((False, v, q))
+                stack.append((True, k, q))
+        elif isinstance(node, list):
+            for i in range(len(node) - 1, -1, -1):
+                stack.append((False, node[i], push_token(p, str(i))))
 
 
 def _check_depth(raw: Any, depth: int, pointer: str) -> None:
@@ -119,5 +124,7 @@ def admit(data: bytes, max_bytes: int = DEFAULT_MAX_BYTES) -> Any:
 
 
 def admit_file(path: str, max_bytes: int = DEFAULT_MAX_BYTES) -> Any:
+    # At most one byte past the limit is read, so an oversized file is refused without being read whole.
     with open(path, "rb") as fh:
-        return admit(fh.read(), max_bytes)
+        data = fh.read(max_bytes + 1)
+    return admit(data, max_bytes)

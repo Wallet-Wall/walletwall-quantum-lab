@@ -7,13 +7,14 @@
 use lab_core::artifact::{ArtifactSpec, build_artifact, verify_artifact};
 use lab_core::digest::sha512_hex;
 use lab_core::jcs::canonicalize;
-use lab_core::json::{Value, admit_default};
+use lab_core::json::{DEFAULT_MAX_BYTES, Value, admit_default};
 use lab_core::provenance::{
     RunContext, build_facts, current_exe_sha512, platform_facts, source_revision, utc_now,
 };
 use lab_pqc_bench::harness::{profile, run};
 use lab_pqc_bench::schemes::{MlDsa65Scheme, SlhDsaSha2_192sScheme};
 use std::collections::BTreeMap;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -96,7 +97,11 @@ fn read(path: &Path) -> Result<Vec<u8>, Fail> {
 }
 
 fn admit_file(path: &Path) -> Result<Value, Fail> {
-    let bytes = read(path)?;
+    // At most one byte past the limit is read, so an oversized file is refused without being read whole.
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take(DEFAULT_MAX_BYTES as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|e| Fail(66, format!("cannot read {}: {e}", path.display())))?;
     admit_default(&bytes).map_err(|e| Fail(65, format!("{} not admitted: {e}", path.display())))
 }
 

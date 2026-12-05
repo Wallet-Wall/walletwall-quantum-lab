@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
+from typing import IO
 
 import pytest
 from conftest import repo_path
 
-from walletwall_quantum import artifact
+from walletwall_quantum import artifact, jsonstrict
 from walletwall_quantum.digest import TAGS, l1_digest, l1_preimage, sha512_hex
 from walletwall_quantum.jcs import CanonError, canonicalize
 from walletwall_quantum.jsonstrict import AdmissionError, admit
@@ -56,6 +59,51 @@ def test_pointer_is_first_violation_in_document_order() -> None:
     with pytest.raises(AdmissionError) as exc:
         admit(b'{"z":{"a/b":[null,2]},"y":3}')
     assert (exc.value.code, exc.value.pointer) == ("NUMBER_NOT_ALLOWED", "/z/a~1b/1")
+
+
+def test_surrogate_pass_needs_no_recursion() -> None:
+    # The surrogate pass runs before the depth check, so it must handle any nesting the parser
+    # accepted; CPython's C parser accepts far deeper nesting on Linux than the recursion limit.
+    depth = 3 * sys.getrecursionlimit()
+    nested: object = "\ud800"
+    for _ in range(depth):
+        nested = [nested]
+    with pytest.raises(AdmissionError) as exc:
+        jsonstrict._check_surrogates(nested, "")
+    assert (exc.value.code, exc.value.pointer) == ("LONE_SURROGATE", "/0" * depth)
+
+
+def test_admit_file_reads_at_most_one_byte_past_the_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "large.json"
+    path.write_bytes(b'"' + b"x" * 4096 + b'"')
+    requested: list[int] = []
+    real_open = open
+
+    class Spy:
+        def __init__(self, fh: IO[bytes]) -> None:
+            self.fh = fh
+
+        def __enter__(self) -> Spy:
+            return self
+
+        def __exit__(self, *exc_info: object) -> None:
+            self.fh.close()
+
+        def read(self, size: int = -1) -> bytes:
+            requested.append(size)
+            return self.fh.read(size)
+
+    monkeypatch.setattr(jsonstrict, "open", lambda file, mode="r": Spy(real_open(file, mode)), raising=False)
+    with pytest.raises(AdmissionError) as exc:
+        jsonstrict.admit_file(str(path), max_bytes=16)
+    assert exc.value.code == "TOO_LARGE"
+    assert requested == [17]
+
+
+def test_admit_file_admits_a_file_at_the_limit(tmp_path: Path) -> None:
+    path = tmp_path / "exact.json"
+    path.write_bytes(b'"abc"')
+    assert jsonstrict.admit_file(str(path), max_bytes=5) == "abc"
 
 
 def test_sha512_known_answers() -> None:

@@ -7,7 +7,6 @@ __pycache__/
 .ruff_cache/
 # Local scratch output of ad-hoc runs; committed evidence lives in evidence/ only.
 /scratch/
-# EVM harness: installed packages, and the lockfile derived at setup from the pinned public lockfile
-# (evm/lock-source.json records its source and SHA-512; see evm/README.md).
+# EVM harness: installed packages (the committed lockfile evm/package-lock.json is verified before installation;
+# see evm/README.md).
 /evm/node_modules/
-/evm/package-lock.json

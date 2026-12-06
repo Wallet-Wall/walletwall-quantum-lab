@@ -103,19 +103,9 @@ Negative controls (implementations that accepted):
 | empty context | 0 of 6 | 0 of 6 | 0 of 6 |
 | signed through the internal interface | 0 of 6 | 0 of 6 | 0 of 6 |
 
-## Published coefficient-count rule on honest keys
-
-Model: t coefficients independent and uniform modulo q (an assumption about honest keys, not a measurement).
-
-| Parameter set | Window (t1 values) | Coefficients | Minimum in window | P(in window) | Expected in window | log2 P(refused) | Official keys admitted | Official keys, in window |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ML-DSA-44 | [12, 1011] | 1024 | 256 | 8192000/8380417 (0.977517) | 1001.0 | -3394.602 | 85 of 85 | 991 to 1012 |
-| ML-DSA-65 | [32, 991] | 1536 | 384 | 7864320/8380417 (0.938416) | 1441.4 | -3432.531 | 85 of 85 | 1422 to 1471 |
-| ML-DSA-87 | [32, 991] | 2048 | 512 | 7864320/8380417 (0.938416) | 1921.9 | -4573.284 | 85 of 85 | 1890 to 1954 |
-
 ## Reproduction
 
-Comparison: two runs of python -m walletwall_quantum.cv key-admission from the same clean source commit. Rule: results and provenance must be identical; only startedAt, finishedAt and seconds may differ.
+Comparison: two runs of python -m walletwall_quantum.cv key-admission from the same clean source commit. Rule: results and provenance must be identical; only startedAt, finishedAt and seconds may differ. Scope: the five steps retained in this package, recomputed from the unmodified records of the two original runs; nothing was rerun.
 
 | Record | Result identical | Provenance identical | Result SHA-512 (first 16 hex digits) |
 | --- | --- | --- | --- |
@@ -124,6 +114,28 @@ Comparison: two runs of python -m walletwall_quantum.cv key-admission from the s
 | ka-encoding | true | true | `d1fbc23e0e1a1250...` |
 | ka-keygen | true | true | `c884ef8cb78c0ade...` |
 | ka-possession | true | true | `44bb006405113664...` |
-| ka-count-rule | true | true | `f735ea58f5c3967d...` |
 
 All identical: true.
+
+## Derivation from the earlier package
+
+Package `ql-key-admission-01-conformance` is derived from package `ql-key-admission-01` (manifest identity `dec2341d349bd536a421a9b88b41a0e6073e7a5f21ccb841111d5e3ade1c056cdd63ceeb4355d892fdb352954128618d55f5fc85bd940943d481b3a60ef47876`, first published in commit `4c595d830d77941231a56bd427c72a4fe0ee8818`). Its records were produced by commit `a9916712c5a33afa79f6d0a3b4414b0b979e2398`.
+
+One record outside the approved publication scope was omitted; the run log and the two-run comparison were recomputed over the retained steps from the unmodified records of the two original runs. No experiment was rerun: every retained record is a byte-for-byte copy of the source package's record.
+
+| File | Treatment | SHA-512 here (first 16) | SHA-512 in the source package (first 16) |
+| --- | --- | --- | --- |
+| records/ka-vectors.json | copied unchanged | `31236fdd4e00800b...` | `31236fdd4e00800b...` |
+| records/ka-binding.json | copied unchanged | `e75e5823e64b5a2a...` | `e75e5823e64b5a2a...` |
+| records/ka-encoding.json | copied unchanged | `2b1a7b0fd4c194cf...` | `2b1a7b0fd4c194cf...` |
+| records/ka-keygen.json | copied unchanged | `677478396a81d525...` | `677478396a81d525...` |
+| records/ka-possession.json | copied unchanged | `000136ae144ff151...` | `000136ae144ff151...` |
+| inputs/environment.json | copied unchanged | `0186c3351148a08f...` | `0186c3351148a08f...` |
+| inputs/wwcv-info.json | copied unchanged | `f88c800d9b1dbb83...` | `f88c800d9b1dbb83...` |
+| records/run-log.json | recomputed | `8e1ab179787f47b4...` | `810c867cc8640e87...` |
+| verification/reproduction.json | recomputed | `50e9fd500dab239c...` | `a5acfca0b0760694...` |
+
+- `records/run-log.json`: the source package's run log with the entry of the omitted step removed; every other field is unchanged
+- `verification/reproduction.json`: the same comparison made over the five retained steps; each of its five rows equals the source package's row for that step
+
+Source equivalence: the source text of 31 definitions and 1 unchanged file(s) equals the producing commit's (`tools/ka_derivation.py`, checked by a test). The command-line orchestration (cmd_key_admission and KA_STEPS in python/walletwall_quantum/cv/__main__.py) differs from the producing commit only by the removal of the omitted step; it is not digest-checked.

@@ -15,7 +15,7 @@ engineering evidence. Agreement between implementations is not a proof of correc
 | Completed | Conformance validation (section 5): parameter-set binding, one standard encoding per public key, the public-key hash tr that binds a key into every signature, and the behaviour of a possession-style test message. The 255 official key pairs and labelled synthetic ones, six implementations, two identical runs, one sealed evidence package. |
 | Not done | An admission-policy comparison; recommended Vault requirements; assurance of legitimate key generation; any statement about public keys that were not produced by ML-DSA.KeyGen. |
 | Boundary | Standards conformance only. In the evidence, every key used to sign or verify came from ML-DSA.KeyGen (official vectors or labelled synthetic seeds). The only other inputs are arbitrary byte strings that were decoded and re-encoded and never used to verify, and the empty string. No signature was forged, no deployed system was tested, and no cryptographic mechanism was introduced. |
-| Consequence | Nothing here shows that conformant verification, a possession check or any filter on a public key is sufficient for admission. Sufficiency is unresolved. |
+| Consequence | Nothing here shows that conformant verification or a possession check is sufficient for admission. Sufficiency is unresolved. |
 
 Every statement below carries one of four labels:
 
@@ -170,17 +170,13 @@ standards, not from the code under test):
   the same parameter set; the same message signed through the internal interface. Expected: accepted,
   and every control rejected (Algorithms 2, 3, 7 and 8). The message layout is a test fixture, not a
   proposed format.
-- **E-5 (record `ka-count-rule`).** An arithmetic computation on the 255 official public keys, under a
-  stated model, for one filter proposed in a public report (`research/SOURCES.md`). It is tabulated in
-  the results file. It is not a conformance finding, this document does not interpret it, and whether
-  any such filter is sufficient for admission is unresolved (Q-1).
 
 **Not repeated.** The ACVP pass and fail results (crypto validation 01, F-1); public keys one byte short,
 one byte long or with a changed byte (F-4); arbitrary byte strings of public-key length at verification
 (F-6); and all benchmarks.
 
-**Execution.** Natively under Linux (WSL2) from a clean, detached checkout, run twice; the package is
-built from the first run and records the comparison with the second (section 8).
+**Execution.** Natively under Linux (WSL2) from a clean, detached checkout, run twice; the records come
+from the first run and the comparison of the two runs is in the package (section 8).
 
 ## 5. Findings: completed conformance validation
 
@@ -211,7 +207,7 @@ Figures come from the evidence records; the full tables are in `research/key-adm
   specifies, for keys produced by KeyGen. It shows nothing about whether such a message is an adequate
   assurance of possession (Q-3).
 - **KA-F5. The runs reproduce (Observed).** Two runs from the same clean commit gave identical results
-  and provenance in all six step records; only the start, finish and duration fields differ
+  and provenance in all five step records; only the start, finish and duration fields differ
   (`verification/reproduction.json`).
 
 ## 6. Limits of what was shown
@@ -267,30 +263,45 @@ independent review would have to cover them.
 
 ## 8. Evidence and reproduction
 
-`evidence/key-admission-01` (WWIP Manifest 0.1, 10 files), manifest identity
-`dec2341d349bd536a421a9b88b41a0e6073e7a5f21ccb841111d5e3ade1c056cdd63ceeb4355d892fdb352954128618d55f5fc85bd940943d481b3a60ef47876`.
+`evidence/key-admission-01-conformance` (WWIP Manifest 0.1, 10 files), subject
+`ql-key-admission-01-conformance`, manifest identity
+`9416f98da31fb6d819044228ac9bb61c0f237d4de76fb21313fc4fd4204f1615f522d81c1fee0bd24f8f38b8c1a9495a09fae9d69d4b98a29901f475242f82d2`.
 
-The package was produced natively under Linux (WSL2, Ubuntu 24.04.4, kernel 6.18.33.1, on the Linux
+The records were produced natively under Linux (WSL2, Ubuntu 24.04.4, kernel 6.18.33.1, on the Linux
 file system) from a clean, detached checkout of commit `a9916712c5a33afa79f6d0a3b4414b0b979e2398` (tree
 `04835d29767fc20d47202d3a40a65608a008fffc`), with Rust 1.96.0, CPython 3.13.14, the pinned Python
 lockfiles and the OpenSSL 3.5.6 command line, the last two built from their signed release sources as in
 crypto validation 01. `inputs/environment.json` records the environment, including the SHA-512 of
-`Cargo.lock`, both Python lockfiles and the executables. The package holds the six step records and the
+`Cargo.lock`, both Python lockfiles and the executables. The package holds the five step records and the
 run log (`records/`), the `wwcv` build description and the environment (`inputs/`), and the comparison of
-the two runs (`verification/reproduction.json`). No record holds a seed or a private key: keys and
-signatures appear as SHA-512 digests, and every count is a decimal string.
+the two runs and the derivation record (`verification/`). No record holds a seed or a private key: keys
+and signatures appear as SHA-512 digests, and every count is a decimal string.
 
-The records name `a9916712`. The later commits add the package, the table generator, two tests and
-documents; they change no experiment, oracle or step code.
+**Derivation.** This package is derived from an earlier sealed package of the same two runs (subject
+`ql-key-admission-01`, manifest identity
+`dec2341d349bd536a421a9b88b41a0e6073e7a5f21ccb841111d5e3ade1c056cdd63ceeb4355d892fdb352954128618d55f5fc85bd940943d481b3a60ef47876`),
+which stays in the history of this pull request and of which the maintainers keep a private copy, by omitting
+one record that is outside the approved publication scope. Seven records are byte-for-byte copies. The run
+log and the comparison of the two runs were recomputed over the retained steps from the unmodified records
+of the two runs; each recomputed comparison row equals the earlier package's row. No experiment was rerun.
+`verification/derivation.json` lists every file with its digest here and in the earlier package, and the
+SHA-512 of the source text of the 31 definitions and 1 file that the retained steps depend on, as they were
+in the producing commit. `python -I tools/ka_derivation.py evidence/key-admission-01-conformance` and a test
+compare those digests with the repository, so the claim that the retained steps are unchanged is checked
+on every commit. The command-line orchestration differs from the producing commit only by the removal of
+the omitted step and is not digest-checked.
 
-The package checks four ways: `wwql evidence check evidence/key-admission-01`, its Python twin
-`python -m walletwall_quantum evidence check evidence/key-admission-01`, GNU
+The records name `a9916712`, whose code produced them. The later commits add the package, the table
+generator and its tests, and remove the omitted step from the code, tests and documents.
+
+The package checks four ways: `wwql evidence check evidence/key-admission-01-conformance`, its Python twin
+`python -m walletwall_quantum evidence check evidence/key-admission-01-conformance`, GNU
 `sha512sum -c SHA512SUMS` run inside the package, and the public WWIP 0.1 verifier (`docs/EVIDENCE.md`).
 A match shows integrity relative to the manifest identity, not authenticity, freshness or scientific
 correctness. The comparison of the two runs was made by a lane tool that is not part of this repository;
 its output is `verification/reproduction.json`.
 
-The five mutations `P-KA-*` in `tools/negative_controls.py` were run on their own under WSL2: all five
+The four mutations `P-KA-*` in `tools/negative_controls.py` were run on their own under WSL2: all four
 were killed by named tests. That run's report is not part of the package;
 `python tools/negative_controls.py SCRATCH_DIR OUT.json` repeats it together with the repository's other
 mutations.
@@ -304,4 +315,4 @@ Reproduce (Linux):
 4. `python -m walletwall_quantum.cv key-admission --vectors DIR --out OUT --openssl OPENSSL`, with an
    OpenSSL command of version 3.5 or later. Results and provenance are deterministic; only the start,
    finish and duration fields differ between runs.
-5. `python -I tools/ka_report.py evidence/key-admission-01 OUT.md` renders the tables.
+5. `python -I tools/ka_report.py evidence/key-admission-01-conformance OUT.md` renders the tables.

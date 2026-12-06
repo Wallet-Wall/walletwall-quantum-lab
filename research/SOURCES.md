@@ -61,6 +61,17 @@ file name is the one shown. Prose that cites them is in `research/KEY-ADMISSION-
 | C. Cremers, S. Duzlu, R. Fiedler, M. Fischlin, C. Janson, "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures", IEEE S&P 2021, IACR ePrint 2020/1525 (version 1.4.1) | peer-reviewed | 2021 (version of 2023-10-23) | the analysis that RFC 9881 section 9 cites for properties beyond unforgeability | W; abstract page only, its scheme-specific analysis was not read |
 | usnistgov/ACVP-Server at commit c719d09ba78c58c8a2083f0967c23fafb2e088bc, `gen-val/json-files/ML-DSA-keyGen-FIPS204` and `ML-DSA-sigVer-FIPS204` (`internalProjection.json`) | official test vectors | release 1.1.0.44 | the 255 key pairs used by the conformance steps | R; each file's SHA-512 equals the value in `evidence/crypto-validation-01/inputs/acvp-download-record.json` (step `ka-vectors`) |
 
+## Authorization message (authorization 01)
+
+Prose that cites these sources is in `research/AUTHORIZATION-MESSAGE-1.md` and `research/AUTHORIZATION-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 (the local copy listed above, same SHA-512) | standard | Aug 2024 | section 5.2 and Algorithm 2 line 10 (the formatted message M', context of at most 255 bytes, empty by default, footnote 4), Algorithm 3, section 5.4 (pure ML-DSA preferred; one version per key pair; a non-empty context indicated by the identifier or the application), Algorithm 6 line 9 (tr), Algorithms 7 and 8 line 6 (mu, which may be computed in a different cryptographic module) | P |
+| Wallet-Wall/walletwall-vault at commit 342d94e1665372f43822fbad18f950bd77300f09 (public) | implementation and documentation | 2026-12-05 | the Vault's current authorization format: `contracts/WalletWallVault.sol` (the EIP-712 types `Withdrawal` and `RotateCredentials`, `hashWithdrawal`, the post-quantum check `pqVerifier.verify(digest, ...)` over the 32-byte EIP-712 digest, the inclusive deadline `block.timestamp > deadline` reverts), `docs/THREAT_MODEL.md` (Replay and Domain Separation) and `docs/Security_Assumptions.md` (section 6; the attestation verifier) | S |
+| EIP-155 (chain id), EIP-712 (typed structured data hashing and signing), EIP-1052 (EXTCODEHASH; the code hash of an account without code) | Ethereum standards | 2016 / 2017 / 2018 | the chain identifier, the comparison with the Vault's current format, `EMPTY_CODE_HASH` | K |
+| Unpublished WalletWall Vault research drafts | internal research, not public | 2026-12 | compared with this proposal for compatibility before it was written; not reproduced, summarized or cited here | not public |
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

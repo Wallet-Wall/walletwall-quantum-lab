@@ -70,7 +70,7 @@ research privately. Where this proposal agrees with them, it does so on the grou
 | --- | --- | --- |
 | One fixed length (371 bytes), fixed-width big-endian fields, zero padding, no optional or variable-length field | A byte string has at most one decoding and a tuple exactly one encoding; verification cost does not depend on the operation | Inferred; Observed in AZ-F2 |
 | Pure ML-DSA-65 over the whole message; no HashML-DSA, no digest | FIPS 204 section 5.4 prefers the pure version; the message is short; no hash below the signature caps its binding | Documented; Inferred |
-| A context string per message class, plus a 32-byte in-message domain tag | FIPS 204 binds the context into mu, so separation holds inside the signature even where two classes share a layout; the tag makes a message self-identifying | Documented; Observed in AZ-F5 |
+| A context string per message class, plus a 32-byte in-message domain tag | the signature binds both the class byte (part of the message) and the class's context (FIPS 204 binds it into mu), so classes stay apart under the signature even where two share a layout; the tag makes a message self-identifying | Documented; Observed in AZ-F5 |
 | Classes AUTHORIZATION, MIGRATION, RECOVERY, each with CANCEL | Migration and recovery move everything, so they must never be confused with ordinary operations or with each other | Inferred |
 | A nonce domain per class (verifier obligation) | A role must not be able to consume another role's nonces; otherwise whoever controls one key can veto the other role's pending messages | Inferred; Unresolved (UD-2) |
 | Explicit asset kind (NATIVE or TOKEN); no zero-address sentinel | One value, one meaning | Inferred |
@@ -141,12 +141,16 @@ Figures come from the evidence records; the full tables are in `research/authori
   accepts every signature through every interface it exposes. So the M' and mu that the reference serializers compute
   are the ones FIPS 204 implementations compute (Inferred from the equalities), and a signer may use a module that
   takes M with a context, M', or mu (Documented: FIPS 204 Algorithm 7 line 6).
-- **AZ-F5. Class separation (Observed; Inferred).** A signature for one class is rejected under each other class's
-  context (132 of 132) and under the empty context (66 of 66), and on the same message with another class byte under
+- **AZ-F5. Class separation (Observed; Inferred).** Every signature binds both the class byte, which is part of the
+  signed message, and the class-specific context, which ML-DSA binds into mu (Documented: FIPS 204 Algorithms 2 and
+  7). Each binding was tested on its own and both together: a signature for one class is rejected, with the message
+  unchanged, under each other class's context (132 of 132) and under the empty context (66 of 66), under its own
+  context after a bit flip in the class byte (part of AZ-F3), and on the same message with another class byte under
   that class's context (48 of 48). Structurally, a TRANSFER relabelled as MIGRATE, a MIGRATE relabelled as TRANSFER
   and a CANCEL relabelled as TRANSFER are refused by the decoder; a MIGRATE relabelled as RECOVER, and a CANCEL of one
-  class relabelled as another, decode as valid messages, so for them the separation rests on the context and the
-  signature alone (Inferred), which is why every class has its own context.
+  class relabelled as another, decode as valid messages, so the decoder alone cannot tell them apart and their
+  separation rests on the signature, through both bindings (Inferred). The context keeps classes apart even where
+  their layouts are identical.
 - **AZ-F6. The suites have teeth (Observed).** 12 of 12 negative controls (four per language) were killed, each by at
   least one failing test; the unmutated baselines passed, and the Python run provably imported the mutated copy.
 - **AZ-F7. Reproduction (Observed).** The two runs of the interface experiment are identical apart from their timing
@@ -223,6 +227,12 @@ identity is
 
 and four independent checks agree: `wwql evidence check`, `python -m walletwall_quantum evidence check`, GNU
 `sha512sum -c SHA512SUMS`, and the public WWIP 0.1 verifier. The commands are in `docs/WORKFLOW.md`.
+
+After the package was sealed, independent review item AUTH-R01 corrected the text of sections 3.2, 5, 8 and 9 of
+the specification (`research/CORRECTIONS.md`, C-013); documentation only. `inputs/sources.json` therefore records the
+specification as it was at `cb3e9b74`, with SHA-512
+`a6d6a46e04e1399915ec10f03b18f354b7ff8f1182e8a0f6a3955a3e19738f001fdb911821b5df7f255bc7749ecc0493cb30ac9d416eff3eb628a1c7de189fb4`;
+every other file it lists is unchanged, and no vector, code, record or result changed.
 
 ## 11. Limitations
 

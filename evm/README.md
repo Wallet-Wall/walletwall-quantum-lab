@@ -65,8 +65,10 @@ compares them byte for byte, and checks the derived-lock SHA-512 (and, given `--
 
 CI's advisory audit (`tools/lock_audit.py`) includes every version in this lockfile. OSV reports one advisory,
 GHSA-mrhx-c7xc-m3w5 (zod 3.25.76, memory exhaustion on oversized collections; fixed only in zod 4.6.6), reached through
-Hardhat. It is not accepted: CI fails on it until the research-only exception proposed in `docs/DEPENDENCIES.md`
-(VE-X1, with the remediation paths investigated) is decided.
+Hardhat. No compatible remediation exists (`docs/DEPENDENCIES.md`). It is accepted only as the research-only exception
+VE-X1: for isolated local runs on controlled inputs, bound to this lockfile's full SHA-512, until 2027-03-06T00:00:00Z
+UTC, and only while OSV publishes the advisory unchanged. Any change to `package-lock.json` voids it, every audit that
+accepts it prints it, and the advisory stays visible (its Dependabot alert is not dismissed).
 
 ## What these figures are not
 

@@ -93,6 +93,7 @@ commit-pinned file below, the fetch record of every web page, and the raw answer
 | OSV.dev querybatch | advisory database | 2026-12-06 | advisories for the 97 harness package versions | R |
 | GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404 (GitHub advisory database, via `gh api /advisories`) and colinhacks/zod commit a0ebf970f2d752e5f58527cd2942ff48be4f46bd | advisory and its fix | published 2026-10-01; fix 2026-10-09 | the zod advisory's identity, severity, affected and patched ranges; the fix's scope (v4 sources only) | R; S (file list of the fix) |
 | npm registry metadata for zod and hardhat (registry.npmjs.org) | package registry | 2026-12-06 | no zod 3 release after 3.25.76; the zod range declared by every Hardhat 3 release from 3.14.0 to 3.24.0 | R |
+| OSV.dev advisory record GHSA-mrhx-c7xc-m3w5 (api.osv.dev/v1/vulns) | advisory database | retrieved 2026-12-06T04:36:56Z; record modified 2026-10-23T18:30:09Z | the advisory fields exception VE-X1 pins in `tools/advisory-exceptions.json` (aliases, affected ranges, CVSS vectors, database severity, CWE ids, SHA-512 of the summary and of the details) and that it was not withdrawn; CI's audit compares them with OSV's current record on every run | R |
 | Unpublished WalletWall Vault research measurements | internal research, not public | 2026-12 | not used for any figure here | not public |
 
 ## Research context (tracked, not reproduced)

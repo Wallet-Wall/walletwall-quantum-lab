@@ -143,7 +143,8 @@ one positive control and one refusal per check.
 **Advisory monitoring.** `tools/lock_audit.py`, the CI advisory step, reads `evm/package-lock.json` beside `Cargo.lock`
 and the Python locks (without installing anything) and includes every npm version in its one OSV batch query, with the
 same fail-closed rules: an advisory without an accepted exception fails the audit, and a missing or unreadable npm
-lockfile exits 3.
+lockfile exits 3. The one vulnerability it accepts, under exception VE-X1 below, is printed by every audit that accepts
+it.
 
 | Package | Version | Role |
 | --- | --- | --- |
@@ -152,13 +153,14 @@ lockfile exits 3.
 | @noble/post-quantum | 0.7.0 | deterministic ML-DSA signing of synthetic inputs and the off-chain verdict of every signature |
 | @noble/hashes | 2.3.0 | SHAKE256 reference for the helper outputs, keccak256 for compiler verification |
 
-### Open advisory: GHSA-mrhx-c7xc-m3w5 in zod 3.25.76 (not accepted; CI fails on it)
+### Open advisory: GHSA-mrhx-c7xc-m3w5 in zod 3.25.76 (accepted only as research exception VE-X1, until 2027-03-06)
 
 OSV reports one advisory for the harness's lockfile: GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404, severity high (CVSS 3.1
 AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H), published 2026-10-01: zod can exhaust memory while validating an oversized
 collection whose schema bounds its size, because it parses every element before the bound is applied. Affected:
-npm zod < 4.6.6; first patched 4.6.6. The advisory is **not accepted**: the CI advisory step fails on it until the
-exception proposed below is decided, and it is not suppressed anywhere.
+npm zod < 4.6.6; first patched 4.6.6. The advisory stays open and is not suppressed anywhere. Since 2026-12-06 it is
+accepted only as the research-only exception VE-X1 below, on the conditions approved after independent review; until
+then, CI's advisory step failed on it.
 
 **Remediation investigated (2026-12-06), none compatible:**
 
@@ -169,20 +171,22 @@ exception proposed below is decided, and it is not suppressed anywhere.
 | The upstream fix | commit a0ebf970 ("fix(v4): check array, set and map size bounds before parsing elements") changes zod's v4 sources only; Hardhat imports zod's root export, which in zod 3 is the v3 API |
 | Forcing zod 4.6.7 with an npm override (scratch directory) | outside Hardhat's declared range. The full measurement campaign reproduced all eight sealed records byte for byte, but Hardhat's configuration-error reporting broke: an invalid configuration raised `TypeError: Cannot read properties of undefined (reading 'map')` instead of its `HHE15` validation error. Not compatible; it would also change the measured dependency closure, so it is not applied |
 
-**Proposed exception VE-X1 (research only; NOT applied):**
+**Exception VE-X1 (research only; proposed and approved 2026-12-06 after independent review; applied; expires 2027-03-06T00:00:00Z):**
 
-| Field | Proposed value |
+| Field | Value |
 | --- | --- |
-| Advisory | GHSA-mrhx-c7xc-m3w5 (alias CVE-2023-54404), as published by OSV on 2026-12-06 |
-| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json` (SHA-512 50d8348d641f8a23...0a7984) |
+| Advisory | GHSA-mrhx-c7xc-m3w5 (alias CVE-2023-54404), as OSV published it when the exception was approved (record last modified 2026-10-23T18:30:09Z, retrieved 2026-12-06) |
+| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json`, whose full SHA-512 (50d8348d641f8a23...0a7984; in full in `tools/advisory-exceptions.json` and `evm/lock-source.json`) the exception is bound to |
 | Path | `walletwall-quantum-lab-evm` -> hardhat 3.14.0 (`zod ^3.23.8`) -> zod 3.25.76; and hardhat 3.14.0 -> @nomicfoundation/hardhat-zod-utils 3.0.5 (`zod ^3.23.8`) -> zod 3.25.76 |
-| Scope | the research measurement harness `evm/` only, installed by `evm/tools/install.mjs` on a developer machine; not installed in CI; never deployed or run as a service |
+| Scope | the research measurement harness `evm/` only, installed by `evm/tools/install.mjs` on a developer machine for isolated local execution with controlled (committed or synthetic) inputs; not installed in CI; never deployed or run as a service |
 | Reachability | zod validates (a) Hardhat's configuration when it loads (the committed static `evm/hardhat.config.js`), through the schemas of four built-in plugins, and (b) the parameters of the signing and transaction requests that pass Hardhat's local-accounts handler (`eth_sendTransaction` among them; schemas from hardhat-zod-utils). In the harness every such value is built by the harness itself from committed or synthetic data, none of these requests carries a collection, and the EVM runs in-process with no listening socket. Observed: an invalid `eth_getBalance` address is refused with the same `InvalidArgumentsError` message under zod 3.25.76 and 4.6.7 |
 | Mitigation | lockfile verified (source and derived SHA-512) before installation; `npm ci --ignore-scripts`; local runs only, on committed or synthetic inputs; the CI audit keeps failing on any other advisory and on any change of package or version (exact match) |
-| Revisit when | `evm/package-lock.json` changes; a zod 3 release fixes the advisory or a Hardhat release admits zod >= 4.6.6; the harness is given input it did not build from committed or synthetic data, or is exposed as a service; OSV changes or withdraws the advisory or publishes another for zod, hardhat or hardhat-zod-utils; the next measurement lane re-derives the lockfile; before any production use of anything measured here; and at the latest 2027-03-06 |
-| Mechanism | `tools/advisory-exceptions.json` today accepts only advisories OSV classes as informational (such as unmaintained); a vulnerability needs a new kind of entry (exact advisory, ecosystem, package, version and lockfile SHA-512, with an expiry date). Neither the entry nor the mechanism change is implemented: both await review |
+| Revisit when | `evm/package-lock.json` changes; a zod 3 release fixes the advisory or a Hardhat release admits zod >= 4.6.6; the harness is given input it did not build from committed or synthetic data, or is exposed as a service; OSV changes or withdraws the advisory or publishes another for zod, hardhat or hardhat-zod-utils; the next measurement lane re-derives the lockfile; before any production use of anything measured here; and at expiry, 2027-03-06T00:00:00Z, at the latest |
+| Mechanism | `tools/advisory-exceptions.json` holds VE-X1 as the only entry of a second, deliberately narrow kind, `vulnerability`; it is not a general bypass. `tools/lock_audit.py` accepts the advisory only while all of these hold: the exact advisory, ecosystem, package and version; the entry names `evm/package-lock.json`, the only lockfile a vulnerability entry may name (no crate, Python distribution or other lockfile); the SHA-512 the audit computes over that file equals the entry's full SHA-512; the audit runs before 2027-03-06T00:00:00Z UTC (from that instant it fails); and OSV returns the advisory's details, not withdrawn, with every pinned field unchanged: aliases, affected packages with their ranges and listed versions, CVSS vectors, database severity, CWE ids, and the SHA-512 of its summary and of its details (the modification time and the references are not pinned). Otherwise the exception is refused with its reason and the audit fails; an exception that matches no finding is stale and fails the audit too. Every other advisory fails as before, and informational exceptions keep their rules |
+| Visibility | every audit that accepts it prints `ACCEPTED VULNERABILITY EXCEPTION` with the advisory, package version, lockfile digest and expiry, and records it in the audit file (`acceptedVulnerabilityExceptions`); the lockfile stays committed, so the dependency graph and the repository's Dependabot alert keep showing the advisory: the alert is not dismissed |
+| Tests | `python/tests/test_lock_audit.py`: expiry (just before, at and after the instant), another or truncated lockfile digest, another dependency identity, unavailable or withdrawn advisory details, each material change and changes that are not material, unrelated vulnerabilities beside the exception, the restriction to the EVM harness lockfile, malformed entries, staleness, and the printed acceptance |
 
-Until a decision, the advisory stays visible in the dependency graph (the lockfile is committed), in the CI audit and
+The advisory stays visible in the dependency graph (the lockfile is committed), in every audit's output and record, and
 here.
 
 The Solidity compilers (0.8.30, the vendor's; 0.8.39, the latest release) are official linux-amd64 builds downloaded at

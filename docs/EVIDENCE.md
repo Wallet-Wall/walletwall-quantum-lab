@@ -10,6 +10,8 @@ Standing WalletWall owner decision: **SHA-512 by default. Exceptions by justific
 | a research artifact's inputs / results | SHA-512 | `tag 0x00 JCS-WW(object)`, lab tags `.../inputs`, `.../results` | WWIP 0.1 section 8 construction; lab-owned tags, outside WWIP's closed registry (C-012) |
 | a research artifact's identity | SHA-512 | same construction, lab tag `.../artifact` | as above |
 | an evidence package | SHA-512 | WWIP Manifest 0.1 identity, tag `walletwall.integrity/0.1/manifest` | WWIP 0.1 sections 8-9 |
+| a policy descriptor (authorization message format 1, proposed) | SHA-512 | `tag 0x00 descriptor-bytes`, lab tag `walletwall.quantum-lab/authz/1/policy` | WWIP 0.1 section 8 construction over raw bytes; lab-owned tag |
+| an authorization message (its identifier) | SHA-512 | `tag 0x00 message-bytes`, lab tag `walletwall.quantum-lab/authz/1/message` | as above |
 
 The lab does not define a canonicalization or a commitment construction of its own. It uses
 JCS-WW (RFC 8785 with numbers refused) and the domain-separated preimage of WWIP 0.1, which is
@@ -88,3 +90,5 @@ even after the package manifest was rebuilt (tested in `tamper.rs` and `test_evi
 | `Cargo.lock` checksums | SHA-256 | crates.io registry format |
 | `python/pylock.toml` hashes | SHA-256 | the hashes PyPI publishes (pip hash-checking mode) |
 | `git` object ids | SHA-1 | the repository's object format; recorded as provenance, never as a commitment |
+| key identity in the authorization message | SHAKE256 (`tr`, 64 bytes) | the public-key hash FIPS 204 defines and uses inside every signature |
+| destination code hash in the authorization message | keccak256 (32 bytes) | the EVM's own code identity (EXTCODEHASH), compared on chain; disclosed as a 128-bit collision level in `research/AUTHORIZATION-01.md` |

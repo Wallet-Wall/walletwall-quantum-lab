@@ -1,0 +1,22 @@
+{
+  "name": "walletwall-quantum-lab-evm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Research-only EVM measurement harness of the WalletWall Quantum Lab. Its lockfile is an exact subset of a pinned public lockfile (see README.md).",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.3.0",
+    "@noble/post-quantum": "0.7.0",
+    "ethers": "6.17.0",
+    "hardhat": "3.14.0"
+  },
+  "overrides": {
+    "ethers": {
+      "ws@8.21.0": "8.23.0"
+    }
+  }
+}

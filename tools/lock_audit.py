@@ -12,11 +12,20 @@ tools/advisory-exceptions.json, or when an exception no longer matches (CI fails
 the OSV query fails or its answer is not one well-formed result for every query; 3 when a lockfile
 cannot be read in its expected format (a missing npm lockfile included). Accepted exceptions are
 printed on every run.
+
+An exception is one of two kinds. An informational exception accepts an advisory OSV classes as
+informational (such as unmaintained). A vulnerability exception (review item VE-X1) is deliberately
+narrow, not a general bypass: it accepts one vulnerability in one exact npm package version of the
+EVM research harness, only while evm/package-lock.json has the full SHA-512 it is bound to, only
+before its expiry, and only while OSV publishes the advisory with the fields it pins (not
+withdrawn). Anything else, unavailable advisory details included, fails closed, and every accepted
+vulnerability exception is printed explicitly.
 """
 
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import json
 import os
 import re
@@ -32,6 +41,16 @@ NPM_LOCK = "evm/package-lock.json"
 # as an error object, means the answer is not a plain list of advisories.
 OSV_BATCH_FIELDS = frozenset({"results"})
 OSV_RESULT_FIELDS = frozenset({"vulns", "next_page_token"})
+EXPIRY_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def utc_now() -> _dt.datetime:
+    return _dt.datetime.now(_dt.UTC)
+
+
+def sha512_file(path: str) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.sha512(fh.read()).hexdigest()
 
 
 def get(url: str, body: dict | None = None) -> tuple[int, dict]:
@@ -166,30 +185,134 @@ def informational_kind(advisory: dict, ecosystem: str, name: str) -> str | None:
     return None
 
 
-def classify(rows: list[dict], exceptions: list[dict], advisories: dict[str, dict]) -> dict[str, list[str]]:
+def entry_label(e: dict) -> str:
+    return f"{e['advisory']} {e['ecosystem']}:{e['package']}@{e['version']}"
+
+
+def _text_sha512(text: object) -> str | None:
+    return hashlib.sha512(text.encode("utf-8")).hexdigest() if isinstance(text, str) else None
+
+
+def _ordered(items: list[dict]) -> list[dict]:
+    return sorted(items, key=lambda item: json.dumps(item, sort_keys=True))
+
+
+def material(advisory: dict) -> dict:
+    """The fields of an OSV advisory that a vulnerability exception pins: a change in any of them refuses the exception.
+
+    Identity (aliases), what the advisory affects (every affected package, with its ranges and listed versions), how
+    severe it is (the CVSS vectors and the database's rating), the weakness (CWE ids) and its description (summary and
+    details, by SHA-512). Not pinned: the modification time and the references, which change without the advisory
+    changing.
+    """
+    specific = advisory.get("database_specific") or {}
+    affected = [
+        {
+            "ecosystem": (a.get("package") or {}).get("ecosystem"),
+            "name": (a.get("package") or {}).get("name"),
+            "ranges": [{"type": r.get("type"), "events": r.get("events")} for r in a.get("ranges") or []],
+            "versions": a.get("versions") or [],
+        }
+        for a in advisory.get("affected") or []
+    ]
+    return {
+        "aliases": sorted(advisory.get("aliases") or []),
+        "affected": _ordered(affected),
+        "severity": _ordered([{"type": s.get("type"), "score": s.get("score")} for s in advisory.get("severity") or []]),
+        "databaseSeverity": specific.get("severity"),
+        "cweIds": sorted(specific.get("cwe_ids") or []),
+        "summarySha512": _text_sha512(advisory.get("summary")),
+        "detailsSha512": _text_sha512(advisory.get("details")),
+    }
+
+
+def vulnerability_refusal(entry: dict, advisory: dict, npm_lock_sha512: str | None, now: _dt.datetime) -> str | None:
+    """Why a vulnerability exception does not accept its advisory now; None when it does.
+
+    The exception must name exactly one kind, cover an npm package of the EVM research harness only, be bound to the
+    full SHA-512 of that lockfile as it is now, not have expired, and OSV must give the advisory's details: not
+    withdrawn, with every pinned field unchanged. Missing or malformed data refuses.
+    """
+    v = entry.get("vulnerability")
+    if not isinstance(v, dict) or "informational" in entry:
+        return "malformed exception: it must name exactly one kind, informational or vulnerability"
+    if entry.get("ecosystem") != "npm" or v.get("lockfile") != NPM_LOCK:
+        return f"a vulnerability exception covers only the EVM research harness lockfile {NPM_LOCK}"
+    try:
+        expires = _dt.datetime.strptime(v["expires"], EXPIRY_FORMAT).replace(tzinfo=_dt.UTC)
+    except (KeyError, TypeError, ValueError):
+        return "malformed exception: no expiry of the form YYYY-MM-DDTHH:MM:SSZ"
+    if now >= expires:
+        return f"expired at {v['expires']}"
+    if npm_lock_sha512 is None or v.get("lockfileSha512") != npm_lock_sha512:
+        return f"{NPM_LOCK} is not the lockfile the exception is bound to (its SHA-512 differs)"
+    if advisory.get("id") != entry.get("advisory"):
+        return "the advisory's details could not be retrieved"
+    if "withdrawn" in advisory:
+        return f"the advisory was withdrawn ({advisory['withdrawn']})"
+    pinned = v.get("osv")
+    if not isinstance(pinned, dict):
+        return "malformed exception: no pinned advisory fields"
+    try:
+        current = material(advisory)
+    except (AttributeError, TypeError, ValueError):
+        return "the advisory's details are malformed"
+    changed = sorted(k for k in current.keys() | pinned.keys() if current.get(k) != pinned.get(k))
+    if changed:
+        return f"the advisory changed: {', '.join(changed)}"
+    return None
+
+
+def classify(
+    rows: list[dict],
+    exceptions: list[dict],
+    advisories: dict[str, dict],
+    npm_lock_sha512: str | None = None,
+    now: _dt.datetime | None = None,
+) -> dict[str, list[str]]:
     """Split the OSV entries into accepted exceptions and entries that fail the audit.
 
-    An exception covers one advisory for one exact package version, and only while OSV still classes
-    that advisory as the informational kind the exception names; missing advisory data fails closed.
-    An exception that covered nothing is stale and fails the audit too, so the register cannot
-    outlive the dependency it was written for.
+    An exception covers one advisory for one exact package version. An informational exception holds
+    only while OSV still classes that advisory as the informational kind the exception names; missing
+    advisory data fails closed. A vulnerability exception holds only on the conditions of
+    vulnerability_refusal, whose reason is reported when it refuses. An exception that covered nothing
+    is stale and fails the audit too, so the register cannot outlive the dependency it was written for.
     """
+    now = utc_now() if now is None else now
     accepted: list[str] = []
+    vulnerabilities: list[str] = []
     unexcepted: list[str] = []
+    refused: list[str] = []
     used: set[int] = set()
     for r in rows:
         for vid in r["osvVulnerabilities"]:
             label = f"{vid} {r['ecosystem']}:{r['name']}@{r['version']}"
             key = (vid, r["ecosystem"], r["name"], r["version"])
             match = next((i for i, e in enumerate(exceptions) if (e["advisory"], e["ecosystem"], e["package"], e["version"]) == key), None)
+            if match is not None and "vulnerability" in exceptions[match]:
+                reason = vulnerability_refusal(exceptions[match], advisories.get(vid, {}), npm_lock_sha512, now)
+                if reason is None:
+                    accepted.append(label)
+                    vulnerabilities.append(label)
+                    used.add(match)
+                else:
+                    unexcepted.append(label)
+                    refused.append(f"{label}: {reason}")
+                continue
             kind = informational_kind(advisories.get(vid, {}), r["ecosystem"], r["name"])
             if match is not None and kind is not None and kind == exceptions[match]["informational"]:
                 accepted.append(label)
                 used.add(match)
             else:
                 unexcepted.append(label)
-    stale = [f"{e['advisory']} {e['ecosystem']}:{e['package']}@{e['version']}" for i, e in enumerate(exceptions) if i not in used]
-    return {"acceptedExceptions": accepted, "unexcepted": unexcepted, "staleExceptions": stale}
+    stale = [entry_label(e) for i, e in enumerate(exceptions) if i not in used]
+    return {
+        "acceptedExceptions": accepted,
+        "acceptedVulnerabilityExceptions": vulnerabilities,
+        "unexcepted": unexcepted,
+        "refusedVulnerabilityExceptions": refused,
+        "staleExceptions": stale,
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -204,7 +327,8 @@ def main(argv: list[str]) -> int:
         pys += py_packages("python/requirements-cv-lock.txt")
     try:
         npms = npm_packages(NPM_LOCK)
-    except LockfileError as exc:
+        npm_lock_sha512 = sha512_file(NPM_LOCK)
+    except (LockfileError, OSError) as exc:
         print(f"lockfile refused: {exc}", file=sys.stderr)
         return 3
     npm_licence = {(n, v): lic for n, v, lic in npms}
@@ -258,16 +382,36 @@ def main(argv: list[str]) -> int:
             "withoutLicense": [] if osv_only else [f"{r['ecosystem']}:{r['name']}@{r['version']}" for r in rows if not r.get("license")],
         },
     }
-    verdict: dict[str, list[str]] = {"acceptedExceptions": [], "unexcepted": [], "staleExceptions": []}
+    verdict: dict[str, list[str]] = {
+        "acceptedExceptions": [],
+        "acceptedVulnerabilityExceptions": [],
+        "unexcepted": [],
+        "refusedVulnerabilityExceptions": [],
+        "staleExceptions": [],
+    }
+    exceptions: list[dict] = []
+    advisories: dict[str, dict] = {}
     if osv_error is None:
-        exceptions = load_exceptions()
-        advisories: dict[str, dict] = {}
+        exceptions = load_exceptions(EXCEPTIONS)
         for vid in sorted({v for r in rows for v in r["osvVulnerabilities"]} & {e["advisory"] for e in exceptions}):
             st, doc = get(f"https://api.osv.dev/v1/vulns/{vid}")
             advisories[vid] = doc if st == 200 else {}
-        verdict = classify(rows, exceptions, advisories)
+        verdict = classify(rows, exceptions, advisories, npm_lock_sha512, utc_now())
+    by_label = {entry_label(e): e for e in exceptions}
+    accepted_vulnerabilities = [
+        {
+            "exception": label,
+            "lockfile": by_label[label]["vulnerability"]["lockfile"],
+            "lockfileSha512": by_label[label]["vulnerability"]["lockfileSha512"],
+            "expires": by_label[label]["vulnerability"]["expires"],
+            "osvModified": advisories[by_label[label]["advisory"]].get("modified"),
+        }
+        for label in verdict["acceptedVulnerabilityExceptions"]
+    ]
     out["summary"]["acceptedExceptions"] = verdict["acceptedExceptions"]
+    out["summary"]["acceptedVulnerabilityExceptions"] = accepted_vulnerabilities
     out["summary"]["unexceptedVulnerabilities"] = verdict["unexcepted"]
+    out["summary"]["refusedVulnerabilityExceptions"] = verdict["refusedVulnerabilityExceptions"]
     out["summary"]["staleExceptions"] = verdict["staleExceptions"]
     with open(args[0], "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2, sort_keys=True)
@@ -277,7 +421,16 @@ def main(argv: list[str]) -> int:
         print(f"OSV batch answer refused: {osv_error}", file=sys.stderr)
         return 2
     for label in verdict["acceptedExceptions"]:
-        print(f"accepted exception ({EXCEPTIONS}): {label}")
+        if label not in verdict["acceptedVulnerabilityExceptions"]:
+            print(f"accepted exception ({EXCEPTIONS}): {label}")
+    for rec in accepted_vulnerabilities:
+        print(
+            f"ACCEPTED VULNERABILITY EXCEPTION ({EXCEPTIONS}; research only; the advisory stays open): {rec['exception']}; "
+            f"bound to {rec['lockfile']} SHA-512 {rec['lockfileSha512']}; expires {rec['expires']}; "
+            f"OSV advisory as pinned (modified {rec['osvModified']})"
+        )
+    for line in verdict["refusedVulnerabilityExceptions"]:
+        print(f"vulnerability exception refused: {line}", file=sys.stderr)
     for label in verdict["unexcepted"]:
         print(f"OSV entry without an accepted exception: {label}", file=sys.stderr)
     for label in verdict["staleExceptions"]:

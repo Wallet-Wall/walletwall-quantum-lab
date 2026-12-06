@@ -1,6 +1,6 @@
 {
   "format": "walletwall-quantum-lab advisory exceptions 1",
-  "note": "Each entry covers one advisory for one exact package version, only while OSV classes it as the named informational kind. tools/lock_audit.py applies it and fails on every other OSV entry and on a stale entry. Reasons and revisit triggers: docs/DEPENDENCIES.md.",
+  "note": "Each entry covers one advisory for one exact package version and names one kind. An informational entry holds only while OSV classes the advisory as the named informational kind. A vulnerability entry (VE-X1, the only one) holds only for an npm package of the EVM research harness, while evm/package-lock.json has the pinned full SHA-512, before its expiry, and while OSV publishes the advisory with the pinned fields and not withdrawn. tools/lock_audit.py applies them, prints every accepted entry and fails on every other OSV entry and on a refused or stale entry. Reasons and revisit triggers: docs/DEPENDENCIES.md.",
   "exceptions": [
     {
       "advisory": "RUSTSEC-2026-0173",
@@ -12,6 +12,62 @@
       "path": "lab-crypto-validation 0.1.0 -> libcrux-ml-dsa 0.0.12 -> [cfg(hax)] core-models 0.0.7 -> hax-lib 0.3.7 -> hax-lib-macros 0.3.7 -> [cfg(hax)] proc-macro-error2 2.0.1; core-models 0.0.7 is also reached through libcrux-intrinsics 0.0.10 [cfg(hax)], directly and through libcrux-sha3 0.0.12",
       "approval": "2026-12-05, by the project owner, on three conditions confirmed that day: build-time only, no other known advisory, no compatible maintained alternative",
       "revisit": "Before any production adoption of libcrux, and on every trigger listed in docs/DEPENDENCIES.md"
+    },
+    {
+      "advisory": "GHSA-mrhx-c7xc-m3w5",
+      "ecosystem": "npm",
+      "package": "zod",
+      "version": "3.25.76",
+      "vulnerability": {
+        "lockfile": "evm/package-lock.json",
+        "lockfileSha512": "50d8348d641f8a23e76dc088408b0df130f27eed8b0a57460678ade6ce8b21112ac43bf0e95c24ff653eebff3997edf88e22d9a4876092bbdf79b3c98f0a7984",
+        "expires": "2027-03-06T00:00:00Z",
+        "osv": {
+          "aliases": [
+            "CVE-2023-54404"
+          ],
+          "affected": [
+            {
+              "ecosystem": "npm",
+              "name": "zod",
+              "ranges": [
+                {
+                  "type": "SEMVER",
+                  "events": [
+                    {
+                      "introduced": "0"
+                    },
+                    {
+                      "fixed": "4.6.6"
+                    }
+                  ]
+                }
+              ],
+              "versions": []
+            }
+          ],
+          "severity": [
+            {
+              "type": "CVSS_V3",
+              "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            {
+              "type": "CVSS_V4",
+              "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+            }
+          ],
+          "databaseSeverity": "HIGH",
+          "cweIds": [
+            "CWE-770"
+          ],
+          "summarySha512": "c3519dfca612426b10972c7a3cd59665bba6b4f494e12a300f42b6bcdffcc50ffd6102a8039c9ce4fdfce5b7b9b69102f19d37530e2d6f0b8ce7451c870de744",
+          "detailsSha512": "d2734de2578b67ed25c92c5714a1d1710a04548fc49b0f1214591f62e044f6efd29868a6f9fb323701bcd79bf69fabfb595f2ad273b9ed8c876a27fe0e024f86"
+        }
+      },
+      "scope": "Research only: the EVM measurement harness evm/, installed by evm/tools/install.mjs after its lockfile is verified, for isolated local execution with controlled (committed or synthetic) inputs. Never installed in CI, deployed or run as a service. Not for production use.",
+      "path": "walletwall-quantum-lab-evm -> hardhat 3.14.0 (zod ^3.23.8) -> zod 3.25.76; hardhat 3.14.0 -> @nomicfoundation/hardhat-zod-utils 3.0.5 (zod ^3.23.8) -> zod 3.25.76",
+      "approval": "2026-12-06, by the project owner after independent review, on bounded conditions: this advisory and this exact version only; bound to the full SHA-512 of evm/package-lock.json; research-only isolated local execution with controlled inputs; expires 2027-03-06 UTC; fails closed if the advisory changes materially, is withdrawn, goes stale or its details cannot be retrieved; the advisory stays visible and its Dependabot alert is not dismissed",
+      "revisit": "At expiry at the latest, and on every trigger listed for exception VE-X1 in docs/DEPENDENCIES.md"
     }
   ]
 }

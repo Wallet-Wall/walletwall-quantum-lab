@@ -122,6 +122,34 @@ file, `cargo hax`, a proof or extraction job); OSV publishes another advisory fo
 changes or withdraws this one; or a release of `core-models`, `libcrux-ml-dsa` or
 `libcrux-intrinsics` leaves the `hax-lib` 0.3 line.
 
+## EVM harness (verifier economics 01)
+
+`evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds or in CI's test steps
+depends on it. Its four direct npm dependencies are the exact versions the public Wallet-Wall/walletwall-vault
+repository pins, and its lockfile is an exact subset of that repository's lockfile at
+68ae2c08bca2a6c31b459ee31a4b46cf00e4f753 (97 packages), derived at setup by `evm/tools/lock_subset.mjs` and checked
+against the SHA-512 in `evm/lock-source.json`. The lockfile is not committed, so this repository's dependency graph lists
+only the direct dependencies; `npm ci --ignore-scripts` installs exactly the derived lockfile and npm checks every
+tarball against its recorded sha512 integrity.
+
+| Package | Version | Role |
+| --- | --- | --- |
+| hardhat (with @nomicfoundation/edr 0.17.0) | 3.14.0 | the local simulated EVM (Osaka rules) |
+| ethers | 6.17.0 | ABI encoding; required by the vendor's key-expansion modules |
+| @noble/post-quantum | 0.7.0 | deterministic ML-DSA signing of synthetic inputs and the off-chain verdict of every signature |
+| @noble/hashes | 2.3.0 | SHAKE256 reference for the helper outputs, keccak256 for compiler verification |
+
+**Advisory (OSV, all 97 locked versions, 2026-12-06T03:33:17Z):** one, GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404 in
+zod 3.25.76 (memory exhaustion when validating oversized arrays; fixed in zod 4.6.6). zod is reached only through
+hardhat 3.14.0 (`^3.23.8`), which validates the harness's own local configuration file; no input from outside reaches
+it. No version of hardhat 3.14 accepts a fixed zod, the Vault repository pins the same versions, and no exception is
+claimed: the advisory is recorded here and in `evm/lock-source.json`. `tools/lock_audit.py` (CI) covers `Cargo.lock`
+and the Python locks only.
+
+The Solidity compilers (0.8.30, the vendor's; 0.8.39, the latest release) are official linux-amd64 builds downloaded at
+run time and accepted only when both digests of the official release list match; they are not dependencies of the
+repository.
+
 ## Evaluated and not used
 
 | Candidate | Version | Decision |

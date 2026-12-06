@@ -72,6 +72,27 @@ Prose that cites these sources is in `research/AUTHORIZATION-MESSAGE-1.md` and `
 | EIP-155 (chain id), EIP-712 (typed structured data hashing and signing), EIP-1052 (EXTCODEHASH; the code hash of an account without code) | Ethereum standards | 2016 / 2017 / 2018 | the chain identifier, the comparison with the Vault's current format, `EMPTY_CODE_HASH` | K |
 | Unpublished WalletWall Vault research drafts | internal research, not public | 2026-12 | compared with this proposal for compatibility before it was written; not reproduced, summarized or cited here | not public |
 
+## EVM verifier economics (verifier economics 01)
+
+Prose that cites these sources is in `research/VERIFIER-ECONOMICS-01.md`. The SHA-512 and git blob id of every
+commit-pinned file below, the fetch record of every web page, and the raw answers of the chain reads are listed in
+`evidence/verifier-economics-01/inputs/public-sources.json`. Status **S** and **W** here refer to 2026-12-06.
+
+| Source | Class | Date / revision | Used for | Status |
+| --- | --- | --- | --- | --- |
+| ZKNoxHQ/ETHDILITHIUM (MIT): branch `mldsa-65` at 4c370bb5ff90d98e1ce8fb96f867126f0fbb9046 and branch `mldsa87` at d46aa70004de4ef9cd39c37a14154189d258495a | implementation, untagged branches | 2026-09-16 / 2026-10-30 | the three measured verifier builds, their key-expansion modules, the Keccak-f[1600] helper runtime, the KAT count-0 vectors; `VERSION.md` (the vendor's stated figures, first table) and `DECISIONS.md` (ADR-007, ADR-012: the calldata-key decisions and their rationale) | S (31 files pinned in `evm/upstream.lock.json`) |
+| fireblocks-labs/evm-ml-dsa-verifier, `README.md` at cca262b537a5ac2ee55efb427e5c61de0308e566 | implementation (ML-DSA-44 only) | main on 2026-12-06 | the existence and scope of the other published EVM ML-DSA verifier, its stated gas figure | S (read, not run) |
+| Wallet-Wall/walletwall-vault at 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753 (public): `package-lock.json`, `package.json`, `prototype/vnext-kernel/pq-verifier-spike/` (`SPIKE_RECORD.md`, `fixtures/generated-vectors.json`, `results/measurements.json`, `results/build.json`, `harness/SpikeProbe.sol`) | implementation and records | main on 2026-12-06 | the harness's dependency set (exact lockfile subset), the positive control (its figures reproduced) | S (git blob ids checked) |
+| EIP-170, EIP-2028, EIP-3860, EIP-7623, EIP-7825 at ethereum/EIPs a3b04ff809594e7b451a3f1bad2e875f4431879c | Ethereum standards (Final) | 2026-12-05 | size limits, calldata pricing, the calldata floor, the per-transaction gas cap | S |
+| EIP-7773 (Glamsterdam meta, Last Call), EIP-7976, EIP-8037, EIP-7954, EIP-2780, EIP-8038, EIP-7778, EIP-7981, EIP-7907, EIP-8261 at the same commit | Ethereum proposals | 2026-12-05 | the scheduled rule changes and their parameters (estimates only), the Sepolia activation and the absence of a mainnet date, the gas-limit schedule | S |
+| EIP-8051, EIP-8355, EIP-7932, EIP-8141, EIP-7885, EIP-7951 at the same commit | Ethereum proposals (Draft, except EIP-7951) | 2026-12-05 | the proposed native ML-DSA verification (interfaces, contexts, gas), related transaction-level proposals | S |
+| ethereum/go-ethereum `core/txpool/legacypool/legacypool.go` at 91bc0a9482cbab7c2f05696eb73dd4b9a0fea5b1; paradigmxyz/reth `crates/transaction-pool/src/validate/constants.rs` at b25b79de93674c99d8dc3a423e3da016ec8ec182 | client source | main on 2026-12-06 | the 128 KiB per-transaction pool size (`txMaxSize`, `DEFAULT_MAX_TX_INPUT_BYTES`) | S |
+| Base documentation: Azul execution engine, throughput and limits, network fees (docs.base.org); OP Stack documentation: Osaka on L2 (docs.optimism.io) | operator documentation | fetched 2026-12-06 | EIP-7825 on Base since Azul and deposit exemption; 40,000,000 gas per 200 ms block; the L1 security fee and its inputs; EIP-7825 on OP Stack chains through Karst | W |
+| Public JSON-RPC endpoints (Ethereum: three providers; Base: two; OP Mainnet: one) | chain state, read only | 2026-12-06 02:57Z and 03:23Z | the block gas limits in force (one `eth_getBlockByNumber("latest")` each; no transaction) | read; raw answers kept |
+| Solidity release list, binaries.soliditylang.org/linux-amd64/list.json | compiler distribution | fetched 2026-12-06 | the sha256 and keccak256 against which both compilers were accepted; the latest release | read |
+| OSV.dev querybatch | advisory database | 2026-12-06 | advisories for the 97 harness package versions | R |
+| Unpublished WalletWall Vault research measurements | internal research, not public | 2026-12 | not used for any figure here | not public |
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

@@ -92,3 +92,5 @@ even after the package manifest was rebuilt (tested in `tamper.rs` and `test_evi
 | `git` object ids | SHA-1 | the repository's object format; recorded as provenance, never as a commitment |
 | key identity in the authorization message | SHAKE256 (`tr`, 64 bytes) | the public-key hash FIPS 204 defines and uses inside every signature |
 | destination code hash in the authorization message | keccak256 (32 bytes) | the EVM's own code identity (EXTCODEHASH), compared on chain; disclosed as a 128-bit collision level in `research/AUTHORIZATION-01.md` |
+| Solidity compiler downloads (verifier economics 01) | sha256 and keccak256 | the two digests the official release list publishes; both must match, and the SHA-512 of each binary is recorded beside them |
+| on-chain key commitment measured by verifier economics 01 | keccak256 | the EVM-native hash a calldata-key verifier's caller uses; a measured cost, not a lab commitment |

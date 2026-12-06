@@ -35,13 +35,10 @@ synthetic keys from labelled seeds, a message-length sweep across SHAKE256 block
 ## How to run (Linux; the lab used WSL2 Ubuntu with Node.js 24.16.0)
 
 ```text
-# 1. dependencies: derive the lockfile from the pinned public lockfile, then install exactly it
-curl -fsSL -o /tmp/vault-lock.json https://raw.githubusercontent.com/Wallet-Wall/walletwall-vault/68ae2c08bca2a6c31b459ee31a4b46cf00e4f753/package-lock.json
-curl -fsSL -o /tmp/vault-pkg.json  https://raw.githubusercontent.com/Wallet-Wall/walletwall-vault/68ae2c08bca2a6c31b459ee31a4b46cf00e4f753/package.json
-node tools/lock_subset.mjs --lock /tmp/vault-lock.json --pkg /tmp/vault-pkg.json --out . --name walletwall-quantum-lab-evm \
-     hardhat ethers @noble/post-quantum @noble/hashes        # rewrites package.json identically; writes package-lock.json
-sha512sum package-lock.json                                  # must equal lock-source.json derivedLockSha512
-npm ci --ignore-scripts
+# 1. dependencies: verify the committed lockfile, then install exactly it (the only supported install path).
+#    --fetch downloads the pinned source lockfile and package.json; --source-dir DIR reads them from DIR instead.
+node tools/install.mjs --fetch --evidence ../evidence/verifier-economics-01
+#    = node tools/verify_lock.mjs ... (fails closed, installs nothing on any failure), then npm ci --ignore-scripts
 # 2. compilers: official linux-amd64 builds, each checked against the sha256 AND keccak256 of the release list
 node tools/fetch_solc.mjs SOLC_DIR 0.8.30 0.8.39
 # 3. upstream: a clone of https://github.com/ZKNoxHQ/ETHDILITHIUM with detached worktrees
@@ -60,10 +57,16 @@ enforced), 60,000,000 block gas limit, zero base fee. Two runs on the same input
 ## Dependencies
 
 `package.json` pins hardhat 3.14.0, ethers 6.17.0, @noble/post-quantum 0.7.0 and @noble/hashes 2.3.0, the versions the
-public Vault repository pins. The lockfile is derived, not committed (`lock-source.json`): it is an exact subset of
-that repository's lockfile (97 packages). An OSV query over all 97 versions found one advisory, GHSA-mrhx-c7xc-m3w5
-(zod 3.25.76, memory exhaustion on oversized arrays; fixed only in zod 4), reached through hardhat's validation of this
-directory's own configuration file. No exception is claimed for it; it is recorded in `docs/DEPENDENCIES.md`.
+public Vault repository pins. `package-lock.json` is committed: it is exactly the lockfile `tools/lock_subset.mjs`
+derives from that repository's lockfile at the commit in `lock-source.json` (97 entries), the lockfile the sealed
+evidence was produced with. `tools/verify_lock.mjs` checks the source files against the pins, re-derives both files and
+compares them byte for byte, and checks the derived-lock SHA-512 (and, given `--evidence`, the sealed package's record);
+`tools/install.mjs` runs it before `npm ci --ignore-scripts`. `test/lock.test.mjs` tests every check (CI, offline).
+
+CI's advisory audit (`tools/lock_audit.py`) includes every version in this lockfile. OSV reports one advisory,
+GHSA-mrhx-c7xc-m3w5 (zod 3.25.76, memory exhaustion on oversized collections; fixed only in zod 4.6.6), reached through
+Hardhat. It is not accepted: CI fails on it until the research-only exception proposed in `docs/DEPENDENCIES.md`
+(VE-X1, with the remediation paths investigated) is decided.
 
 ## What these figures are not
 

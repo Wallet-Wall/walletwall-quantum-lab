@@ -1,0 +1,31 @@
+{
+ "note": "The harness lockfile is not committed. tools/lock_subset.mjs derives it from the public Wallet-Wall/walletwall-vault lockfile at the commit below (exact entries: versions, resolved URLs, sha512 integrity); setup refuses a derived lockfile whose SHA-512 differs from derivedLockSha512.",
+ "source": {
+  "repository": "https://github.com/Wallet-Wall/walletwall-vault",
+  "commit": "68ae2c08bca2a6c31b459ee31a4b46cf00e4f753",
+  "packageLock": {
+   "path": "package-lock.json",
+   "gitBlob": "8a43a30c45982b278b3cafeb17a0caf908c332a4",
+   "sha512": "a23b7feef414d1d5ab1a0c027041a9a77ee9d225d0252ab4ef5fae165a86bafaf881122c1597b08f1c91715bf0ad37341b4b36ecac9f356683ec452b38a3082f"
+  },
+  "packageJson": {
+   "path": "package.json",
+   "gitBlob": "24030102bfefa1357db8e666b80c9d349a2cf25f",
+   "sha512": "e8666862b21577950df9e42dc53fb6c124a4cd27b9a491d7e95caf11d407a2b35b328ecb1595973c5aa19225701197a20d59325444dbdac38e0d2deb99584b41"
+  }
+ },
+ "roots": ["hardhat", "ethers", "@noble/post-quantum", "@noble/hashes"],
+ "packages": "97",
+ "derivedLockSha512": "50d8348d641f8a23e76dc088408b0df130f27eed8b0a57460678ade6ce8b21112ac43bf0e95c24ff653eebff3997edf88e22d9a4876092bbdf79b3c98f0a7984",
+ "knownAdvisories": [
+  {
+   "id": "GHSA-mrhx-c7xc-m3w5",
+   "alias": "CVE-2023-54404",
+   "package": "zod",
+   "version": "3.25.76",
+   "fixedIn": "4.6.6",
+   "reachedVia": "hardhat 3.14.0 (zod ^3.23.8), which validates the harness's own local configuration file",
+   "queried": "OSV querybatch over all 97 locked versions, 2026-12-06T03:12:42Z: this is the only advisory"
+  }
+ ]
+}

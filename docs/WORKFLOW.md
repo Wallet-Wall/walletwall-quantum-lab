@@ -20,6 +20,16 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 python -m ruff check python tools && python -m mypy
 WWQL_REQUIRED=1 python -m pytest
+node --test typescript/test/authorization.test.ts
+```
+
+Authorization message format 1: regenerate or check the golden vectors (needs dilithium-py from
+`python/requirements-cv-lock.txt`), and run the ML-DSA interface experiment on every implementation:
+
+```text
+cd python && python -m walletwall_quantum.authz_vectors --check ../tests/vectors/authorization --signatures
+python -m walletwall_quantum.cv authorization --out DIR [--openssl EXE]
+python -I tools/authz_report.py evidence/authorization-01 research/authorization-01-results.md
 ```
 
 ## 3. Run the experiments (bounded defaults)

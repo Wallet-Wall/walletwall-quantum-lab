@@ -20,6 +20,7 @@ carries SHA-512 commitments that any reader can recompute.
 | QL-03 post-quantum benchmarks | ML-DSA-65 (FIPS 204) and SLH-DSA-SHA2-192s (FIPS 205) with RustCrypto implementations: bounded timing (preliminary), sizes, heap use, and invalid-signature rejection checks | `crates/lab-pqc-bench` |
 | Artifact contract | A versioned, number-free JSON envelope shared by Rust and Python, with a JSON Schema | `schemas/`, `crates/lab-core`, `python/walletwall_quantum/artifact.py` |
 | SHA-512 evidence | JCS-WW canonical JSON, SHA-512 commitments with domain separation, WWIP 0.1 format manifests | `crates/lab-core`, `crates/lab-evidence`, `python/walletwall_quantum/evidence.py` |
+| Authorization message format 1 (proposed) | A fixed-length canonical encoding for future Vault authorizations, with strict decoders, a canonical text form, SHA-512 commitments and ML-DSA signing inputs; reference serializers in Rust, Python and TypeScript tested against one set of golden vectors (research profile only, not adopted) | `research/AUTHORIZATION-MESSAGE-1.md`, `crates/lab-authorization`, `python/walletwall_quantum/authorization.py`, `typescript/`, `tests/vectors/authorization/` |
 
 QL-04 (cryptographic security margins) is designed in `docs/ROADMAP.md` and not implemented.
 
@@ -31,6 +32,7 @@ cargo build --release -p lab-cli             # the wwql command-line tool
 python -m venv .venv
 .venv/Scripts/python -m pip install -r python/requirements-lock.txt   (Linux/macOS: .venv/bin/python)
 WWQL_REQUIRED=1 python -m pytest             # Python tests, including cross-language checks
+node --test typescript/test/authorization.test.ts   # TypeScript serializer (Node.js 24, no dependencies)
 ```
 
 The full research workflow (every command, in order) is in `docs/WORKFLOW.md`. Current results
@@ -40,6 +42,7 @@ after review: `research/CORRECTIONS.md`; decisions: `docs/DECISIONS.md`; how thi
 maps to the reviewed one: `research/PROVENANCE.md`.
 The validation of ML-DSA and SLH-DSA across implementations: `research/CRYPTO-VALIDATION-01.md`.
 The conformance validation of ML-DSA public-key handling, and what admission still needs: `research/KEY-ADMISSION-01.md`.
+The proposed authorization message format and its cross-language evidence: `research/AUTHORIZATION-MESSAGE-1.md`, `research/AUTHORIZATION-01.md`.
 
 ## Layout
 
@@ -50,7 +53,9 @@ crates/lab-resource-models QL-02 surface-code model
 crates/lab-pqc-bench       QL-03 ML-DSA-65 / SLH-DSA-SHA2-192s measurements
 crates/lab-cli             the wwql binary
 crates/lab-crypto-validation  the wwcv binary: ML-DSA and SLH-DSA across implementations
+crates/lab-authorization   authorization message format 1: the Rust reference serializer
 python/walletwall_quantum  QL-01 experiment and the Python mirror of the contract
+typescript/                authorization message format 1: the TypeScript reference serializer
 python/walletwall_quantum/cv  OpenSSL and dilithium-py oracles, NIST ACVP runner, experiments
 python/tests               Python tests (including Rust <-> Python compatibility)
 schemas/                   artifact contract 0.1 (JSON Schema 2020-12)

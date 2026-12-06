@@ -7,6 +7,10 @@ applies. It is written for reproducible, interoperable implementation; reference
 TypeScript and shared golden vectors accompany it. The research record that motivates it, and the evidence, are in
 `research/AUTHORIZATION-01.md`.
 
+**Revision note.** After independent review (item AUTH-R01), sections 3.2, 5, 8 and 9 were corrected; documentation
+only. The format, the vectors, the reference serializers and the sealed evidence are unchanged, and the evidence
+records this document as it was before the correction (`research/CORRECTIONS.md`, C-013).
+
 **Format correctness is not authorization assurance.** A message that conforms to this specification only has
 well-defined, unambiguous meaning. Whether a signature over it should move assets depends on things this document
 does not establish: that the verifier is correct, that the vault enforces the obligations of section 12, and that
@@ -67,10 +71,16 @@ A value outside its type's range MUST be refused, never truncated or reduced.
 ### 3.2 Rules for any profile
 
 - `DOMAIN_TAG` is 32 bytes: 1 to 32 printable ASCII bytes (0x21 to 0x7E) followed by zero bytes. Every context
-  string is 1 to 255 printable ASCII bytes. `POLICY_TAG` and `MESSAGE_TAG` are printable ASCII without 0x00, and no
-  tag is a prefix of another.
-- Every constant of a profile MUST differ from the corresponding constant of every other profile, including this
-  research profile, so that no message, signature or commitment of one profile is valid in another.
+  string is 1 to 255 printable ASCII bytes, and a profile's three context strings differ from each other.
+  `POLICY_TAG` and `MESSAGE_TAG` are printable ASCII without 0x00, and neither is a prefix of the other.
+- The profile-specific tags MUST be distinct across profiles: a profile's `DOMAIN_TAG`, `POLICY_TAG` and
+  `MESSAGE_TAG` MUST each differ from the corresponding tag of every other profile, and each of its context strings
+  MUST differ from every context string of every other profile, this research profile included. A message of one
+  profile then fails another profile's domain-tag check, a signature made under one profile's context fails under any
+  other profile's context, and the same bytes commit to different values under different profiles.
+- Other protocol constants are not profile identifiers and need not differ between profiles: for example
+  `SCHEMA_VERSION`, `AUTHORIZATION_VERSION`, `EMPTY_CODE_HASH` and `TEXT_MAX_LENGTH`, the layout and the class and
+  operation codes.
 - A profile fixes one signature algorithm and parameter set. Changing either requires a new profile. A key pair
   MUST be used with one profile only, and for pure ML-DSA only (FIPS 204 section 5.4 recommends one version per key).
 
@@ -142,18 +152,43 @@ The two operations have the same layout on purpose: they differ in class, contex
   the chain's own 32-byte keccak256 code identity (EXTCODEHASH), kept at its native width so the chain can compare it.
 - CANCEL has no effect except consuming the nonce of its class's nonce domain.
 
-## 5. Decoding
+## 5. Decoding, encoding and their check orders
+
+Binary decoding and typed-field validation apply the same field rules in different orders. Each reports the code of
+its first failing check, so the order decides the code only when an input has more than one defect; every negative
+vector has exactly one.
+
+### 5.1 Binary decoding
 
 A decoder MUST apply these checks in this order and refuse with the code of the first failure:
 
 1. the input is exactly 371 bytes (`LENGTH`);
-2. every header field in offset order, with the rules of table 4.1;
+2. every header field in offset order, with the rules of table 4.1: `domainTag`, `schemaVersion`,
+   `authorizationVersion`, `messageClass`, `operation`, `chainId`, `vault`, `policyCommitment`, `nonce`, `expiresAt`;
 3. every body field in offset order, with the rules of tables 4.3 or 4.4;
 4. every padding byte is zero (`PADDING`).
 
 A decoder MUST NOT skip, normalize, default or repair anything. An accepted message decodes to exactly one field
-tuple, and encoding that tuple gives back the same 371 bytes. An encoder MUST apply the same field rules, in the
-same order, to a field tuple, and MUST refuse a tuple whose fields do not match its operation (`MEMBERS`).
+tuple, and encoding that tuple gives back the same 371 bytes.
+
+### 5.2 Typed-field validation (encoding, and the last step of reading a text form)
+
+An encoder MUST validate a field tuple before it writes any byte, in this order, and refuse with the code of the first
+failure:
+
+1. `messageClass` is one of the three classes (`MESSAGE_CLASS`);
+2. `operation` is an operation of that class (`OPERATION`);
+3. the fields present are exactly the body fields of that operation (`MEMBERS`);
+4. `schemaVersion`, `authorizationVersion`, `chainId`, `vault`, `policyCommitment`, `nonce`, `expiresAt`, then the body
+   fields in offset order, each with its rule from section 4.
+
+Unlike binary decoding, typed-field validation checks the class and the operation before the two versions, because
+they decide which fields exist. A field's type and range are checked together with its rule and report the field's
+code: a value outside its type's range is refused like a value that breaks the rule. The encoder writes the domain
+tag and the zero padding itself, so `LENGTH`, `DOMAIN_TAG` and `PADDING` never arise when encoding. Where a typed model
+cannot represent an unknown class or a field set that does not match the operation, and its integer types cannot hold
+an out-of-range value (the Rust serializer's enumerations and fixed-width types), those failures cannot occur and the
+remaining checks keep this order.
 
 ## 6. Commitments and identifiers
 
@@ -215,9 +250,21 @@ A reader MUST apply these checks in this order: length at most `TEXT_MAX_LENGTH`
 (`TEXT_SYNTAX`); member order (`TEXT_ORDER`); `messageClass` present (`MEMBERS`) and a known class name
 (`MESSAGE_CLASS`); `operation` present (`MEMBERS`) and an operation of that class (`OPERATION`); exactly the
 operation's members (`MEMBERS`); the syntax of every decimal value (`TEXT_DECIMAL`) and hexadecimal value
-(`TEXT_HEX`); then the field rules of section 4 in offset order.
+(`TEXT_HEX`), field by field in the order of section 5.2 step 4; then the field rules, as section 5.2 step 4 (a
+value's range is checked there, with its rule).
 
 ## 9. Separation of migration and recovery
+
+Every signature binds two class values, and a verifier MUST take both from the same decoded class:
+
+- the class byte at offset 36, which is part of the signed message `M`; and
+- the class-specific context, which ML-DSA binds into `mu` together with `M` (FIPS 204 Algorithm 2 line 10 and
+  Algorithm 7 line 6).
+
+Assuming ML-DSA-65 is unforgeable, changing either one makes a signature fail. The evidence tests each separately and
+both together: a signature is rejected under another class's context with the message unchanged, under its own
+context after a bit flip in the class byte, and on the same message with another class byte under that class's
+context.
 
 | Layer | AUTHORIZATION | MIGRATION | RECOVERY | Enforced by |
 | --- | --- | --- | --- | --- |
@@ -231,10 +278,11 @@ Structural consequences, all covered by the vectors:
 - A TRANSFER whose class byte is changed to MIGRATION is refused (`DESTINATION_KEY_ID`: its zero padding would be
   the destination key); a MIGRATE changed to AUTHORIZATION is refused (`PADDING`); a CANCEL changed to TRANSFER is
   refused (`ASSET_KIND`).
-- A MIGRATE whose class byte is changed to RECOVERY decodes as a valid RECOVER with the same body, and so do the
-  three CANCELs. Their signatures still fail: a verifier uses the context of the class it decoded, and ML-DSA binds
-  the context into `mu`. The separation between these classes therefore rests on the context and the signature
-  alone, which is why every class has its own context.
+- A MIGRATE whose class byte is changed to RECOVERY decodes as a valid RECOVER with the same body, and the three
+  CANCELs decode as one another in the same way. The decoder cannot tell these pairs apart by structure; the
+  signature does, because it binds the class byte that was changed and the verifier then uses the other class's
+  context. The two bindings are independent: the class byte is checked as part of the signed bytes, and the context
+  separates the classes even where their layouts are identical.
 
 ## 10. Versioning
 

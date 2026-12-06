@@ -164,3 +164,22 @@ statement now lives.
 - **Affects:** documents only; no evidence package changes.
 - **Now in:** research/SOURCES.md, docs/ARTIFACT-CONTRACT.md, docs/EVIDENCE.md,
   docs/LIMITATIONS.md, docs/ROADMAP.md (R-11), docs/DECISIONS.md (D-03 status), README.
+
+## C-013 (2026-12-06): authorization message format 1, profile rule, check orders and class separation (AUTH-R01)
+
+- **Before:** research/AUTHORIZATION-MESSAGE-1.md section 3.2 required every constant of a profile to differ from the
+  corresponding constant of every other profile; section 5 said an encoder applies the decoder's field rules "in the
+  same order"; section 9, and finding AZ-F5 of research/AUTHORIZATION-01.md, said that the separation of classes with
+  identical layouts "rests on the context and the signature alone".
+- **Correction (independent review item AUTH-R01):** only the profile-specific tags must be distinct across profiles
+  (the domain tag, the context strings, the policy and message tags); other protocol constants need not differ.
+  Binary decoding and typed-field validation have different documented orders: the decoder checks the versions
+  before the class and the operation, an encoder checks the class, the operation and the field set first, as the
+  three reference serializers do; section 8 now refers to the typed-field order. Class separation binds both the
+  signed class byte and the class-specific ML-DSA context; the evidence tests each binding on its own and both
+  together.
+- **Affects:** documentation only. The format, the golden vectors, the reference serializers, the experiment code and
+  the sealed package `evidence/authorization-01` are unchanged; the package's `inputs/sources.json` keeps the
+  specification's SHA-512 from before this correction.
+- **Now in:** research/AUTHORIZATION-MESSAGE-1.md (sections 3.2, 5, 8 and 9, revision note),
+  research/AUTHORIZATION-01.md (design table, AZ-F5, section 10), docs/DECISIONS.md (D-16 status).

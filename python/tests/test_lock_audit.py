@@ -164,6 +164,11 @@ def _run_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shape: str) -> in
                 results = results[:-1]
             if shape == "error-only":
                 results[-1] = {"error": {"code": 13, "message": "internal error"}}
+            if shape == "zod":
+                results = [
+                    {"vulns": [{"id": ZOD_ADVISORY}]} if (q["package"]["ecosystem"], q["package"]["name"]) == ("npm", "zod") else r
+                    for q, r in zip(body["queries"], results, strict=True)
+                ]
             return 200, {"results": results}
         return 200, UNMAINTAINED
 
@@ -192,3 +197,74 @@ def test_the_audit_accepts_a_complete_answer_with_only_the_exception(tmp_path: P
 
 def test_the_audit_fails_on_an_unrelated_advisory_beside_the_exception(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert _run_main(tmp_path, monkeypatch, "unrelated-advisory") == 1
+
+
+# VE-R01: the EVM harness's npm closure is part of the fail-closed audit; the harness itself is never installed.
+ZOD_ADVISORY = "GHSA-mrhx-c7xc-m3w5"
+ZOD_LABEL = f"{ZOD_ADVISORY} npm:zod@3.25.76"
+
+
+def test_the_npm_lockfile_gives_every_locked_version() -> None:
+    packages = AUDIT.npm_packages(repo_path("evm", "package-lock.json"))
+    with open(repo_path("evm", "package-lock.json"), encoding="utf-8") as fh:
+        entries = {k: e for k, e in json.load(fh)["packages"].items() if k}
+    names = {(n, v) for n, v, _lic in packages}
+    # 97 entries, 94 distinct versions: @noble/curves 1.4.2 and @noble/hashes 1.4.0 are nested more than once
+    assert len(entries) == 97 and len(packages) == len(names) == 94
+    assert names == {(k.rsplit("node_modules/", 1)[1], e["version"]) for k, e in entries.items()}
+    assert {("zod", "3.25.76"), ("hardhat", "3.14.0"), ("@nomicfoundation/edr", "0.17.0"), ("ethers", "6.17.0")} <= names
+    assert ("zod", "3.25.76", "MIT") in packages
+
+
+def _write_lock(tmp_path: Path, doc: object) -> str:
+    path = tmp_path / "package-lock.json"
+    path.write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
+    return str(path)
+
+
+ROOT = {"": {"name": "x", "version": "0.0.0"}}
+
+
+@pytest.mark.parametrize(
+    "doc",
+    [
+        None,  # no file at all
+        "{not json",
+        {"lockfileVersion": 2, "packages": {**ROOT, "node_modules/a": {"version": "1.0.0"}}},
+        {"lockfileVersion": 3, "packages": {"node_modules/a": {"version": "1.0.0"}}},
+        {"lockfileVersion": 3, "packages": {**ROOT, "node_modules/a": {"resolved": "https://example/a.tgz"}}},
+        {"lockfileVersion": 3, "packages": {**ROOT, "node_modules/a": {"version": ""}}},
+        {"lockfileVersion": 3, "packages": {**ROOT, "node_modules/a": {"version": "1.0.0", "link": True}}},
+        {"lockfileVersion": 3, "packages": {**ROOT, "packages/local": {"version": "1.0.0"}}},
+        {"lockfileVersion": 3, "packages": []},
+    ],
+    ids=["missing", "not-json", "lockfile-v2", "no-root", "no-version", "empty-version", "link", "workspace", "packages-not-a-map"],
+)
+def test_an_unreadable_npm_lockfile_fails_closed(tmp_path: Path, doc: object) -> None:
+    path = str(tmp_path / "absent.json") if doc is None else _write_lock(tmp_path, doc)
+    with pytest.raises(AUDIT.LockfileError):
+        AUDIT.npm_packages(path)
+
+
+def test_the_audit_exits_3_when_the_npm_lockfile_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(AUDIT, "NPM_LOCK", str(tmp_path / "absent" / "package-lock.json"))
+    assert _run_main(tmp_path, monkeypatch, "complete") == 3
+
+
+def test_the_audit_queries_the_npm_closure_and_fails_on_the_zod_advisory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run_main(tmp_path, monkeypatch, "zod") == 1
+    record = json.loads((tmp_path / "audit.json").read_text(encoding="utf-8"))
+    npm_rows = [r for r in record["packages"] if r["ecosystem"] == "npm"]
+    assert record["summary"]["npm"] == len(npm_rows) == 94
+    assert all(r["osvQueried"] for r in npm_rows)
+    assert record["summary"]["unexceptedVulnerabilities"] == [ZOD_LABEL]
+    assert record["summary"]["acceptedExceptions"] == [LABEL]
+
+
+def test_the_informational_exception_mechanism_cannot_accept_the_zod_vulnerability() -> None:
+    # An entry shaped like the existing one would still be refused: OSV does not class this advisory as informational.
+    entry = {"advisory": ZOD_ADVISORY, "ecosystem": "npm", "package": "zod", "version": "3.25.76", "informational": "unmaintained"}
+    vulnerability = {"affected": [{"package": {"ecosystem": "npm", "name": "zod"}, "database_specific": {"source": "github"}}]}
+    rows = [{"ecosystem": "npm", "name": "zod", "version": "3.25.76", "osvVulnerabilities": [ZOD_ADVISORY]}]
+    out = AUDIT.classify(rows, [entry], {ZOD_ADVISORY: vulnerability})
+    assert out == {"acceptedExceptions": [], "unexcepted": [ZOD_LABEL], "staleExceptions": [f"{ZOD_ADVISORY} npm:zod@3.25.76"]}

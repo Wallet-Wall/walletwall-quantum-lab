@@ -91,6 +91,8 @@ commit-pinned file below, the fetch record of every web page, and the raw answer
 | Public JSON-RPC endpoints (Ethereum: three providers; Base: two; OP Mainnet: one) | chain state, read only | 2026-12-06 02:57Z and 03:23Z | the block gas limits in force (one `eth_getBlockByNumber("latest")` each; no transaction) | read; raw answers kept |
 | Solidity release list, binaries.soliditylang.org/linux-amd64/list.json | compiler distribution | fetched 2026-12-06 | the sha256 and keccak256 against which both compilers were accepted; the latest release | read |
 | OSV.dev querybatch | advisory database | 2026-12-06 | advisories for the 97 harness package versions | R |
+| GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404 (GitHub advisory database, via `gh api /advisories`) and colinhacks/zod commit a0ebf970f2d752e5f58527cd2942ff48be4f46bd | advisory and its fix | published 2026-10-01; fix 2026-10-09 | the zod advisory's identity, severity, affected and patched ranges; the fix's scope (v4 sources only) | R; S (file list of the fix) |
+| npm registry metadata for zod and hardhat (registry.npmjs.org) | package registry | 2026-12-06 | no zod 3 release after 3.25.76; the zod range declared by every Hardhat 3 release from 3.14.0 to 3.24.0 | R |
 | Unpublished WalletWall Vault research measurements | internal research, not public | 2026-12 | not used for any figure here | not public |
 
 ## Research context (tracked, not reproduced)

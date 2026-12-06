@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Audit every resolved dependency: known advisories (OSV) and declared licence (registries).
 
-Reads Cargo.lock and python/requirements-lock.txt, sends one OSV batch query for all exact
-versions, and asks crates.io / PyPI for each package version's licence (crates.io at most one
-request per second, per its crawler policy). Network access is explicit and opt-in.
+Reads Cargo.lock, python/requirements-lock.txt (and the crypto-validation lock) and the EVM
+harness's npm lockfile evm/package-lock.json (read only: the harness is never installed here),
+sends one OSV batch query for all exact versions, and asks crates.io / PyPI for each package
+version's licence (crates.io at most one request per second, per its crawler policy; npm licences
+come from the lockfile). Network access is explicit and opt-in.
 Usage: python -I tools/lock_audit.py [--osv-only] OUT.json
 Exit status 1 when a locked version has an OSV entry that is not an accepted exception in
 tools/advisory-exceptions.json, or when an exception no longer matches (CI fails on both); 2 when
-the OSV query fails or its answer is not one well-formed result for every query. Accepted
-exceptions are printed on every run.
+the OSV query fails or its answer is not one well-formed result for every query; 3 when a lockfile
+cannot be read in its expected format (a missing npm lockfile included). Accepted exceptions are
+printed on every run.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ import urllib.request
 
 UA = "walletwall-quantum-lab-lock-audit/0.1"
 EXCEPTIONS = "tools/advisory-exceptions.json"
+NPM_LOCK = "evm/package-lock.json"
 # The fields of an OSV batch answer and of each of its results (api.osv.dev/v1/querybatch). Any other field, such
 # as an error object, means the answer is not a plain list of advisories.
 OSV_BATCH_FIELDS = frozenset({"results"})
@@ -65,6 +69,43 @@ def py_packages(path: str) -> list[tuple[str, str]]:
             n, v = line.split("==", 1)
             out.append((n.strip(), v.split()[0].rstrip("\\")))
     return out
+
+
+class LockfileError(Exception):
+    """A lockfile cannot be read in its expected format."""
+
+
+def npm_packages(path: str) -> list[tuple[str, str, str | None]]:
+    """(name, version, licence) of every package a package-lock.json (lockfile version 3) installs.
+
+    Every entry of the "packages" map except the root is a locked version, optional platform packages
+    included. Fails closed: a missing file, another lockfile version, a missing root entry, an entry
+    that is not under node_modules/ (a link or workspace) or one without a version raises
+    LockfileError, so an unreadable lockfile can never pass as "no npm packages".
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise LockfileError(f"{path}: {exc}") from exc
+    if not isinstance(doc, dict) or doc.get("lockfileVersion") != 3:
+        raise LockfileError(f"{path}: lockfile version 3 expected")
+    packages = doc.get("packages")
+    if not isinstance(packages, dict) or "" not in packages:
+        raise LockfileError(f"{path}: no packages map with a root entry")
+    out: list[tuple[str, str, str | None]] = []
+    for key, entry in packages.items():
+        if key == "":
+            continue
+        if not isinstance(entry, dict) or entry.get("link") or "node_modules/" not in key:
+            raise LockfileError(f"{path}: {key!r} is not an installed package entry")
+        name = key.rsplit("node_modules/", 1)[1]
+        version = entry.get("version")
+        if not name or not isinstance(version, str) or not version:
+            raise LockfileError(f"{path}: {key!r} has no name or version")
+        licence = entry.get("license")
+        out.append((name, version, licence if isinstance(licence, str) else None))
+    return sorted(set(out))
 
 
 class IncompleteOSVResponse(Exception):
@@ -161,8 +202,15 @@ def main(argv: list[str]) -> int:
     pys = py_packages("python/requirements-lock.txt")
     if os.path.exists("python/requirements-cv-lock.txt"):
         pys += py_packages("python/requirements-cv-lock.txt")
+    try:
+        npms = npm_packages(NPM_LOCK)
+    except LockfileError as exc:
+        print(f"lockfile refused: {exc}", file=sys.stderr)
+        return 3
+    npm_licence = {(n, v): lic for n, v, lic in npms}
     queries = [{"package": {"name": n, "ecosystem": "crates.io"}, "version": v} for n, v in crates]
     queries += [{"package": {"name": n, "ecosystem": "PyPI"}, "version": v} for n, v in pys]
+    queries += [{"package": {"name": n, "ecosystem": "npm"}, "version": v} for n, v, _lic in npms]
     status, osv = get("https://api.osv.dev/v1/querybatch", {"queries": queries})
     osv_error: str | None = None
     try:
@@ -182,7 +230,9 @@ def main(argv: list[str]) -> int:
             }
         )
     for row in [] if osv_only else rows:
-        if row["ecosystem"] == "crates.io":
+        if row["ecosystem"] == "npm":
+            row["license"] = npm_licence.get((row["name"], row["version"]))
+        elif row["ecosystem"] == "crates.io":
             st, doc = get(f"https://crates.io/api/v1/crates/{row['name']}/{row['version']}")
             row["license"] = (doc.get("version") or {}).get("license") if st == 200 else None
             time.sleep(1.0)
@@ -203,6 +253,7 @@ def main(argv: list[str]) -> int:
         "summary": {
             "crates": len(crates),
             "python": len(pys),
+            "npm": len(npms),
             "withVulnerabilities": [f"{r['ecosystem']}:{r['name']}@{r['version']}" for r in rows if r["osvVulnerabilities"]],
             "withoutLicense": [] if osv_only else [f"{r['ecosystem']}:{r['name']}@{r['version']}" for r in rows if not r.get("license")],
         },

@@ -75,8 +75,11 @@ jobs:
       - name: Verifier economics results tables match the sealed package (Node.js built-ins, offline)
         run: node evm/src/report.mjs evidence/verifier-economics-01 research/verifier-economics-01-results.md --check
 
+      - name: EVM harness lockfile pins and verification tests (Node.js built-ins, offline; nothing is installed)
+        run: node --test --test-reporter=spec evm/test/lock.test.mjs
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 
-      - name: Dependency advisories (OSV, every locked version)
+      - name: Dependency advisories (OSV, every locked version, the EVM harness's npm lockfile included)
         run: python -I tools/lock_audit.py --osv-only lock-audit.json

@@ -59,7 +59,9 @@ linux-amd64 builds accepted only when the release list's sha256 and keccak256 bo
 
 **EVM.** Hardhat 3.14.0 with EDR 0.17.0 (the versions the public Vault repository pins), chain type l1, hardfork osaka
 (EIP-7825 per-transaction cap enforced), block gas limit 60,000,000, zero base fee. The npm lockfile is derived as an
-exact subset of the public Vault lockfile at 68ae2c08 and checked against `evm/lock-source.json`.
+exact subset of the public Vault lockfile at 68ae2c08 and checked against `evm/lock-source.json`; it is committed
+(`evm/package-lock.json`), verified before every installation (`evm/tools/install.mjs`) and covered by CI's advisory
+audit (`docs/DEPENDENCIES.md`, which also records its one open advisory).
 
 **Inputs.** The eleven published AM-1 vectors (signer K-1, 371-byte messages, contexts of 44, 40 and 39 bytes); K-1
 re-derived from its published seed by @noble/post-quantum equals the published key, and noble's deterministic signatures
@@ -267,6 +269,9 @@ upstream pins, verify the compilers, query OSV, run the campaign twice, compare 
 package, build its manifest with `wwql`, check it four ways (wwql, the Python twin, GNU `sha512sum`, the public WWIP 0.1
 verifier) and render the results tables. `node evm/src/report.mjs evidence/verifier-economics-01
 research/verifier-economics-01-results.md --check` re-renders the tables from the package with Node.js built-ins only.
+Since review item VE-R01 the same lockfile is committed and `evm/tools/install.mjs` verifies it before installation;
+`node evm/tools/verify_lock.mjs --fetch --evidence evidence/verifier-economics-01` (from the repository root) confirms
+that the committed lockfile is the one the package records.
 
 ## 10. Evidence
 

@@ -1,5 +1,6 @@
 {
- "note": "The harness lockfile is not committed. tools/lock_subset.mjs derives it from the public Wallet-Wall/walletwall-vault lockfile at the commit below (exact entries: versions, resolved URLs, sha512 integrity); setup refuses a derived lockfile whose SHA-512 differs from derivedLockSha512.",
+ "note": "evm/package-lock.json is committed and is exactly the lockfile tools/lock_subset.mjs derives from the public Wallet-Wall/walletwall-vault lockfile at the commit below (exact entries: versions, resolved URLs, sha512 integrity). tools/verify_lock.mjs checks the source files against these pins, re-derives both files and compares them byte for byte, and checks the derived-lock SHA-512; tools/install.mjs runs it before npm ci and installs nothing if a check fails.",
+ "name": "walletwall-quantum-lab-evm",
  "source": {
   "repository": "https://github.com/Wallet-Wall/walletwall-vault",
   "commit": "68ae2c08bca2a6c31b459ee31a4b46cf00e4f753",

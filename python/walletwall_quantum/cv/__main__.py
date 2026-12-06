@@ -36,7 +36,7 @@ from . import admission_conformance as ac
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))
 ML_PARAMS = ("ML-DSA-44", "ML-DSA-65", "ML-DSA-87")
 SLH_PARAMS = ("SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-128f")
-KA_STEPS = ("ka-vectors", "ka-binding", "ka-encoding", "ka-keygen", "ka-possession", "ka-count-rule")
+KA_STEPS = ("ka-vectors", "ka-binding", "ka-encoding", "ka-keygen", "ka-possession")
 KA_REFERENCE = "evidence/crypto-validation-01/inputs/acvp-download-record.json"
 
 
@@ -130,7 +130,7 @@ def cmd_key_admission(a: argparse.Namespace) -> int:
         elif step == "ka-possession":
             out = ac.proof_of_possession(ors, ML_PARAMS)
         else:
-            out = ac.count_rule(ML_PARAMS, official)
+            raise ValueError(f"unknown key admission step {step}")
         out = {
             "step": step,
             "provenance": prov,

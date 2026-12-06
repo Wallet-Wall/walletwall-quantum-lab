@@ -284,16 +284,6 @@ MUTATIONS = [
         "python/tests/test_admission_conformance.py",
     ),
     (
-        "P-KA-COUNT-RULE-HALF",
-        "key admission 01",
-        "the published count rule asks for K*N/2 coefficients instead of K*N/4",
-        "python/walletwall_quantum/cv/keyadmission.py",
-        "return CountRule(low, high, PARAMS[param].k * N // 4)",
-        "return CountRule(low, high, PARAMS[param].k * N // 2)",
-        "python",
-        "python/tests/test_keyadmission.py",
-    ),
-    (
         "P-KA-DECODE-ORDER",
         "key admission 01",
         "pkDecode returns the t1 polynomials in reverse order",

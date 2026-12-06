@@ -150,35 +150,6 @@ def possession_section(r: Any) -> list[str]:
     ]
 
 
-def count_section(r: Any) -> list[str]:
-    rows = [
-        [
-            x["param"],
-            x["window"],
-            x["coefficients"],
-            x["totalMin"],
-            f"{x['windowProbabilityExact']} ({x['windowProbability']})",
-            x["expectedInWindow"],
-            x["log2RefusalProbability"],
-            f"{x['officialAdmitted']} of {x['officialPublicKeys']}",
-            f"{x['officialInWindowMin']} to {x['officialInWindowMax']}",
-        ]
-        for x in r["rules"]
-    ]
-    head = [
-        "Parameter set",
-        "Window (t1 values)",
-        "Coefficients",
-        "Minimum in window",
-        "P(in window)",
-        "Expected in window",
-        "log2 P(refused)",
-        "Official keys admitted",
-        "Official keys, in window",
-    ]
-    return ["## Published coefficient-count rule on honest keys", "", f"Model: {r['model']}.", "", table(head, rows), ""]
-
-
 def reproduction_section(v: Any) -> list[str]:
     rows = [
         [s["step"], str(s["resultIdentical"]).lower(), str(s["provenanceIdentical"]).lower(), f"`{s['resultSha512Run1'][:16]}...`"]
@@ -187,7 +158,7 @@ def reproduction_section(v: Any) -> list[str]:
     return [
         "## Reproduction",
         "",
-        f"Comparison: {v['comparison']}. Rule: {v['rule']}.",
+        f"Comparison: {v['comparison']}. Rule: {v['rule']}. Scope: {v['scope']}.",
         "",
         table(["Record", "Result identical", "Provenance identical", "Result SHA-512 (first 16 hex digits)"], rows),
         "",
@@ -196,11 +167,39 @@ def reproduction_section(v: Any) -> list[str]:
     ]
 
 
+def derivation_section(d: Any) -> list[str]:
+    src, eq = d["sourcePackage"], d["sourceEquivalence"]
+    rows = [
+        [
+            e["path"],
+            "copied unchanged" if e["identicalToSource"] else "recomputed",
+            f"`{e['sha512'][:16]}...`",
+            f"`{e['sourceSha512'][:16]}...`",
+        ]
+        for e in d["retained"] + d["recomputed"]
+    ]
+    definitions = sum(len(x["digests"]) for x in eq["definitions"])
+    return [
+        "## Derivation from the earlier package",
+        "",
+        f"Package `{d['package']['subjectId']}` is derived from package `{src['subjectId']}` "
+        f"(manifest identity `{src['manifestIdentity']}`, first published in commit `{src['firstPublishedInCommit']}`). "
+        f"Its records were produced by commit `{src['recordsProducedByCommit']}`.",
+        "",
+        f"{d['operation']} {d['rerun'][:1].upper()}{d['rerun'][1:]}.",
+        "",
+        table(["File", "Treatment", "SHA-512 here (first 16)", "SHA-512 in the source package (first 16)"], rows),
+        "",
+        *[f"- `{e['path']}`: {e['method']}" for e in d["recomputed"]],
+        "",
+        f"Source equivalence: the source text of {definitions} definitions and {len(eq['files'])} unchanged file(s) equals the "
+        f"producing commit's (`tools/ka_derivation.py`, checked by a test). {eq['orchestration']}",
+        "",
+    ]
+
+
 def render(ev: str) -> str:
-    rec = {
-        s: load(ev, "records", f"{s}.json")
-        for s in ("ka-vectors", "ka-binding", "ka-encoding", "ka-keygen", "ka-possession", "ka-count-rule")
-    }
+    rec = {s: load(ev, "records", f"{s}.json") for s in ("ka-vectors", "ka-binding", "ka-encoding", "ka-keygen", "ka-possession")}
     lines = [
         "# Key admission 01: generated result tables",
         "",
@@ -213,8 +212,8 @@ def render(ev: str) -> str:
     lines += encoding_section(rec["ka-encoding"]["result"])
     lines += keygen_section(rec["ka-keygen"]["result"])
     lines += possession_section(rec["ka-possession"]["result"])
-    lines += count_section(rec["ka-count-rule"]["result"])
     lines += reproduction_section(load(ev, "verification", "reproduction.json"))
+    lines += derivation_section(load(ev, "verification", "derivation.json"))
     return "\n".join(lines).rstrip("\n") + "\n"
 
 

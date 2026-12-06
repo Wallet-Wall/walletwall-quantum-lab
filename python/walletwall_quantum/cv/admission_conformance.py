@@ -16,8 +16,6 @@ and 6.3.1), never from the code under test:
 - ``proof_of_possession``: an assurance message with the fields SP 800-89 section 6.3.1.1 requires (intended
   verifier, signatory, verifier nonce, public key), signed under a fixed non-empty context, verifies everywhere;
   changing a field, the context or the key, or signing through the internal interface, is rejected everywhere.
-- ``count_rule``: the published coefficient-count rule's refusal probability for honest keys (exact, under a stated
-  model) and its verdict on every official public key. The rule's sufficiency is not evaluated.
 
 Keys come from ML-DSA.KeyGen on labelled seeds or from the official vectors. The only other inputs are the synthetic
 byte strings of ``encoding_round_trip``, which are decoded and re-encoded and never used to verify, and the empty
@@ -302,32 +300,3 @@ def proof_of_possession(oracles: Mapping[str, Oracle], params: Sequence[str]) ->
             }
         )
     return {"cases": cases}
-
-
-def count_rule(params: Sequence[str], official: Sequence[OfficialKey]) -> dict[str, Any]:
-    rules: list[dict[str, Any]] = []
-    for param in params:
-        rule = ka.published_count_rule(param)
-        p = ka.window_probability(rule.low, rule.high)
-        total = ka.PARAMS[param].k * ka.N
-        counts = [sum(ka.window_counts(ka.t1_rows(param, k.pk), rule.low, rule.high)) for k in official if k.param == param]
-        rules.append(
-            {
-                "param": param,
-                "window": f"[{rule.low}, {rule.high}]",
-                "coefficients": str(total),
-                "totalMin": str(rule.total_min),
-                "windowProbabilityExact": f"{p.numerator}/{p.denominator}",
-                "windowProbability": f"{float(p):.6f}",
-                "expectedInWindow": f"{float(p) * total:.1f}",
-                "log2RefusalProbability": ka.log2_text(ka.count_rule_refusal(param)),
-                "officialPublicKeys": str(len(counts)),
-                "officialAdmitted": str(sum(1 for c in counts if c >= rule.total_min)),
-                "officialInWindowMin": str(min(counts)) if counts else "",
-                "officialInWindowMax": str(max(counts)) if counts else "",
-            }
-        )
-    return {
-        "model": "t coefficients independent and uniform modulo q (an assumption about honest keys, not a measurement)",
-        "rules": rules,
-    }

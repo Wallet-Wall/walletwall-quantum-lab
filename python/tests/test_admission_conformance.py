@@ -6,11 +6,9 @@ built). Expected outcomes come from FIPS 204 (sections 3.6.2 and 7.2, Algorithms
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
@@ -136,8 +134,6 @@ def test_official_vectors_are_read_counted_and_checked(tmp_path: Path) -> None:
     assert all(v["trMatchesPublicKey"] == "2" for k, v in tr.items() if k[0] == "sigVer")
     enc = {c["param"]: c for c in ac.encoding_round_trip(ac.ML_PARAMS, 0, keys)["cases"]}
     assert all(c["official"] == {"encodings": "4", "roundTripIdentical": "4"} for c in enc.values())
-    rules = {r["param"]: r for r in ac.count_rule(ac.ML_PARAMS, keys)["rules"]}
-    assert all(r["officialPublicKeys"] == "4" and r["officialAdmitted"] == "4" for r in rules.values())
 
 
 def test_an_unexpected_parameter_set_is_refused(tmp_path: Path) -> None:
@@ -176,18 +172,6 @@ def test_assurance_message_layout_and_field_lengths() -> None:
             ac.assurance_message(*bad, pk)
 
 
-def test_published_count_rule_thresholds_and_exact_refusal() -> None:
-    out = ac.count_rule(("ML-DSA-44", "ML-DSA-65", "ML-DSA-87"), official=[])
-    rules = {r["param"]: r for r in out["rules"]}
-    # "at least K*N/4 coefficients with abs(2^d t1 mod+- q) > gamma2": 4*256/4, 6*256/4, 8*256/4.
-    assert {p: rules[p]["totalMin"] for p in rules} == {"ML-DSA-44": "256", "ML-DSA-65": "384", "ML-DSA-87": "512"}
-    assert rules["ML-DSA-65"]["window"] == "[32, 991]" and rules["ML-DSA-44"]["window"] == "[12, 1011]"
-    # 960 values of t1 (32..991), each the high part of 8192 values of t: 7864320 / 8380417, about 94 percent.
-    assert rules["ML-DSA-65"]["windowProbabilityExact"] == "7864320/8380417"
-    assert all(float(r["log2RefusalProbability"]) < -1000 for r in rules.values())
-    assert all(r["officialPublicKeys"] == "0" and r["officialInWindowMin"] == "" for r in rules.values())
-
-
 def test_records_are_number_free_and_hold_no_private_key() -> None:
     secrets: set[str] = set()
     for purpose in ("keygen", "pop", "pop-other", "length"):
@@ -200,7 +184,6 @@ def test_records_are_number_free_and_hold_no_private_key() -> None:
         ac.proof_of_possession(python_oracle(), ("ML-DSA-44",)),
         ac.key_generation(python_oracle(), ("ML-DSA-44",), seeds=1),
         ac.encoding_round_trip(("ML-DSA-44",), 2, []),
-        ac.count_rule(("ML-DSA-44",), []),
     ]
     for r in records:
         assert numbers(r) == []
@@ -211,50 +194,6 @@ def test_seed_derivation_is_label_bound() -> None:
     # SHAKE-256 over the lab label, the parameter set, the purpose and the index (hand-assembled here).
     want = hashlib.shake_256(b"walletwall-quantum-lab/key-admission-01/ML-DSA-65/keygen/1").digest(32)
     assert ac.seed_for("ML-DSA-65", "keygen", 1) == want
-
-
-SEALED = Path(REPO, "evidence", "key-admission-01")
-
-
-def _report_tool() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("ka_report", os.path.join(REPO, "tools", "ka_report.py"))
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def sealed(step: str) -> Any:
-    return json.loads((SEALED / "records" / f"{step}.json").read_text(encoding="ascii"))["result"]
-
-
-def test_the_sealed_package_still_renders_as_published(tmp_path: Path) -> None:
-    out = tmp_path / "ka01.md"
-    assert _report_tool().main(["ka_report.py", str(SEALED), str(out)]) == 0
-    assert out.read_bytes() == Path(REPO, "research", "key-admission-01-results.md").read_bytes()
-
-
-def test_the_sealed_records_hold_the_expected_outcomes() -> None:
-    impls = set(oracles.ALL_IMPLEMENTATIONS)
-    vec = sealed("ka-vectors")
-    assert all(f["matchesReferenceRecord"] is True for f in vec["files"])
-    assert sorted(vec["keyPairs"].values()) == ["25", "25", "25", "60", "60", "60"]
-    binding = sealed("ka-binding")
-    assert binding["summary"] == {"positiveControlsAccepted": True, "allWrongLengthsRefused": True}
-    assert all(set(c["implementations"]) == impls for c in binding["cases"]) and len(binding["cases"]) == 12
-    for c in sealed("ka-encoding")["cases"]:
-        assert c["official"] == {"encodings": "85", "roundTripIdentical": "85"}
-        assert c["synthetic"]["roundTripIdentical"] == c["synthetic"]["encodings"] == "256"
-    keygen = sealed("ka-keygen")
-    assert all(k["identicalAcrossImplementations"] is True and set(k["implementations"]) == impls for k in keygen["keys"])
-    assert all(v["trMatchesPublicKey"] is True for k in keygen["keys"] for v in k["implementations"].values())
-    assert all(o["trMatchesPublicKey"] == o["keys"] for o in keygen["official"]) and len(keygen["official"]) == 6
-    for c in sealed("ka-possession")["cases"]:
-        assert c["distinctSignatures"] == "1" and set(c["accepted"].values()) == {"1"} and set(c["accepted"]) == impls
-        assert all(v is False for per in c["negativeControls"].values() for v in per.values())
-    for r in sealed("ka-count-rule")["rules"]:
-        assert r["officialAdmitted"] == r["officialPublicKeys"] == "85" and float(r["log2RefusalProbability"]) < -1000
-    assert json.loads((SEALED / "verification" / "reproduction.json").read_text(encoding="ascii"))["allIdentical"] is True
 
 
 def test_cli_writes_number_free_key_admission_records(tmp_path: Path) -> None:

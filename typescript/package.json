@@ -1,0 +1,14 @@
+{
+  "name": "walletwall-quantum-authorization",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WalletWall Quantum Lab: TypeScript reference serializer for authorization message format 1 (lab research profile)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/authorization.test.ts"
+  }
+}

@@ -31,6 +31,8 @@
 | `lab-pqc-bench` | QL-03 schemes, bounded timing harness, rejection checks, heap counter, artifacts | `lab-core`, `ml-dsa`, `slh-dsa`, `getrandom` |
 | `lab-cli` (`wwql`) | the command-line workflow; installs the counting allocator | all crates |
 | `walletwall_quantum` (Python) | QL-01 experiment; mirrors of admission, JCS-WW, digests, contract and evidence | `qiskit`, `qiskit-aer`, `numpy`, `scipy`, `jsonschema` |
+| `lab-authorization` | authorization message format 1 (proposed): encoding, strict decoding, canonical text form, SHA-512 commitments, ML-DSA signing inputs | `sha2`, `sha3` |
+| `walletwall_quantum.authorization` (Python), `typescript/` (TypeScript) | the same serializer in two more languages; the TypeScript one uses only Node.js built-ins and runs without a build step | Python standard library; Node.js 24 |
 
 Why five crates: the four proposed crates plus a binary crate. A binary that links every
 research crate cannot live inside `lab-core` without a dependency cycle, and keeping the
@@ -47,6 +49,10 @@ PyO3 or maturin). Both sides implement the same contract and are tested against:
 - `python/tests/test_cross_language.py`: artifacts and evidence packages produced by one
   language are verified by the other with identical identities, and the package files the two
   languages write are byte-identical.
+
+The authorization message serializers (Rust, Python, TypeScript) share no code: each is tested
+against the golden vectors in `tests/vectors/authorization/`, which the Python reference
+generates and the two others must reproduce byte for byte, refusal codes included.
 
 ## Determinism and provenance
 

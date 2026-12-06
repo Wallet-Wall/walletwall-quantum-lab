@@ -1,5 +1,6 @@
 # Lightweight verification only: formatting, lints, type checks, unit/vector/fixture tests,
-# cross-language checks and a dependency advisory query. No heavy simulation, no benchmark
+# cross-language checks (Rust, Python and TypeScript against shared vectors) and a dependency
+# advisory query. No heavy simulation, no benchmark
 # campaign, no network beyond package installation and one OSV query. Expected runtime: about
 # 5-8 minutes on one Linux runner.
 name: ci
@@ -63,6 +64,13 @@ jobs:
 
       - name: Python tests (QL-01 bounded, cross-language with wwql, crypto-validation oracles)
         run: python -m pytest
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.16.0"
+
+      - name: TypeScript serializer tests (Node.js type stripping, no dependencies)
+        run: node --test --test-reporter=spec typescript/test/authorization.test.ts
 
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')

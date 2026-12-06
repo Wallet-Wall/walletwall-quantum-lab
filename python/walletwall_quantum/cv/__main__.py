@@ -1,6 +1,7 @@
 """Run the crypto-validation experiments and write their records (number-free JSON).
 
 usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
+       python -m walletwall_quantum.cv authorization --out DIR [--vectors DIR] [--only NAMES] [--openssl EXE]
        python -m walletwall_quantum.cv key-admission --vectors DIR --out DIR [--only NAMES] [--openssl EXE]
                                        [--reference-record FILE] [--quick]
        python -m walletwall_quantum.cv bench-summary --out FILE SESSION.json...
@@ -10,6 +11,9 @@ usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES
 signature-verification vector files in DIR (ACVP layout) and writes one record per step and a run log. It compares
 each vector file with the SHA-512 in the reference record (by default crypto validation 01's download record).
 `--quick` shrinks the synthetic counts for tests.
+
+`authorization` runs the authorization message format 1 interface checks (``authorization_interop``) on the
+golden vectors in DIR (default: tests/vectors/authorization) and writes ``authorization-interop.json`` and a run log.
 
 `reanalyze-independence` recomputes the independence analysis from the measurements an existing
 record holds (its dependency graph and environment), without measuring again; it names the record
@@ -30,7 +34,7 @@ import time
 from typing import Any
 
 from .. import provenance
-from . import acvp, experiments, independence, oracles
+from . import acvp, authorization_interop, experiments, independence, oracles
 from . import admission_conformance as ac
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))
@@ -147,6 +151,35 @@ def cmd_key_admission(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_authorization(a: argparse.Namespace) -> int:
+    os.makedirs(a.out, exist_ok=True)
+    names = a.only.split(",") if a.only else list(oracles.ALL_IMPLEMENTATIONS)
+    ors = oracles.make(names, REPO, a.openssl)
+    o = ors.get("openssl")
+    ssl_exe = o.exe if isinstance(o, oracles.OpenSSLOracle) else None
+    with open(oracles.find_wwcv(REPO), "rb") as fh:
+        wwcv_sha512 = hashlib.sha512(fh.read()).hexdigest()
+    prov = {"sourceRevision": provenance.source_revision(REPO), "wwcvExecutableSha512": wwcv_sha512, "opensslExecutable": ssl_exe}
+    vectors = a.vectors or os.path.join(REPO, "tests", "vectors", "authorization")
+    t0, started = time.time(), stamp()
+    result = authorization_interop.run(ors, vectors)
+    seconds = f"{time.time() - t0:.1f}"
+    out: dict[str, Any] = {
+        "step": "authorization-interop",
+        "provenance": prov,
+        "implementations": names,
+        "startedAt": started,
+        "result": result,
+        "finishedAt": stamp(),
+        "seconds": seconds,
+    }
+    write(os.path.join(a.out, "authorization-interop.json"), out)
+    write(os.path.join(a.out, "run-log.json"), {"steps": [{"step": "authorization-interop", "seconds": seconds}], "finishedAt": stamp()})
+    ok = bool(result["everyExpectationMetOrUnsupported"])
+    print(f"authorization-interop: {seconds} s; every expectation met or unsupported: {ok}")
+    return 0 if ok else 1
+
+
 def cmd_reanalyze_independence(a: argparse.Namespace) -> int:
     with open(a.record, "rb") as fh:
         raw = fh.read()
@@ -238,9 +271,16 @@ def main(argv: list[str] | None = None) -> int:
     x = sub.add_parser("reanalyze-independence")
     x.add_argument("--record", required=True)
     x.add_argument("--out", required=True)
+    z = sub.add_parser("authorization")
+    z.add_argument("--out", required=True)
+    z.add_argument("--vectors", default=None)
+    z.add_argument("--only", default="")
+    z.add_argument("--openssl", default=None)
     a = ap.parse_args(argv)
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "authorization":
+        return cmd_authorization(a)
     if a.cmd == "key-admission":
         return cmd_key_admission(a)
     if a.cmd == "reanalyze-independence":

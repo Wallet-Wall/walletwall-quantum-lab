@@ -72,6 +72,9 @@ jobs:
       - name: TypeScript serializer tests (Node.js type stripping, no dependencies)
         run: node --test --test-reporter=spec typescript/test/authorization.test.ts
 
+      - name: Verifier economics results tables match the sealed package (Node.js built-ins, offline)
+        run: node evm/src/report.mjs evidence/verifier-economics-01 research/verifier-economics-01-results.md --check
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

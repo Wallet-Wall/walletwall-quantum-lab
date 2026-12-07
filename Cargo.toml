@@ -24,7 +24,7 @@ lab-resource-models = { path = "crates/lab-resource-models" }
 lab-pqc-bench = { path = "crates/lab-pqc-bench" }
 sha2 = "0.11.3"
 serde = "1.0.229"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
 # slh-dsa 0.2.0 does not compile with default features off and "alloc" on (its alloc-gated code needs pkcs8/alloc), so its defaults stay on.
 slh-dsa = { version = "0.2.0", features = ["zeroize"] }

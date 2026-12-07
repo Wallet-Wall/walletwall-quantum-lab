@@ -47,6 +47,13 @@ python tools/exact_budget_check.py OUT/exact-budget.json OUT/ql02.json   # exact
 wwql bench pqc --scheme ML-DSA-65 --profile default --out-dir OUT/ql03 --run-id RUN-ID
 wwql bench pqc --scheme SLH-DSA-SHA2-192s --profile default --out-dir OUT/ql03 --run-id RUN-ID
 # expensive profiles need an explicit opt-in:  --profile full --allow-expensive
+
+# QL-04: security-margin model (under 1 s) and its validation run at toy sizes (about 1 minute);
+# both are deterministic, and `check` recomputes an artifact's results from its own inputs
+python -m walletwall_quantum.margins model --params experiments/ql04/security-margins-01.params.json --out OUT/ql04/ql04-security-margins-01.json --run-id RUN-ID
+python -m walletwall_quantum.margins validate --params experiments/ql04/generic-attack-validation.params.json --out OUT/ql04/ql04-generic-attack-validation-01.json --run-id RUN-ID
+python -m walletwall_quantum.margins check OUT/ql04/ql04-security-margins-01.json OUT/ql04/ql04-generic-attack-validation-01.json
+python -I tools/margins_report.py evidence/security-margins-01 research/security-margins-01-results.md --check
 ```
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the

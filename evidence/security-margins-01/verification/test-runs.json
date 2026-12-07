@@ -1,0 +1,6 @@
+{
+  "commit": "93df362960ca55a999c7d7208bc8a866b596a2b1",
+  "passed": "653",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1)",
+  "summary": "653 passed, 1 skipped in 9.89s"
+}

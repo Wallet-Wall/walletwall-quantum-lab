@@ -22,8 +22,7 @@ carries SHA-512 commitments that any reader can recompute.
 | SHA-512 evidence | JCS-WW canonical JSON, SHA-512 commitments with domain separation, WWIP 0.1 format manifests | `crates/lab-core`, `crates/lab-evidence`, `python/walletwall_quantum/evidence.py` |
 | Authorization message format 1 (proposed) | A fixed-length canonical encoding for future Vault authorizations, with strict decoders, a canonical text form, SHA-512 commitments and ML-DSA signing inputs; reference serializers in Rust, Python and TypeScript tested against one set of golden vectors (research profile only, not adopted) | `research/AUTHORIZATION-MESSAGE-1.md`, `crates/lab-authorization`, `python/walletwall_quantum/authorization.py`, `typescript/`, `tests/vectors/authorization/` |
 | EVM verifier economics | Gas, size and capacity of published ML-DSA-65 and ML-DSA-87 EVM verifiers on a local simulated EVM, for the 371-byte authorization message under its class contexts; key storage versus calldata; scheduled and proposed rule changes kept apart from measurements (research only, nothing deployed) | `evm/`, `research/VERIFIER-ECONOMICS-01.md` |
-
-QL-04 (cryptographic security margins) is designed in `docs/ROADMAP.md` and not implemented.
+| QL-04 security margins (first increment) | Generic attack costs of hash functions by property, checked against the NIST tables; quantum costs in the query model and under a depth limit; NIST categories as floors with their reference figures; published lattice estimates read against them; a weakest-link model of authorization profiles (digest signing, larger parameter sets, dual signatures, migration windows); every figure labelled normative, guidance, published, derived, conditional, measured or unresolved (arithmetic on published figures; nothing is attacked and no date is predicted) | `python/walletwall_quantum/margins/`, `experiments/ql04/`, `research/SECURITY-MARGINS-01.md` |
 
 ## Quick start (local only)
 
@@ -45,6 +44,7 @@ The validation of ML-DSA and SLH-DSA across implementations: `research/CRYPTO-VA
 The conformance validation of ML-DSA public-key handling, and what admission still needs: `research/KEY-ADMISSION-01.md`.
 The proposed authorization message format and its cross-language evidence: `research/AUTHORIZATION-MESSAGE-1.md`, `research/AUTHORIZATION-01.md`.
 What ML-DSA verification costs inside the EVM, measured: `research/VERIFIER-ECONOMICS-01.md`.
+Where an authorization profile's security floor is set, and what moves it: `research/SECURITY-MARGINS-01.md`.
 
 ## Layout
 
@@ -60,9 +60,10 @@ python/walletwall_quantum  QL-01 experiment and the Python mirror of the contrac
 typescript/                authorization message format 1: the TypeScript reference serializer
 evm/                       EVM verifier-economics harness (local simulated EVM, research only)
 python/walletwall_quantum/cv  OpenSSL and dilithium-py oracles, NIST ACVP runner, experiments
+python/walletwall_quantum/margins  QL-04 security-margin model and its validation run
 python/tests               Python tests (including Rust <-> Python compatibility)
 schemas/                   artifact contract 0.1 (JSON Schema 2020-12)
-experiments/               parameter files (the inputs of QL-01 and QL-02)
+experiments/               parameter files (the inputs of QL-01, QL-02 and QL-04)
 tests/vectors/             reference JCS vectors and the cross-language fixture corpus
 evidence/                  generated research artifacts and their SHA-512 manifest
 research/                  methodology and sources

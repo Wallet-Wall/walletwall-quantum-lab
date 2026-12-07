@@ -20,8 +20,10 @@ export function verdictOf(success, ret) {
 
 /**
  * What a case's result under the cap means, given its result without the cap. A call that fails with no return data
- * under the cap, while the same call completes without it and needs more gas than the capped call was given, ran
- * out of gas. Any other failure stays a failure.
+ * under the cap, while the same call completes without it and needs more gas than the capped call consumed, ran out
+ * of gas. Any other failure stays a failure. The gas compared is that of the forwarded call, which receives at most
+ * 63/64 of what its caller has left: whether a direct transaction fits under the cap is decided separately, by the
+ * status of that transaction (`capHeadroom` and the direct transactions of src/slh.mjs).
  */
 export function cappedOutcome(capped, uncapped) {
   if (capped.outcome !== 'FAILED') return capped.outcome;
@@ -35,17 +37,25 @@ export function cappedOutcome(capped, uncapped) {
  * - under the cap it must be the expected one or no verdict at all (out of gas), never the opposite verdict;
  * - every off-chain implementation that gave an opinion must have given the expected one. `unsupported` is no
  *   opinion: it neither supports nor contradicts an expectation. `refused` (the input never reached the primitive)
- *   agrees with an expected rejection and contradicts an expected acceptance.
+ *   contradicts an expected acceptance, and agrees with an expected rejection only when the input is malformed: a
+ *   well-formed input must have been rejected by the primitive itself;
+ * - at least two implementations must have given an opinion, unless the case is marked as one that cannot be put to
+ *   an off-chain implementation at all.
  */
 export function caseProblem(c, uncapped, cappedOut) {
   if (c.expect !== 'ACCEPT' && c.expect !== 'REJECT') return `unknown expectation ${c.expect}`;
+  if (typeof c.wellFormed !== 'boolean') return 'the case does not say whether its input is well formed';
   if (uncapped.outcome !== c.expect) return `uncapped outcome ${uncapped.outcome}, expected ${c.expect}`;
   if (cappedOut !== c.expect && cappedOut !== 'OUT_OF_GAS') return `capped outcome ${cappedOut}, expected ${c.expect} or OUT_OF_GAS`;
+  let opinions = 0;
   for (const [name, v] of Object.entries(c.offchain ?? {})) {
     if (v === 'unsupported') continue;
-    const ok = c.expect === 'ACCEPT' ? v === 'accepted' : v === 'rejected' || v === 'refused';
+    const ok = c.expect === 'ACCEPT' ? v === 'accepted' : v === 'rejected' || (v === 'refused' && !c.wellFormed);
     if (!ok) return `${name} said ${v}, expected ${c.expect}`;
+    opinions += 1;
   }
+  if (c.notExpressibleOffChain === true) return opinions === 0 ? null : 'a case marked as not expressible off-chain carries opinions';
+  if (opinions < 2) return `only ${opinions} off-chain opinions`;
   return null;
 }
 

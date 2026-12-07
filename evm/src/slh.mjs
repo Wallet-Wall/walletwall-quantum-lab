@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ethers } from 'ethers';
 import * as nobleSlh from '@noble/post-quantum/slh-dsa.js';
+import hardhatConfig from '../hardhat.config.js';
 import { IMPLS, UPSTREAM, VENDOR_COMPILER, VENDOR_SETTINGS, worktreeOf } from './impls.mjs';
 import { compileSources, importClosure, splitCbor } from './compile.mjs';
 import { checkPins } from './pins.mjs';
@@ -47,8 +48,9 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 /** noble's opinion of a case (a fourth implementation, not one of the lab's validated ones). */
 function nobleVerdict(parameterSet, c) {
-  if ((c.verifyAs ?? parameterSet) !== parameterSet || c.setId !== undefined) return 'NOT_APPLICABLE';
-  const s = NOBLE[parameterSet];
+  if (c.setId !== undefined) return 'NOT_APPLICABLE'; // a set number the library does not define names no scheme
+  const s = NOBLE[c.verifyAs ?? parameterSet]; // an input offered under another parameter set is put to that set
+  if (!s) throw new Error(`${c.id}: no scheme for ${c.verifyAs ?? parameterSet}`);
   const [sig, msg, pk] = [unhex(c.signature), unhex(c.message), unhex(c.pk)];
   try {
     const ok = c.interface === 'internal' ? s.internal.verify(sig, msg, pk) : s.verify(sig, msg, pk, { context: unhex(c.context) });
@@ -144,6 +146,14 @@ async function main(A) {
 
   // ---------------------------------------------------------------- environment
   const evmDir = roots.evm;
+  // the networks as configured and as the node reports them: nothing about them is typed in here
+  const netFacts = {};
+  for (const [net, name] of [['capped', 'edr'], ['uncapped', 'edrUncapped']]) {
+    const cfg = hardhatConfig.networks[name];
+    const block = await worlds[net].rpc('eth_getBlockByNumber', ['latest', false]);
+    if (Number(block.gasLimit) !== cfg.blockGasLimit) throw new Error(`${name}: block gas limit ${Number(block.gasLimit)}, configured ${cfg.blockGasLimit}`);
+    netFacts[net] = { network: name, client: worlds[net].clientVersion, chainId: worlds[net].chainId, chainType: cfg.chainType, hardfork: cfg.hardfork, blockGasLimit: Number(block.gasLimit), baseFee: Number(block.baseFeePerGas ?? 0) };
+  }
   const environment = {
     schema: SCHEMA + 'environment.v1',
     node: process.version,
@@ -152,8 +162,8 @@ async function main(A) {
       ['hardhat', '@nomicfoundation/edr', 'ethers', '@noble/post-quantum', '@noble/hashes'].map((p) => [p, JSON.parse(readFileSync(join(evmDir, 'node_modules', p, 'package.json'), 'utf8')).version]),
     ),
     evm: {
-      capped: { network: 'edr', client: worlds.capped.clientVersion, chainId: worlds.capped.chainId, chainType: 'l1', hardfork: 'osaka', blockGasLimit: 60_000_000, txGasCap: TX_GAS_CAP, baseFee: 0 },
-      uncapped: { network: 'edrUncapped', client: worlds.uncapped.clientVersion, chainId: worlds.uncapped.chainId, chainType: 'l1', hardfork: 'prague', blockGasLimit: 120_000_000, txGasCap: 'none', gasOffered: UNCAPPED_GAS, baseFee: 0 },
+      capped: { ...netFacts.capped, txGasCap: TX_GAS_CAP },
+      uncapped: { ...netFacts.uncapped, txGasCap: 'none', gasOffered: UNCAPPED_GAS },
     },
     solc: solc.record,
     upstream: {
@@ -199,8 +209,10 @@ async function main(A) {
       const nobleOk = noble === 'NOT_APPLICABLE' || noble === c.expect || (noble === 'THROW' && c.expect === 'REJECT');
       const problem = caseProblem(c, uncapped, cappedOut) ?? (nobleOk ? null : `noble said ${noble}`);
       if (problem) throw new Error(`${S.parameterSet} ${c.id}: ${problem}`);
-      if (meta.set <= 1 && (cappedOut !== uncapped.outcome || capped.gas !== uncapped.gas)) throw new Error(`${S.parameterSet} ${c.id}: the two networks disagree (${capped.gas} / ${uncapped.gas})`);
-      const row = { id: c.id, family: c.family, interface: c.interface, expect: c.expect, what: c.what, messageBytes: byteLength(c.message), signatureBytes: byteLength(c.signature), offchain: c.offchain ?? {}, noble, uncapped: { outcome: uncapped.outcome, gas: uncapped.gas }, capped: { outcome: cappedOut, gas: capped.gas } };
+      // wherever the capped network returned a verdict, the two networks must have charged the same gas for it
+      if (cappedOut !== 'OUT_OF_GAS' && capped.gas !== uncapped.gas) throw new Error(`${S.parameterSet} ${c.id}: the two networks disagree (${capped.gas} / ${uncapped.gas})`);
+      if (meta.set <= 1 && cappedOut === 'OUT_OF_GAS') throw new Error(`${S.parameterSet} ${c.id}: out of gas under the cap`);
+      const row = { id: c.id, family: c.family, interface: c.interface, expect: c.expect, wellFormed: c.wellFormed, what: c.what, messageBytes: byteLength(c.message), signatureBytes: byteLength(c.signature), offchain: c.offchain ?? {}, noble, uncapped: { outcome: uncapped.outcome, gas: uncapped.gas }, capped: { outcome: cappedOut, gas: capped.gas } };
       if (c.verifyAs) row.verifyAs = c.verifyAs;
       if (c.setId !== undefined) row.setId = String(c.setId);
       cases.push(row);
@@ -220,7 +232,12 @@ async function main(A) {
       Object.assign(p, capHeadroom(p.uncappedTx.gasUsed));
       if ((p.cappedTx.status === '0x1') !== p.fitsCap) throw new Error(`${S.parameterSet} ${c.id}: capped status ${p.cappedTx.status} with ${p.uncappedTx.gasUsed} gas`);
       if (p.fitsCap && p.cappedTx.gasUsed !== p.uncappedTx.gasUsed) throw new Error(`${S.parameterSet} ${c.id}: the two networks price the transaction differently`);
-      p.secondCompilerGas = (await metered('uncapped', SLH_COMPILERS.find((v) => v !== V), D[SLH_COMPILERS.find((v) => v !== V)].uncapped.SlhTarget.address, data)).gas;
+      // the same call through both builds, like for like: a gas figure is kept only with its verdict
+      const V2 = SLH_COMPILERS.find((v) => v !== V);
+      const second = await metered('uncapped', V2, D[V2].uncapped.SlhTarget.address, data);
+      if (second.outcome !== 'ACCEPT') throw new Error(`${S.parameterSet} ${c.id}: the build by solc ${V2} gave ${second.outcome}`);
+      p.forwardedCallGas = uncapped.gas;
+      p.secondCompilerGas = second.gas;
       positives.push(p);
 
       if (c.family === 'short') {
@@ -228,9 +245,11 @@ async function main(A) {
         const vd = VI.encodeFunctionData('verify', [meta.algorithm, with0x(c.pk), with0x(c.message), with0x(c.signature)]);
         const viaVendor = await metered('uncapped', V, D[V].uncapped.SLHDSAVerifier.address, vd);
         if (viaVendor.outcome !== 'ACCEPT') throw new Error(`${S.parameterSet}: the vendor contract does not accept`);
-        const line = readme.split('\n').find((l) => l.includes(`| ${S.parameterSet} |`));
-        if (!line || !line.includes(meta.vendorGas)) throw new Error(`${S.parameterSet}: the vendor figure ${meta.vendorGas} is not in its README`);
-        reconciliation.push({ parameterSet: S.parameterSet, vendorStates: meta.vendorGas, vendorSetting: '32-byte message, measured by the vendor with forge test', oursLibraryCall: uncapped.gas, oursVendorContractCall: viaVendor.gas, messageBytes: byteLength(c.message), contextBytes: 0 });
+        // the vendor's figure is read from its table cell by cell, never by a substring of the line
+        const cells = (readme.split('\n').find((l) => l.includes(`| ${S.parameterSet} |`)) ?? '').split('|').map((x) => x.replace(/\*/g, '').trim());
+        if (!cells.includes(meta.vendorGas)) throw new Error(`${S.parameterSet}: the vendor figure ${meta.vendorGas} is not in its README`);
+        if (byteLength(c.context) !== 0) throw new Error(`${S.parameterSet}: the vendor's setting has an empty context`);
+        reconciliation.push({ parameterSet: S.parameterSet, vendorStates: meta.vendorGas, vendorSetting: 'measured by the vendor with forge test', oursLibraryCall: uncapped.gas, oursVendorContractCall: viaVendor.gas, messageBytes: byteLength(c.message), contextBytes: byteLength(c.context) });
       }
     }
     const pos = cases.filter((c) => c.expect === 'ACCEPT');
@@ -306,9 +325,12 @@ async function main(A) {
         if (t.status === '0x1') {
           // the probe does not revert when a forwarded call fails, so a mined transaction says nothing by itself:
           // each call's own result is read
-          const [success, head, gas] = meter.I.decodeFunctionResult('measureMany', await worlds[net].call(meter.address, data, gasOf[net]));
+          const [success, head, retBytes, gas] = meter.I.decodeFunctionResult('measureMany', await worlds[net].call(meter.address, data, gasOf[net]));
           r.calls = [0, 1].map((i) => {
-            const ret = success[i] || BigInt(head[i]) !== 0n ? head[i] : '0x';
+            // the probe reports how many bytes came back, so the 32-byte rule of a verdict applies here as well:
+            // nothing returned, or anything that is not one word, is never read as true or false
+            const n = Number(retBytes[i]);
+            const ret = n === 32 ? head[i] : '0x' + 'ee'.repeat(Math.min(n, 4));
             return { scheme: i === 0 ? impl.parameterSet : S.parameterSet, ...verdictOf(success[i], ret), gas: Number(gas[i]) };
           });
         }

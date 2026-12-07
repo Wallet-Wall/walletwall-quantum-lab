@@ -117,23 +117,29 @@ def opinion(expected_valid: bool, got: Result) -> str:
     return outcome
 
 
-def settled(expected_valid: bool, opinions: Mapping[str, str], at_least: int = 2) -> bool:
+def settled(expected_valid: bool, opinions: Mapping[str, str], at_least: int = 2, refusal_agrees: bool = True) -> bool:
     """True when at least ``at_least`` implementations gave the expected answer and none gave anything else.
-    Unsupported opinions count for nothing, in either direction."""
-    want = ("accepted",) if expected_valid else ("rejected", "refused")
+    Unsupported opinions count for nothing, in either direction. A refusal agrees with an expected rejection only
+    where the input is malformed (``refusal_agrees``): for a well-formed input the primitive itself must have said
+    no, and a refusal there is an answer of another kind."""
+    want = ("accepted",) if expected_valid else (("rejected", "refused") if refusal_agrees else ("rejected",))
     given = [v for v in opinions.values() if v != "unsupported"]
     return len(given) >= at_least and all(v in want for v in given)
 
 
 def run_ops(oracles: Mapping[str, Oracle], ops: Sequence[Op]) -> dict[str, dict[str, Result]]:
-    """Each operation on every implementation that provides its algorithm: results by implementation, then id."""
+    """Each operation on every implementation that provides its algorithm: results by implementation, then id.
+    A result that does not carry its operation's identifier is a harness failure, not an answer."""
     ids = [op["id"] for op in ops]
     if len(set(ids)) != len(ids):
         raise DiverseError("duplicate operation id")
     out: dict[str, dict[str, Result]] = {}
     for name, oracle in oracles.items():
         mine = [op for op in ops if supports(name, op["alg"])]
-        out[name] = {op["id"]: r for op, r in zip(mine, oracle.run(mine), strict=True)}
+        got = oracle.run(mine)
+        if len(got) != len(mine) or any(r.get("id") != op["id"] for op, r in zip(mine, got, strict=False)):
+            raise DiverseError(f"{name}: the results do not carry the operations' identifiers")
+        out[name] = {op["id"]: r for op, r in zip(mine, got, strict=True)}
     return out
 
 
@@ -455,13 +461,24 @@ def composition_pair(oracles: Mapping[str, Oracle], ml: str, slh: str, other_pai
                 "contextBytes": str(len(ctx)),
                 "signatureBytes": str(len(sig)),
                 "opinions": opinions,
-                "holds": settled(expected, opinions),
+                # every input of these checks is well formed, so a refusal is not the rejection a check expects
+                "holds": settled(expected, opinions, refusal_agrees=False),
             }
         )
+    # sizes as measured, and required to be the sizes the standards' tables give
+    measured = {
+        "ml/pk": len(keys["ml/a"]["pk"]) // 2,
+        "slh/pk": len(keys["slh/a"]["pk"]) // 2,
+        "ml/sig": len(sigs["cat/ml"]),
+        "slh/sig": len(sigs["cat/slh"]),
+    }
+    tabled = {"ml/pk": ML[ml]["pk"], "slh/pk": 2 * SLH[slh]["n"], "ml/sig": ML[ml]["sig"], "slh/sig": SLH[slh]["sig"]}
+    if measured != tabled:
+        raise DiverseError(f"{pair}: measured sizes {measured} are not the standards' sizes {tabled}")
     sizes = {
-        "publicKeysBytes": str(ML[ml]["pk"] + 2 * SLH[slh]["n"]),
-        "signaturesBytes": str(ML[ml]["sig"] + SLH[slh]["sig"]),
-        "outerSignedBytes": {o: str(MESSAGE_BYTES + len(sigs[f"{o}/inner"])) for o in orders},
+        "publicKeysBytes": str(measured["ml/pk"] + measured["slh/pk"]),
+        "signaturesBytes": str(measured["ml/sig"] + measured["slh/sig"]),
+        "outerSignedBytes": {o: str(len(m1) + len(sigs[f"{o}/inner"])) for o in orders},
     }
     return {
         "pair": pair,
@@ -535,8 +552,9 @@ def load_am1(vector_dir: str) -> tuple[list[dict[str, Any]], dict[str, str]]:
 
 
 def negatives(param: str, base: Mapping[str, Any], other_context: bytes, cross_signature: bytes, cross_pk: str) -> list[dict[str, Any]]:
-    """Negative vectors derived from one valid case. ``offchain`` False marks an input no off-chain implementation
-    can be asked about (the batch format names a parameter set, never a set number)."""
+    """Negative vectors derived from one valid case. ``offchain`` False marks the one input no off-chain
+    implementation can be asked about: a set number the library does not define (the batch format names a parameter
+    set, never a number). ``verifyAs`` names the parameter set an input is offered under when it is not its own."""
     n, sig, msg, ctx, pk = SLH[param]["n"], base["signature"], base["message"], base["context"], base["pk"]
     other_set = param[:-1] + ("f" if param.endswith("s") else "s")
     m_prime = b"\x00" + bytes([len(ctx)]) + ctx + msg
@@ -579,19 +597,45 @@ def negatives(param: str, base: Mapping[str, Any], other_context: bytes, cross_s
             expect="ACCEPT",
             family="control",
         ),
-        case("N-OTHER-SET", f"the signature offered as {other_set} (same n, another signature length)", verifyAs=other_set, offchain=False),
+        case("N-OTHER-SET", f"the signature offered as {other_set} (same n, another signature length)", verifyAs=other_set),
         case("N-UNKNOWN-SET", "the signature offered under set number 6, which the library does not define", setId="6", offchain=False),
     ]
 
 
+def well_formed(param: str, case: Mapping[str, Any]) -> bool:
+    """Whether an input has the sizes its parameter set prescribes (FIPS 205: a public key of 2n bytes, the set's
+    signature length, a context of at most 255 bytes). A malformed input may be refused before the primitive runs;
+    a well-formed one must be answered by the primitive."""
+    s = SLH[param]
+    return len(case["pk"]) == 4 * s["n"] and len(case["signature"]) == s["sig"] and len(case["context"]) <= 255
+
+
+def acvp_file(acvp_dir: str, reference_record: str | None) -> dict[str, str]:
+    """The SHA-512 of the NIST verification vector file and, when a download record is given, whether it is the
+    file that record names. A file that differs from the record is refused."""
+    name = acvp.FILES[("SLH-DSA", "sigVer")]
+    with open(os.path.join(acvp_dir, name, "internalProjection.json"), "rb") as fh:
+        digest = sha512(fh.read())
+    out = {"file": f"{name}/internalProjection.json", "sha512": digest, "comparedWith": "nothing"}
+    if reference_record is not None:
+        with open(reference_record, "rb") as fh:
+            raw = fh.read()
+        known = {f["directory"]: f["sha512"] for f in json.loads(raw)["files"]}
+        if known.get(name) != digest:
+            raise DiverseError(f"the vector file {name} is not the one the download record names")
+        out["comparedWith"] = f"the download record with SHA-512 {sha512(raw)}: equal"
+    return out
+
+
 def slh_inputs(
-    oracles: Mapping[str, Oracle], am1_dir: str, acvp_dir: str, sets: Sequence[str] = tuple(SLH)
+    oracles: Mapping[str, Oracle], am1_dir: str, acvp_dir: str, sets: Sequence[str] = tuple(SLH), acvp_reference: str | None = None
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Returns (record, EVM inputs). The record holds digests and opinions; the inputs hold the bytes."""
     slh_oracles = {n: o for n, o in oracles.items() if supports(n, "SLH-DSA")}
     if len(slh_oracles) < 2:
         raise DiverseError("fewer than two SLH-DSA implementations are available")
     am1, am1_digests = load_am1(am1_dir)
+    vectors = acvp_file(acvp_dir, acvp_reference)
     acvp_data = acvp.load(acvp_dir, "SLH-DSA", "sigVer")
     acvp_cases = acvp.cases("SLH-DSA", "sigVer", acvp_data)
     record_sets, input_sets = [], []
@@ -664,17 +708,24 @@ def slh_inputs(
                     "offchain": True,
                 }
             )
+        if sum(1 for c in cases if c["family"] == "acvp") == 0:
+            raise DiverseError(f"{param}: the vector file holds no applicable NIST vector")
+        # an input offered under another parameter set is put to the implementations under that set
         ops = [
-            verify_op(c["id"], param, c["pk"], c["message"], c["context"], c["signature"], c["interface"]) for c in cases if c["offchain"]
+            verify_op(c["id"], c.get("verifyAs", param), c["pk"], c["message"], c["context"], c["signature"], c["interface"])
+            for c in cases
+            if c["offchain"]
         ]
         res = run_ops(slh_oracles, ops)
         rows, out_cases = [], []
         for c in cases:
             expected = c["expect"] == "ACCEPT"
+            formed = "setId" not in c and well_formed(c.get("verifyAs", param), c)
             opinions = {name: opinion(expected, by_id[c["id"]]) for name, by_id in res.items() if c["id"] in by_id}
-            # every case needs two implementations giving the expected answer, except the two inputs that cannot be
-            # put to an off-chain implementation: those rest on the construction alone, and say so
-            if c["offchain"] and not settled(expected, opinions):
+            # every case needs two implementations giving the expected answer; for a well-formed input a refusal is
+            # not that answer. The one input that cannot be put to an off-chain implementation rests on the
+            # construction alone, and says so
+            if c["offchain"] and not settled(expected, opinions, refusal_agrees=not formed):
                 raise DiverseError(f"{param} {c['id']}: expected {c['expect']}, opinions {opinions}")
             basis = "NIST vector" if c["family"] == "acvp" else ("made here" if c["offchain"] else "made here; not expressible off-chain")
             rows.append(
@@ -684,12 +735,16 @@ def slh_inputs(
                     "interface": c["interface"],
                     "expect": c["expect"],
                     "basis": basis,
+                    "wellFormed": formed,
                     "what": c["what"],
                     "opinions": opinions,
                 }
             )
             out: dict[str, Any] = {k: c[k] for k in ("id", "family", "interface", "expect", "what", "pk")}
             out.update(context=c["context"].hex(), message=c["message"].hex(), signature=c["signature"].hex(), offchain=opinions)
+            out["wellFormed"] = formed
+            if not c["offchain"]:
+                out["notExpressibleOffChain"] = True
             for k in ("key", "verifyAs", "setId"):
                 if k in c:
                     out[k] = c[k]
@@ -708,6 +763,8 @@ def slh_inputs(
                     "nistVectors": str(sum(1 for r in rows if r["family"] == "acvp")),
                     "nistPreHashVectorsNotRun": str(excluded),
                     "notExpressibleOffChain": str(sum(1 for c in cases if not c["offchain"])),
+                    "wellFormed": str(sum(1 for r in rows if r["wellFormed"])),
+                    "malformed": str(sum(1 for r in rows if not r["wellFormed"])),
                     "opinions": {k: str(tally.get(k, 0)) for k in (*CONCLUSIVE, "unsupported")},
                 },
             }
@@ -719,7 +776,7 @@ def slh_inputs(
                 "cases": out_cases,
             }
         )
-    source = {"am1Files": am1_digests, "acvp": "SLH-DSA-sigVer-FIPS205/internalProjection.json", "acvpVsId": str(acvp_data.get("vsId", ""))}
+    source = {"am1Files": am1_digests, "acvp": vectors, "acvpVsId": str(acvp_data.get("vsId", ""))}
     record = {
         "source": source,
         "implementations": sorted(slh_oracles),

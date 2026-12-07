@@ -4,8 +4,8 @@ import { network } from 'hardhat';
 import { ethers } from 'ethers';
 import { TX_GAS_CAP, byteLength, calldataGas, unhex, with0x } from './lib.mjs';
 
-export async function createWorld() {
-  const conn = await network.create('edr');
+export async function createWorld(name = 'edr') {
+  const conn = await network.create(name);
   const provider = conn.provider;
   const rpc = (method, params = []) => provider.request({ method, params });
   const [from] = await rpc('eth_accounts');

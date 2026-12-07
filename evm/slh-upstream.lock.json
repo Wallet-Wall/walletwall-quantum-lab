@@ -1,0 +1,40 @@
+{
+ "upstream": {
+  "verifier": {
+   "repository": "https://github.com/skalenetwork/slhdsa-solidity",
+   "license": "MIT",
+   "commit": "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6",
+   "unitPrefix": "slhdsa-solidity/",
+   "sourceDir": "src",
+   "records": [
+    "README.md",
+    "PROOF.md",
+    "foundry.toml",
+    "LICENSE"
+   ]
+  },
+  "interface": {
+   "repository": "https://github.com/skalenetwork/pq-verifier-interface",
+   "license": "MIT",
+   "commit": "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02",
+   "unitPrefix": "pq-verifier-interface/",
+   "sourceDir": "src",
+   "records": [
+    "LICENSE"
+   ]
+  }
+ },
+ "files": {
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/LICENSE": "682b7ea8fe723d4766e81a555eb611d4da358668d0d254af4228bc605007670d601b003a9e6f8993e701d8f2ad1d3e93577c54a93915623a3ac58b628e627938",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/PROOF.md": "a8337e48b849e86cc35a335cdea88fbbe93ba9421506c6a3f0367bcf257b44a20be85dde17333ccc4803ffbd3a84df3166661883f1f3ffa7db9f2cef40654521",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/README.md": "6d737342febb8b3aa3c89c21d391ca6c7d6818789d2ec195286c2c56cfa17822e8d6b01b5c85f0bb73fba12e39f003d7b0ff03f88ad6c4f3bfb410e40fcdc476",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/foundry.toml": "30484f6a0019b503f1f1823fa34d6b424d4f071256e24ceda1400c78aba42ceebb032021770ecc8a3564f8c62f376d45babbd4aa3f80a4d21eba5690925b45c7",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/src/SHA512.sol": "5258ca8edf7d4723ce650be8a0f61c54c97a821b6a96bfbb7557b20104a890587160208ab8a60d9b8cfab172e97abc2b4ce6bc66730a7f4534781fec2939c176",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/src/SLHDSA.sol": "2c3e2efbc1fe830abbaae19f3c44ce5492c7dcc5c2880e64d882b1fb4a707f9270e4bc68c9d7254d91295958bb1d98ef0d59c874b4086aed515b11c083255e91",
+  "30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6/src/SLHDSAVerifier.sol": "1763c9d66e0e94a7dfb5a554dc4ea1f28012888837c6b1d1873713923e8334e46ad78d4a1a92fb7ed5d52588470b1a3978f69d5eafda4d99b36ca63162d605a5",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/LICENSE": "682b7ea8fe723d4766e81a555eb611d4da358668d0d254af4228bc605007670d601b003a9e6f8993e701d8f2ad1d3e93577c54a93915623a3ac58b628e627938",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/IERC165.sol": "22cfa9e860a9231f7615bac614974b12090497b4e2eff6588a59cb753987674da7e3b97f13455251ae668b9706038ea6a783a9eca7c9a915ca791e213134b4da",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/IPQVerifier.sol": "6433442c1c42715103e3304d4280d0559c0faf12435392875465d692c32b660d9118c74d76354e1a5bdd01bd2759533042e8aee7f546e5b062c6e1dc8589bb1b",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/PQAlgorithms.sol": "6de5a32ec790dade050586092208c83600222952d3285a2fa7663fcb4fbfa05499bc45761ec8b3329acd65c05c59575f82c2b554f3b2bb6cd3e8ca492f682e9a"
+ }
+}

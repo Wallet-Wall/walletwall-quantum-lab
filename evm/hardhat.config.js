@@ -16,5 +16,17 @@ export default defineConfig({
       // a failing transaction is mined with status 0 and measured, not turned into a client-side exception
       throwOnTransactionFailures: false,
     },
+    // Diverse authorization 01 only (src/slh.mjs): the same simulated EVM under the rules before the per-transaction
+    // gas cap (Prague), with a block gas limit large enough to complete a verification the cap forbids. It measures
+    // what such a verification would cost; nothing run on it is a transaction Ethereum accepts today.
+    edrUncapped: {
+      type: 'edr-simulated',
+      chainType: 'l1',
+      hardfork: 'prague',
+      blockGasLimit: 120_000_000,
+      allowUnlimitedContractSize: false,
+      initialBaseFeePerGas: 0,
+      throwOnTransactionFailures: false,
+    },
   },
 });

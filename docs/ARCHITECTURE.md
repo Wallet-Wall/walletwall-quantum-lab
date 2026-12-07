@@ -34,6 +34,7 @@
 | `lab-authorization` | authorization message format 1 (proposed): encoding, strict decoding, canonical text form, SHA-512 commitments, ML-DSA signing inputs | `sha2`, `sha3` |
 | `walletwall_quantum.authorization` (Python), `typescript/` (TypeScript) | the same serializer in two more languages; the TypeScript one uses only Node.js built-ins and runs without a build step | Python standard library; Node.js 24 |
 | `walletwall_quantum.margins` (Python) | QL-04: exact-exponent models of generic attack costs, NIST category references, published lattice estimates and weakest-link composition; a bounded validation run; two contract artifacts (`RESOURCE_ESTIMATE`, `SIMULATION_RESULT`) | Python standard library (`fractions`, `decimal`, `hashlib`) and the contract mirror |
+| `walletwall_quantum.cv` additions (Python): `pins`, `outcomes`, `wycheproof`, `crucible`, `controls`, `defects`, `resilience` | crypto resilience 01: pinned external batteries run through the existing batch interface; the outcome vocabulary; a harness for Crucible's line protocol; defect-class controls; the published-defect register and its evaluation | Python standard library; the batteries themselves are external inputs, verified against `experiments/cr01/external-batteries.json` and not part of the repository |
 
 Why five crates: the four proposed crates plus a binary crate. A binary that links every
 research crate cannot live inside `lab-core` without a dependency cycle, and keeping the

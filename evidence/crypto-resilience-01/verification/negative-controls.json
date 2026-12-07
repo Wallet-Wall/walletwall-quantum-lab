@@ -1,0 +1,238 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "commit": "a555a5920c8195bdebf8d6706a2242156a83e439",
+  "killedByIntendedTest": "22",
+  "mutants": "22",
+  "results": [
+    {
+      "change": "an unsupported case counted as a pass",
+      "failedTests": [
+        "test_a_control_is_noticed_only_by_a_disagreement_or_an_abort",
+        "test_only_three_outcomes_are_passes_and_nothing_else_is_ever_counted_as_one",
+        "test_whole_run_counts_every_case_once_and_keeps_unavailable_apart"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-01",
+      "intendedTest": "test_only_three_outcomes_are_passes_and_nothing_else_is_ever_counted_as_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an accepted invalid signature counted as a pass",
+      "failedTests": [
+        "test_each_control_changes_exactly_its_own_operation",
+        "test_verification_results_map_to_one_outcome"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-02",
+      "intendedTest": "test_verification_results_map_to_one_outcome",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a panic counted as a rejection",
+      "failedTests": [
+        "test_a_panic_is_aborted_not_a_rejection",
+        "test_signing_and_key_generation_rules",
+        "test_verification_results_map_to_one_outcome"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-03",
+      "intendedTest": "test_a_panic_is_aborted_not_a_rejection",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature accepted without comparing its bytes",
+      "failedTests": [
+        "test_a_signer_that_ignores_the_randomness_or_accepts_a_bad_seed_disagrees",
+        "test_signing_and_key_generation_rules"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-04",
+      "intendedTest": "test_signing_and_key_generation_rules",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unavailable implementation counted as passing",
+      "failedTests": [
+        "test_whole_run_counts_every_case_once_and_keeps_unavailable_apart"
+      ],
+      "file": "python/walletwall_quantum/cv/wycheproof.py",
+      "id": "NC-05",
+      "intendedTest": "test_whole_run_counts_every_case_once_and_keeps_unavailable_apart",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "battery files used without comparing them with the pin",
+      "failedTests": [
+        "test_a_changed_or_missing_battery_file_stops_the_run"
+      ],
+      "file": "python/walletwall_quantum/cv/pins.py",
+      "id": "NC-06",
+      "intendedTest": "test_a_changed_or_missing_battery_file_stops_the_run",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal recorded as a wrong answer",
+      "failedTests": [
+        "test_signing_and_key_generation_rules"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-07",
+      "intendedTest": "test_signing_and_key_generation_rules",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a Crucible pass kept although the implementation panicked",
+      "failedTests": [
+        "test_crucible_verdicts_map_with_the_transcript",
+        "test_driver_runs_tests_alone_when_anything_needs_attribution"
+      ],
+      "file": "python/walletwall_quantum/cv/crucible.py",
+      "id": "NC-08",
+      "intendedTest": "test_crucible_verdicts_map_with_the_transcript",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the harness answers an unknown function instead of declining it",
+      "failedTests": [
+        "test_harness_translates_requests_and_answers_honestly"
+      ],
+      "file": "python/walletwall_quantum/cv/crucible.py",
+      "id": "NC-09",
+      "intendedTest": "test_harness_translates_requests_and_answers_honestly",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the lenient-hint control stops collapsing a repeated index",
+      "failedTests": [
+        "test_lenient_hint_decoding_collapses_a_repeated_index_and_nothing_else"
+      ],
+      "file": "python/walletwall_quantum/cv/controls.py",
+      "id": "NC-10",
+      "intendedTest": "test_lenient_hint_decoding_collapses_a_repeated_index_and_nothing_else",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong answer on a probe no longer makes a defect status affected",
+      "failedTests": [
+        "test_evaluation_reads_probe_outcomes_from_the_records",
+        "test_status_rules"
+      ],
+      "file": "python/walletwall_quantum/cv/defects.py",
+      "id": "NC-11",
+      "intendedTest": "test_status_rules",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refused probe case counted as executed and passed",
+      "failedTests": [
+        "test_status_rules"
+      ],
+      "file": "python/walletwall_quantum/cv/defects.py",
+      "id": "NC-12",
+      "intendedTest": "test_status_rules",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a pre-release version ordered after its release",
+      "failedTests": [
+        "test_version_ranges_follow_semantic_version_precedence"
+      ],
+      "file": "python/walletwall_quantum/cv/defects.py",
+      "id": "NC-13",
+      "intendedTest": "test_version_ranges_follow_semantic_version_precedence",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the register used for versions it was not reviewed against",
+      "failedTests": [
+        "test_evaluation_reads_probe_outcomes_from_the_records"
+      ],
+      "file": "python/walletwall_quantum/cv/defects.py",
+      "id": "NC-14",
+      "intendedTest": "test_evaluation_reads_probe_outcomes_from_the_records",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "control comparison counts cases that never passed on the base",
+      "failedTests": [
+        "test_a_control_is_noticed_only_by_a_disagreement_or_an_abort"
+      ],
+      "file": "python/walletwall_quantum/cv/resilience.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_control_is_noticed_only_by_a_disagreement_or_an_abort",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong-length seed group reported as rejected for a test the vectors mark valid",
+      "failedTests": [
+        "test_a_valid_test_in_a_group_without_a_key_is_unassessed"
+      ],
+      "file": "python/walletwall_quantum/cv/wycheproof.py",
+      "id": "NC-16",
+      "intendedTest": "test_a_valid_test_in_a_group_without_a_key_is_unassessed",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a measured empty-message refusal still counted as the battery's rejection",
+      "failedTests": [
+        "test_an_implementation_that_refuses_every_empty_message_gets_unsupported_not_a_pass"
+      ],
+      "file": "python/walletwall_quantum/cv/outcomes.py",
+      "id": "NC-17",
+      "intendedTest": "test_an_implementation_that_refuses_every_empty_message_gets_unsupported_not_a_pass",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a control run of another length counted as conclusive",
+      "failedTests": [
+        "test_a_control_is_noticed_only_by_a_disagreement_or_an_abort"
+      ],
+      "file": "python/walletwall_quantum/cv/resilience.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_control_is_noticed_only_by_a_disagreement_or_an_abort",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a Crucible verdict kept although the implementation refused a measured-unsupported empty message",
+      "failedTests": [
+        "test_crucible_verdicts_with_measured_limits_and_declined_verifications"
+      ],
+      "file": "python/walletwall_quantum/cv/crucible.py",
+      "id": "NC-19",
+      "intendedTest": "test_crucible_verdicts_with_measured_limits_and_declined_verifications",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a Crucible failure recorded as a wrong answer although a verification was declined",
+      "failedTests": [
+        "test_crucible_verdicts_with_measured_limits_and_declined_verifications"
+      ],
+      "file": "python/walletwall_quantum/cv/crucible.py",
+      "id": "NC-20",
+      "intendedTest": "test_crucible_verdicts_with_measured_limits_and_declined_verifications",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "results accepted without their operations' identifiers",
+      "failedTests": [
+        "test_results_that_do_not_carry_the_operations_identifiers_are_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/cv/wycheproof.py",
+      "id": "NC-21",
+      "intendedTest": "test_results_that_do_not_carry_the_operations_identifiers_are_a_harness_failure",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an adapter fault passed to the battery as the implementation's refusal",
+      "failedTests": [
+        "test_harness_marks_adapter_faults_and_declined_verifications_and_copies_no_key"
+      ],
+      "file": "python/walletwall_quantum/cv/crucible.py",
+      "id": "NC-22",
+      "intendedTest": "test_harness_marks_adapter_faults_and_declined_verifications_and_copies_no_key",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

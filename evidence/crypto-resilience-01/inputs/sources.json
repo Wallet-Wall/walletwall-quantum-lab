@@ -1,0 +1,280 @@
+{
+  "note": "Sources cited by crypto resilience 01. class: normative (a standard), specification (a test-suite or protocol specification), test-suite (vectors or a battery), advisory (a published defect record), publication (a paper or vendor publication), record (an upstream issue or pull request). status: read (the whole document), read-in-part (the named parts), abstract (the abstract page only), not-read (retrieval refused or not attempted; nothing is quoted from it). sha512 and bytes are of the copy read, where one was kept.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (sections 3.6, 5, 6 and 7.1 to 7.4; Algorithms 2, 3, 7, 8, 20, 21, 24, 25, 40)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "which expectations are requirements of the standard"
+    },
+    {
+      "bytes": "23071",
+      "class": "normative",
+      "date": "2026-07-31",
+      "id": "S-02",
+      "sha512": "84c0ad4928bc5f30dc30b690d5b21b00c698f7f9523bbaea5c41068da32d2cbdf873464352cb6ca7217443169a42d7a49de4d81637b28d5e2a7f7360c8991e87",
+      "status": "read",
+      "title": "NIST, FIPS 204 potential updates (errata) sheet, last updated 31 July 2026",
+      "url": "https://csrc.nist.gov/files/pubs/fips/204/final/docs/fips-204-potential-updates.xlsx",
+      "usedFor": "pending corrections; the sheet states they introduce no new technical requirement"
+    },
+    {
+      "bytes": "44674",
+      "class": "normative",
+      "date": "2026-07-31",
+      "id": "S-03",
+      "sha512": "7ac004eed9e770235dd3e901ab3a398054adf5a48c9373a59298bcdd7b7bc67fedee4852ab78153aa8365161a24732df50a30e47d7d9c4c71553ff6476da30e4",
+      "status": "read",
+      "title": "NIST CSRC publication page for FIPS 204 (planning note of 31 July 2026)",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "usedFor": "existence and status of the errata sheet"
+    },
+    {
+      "bytes": "1055752",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-04",
+      "sha512": "87e59e355b82f77c115ef64537f5ebf664fb7e2a6bb409dca363b3eca14f044ed7c22cbc7eb84b8b50927efccae9903770ad5c5b459ac6201eb961a1130e2c60",
+      "status": "read-in-part (sections 9 and 10, in the earlier crypto validation study)",
+      "title": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205",
+      "usedFor": "SLH-DSA is in scope of the validated implementations; no external battery for it was found"
+    },
+    {
+      "bytes": "43782",
+      "class": "normative",
+      "date": "2026-12-07",
+      "id": "S-05",
+      "sha512": "f31ecd8d40f7c501debc47b21397554e3f0929d81e2302b3318bc7c695885174793880164e9af5280e36de3b5013d09fc3b5d40937b99f0634b0538849f0e207",
+      "status": "read",
+      "title": "NIST CSRC publication page for FIPS 205",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "usedFor": "no planning note or errata sheet was listed on the retrieval date"
+    },
+    {
+      "bytes": "170245",
+      "class": "specification",
+      "date": "2026-12-07",
+      "id": "S-06",
+      "sha512": "dc2269b50b589abf078be0ea0e7cba34178c466c88a0af759e2ee9d1e45789def9728ec2286a4e258a185fa44e869dd2b77b2bb72cd06f7385b28929cf42f952",
+      "status": "read-in-part (test types and the rejection tables that Wycheproof's vectors cite as a source)",
+      "title": "ACVP ML-DSA JSON specification (draft-celi-acvp-ml-dsa)",
+      "url": "https://pages.nist.gov/ACVP/draft-celi-acvp-ml-dsa.html",
+      "usedFor": "provenance of the vectors Wycheproof labels as NIST tables 1 and 2"
+    },
+    {
+      "bytes": null,
+      "class": "normative",
+      "date": "2026-10",
+      "id": "S-07",
+      "sha512": null,
+      "status": "not-read (scripted retrieval refused; security margins 01 read version 2.2 on screen and its paraphrase is relied on: pre-hash ML-DSA is not accepted at present, the external-mu interface is)",
+      "title": "NSA, Commercial National Security Algorithm Suite 2.0 FAQ",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF",
+      "usedFor": "why the external-mu form of every Wycheproof signing test was run"
+    },
+    {
+      "bytes": "129896",
+      "class": "test-suite",
+      "date": "2026-11-29",
+      "id": "S-08",
+      "sha512": "e0f3f50990126c77a0b093d617d03dce591cf04df1b56707afb78150c820425515b3c61fbac57e25525760febd6d13c08ba175e35a901a1d340e61c3c32fca54",
+      "status": "read (the nine ML-DSA vector files, their schemas and doc/mldsa.md; every file pinned by SHA-512)",
+      "title": "C2SP Wycheproof, revision c0cfeee0654850a5f407628a00381e6e685227cd",
+      "url": "https://github.com/C2SP/wycheproof",
+      "usedFor": "the Wycheproof battery"
+    },
+    {
+      "bytes": "38180",
+      "class": "test-suite",
+      "date": "2026-06-10",
+      "id": "S-09",
+      "sha512": "ccadce27c84202a218977f6de816873771150736fd3fcbca0615488f99628ebfb99d281cc12bc8a807fb12f3087765199ec1af2632ee7d45f140b3c21f23d93b",
+      "status": "read (the harness protocol, the orchestrator, the command line and the ML-DSA battery sources; every file pinned by SHA-512)",
+      "title": "Symbolic Software, Crucible, revision 0522518e19559ef39ed1ff23643f52d2ac606084",
+      "url": "https://github.com/symbolicsoft/crucible",
+      "usedFor": "the Crucible battery"
+    },
+    {
+      "bytes": "49309",
+      "class": "publication",
+      "date": "2026-03-23",
+      "id": "S-10",
+      "sha512": "8b84098d1cf48a1a5fbfbf4e8bbb0f12390bb277c2427f2a70a14aeb3f9c90eb54164faa8a7e0cffeb63a90447f34c06a0f49e47ec96e1d7cd25ae87bcb72ef4",
+      "status": "read",
+      "title": "Symbolic Software, Crucible: Forging Post-Quantum Implementations in the Fire of Real Audit Findings",
+      "url": "https://www.symbolic.software/blog/2026-03-23-crucible/",
+      "usedFor": "what the battery is said to target; its published figure of 51 ML-DSA tests against the 60 cases the pinned revision runs"
+    },
+    {
+      "bytes": "8261",
+      "class": "advisory",
+      "date": "2026-02-02",
+      "id": "S-11",
+      "sha512": "5be13f61b7bb24298c405f4dd4caf98b8734075844ffe5124f5d846744ff6aa42d7d3859845f2bb31a392700e6b4eee1adfca0d644f52893d579f591c7865532",
+      "status": "read",
+      "title": "GitHub Advisory Database: GHSA-5x2r-hc65-25f9, GHSA-h37v-hp6w-2pp8, GHSA-hcp2-x6j4-29j7 (RustCrypto ml-dsa)",
+      "url": "https://github.com/advisories/GHSA-5x2r-hc65-25f9",
+      "usedFor": "register entries PD-01, PD-03, PD-11"
+    },
+    {
+      "bytes": "1849",
+      "class": "advisory",
+      "date": "2026-05-19",
+      "id": "S-12",
+      "sha512": "b21e93ff4254b8597708e373ad591c92556e24d5bbdfece912223096677522288c963a0ba35e109562c4dd99a622d7fa79a36247f37e8d9a3c614987f4429a2c",
+      "status": "read",
+      "title": "GitHub Advisory Database: GHSA-fhvh-vw7h-9xf3, GHSA-cp57-fq8g-qh6v, GHSA-xrf2-5r3p-5wgj, GHSA-q29p-9pfr-j652, GHSA-2cgv-28vr-rv6j (libcrux)",
+      "url": "https://github.com/advisories/GHSA-fhvh-vw7h-9xf3",
+      "usedFor": "register entries PD-04, PD-05, PD-06, PD-13, PD-14"
+    },
+    {
+      "bytes": "2168",
+      "class": "advisory",
+      "date": "2026-02-19",
+      "id": "S-13",
+      "sha512": "fb58977875b2577bf5b24736081f019bf8de2f6fafe9580cd0a8a748fc0c2d35f6e968124552911a6286fea342cdadf8cde0362116f99b76983bf1a0e499ddf8",
+      "status": "read",
+      "title": "GitHub Advisory Database: GHSA-3288-p39f-rqpv (RustCrypto keccak)",
+      "url": "https://github.com/advisories/GHSA-3288-p39f-rqpv",
+      "usedFor": "register entry PD-15"
+    },
+    {
+      "bytes": "18516",
+      "class": "record",
+      "date": "2026-05-06",
+      "id": "S-14",
+      "sha512": "606f4eed7c8da0a7c99e28b5adb9437c9fb6419370d987b55f3fb3f1828f77afb75032b35db9abc3d4a4fd624b70fc3f3888c1165cd7ff43ac144b2986d5aaee",
+      "status": "read (descriptions)",
+      "title": "cryspen/libcrux pull requests 1347, 1348, 1352 and 1398",
+      "url": "https://github.com/cryspen/libcrux/pull/1398",
+      "usedFor": "what each libcrux defect was, in the maintainers' words"
+    },
+    {
+      "bytes": "18842",
+      "class": "record",
+      "date": "2026-06-25",
+      "id": "S-15",
+      "sha512": "80dd78d44cd2dfad0c71ea5a76c17c882b6d580135d8ce980f5b81ab9d675f739ff5b09881e1165e5ff840da221950b87b1f7751c3c21faba4f77defccfca84b",
+      "status": "read (titles, merge dates, ancestry of the pinned revision)",
+      "title": "C2SP/wycheproof pull requests 234 and 255",
+      "url": "https://github.com/C2SP/wycheproof/pull/255",
+      "usedFor": "that the pinned vectors include the cases added for PD-03, PD-04 and PD-07"
+    },
+    {
+      "bytes": "5085",
+      "class": "record",
+      "date": "2026-09-29",
+      "id": "S-16",
+      "sha512": "5a88420a4844d0b2814770385cf87b95a8c715992e259db1190a038186aef5604d2f309d741419e6b236e9e6282131f13fc858b94432756c211c8648ee4d2e0f",
+      "status": "read (the issue; the release's title and file list)",
+      "title": "GiacomoPope/dilithium-py issue 34 and release 1.5",
+      "url": "https://github.com/GiacomoPope/dilithium-py/issues/34",
+      "usedFor": "register entry PD-02: release 1.4.0 accepted a repeated hint index; release 1.5 is titled as fixing a bug found through Wycheproof tests"
+    },
+    {
+      "bytes": "32035",
+      "class": "record",
+      "date": "2026-10-31",
+      "id": "S-17",
+      "sha512": "e44c8c1593659e2cfd43a5c355935c55117a4ca278a1366aa9cb6f6aeb7655b91d0d7ff98f9335fa90b74042d8d51821c12e592a32ba69ae830e06f74d01550b",
+      "status": "read",
+      "title": "RustCrypto/signatures issue 1133 (closed as not planned) and pull request 1493",
+      "url": "https://github.com/RustCrypto/signatures/issues/1133",
+      "usedFor": "register entry PD-10; an upstream example of vector cases that were silently skipped"
+    },
+    {
+      "bytes": "320260",
+      "class": "advisory",
+      "date": "2026-01-27",
+      "id": "S-18",
+      "sha512": "1f8908c1d152c1643c2c18cbedab2bce523c9fd2c5c9c02c608e46d14afc69b20c79e63469fb8cc908309ea1878209cd12448d11b30c7b954f0dc8b9b93adabe",
+      "status": "read (every entry naming ML-DSA or SLH-DSA: one)",
+      "title": "OpenSSL vulnerabilities, 3.5 series (CVE-2025-15469)",
+      "url": "https://openssl-library.org/news/vulnerabilities-3.5/index.html",
+      "usedFor": "register entry PD-16"
+    },
+    {
+      "bytes": "545559",
+      "class": "publication",
+      "date": "2026-06-01",
+      "id": "S-19",
+      "sha512": "cd350b1dcc63a185ac58a91200686ee7afc452633b2b941803a13943f11929578bd4c80a4797b4c0643f58e519e92b780065150c40dfc8e6720f4fdf86987ae8",
+      "status": "read-in-part (abstract, sections 3.2, 5, 6.1 and 6.2: how the defect classes arise and which tests see them; section 5 includes a short description of how its example defect is used. Sections 4 and 6.3 were not read, and the demonstration software was not obtained or run. The copy kept is the whole paper)",
+      "title": "D. J. Bernstein, Exploiting ML-DSA bugs",
+      "url": "https://cr.yp.to/papers/mldsa-20260601.pdf",
+      "usedFor": "register entries PD-08, PD-09; the argument for byte-exact known answers"
+    },
+    {
+      "bytes": "16605",
+      "class": "publication",
+      "date": "2026-06-25",
+      "id": "S-20",
+      "sha512": "fb15300a9c2a6dd840798cc23a02c15d86ae00bcbff4c79657b15162774718e4869d1a9230c7838a3748138ac23e818be11f9e6403a35f1b865c306478c086cc",
+      "status": "abstract (the paper itself was refused to a scripted retrieval and was not read; which advisories its two ML-DSA verifier findings correspond to was not established here)",
+      "title": "N. Kobeissi, Verification Theatre: False Assurance in Formally Verified Cryptographic Libraries, IACR ePrint 2026/192",
+      "url": "https://eprint.iacr.org/2026/192",
+      "usedFor": "register entry PD-12"
+    },
+    {
+      "bytes": "17539",
+      "class": "publication",
+      "date": "2026-05-24",
+      "id": "S-21",
+      "sha512": "bafd1f33ab414b502093d30ffca5985286f10072916d4339c7702119a82d2b755d2bfc50d7f711f25229cc0a12d50ccb1545a3285fee0dbe36519055d1454c80",
+      "status": "abstract (the paper itself was refused to a scripted retrieval and was not read)",
+      "title": "S. Lee, H. Lim, S. Yoon, When Removing Reductions Goes Wrong, IACR ePrint 2026/1032",
+      "url": "https://eprint.iacr.org/2026/1032",
+      "usedFor": "register entry PD-07"
+    },
+    {
+      "bytes": null,
+      "class": "publication",
+      "date": "2026-12-07",
+      "id": "S-22",
+      "sha512": null,
+      "status": "not-read (searched on the retrieval date; nothing on these two algorithms was found. Trail of Bits appears here through a source label on three groups of the pinned Wycheproof signing vectors and through its ML-DSA implementation in Crucible's published results)",
+      "title": "Trail of Bits: published work on ML-DSA or SLH-DSA implementation defects",
+      "url": "https://blog.trailofbits.com/",
+      "usedFor": "nothing beyond that statement"
+    },
+    {
+      "bytes": null,
+      "class": "publication",
+      "date": "2026-12-07",
+      "id": "S-23",
+      "sha512": null,
+      "status": "not-read (searched on the retrieval date; no finding on an implementation of these two algorithms was found)",
+      "title": "zkSecurity: published findings on ML-DSA or SLH-DSA implementations",
+      "url": "https://blog.zksecurity.xyz/",
+      "usedFor": "nothing beyond that statement"
+    },
+    {
+      "bytes": null,
+      "class": "advisory",
+      "date": "2026-12-07",
+      "id": "S-24",
+      "sha512": null,
+      "status": "read (the GitHub Advisory Database lists none for the two SLH-DSA crates under test; a web search found none; the fault and side-channel literature on hash-based signatures is outside what conformance tests measure and was not surveyed)",
+      "title": "Published conformance defects in SLH-DSA implementations",
+      "url": "https://github.com/advisories",
+      "usedFor": "the statement that no SLH-DSA entry is in the register"
+    },
+    {
+      "bytes": "15525",
+      "class": "advisory",
+      "date": "2026-12-07",
+      "id": "S-25",
+      "sha512": "31fc1da578f7d60f7c23a05b57ea8fa2c52eca50a16020fe50fbdeeeb56686508c7384dc1eadd52a7cabf9acc172a2624484d8766c5044a537909cc09b517f8c",
+      "status": "read (every advisory the queries returned)",
+      "title": "OSV: package queries for the eleven crates under test and for dilithium-py; RUSTSEC-2026-0126, RUSTSEC-2026-0207, RUSTSEC-2026-0208",
+      "url": "https://osv.dev/",
+      "usedFor": "completeness of the register for the packages under test; register entries PD-17, PD-18, PD-19"
+    }
+  ]
+}

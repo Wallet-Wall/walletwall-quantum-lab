@@ -75,6 +75,19 @@
 - **Advisory checks are point-in-time.** Dependency advisory results cover only the exact versions
   in the two lockfiles at the time of the query; they are not proof that no vulnerability exists.
 
+## External conformance batteries (crypto resilience 01)
+
+- **A battery pass covers the battery.** The defect-class controls show that the two batteries see different
+  classes: one of them did not notice three of seven controls. A pass on either is not a statement about classes
+  it does not exercise, and neither measures execution time, side channels or fault behaviour.
+- **SLH-DSA has no external negative battery** at the pinned revisions; pre-hash ML-DSA has none either.
+- **The OpenSSL results are those of its command line**, which refuses every empty message; that limit is measured
+  with a valid input, and the cases with an empty message are recorded as unsupported, whatever the vectors expect.
+- **Published-defect statuses are probe results**, for the locked versions on one x86_64 machine. "Unaffected
+  within the tested conditions" is not "free of the class"; timing defects are not evaluated at all.
+- **The batteries are not redistributed.** Reproduction needs the two upstream repositories at the pinned
+  revisions; the run refuses any other bytes.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

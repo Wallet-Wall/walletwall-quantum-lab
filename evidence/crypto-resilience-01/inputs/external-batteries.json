@@ -1,0 +1,397 @@
+{
+  "crucible": {
+    "files": {
+      ".gitignore": {
+        "bytes": "38",
+        "gitBlob": "828a6752355ce7d17b7b3e30459ad62c31d29847",
+        "sha512": "d58ba85f2aabb93304b8111d50ed2e09773387077ee888754255ab1914b1110ef215565aa2c0a552d146d6c2586c9e4c89516958a4ad07b600219cfc1496180e"
+      },
+      "Cargo.lock": {
+        "bytes": "22314",
+        "gitBlob": "db3f77e9e32677026ab8c0afefe5eb6cd3be71b7",
+        "sha512": "85daf988fe4f2fa174a2551615a9f24ef7fac49c9125ee9cbd102aa57eda350ff7e669be24bbf0139181eb8da3405e1c388ddc9c162c061b833e1db047e874c8"
+      },
+      "Cargo.toml": {
+        "bytes": "342",
+        "gitBlob": "2af54e0f4147bcf4a096cc5333b29b9bfd0b5327",
+        "sha512": "2a883f51e8c1bad2284bd3c85459bc5b6fecac88a00c58f472959af9018b09b2b89c738b2cf09f58d5e9909338ac0b40c12747c4981face4c2df83620de1849a"
+      },
+      "README.md": {
+        "bytes": "13194",
+        "gitBlob": "811cd0c7339dc23ce4b22f049b65b6e4bb3cb71d",
+        "sha512": "f3da46667f7e69879089464c1dd7d37c0b612cbc8a1b020e02feb20153b4d6bd2c1721315c7d262558597f9ecfcdfb8793c158722d2cd6e5125d5efdb1a33d54"
+      },
+      "crates/crucible-cli/Cargo.toml": {
+        "bytes": "447",
+        "gitBlob": "a37dc3cd037414e14f5702015dda96a456f8ce05",
+        "sha512": "04427887d544f776eb83c38d90ad7cbec70d024ff01b87fe2ab5a3c6d92edc15a039ebe2ca081df728a0bf7274fdee4609eabb6c81bceeda76545965ba38647c"
+      },
+      "crates/crucible-cli/src/main.rs": {
+        "bytes": "4431",
+        "gitBlob": "bec343564707b03f1d41324f4a99109f27e5397e",
+        "sha512": "87124f3e2c103832841522d73c6e3cc5927f767d35eb07482600bf60b0d0cda92001acb0277756b88cd68eb14e2fd9da310752fd50aadf89370c26acd90305b0"
+      },
+      "crates/crucible-core/Cargo.toml": {
+        "bytes": "312",
+        "gitBlob": "61e44133794247d36eea95df50201dd28c01ed35",
+        "sha512": "4e52e61f55b6661592f4185dec362d3d7aebec2c9463c4c8d7e7ccb54b74fd11f006655f342f384628922097132d3271162ffe4147db939dd3c48d93b9e43e7e"
+      },
+      "crates/crucible-core/src/harness.rs": {
+        "bytes": "5942",
+        "gitBlob": "313f449becb488ac211e2cfa6bc8c8c203a99ee6",
+        "sha512": "b7931a16af62130311014b2ed5b0d89a09fe80728d1a2aa3b3c9f9b4ed7a2d9c600a790dc1fc3015cec2b75d6cea6fe603f0e48987c7886ae98f6448343fcabd"
+      },
+      "crates/crucible-core/src/lib.rs": {
+        "bytes": "72",
+        "gitBlob": "423dbf8ab963ea3f83a65ed1334f3d76038edf0a",
+        "sha512": "a91a977431a21505c5f965a897459d5193580a4c4f969ae12fd107bc15cc37e144648d288be321699cb2652280f3144d2baf964c543926bb29d1f935f9ca8aee"
+      },
+      "crates/crucible-core/src/orchestrator.rs": {
+        "bytes": "3442",
+        "gitBlob": "aa7fcf5c3b79adc661dd1b660d00a51befce21c2",
+        "sha512": "5500746829d872551f9347739488926ebd19b678f1b5dc79ea39c53d2eef83eb83027cfca3884f1a9caa81cfda190893cb673377213afb3d8215e2a4b732c1d3"
+      },
+      "crates/crucible-core/src/timing.rs": {
+        "bytes": "4539",
+        "gitBlob": "5badc55d1a3cd4b9790c16a31f1d2da6c234d8fa",
+        "sha512": "0d64b7b95c083559b2052a2b35ffd676b04b4638262b89935eef5675ce60940c164d11c1798f9afa5d6a69691f09b31e1cd8cb62460007fff53383754c8e934a"
+      },
+      "crates/crucible-core/src/verdict.rs": {
+        "bytes": "8366",
+        "gitBlob": "ba538001c964f79141403a83c36a02f362763ca2",
+        "sha512": "aa68ca23048a958ef7b3b20679cfb80e8518c13cdd7ca5256162b4155b781b06f3d985782a00637c3d5db0b715bc51cf7151ce7af796029e373e4a3419b1e54d"
+      },
+      "crates/crucible-ml-dsa/Cargo.toml": {
+        "bytes": "326",
+        "gitBlob": "d2360af4220abc1bbc90e9401696a5cae0a1b689",
+        "sha512": "db665b0552dd5ff4ff6834cce8ad186e436330b66e43d02bc80baac33be6f25a5fa8a65734a12560a10f0717e51c00981cc028f771656c4f0cfe16828a5bbdb6"
+      },
+      "crates/crucible-ml-dsa/src/battery.rs": {
+        "bytes": "705",
+        "gitBlob": "9ff7ebe7bb9e7459f7a53f07d8afd8e5ba68d002",
+        "sha512": "8a994e4bbba18a99dbf68ada69ac60673d666620b893b1e7831a55f90e9056adaffdaba03dd1bfc55f414b4a0c35f84f97d4d70810e7fe0874d2bfc7609be2e8"
+      },
+      "crates/crucible-ml-dsa/src/battery/category1_norms.rs": {
+        "bytes": "20649",
+        "gitBlob": "23470b15784e3b095eadc3a4ee2359d14620bb26",
+        "sha512": "b7750238af0cd6081f24790206627978ce9919366cf0c99943b2f37fa0f39fb8db1b1e0db963fcafbf43dcac0538ee72ade41c37b13b3f2b97307b19d168782c"
+      },
+      "crates/crucible-ml-dsa/src/battery/category2_arith.rs": {
+        "bytes": "15039",
+        "gitBlob": "02b3442c5d2244dd0aa5ee8bfc3f93c1387c3a73",
+        "sha512": "dabbee8aaaa4d8c7ae103b70338a3ee7e9b8e1422734ce837f5a6024bdf7a90faace8b7a96bbd21ba52f8305b158757ce4e30516182789fe7a85d19177b7dad0"
+      },
+      "crates/crucible-ml-dsa/src/battery/category3_signing.rs": {
+        "bytes": "14125",
+        "gitBlob": "f711eeb319fb5cb76f96b9f0760201ab032baf2f",
+        "sha512": "c3e8173399043ff16ed6af26ec51e022b0178399a26356b37f21544ef80131f3b0cfe94e955ff45ee5c7dc04b5e8619d44a98084a64007d6b46b5fab5a2d300f"
+      },
+      "crates/crucible-ml-dsa/src/battery/category4_verify.rs": {
+        "bytes": "16192",
+        "gitBlob": "9eb5b75b70650c7088b527a60cf99630ba2c1828",
+        "sha512": "570a3c39177436dc912d4f22696d231b29838aed7daa22489907571da8ade61deeae92ab0e98aeef22804935c44f1b1d3f7671093d76fc7006a3aa27b05c0171"
+      },
+      "crates/crucible-ml-dsa/src/battery/category5_serial.rs": {
+        "bytes": "17798",
+        "gitBlob": "740ad54a580ccd2b4268d6227cd5a29e98752e62",
+        "sha512": "9e1d405908e2dcfca038c0e5e7d90fb7d43c3c8df15b922315f37305ee93ac0313acb5167206da74457f1c37f57dc059346b3d41e6a005d8e4aab455aec059f2"
+      },
+      "crates/crucible-ml-dsa/src/battery/category6_timing.rs": {
+        "bytes": "11440",
+        "gitBlob": "e1d274ec94f857b71ebc3dfcb627ba65d9a0a4e8",
+        "sha512": "5ba1487306a0e599260ce6b951593a93b0e014f605b9f06ae6c4d6e434d7321924cc26742e3c601b292e48bd742489c88c263d4784d79ed1eb2aba7ac3ed7e83"
+      },
+      "crates/crucible-ml-dsa/src/lib.rs": {
+        "bytes": "47",
+        "gitBlob": "d68d691781a054d42ef452509dd3cae36baa65ba",
+        "sha512": "62c4c311458d6a4b0a93a33df8f12ec9436d9f6f2a346e60a3424bf35c276a2ae256b8c087f3d0990556c0820e4d362bda542458b1419a612e556ee0b95a6f24"
+      },
+      "crates/crucible-ml-dsa/src/math.rs": {
+        "bytes": "80",
+        "gitBlob": "9eb602de4285a07a3ac5e4f0325388ef58528e4c",
+        "sha512": "9722d465267d111a65f061f0dd5eca4cf97323a9868767429a9e8e1923bd986605645b88325573cc27d07bed92de9d6329d0221b0397ef7e90907cfe726054ff"
+      },
+      "crates/crucible-ml-dsa/src/math/decompose.rs": {
+        "bytes": "5914",
+        "gitBlob": "f53eccbc5b9edad09ebcceef38a321fc74ad162e",
+        "sha512": "c452da7fc295f6b35f75f0375eed99e66164e4e2687ee0a80b94a8ac510c72ae59bcd417f4fefacdda71242ebc3a6a4fdf039808c8f531d2874e9aa2e655dbca"
+      },
+      "crates/crucible-ml-dsa/src/math/encode.rs": {
+        "bytes": "6470",
+        "gitBlob": "ce624dbcf12a318907cdbb74809b50b9d6c77eaa",
+        "sha512": "fa2914f9f57743ce203cb7a6f973f7bd41e2a9f41115a355906b27ee27392886f8ab3deefefc1a5929ec840f9dbc106f737a9fa471f323ffeae93c262f15c40f"
+      },
+      "crates/crucible-ml-dsa/src/math/ntt.rs": {
+        "bytes": "4356",
+        "gitBlob": "0efc7f73a28b6f9c98eff77e7aebe9ffc69110fa",
+        "sha512": "04940c80ab4f958b19a091140665f732c26aad6915046af0b7e814f2821ef60fd1d0b316f202942a6ab598948b3c8142ea3aaecf051076163eb9941c6bd9f77e"
+      },
+      "crates/crucible-ml-dsa/src/math/sampling.rs": {
+        "bytes": "7314",
+        "gitBlob": "d55177ffcb47efaf28c6b4d3f235ef2149c1fa9d",
+        "sha512": "16e9e32e0103b2087944d92a639d6271ba213478e0487f320f1b23c522167266b98a4eeffdfd999b7934c0efec943cfafd17182c8bcf3205fa8f20a9add4d51f"
+      },
+      "crates/crucible-ml-dsa/src/math/sign.rs": {
+        "bytes": "15809",
+        "gitBlob": "0fdfa7863fc4054cc4fdc81d40b66610cc708b6d",
+        "sha512": "fda04872fff9e59de65d1966583d50b94a6d2f012b4be5c314f94407e4315bd308648059d5bc73d09480d6b07dcd509bc368f7b89fa868d2bdd53331104dcfc2"
+      },
+      "crates/crucible-ml-dsa/src/params.rs": {
+        "bytes": "2362",
+        "gitBlob": "a360fed0d0f7a8d5e042c7f892acadb2ccdfdb39",
+        "sha512": "fcd45f694dd06c4d94aa6ae488919634d1ec9e7c5d099ea11d0d119d0d288c4fbb677dd8952d41b75731040ef989a30d00463bbc16a3f607d22835e80beda6d7"
+      },
+      "crates/crucible-ml-kem/Cargo.toml": {
+        "bytes": "326",
+        "gitBlob": "6e6d026d47bb8eebd5f5328a95118e7f742ecb7b",
+        "sha512": "2f83fa063bc54948437f673daa4b21ee5f546a1a21bf22a75dd3676e585c6ef4d736d91332911104a59bb2b58815396c11e1cffee88a6f022c9fc824a7c51ac1"
+      },
+      "crates/crucible-ml-kem/src/battery.rs": {
+        "bytes": "753",
+        "gitBlob": "3d2c0b5971b55a0864ca0b41c33070a09ef4ab1e",
+        "sha512": "de2afbfcf35b9ecc015fe58e3cb51a79a3882b1a87312324d84ef6f083b055dd80585ce3f9b060e8490b5ad325e34b9938ce46e7923cb665cb728dd5c371fbcc"
+      },
+      "crates/crucible-ml-kem/src/battery/category1_compress.rs": {
+        "bytes": "16539",
+        "gitBlob": "04bef7be60db52b000336cd10d2291e2a085d771",
+        "sha512": "9f66d4dc18ed6ed218abbcf3d8974f3bee34a99a9dc7767336a88571553492672ff510070f7214bc8ed2708d9f9fd0f75663f46b7274ee329e6f83ea736decd1"
+      },
+      "crates/crucible-ml-kem/src/battery/category2_ntt.rs": {
+        "bytes": "26411",
+        "gitBlob": "c7794d61159361874f2e0fb551b9dc2891ae5b3a",
+        "sha512": "4b50803d481e88bd8c7e83160d037c87b2fe4bb3e096ba183c48732da2b55b5379b6d28c3152ccc430d51b7f5ddba0f3e59b55489e110302f6ae9929a49996a3"
+      },
+      "crates/crucible-ml-kem/src/battery/category3_bounds.rs": {
+        "bytes": "10760",
+        "gitBlob": "8efff7594398fbe0d8001b9a86019bb6febdebd8",
+        "sha512": "9cb578d225baf6844f30117ccfc838438dd3792938a73443d2e5a57960734a1c3c94452b59a636b8b49a6bd1ce1ad14576fbadb619c81aae7aba9cdeed72d998"
+      },
+      "crates/crucible-ml-kem/src/battery/category4_decaps.rs": {
+        "bytes": "15632",
+        "gitBlob": "f651f14f74ad598664e3bbadb25eadf61c622ea2",
+        "sha512": "ac2d1ebc491f67b3afc610c0b89e3102935a74d80abc3ad9ee7288c865cd553e9831bafdcf628d18d472493f21ff4dd23bd516d18f035a16fcd908bbf1da0d91"
+      },
+      "crates/crucible-ml-kem/src/battery/category5_serial.rs": {
+        "bytes": "13281",
+        "gitBlob": "502d37b5325ba9efaa691d77389ee00225709f7c",
+        "sha512": "f98c02c5193cf11534c6beeff9dc4ade977a7eb4de364ea621c65d6998d0d1b49de4dc74d0b067853f84547b3ceb486a8c812e7aa369cb8f51856cde3c7fcef5"
+      },
+      "crates/crucible-ml-kem/src/battery/category6_sampling.rs": {
+        "bytes": "12017",
+        "gitBlob": "f0ff80292d254c77a013692d55feba00e69b93e3",
+        "sha512": "ddd0ab4bc4956c2472da0b001da5119e91ec832c45e499ebb30df2e0e9bb741d88f5d2c22b52f4852e98caec8568b938574790f4866f81275b89b3d5c523ad4a"
+      },
+      "crates/crucible-ml-kem/src/lib.rs": {
+        "bytes": "58",
+        "gitBlob": "53c52f32a50f570c5846e38156605bfc6ad82a7b",
+        "sha512": "8a0aa2b90585e47872de927a7b15fd8afd6923204ce09bee9a3c1217bde9d697a67b3237b093342d67a4b3d38a4c716001965ee4d4b7dceccfc3e336c8a2bbea"
+      },
+      "crates/crucible-ml-kem/src/math.rs": {
+        "bytes": "278",
+        "gitBlob": "693e9581eede82bf2e8e5e37cac964c74ccf6a54",
+        "sha512": "9b397693cfa7b3aa6c1e794f62ad358cbc5e93406972355d8decf828a3129eb12111af015a871b7e41d462d4e9c9606a68ba51cdca5ed9084623e602a7c956b3"
+      },
+      "crates/crucible-ml-kem/src/math/compress.rs": {
+        "bytes": "4550",
+        "gitBlob": "bc45ba80a9559d9e3d338ea475319c548db43cb6",
+        "sha512": "88c36a7b4d8f8fff54db54d4e3c7fd66660008eadd90cadc914d81fc038330f43a68fdf2e1a8036656842a4a865b54c51602d55d51d0ddbe1fbdb2dc15e441f8"
+      },
+      "crates/crucible-ml-kem/src/math/encode.rs": {
+        "bytes": "5102",
+        "gitBlob": "87970a2d319aad47d11cb26dd4d6570a065d2e57",
+        "sha512": "04db4610c374459a3b5f3394e84c1f613bec1112584324c88bbd55d7937f85bec9c3d0d6f1c429626d2e5fdad3002268e3c799be165a41c5793155f2bbeaf9cf"
+      },
+      "crates/crucible-ml-kem/src/math/kpke.rs": {
+        "bytes": "13090",
+        "gitBlob": "d8c4086e81b91c07c07ab665233cc23b7efefc99",
+        "sha512": "cfc2fdd230a91bb75d10be874c2b814c6bd9ba50aa27965a29e1e97d8c8373c9832d9fd7fde1182185f607ef128527423ea877e91c2329225d2ea771e6e15237"
+      },
+      "crates/crucible-ml-kem/src/math/ntt.rs": {
+        "bytes": "8989",
+        "gitBlob": "b72b5197efe9c6c0e100fb2a2684cd185c8c32be",
+        "sha512": "e9a5926756d7fad553cbff5ccee5d891d0f7be25166cb54ba8ea2301157fdaee2108d331c28b86d71eecb217e8aa9230c651e43a2ece28a3e84bcc094cc9c75c"
+      },
+      "crates/crucible-ml-kem/src/math/sampling.rs": {
+        "bytes": "3825",
+        "gitBlob": "ac0f2213bedd7624cbc2eaeb2012b6051a105125",
+        "sha512": "c8003eb5be6d55e881ac521de0f7c05b22bf92dad7ee69c5d5398bc76d8a075a936dd7441c661f25bc71f00bf58c75414f67d58a4d6ad83d0df143a81d36bce3"
+      },
+      "crates/crucible-ml-kem/src/params.rs": {
+        "bytes": "978",
+        "gitBlob": "28ede2e6fcb5b9997d4ab0cef6522e449203b9a1",
+        "sha512": "8eeacba18354d6e5933da02eebf5bfc0058ed6e806781973ef0206d48f14064090744f12d14bf48ea04d50a980ef5776d3a75f1e2a00fa3b8ae3b3c06b0e205a"
+      },
+      "crates/crucible-ml-kem/src/tests.rs": {
+        "bytes": "92",
+        "gitBlob": "e9addc534e794eca213f3d87d4d4bf9e83c66957",
+        "sha512": "5adda026487b12de622753c2f8077cfd8e56a40205ef8e08262cddc8c3390b4f2177350029717f822338c32a204ad7ecd62583aca49f69d28bf3e8896cd0f4fe"
+      },
+      "harnesses/libcrux/Cargo.toml": {
+        "bytes": "508",
+        "gitBlob": "3b1eea5db054f3c8e4a6d7202d7f306eb9b8daa2",
+        "sha512": "ccca10cf1666987ee5bc4b937a5ffeaef114e2c45c56ed8e7764880a8c02141c91a8a6afa9d26474f2e40bd8ab19840964eeacc97311e24177fe33866758c69b"
+      },
+      "harnesses/libcrux/src/main.rs": {
+        "bytes": "18204",
+        "gitBlob": "86b470c0924a2ef9cdad019c4994014780bd519d",
+        "sha512": "5a0fd2a77827d19574016a898c11ff5f43a90ff9e8682f015c6111f6dc449e7872af327ed882bc10b90576ed538e99f67ac2158ea741ad6be6f9a576b3bd005f"
+      },
+      "harnesses/reference/Cargo.toml": {
+        "bytes": "428",
+        "gitBlob": "482fdcd93751daa86a1a7c34cde410d2569740f0",
+        "sha512": "0e3b308c33467f6b6b60383905cbc988a3a6707e11c6ec84256edd75650a56f9f3bf9cee16ab6dd535002ae2b32d6aa7e242db83ca3fb2a784812afc908e05fb"
+      },
+      "harnesses/reference/src/main.rs": {
+        "bytes": "18671",
+        "gitBlob": "1549506905a37afbc22fb3181fc7e57a2440db86",
+        "sha512": "ac163d85c9f31cb1566e4d53cc3f678b8f6615a0ee5b1b76512452af87923c914d5620d837ea7ef57454af47920a9808280d1829620136dfeafdd731b7af47aa"
+      },
+      "harnesses/templates/template-ml-dsa.c": {
+        "bytes": "7246",
+        "gitBlob": "b4764a21640a51906fb3da53bc584a79346b141c",
+        "sha512": "bddfc6a77c521c92173769aca6d7ef9ea5a2f8dedfa7dd4178afb8ac8bb93a4c2e11ccaf53395b0ca86eeb43600ee522af7a7a117247f3e397864de7fd85ed15"
+      },
+      "harnesses/templates/template-ml-dsa.go": {
+        "bytes": "7535",
+        "gitBlob": "c72829d8127af4ff6ee1f3de74475de633dbee2b",
+        "sha512": "66cea1bfea3c02b2250b2a769666df1503d5e159f3f5458716a8756a21bd30d659e0a45a491f4753b7e4f44d893c3b6a4fbab565ad50fd6d2f5ef4317cb954ad"
+      },
+      "harnesses/templates/template-ml-dsa.rs": {
+        "bytes": "10580",
+        "gitBlob": "09ff0a8f6dbaf6dcde2dda99eca62437e125d79c",
+        "sha512": "c0322d66c5a6886563678ce010b3afdd957ca5d589840e7ab2764ac2278e621953be85f7d39455f2ee6a4d1ce687ba9541a8ee461de9f8565a1323db0b51df34"
+      },
+      "harnesses/templates/template.c": {
+        "bytes": "8865",
+        "gitBlob": "a51e35512ceb40abafa5e74de317126397319f71",
+        "sha512": "a4e364f31f18b9a7d2a165717877fae22d3584fcea370f9baf872886cfe90da90c1169aad3017f8a32596fdfe209f686fe7679dc04221f7e188d507d3bbcd013"
+      },
+      "harnesses/templates/template.go": {
+        "bytes": "7685",
+        "gitBlob": "0d70c6484c1b6d2819d337db6815d1a11889f780",
+        "sha512": "8bfd35ea8472c18a3596ec57d852e24067c3415d39c3ba53f853a774489b3c16947539e9266f0c4b0a9a65ae1e18e0affa8c18809754905fcc5ba17440f645af"
+      },
+      "harnesses/templates/template.rs": {
+        "bytes": "12314",
+        "gitBlob": "d0573ee04a83711c3d1c936bf0108689e567ea90",
+        "sha512": "b5ced6270c3feb459cefff7d0d64b7136d18e27ad5db2926c615646f7c8cf52cb7e807d98ba98e22166f31321687e358aafe1783f1765d45a0c879d472b6e7e3"
+      }
+    },
+    "licence": "Apache-2.0 as declared in the workspace manifest (Cargo.toml) and the README; the repository holds no licence text file",
+    "repository": "https://github.com/symbolicsoft/crucible",
+    "revision": "0522518e19559ef39ed1ff23643f52d2ac606084",
+    "revisionDate": "2026-06-10T08:10:01Z",
+    "tree": "36eacb5cdddbc9e9fb006c000bbd89612a8579e1",
+    "upstreamTreeListing": {
+      "entries": "158",
+      "note": "only source files were fetched (sparse checkout); the repository's pre-built harness binaries were neither downloaded nor run",
+      "sha512OfTheListingAsRetrieved": "ccadce27c84202a218977f6de816873771150736fd3fcbca0615488f99628ebfb99d281cc12bc8a807fb12f3087765199ec1af2632ee7d45f140b3c21f23d93b"
+    }
+  },
+  "note": "External test batteries used by crypto resilience 01, by upstream revision. The lab does not carry these files: it carries their identity. gitBlob is the identifier the upstream tree gives each file; sha512 and bytes are of the same content. A battery directory is used only after every file listed here matched.",
+  "wycheproof": {
+    "files": {
+      "LICENSE": {
+        "bytes": "11357",
+        "gitBlob": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+        "sha512": "31cc38066678c030e8f6378dcae59add64566a977f92983c3a4c929c9b76424291915ea4283e1367ece50b9537f8d51970aa8fd5ce063037aa3a7c45f0677d25"
+      },
+      "README.md": {
+        "bytes": "8126",
+        "gitBlob": "aceb110754d167057db7d113dce16b0c97d14f84",
+        "sha512": "c5ade3e740f5f4002b93c664d63933792a806a32e054121a4c95ac8a5e4932b5c349de6f0402eba07f6018aaead63633f28d22001e656d760628da7e480c0ccd"
+      },
+      "doc/files.md": {
+        "bytes": "28590",
+        "gitBlob": "ba612e7253d6c6c48f5cd96ff262205c9903678e",
+        "sha512": "0737fd0c3a3644db5aa385363ba66873377cc463b2a1d5eda1d8847c1a526d597733fdae60d28d3e734a47af9c69d280e5d70ba8aebea19003d186bf19543df8"
+      },
+      "doc/formats.md": {
+        "bytes": "14790",
+        "gitBlob": "103d19478d4aafce96964874694982c53f47dd0b",
+        "sha512": "e74232201bfa9d7363f4f6e2f6293ff638e33a070a210b70bd05a82aa14447a2f445d1897408b99711533f860048f23127adf75b63b25a8123d3969c5a625f2f"
+      },
+      "doc/mldsa.md": {
+        "bytes": "3162",
+        "gitBlob": "cbda9e06abf3f2c43c1a50e11e0d05b2534faf68",
+        "sha512": "22a36882e7ea6131c02442fb9f657dbe0a26e0fed301e88bc9b529d24059a45e1f2874d2860d4206efd901fd0a2d436e664e51e14f99c8ced0ccb3f0f0f894a2"
+      },
+      "schemas/mldsa_sign_common.json": {
+        "bytes": "2471",
+        "gitBlob": "90d06cb30524b4b279867fbe136d569c7e81d24e",
+        "sha512": "94ebaca8aaf4aad8f28e3edc6f596892a9da5af643ad3b79b1099d211629e5b69401eae1eb270474677b9029c209d8c0f1024d13d5f9c4f08eddb20a195ae626"
+      },
+      "schemas/mldsa_sign_noseed_schema.json": {
+        "bytes": "1844",
+        "gitBlob": "f905bcda78020814b67ea506f20d3acad59fcb1d",
+        "sha512": "ee2fe6e3f6b458e670d7fb5c17c42ad2bed5ecaed3feec06219889b6a456ba835c1dbff753be9fe91f4d285734ab2c26ebf3b151a40ccce7411a7a494cc1a530"
+      },
+      "schemas/mldsa_sign_seed_schema.json": {
+        "bytes": "2029",
+        "gitBlob": "fd5fbce5d9b49957e3efe7336b421d962ababc25",
+        "sha512": "2df2fb5577714d38fa83a36f723b67bceb5e45040073868756497284d4685c05829554f97909b69f22701bf6a01ad106220cb0b84cf24963a424db358f204bf3"
+      },
+      "schemas/mldsa_verify_schema.json": {
+        "bytes": "2919",
+        "gitBlob": "fb720f103c9f3b6373efc83f7077d302da7cd018",
+        "sha512": "18f8fc5e695535196e33a069547a1bb15a626e4dc1ca6a5b90a30759003fe3bc953e96e8c47b12ffd5d18e37bce0324ba56f6e8c6c93efe2b91be2d505bc29f6"
+      },
+      "testvectors_v1/mldsa_44_sign_noseed_test.json": {
+        "bytes": "542359",
+        "gitBlob": "8824c84d127396d5833527e7695356166e66fdbd",
+        "sha512": "1c5ab373ffb6a58afc470c55387d0a7ca18d2f844c8c7808e8ba9164570ddbc53a4f81b6bfd48e8ad04b24058246b85e0e0faf1a9a4634eaea6816d35cdc06bf"
+      },
+      "testvectors_v1/mldsa_44_sign_seed_test.json": {
+        "bytes": "513942",
+        "gitBlob": "045e57a9308524dacba2722f079becd53f2797a0",
+        "sha512": "4317f33d15f075e2cd56cb6f0b1c499c44347a55f4704646e383d97f8aa5b73c7e9d0979134d32fc8d4bb18133054b35af96174aee062b6010f8357513b3a230"
+      },
+      "testvectors_v1/mldsa_44_verify_test.json": {
+        "bytes": "1082507",
+        "gitBlob": "07abbf04d8790f3fa6dd8a09c1b497db42b97546",
+        "sha512": "deb742d9bb6c817eb4bf6e4afb44579ae5572ac605df646d39fccb96fe6ce0157f7d3f65e708490186286dcfcee7ddd2271c4f881bb2b9b3523630026deb48a8"
+      },
+      "testvectors_v1/mldsa_65_sign_noseed_test.json": {
+        "bytes": "793290",
+        "gitBlob": "d5d373bdc0ad4dd70aa1ed9a8dfb79b3c8088b8a",
+        "sha512": "cdf2bfaf512302090382adb4886a7a0d6c59df5f3ecf3c3ee5736647db56f9ede7a08b8467c1286e7c3e13eac043dae2a6cea4e1af0fa4d8121ac640b81fe63a"
+      },
+      "testvectors_v1/mldsa_65_sign_seed_test.json": {
+        "bytes": "886331",
+        "gitBlob": "ff302e20c0b847e66fdcc7444cd63fc1cd7bf634",
+        "sha512": "ec76707b570d6c66e234a32041b86c56e8d225d35ad3abc3e40c68f0950440c1a0aff03d2ce52a1e44b97e00bf7b1755e53c4acb23d8072e20f5f5659025357f"
+      },
+      "testvectors_v1/mldsa_65_verify_test.json": {
+        "bytes": "1664284",
+        "gitBlob": "fa871a3c8c76b0cf871879243ad34fa2cbd79000",
+        "sha512": "8b06e7d97d14178c000904c66b1c6ff7735e4a77f62e77a2c76cb6205407620b2a0c5a19d9ee30c9260843c2db5a21941c0fff1d50d1c5ab19dacd55b9a3f5b4"
+      },
+      "testvectors_v1/mldsa_87_sign_noseed_test.json": {
+        "bytes": "964790",
+        "gitBlob": "d7bc37adc5199e1bccd9ada9ea8baf8b195a9618",
+        "sha512": "fe018b6f6f1a638ed2cf64dbd91d2606d09a6148a4113d9f34d1afba95d03f084d8cc7cecad60e59942ef3eebf433a6bc7f6a1003d82ab606c8ed567bf356388"
+      },
+      "testvectors_v1/mldsa_87_sign_seed_test.json": {
+        "bytes": "1114925",
+        "gitBlob": "12de61b7700ba4ede53647e14abeb57fdb1d3101",
+        "sha512": "5c0412ca27c099d63e91d6687a1c56cfca8efbc5d753b7db7b62aa209bee67ddf3f9dc32bcc9505b861e53f0872f2cab63e546af674e38862362f11bc43f1d88"
+      },
+      "testvectors_v1/mldsa_87_verify_test.json": {
+        "bytes": "2590324",
+        "gitBlob": "a36d36421cf441440624446d2b8419646609b077",
+        "sha512": "a714f3dbc28016d6bdcf4601dcc9a85b4fbf79423ad198eb7d3af7014d57f987925e7931e486545f704c04eb5202830d9ea7abdc5c8701b95992bd42c896ccd4"
+      }
+    },
+    "licence": "Apache-2.0 (LICENSE file in the repository)",
+    "repository": "https://github.com/C2SP/wycheproof",
+    "revision": "c0cfeee0654850a5f407628a00381e6e685227cd",
+    "revisionDate": "2026-11-29T19:17:21Z",
+    "tree": "11d0beb5248bb802100b104934d1b4c5788159fa",
+    "upstreamTreeListing": {
+      "entries": "522",
+      "mlDsaVectorFiles": "9",
+      "pathsNamingSlhDsaOrSphincs": "0",
+      "sha512OfTheListingAsRetrieved": "e0f3f50990126c77a0b093d617d03dce591cf04df1b56707afb78150c820425515b3c61fbac57e25525760febd6d13c08ba175e35a901a1d340e61c3c32fca54"
+    }
+  }
+}

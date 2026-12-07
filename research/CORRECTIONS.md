@@ -183,3 +183,16 @@ statement now lives.
   specification's SHA-512 from before this correction.
 - **Now in:** research/AUTHORIZATION-MESSAGE-1.md (sections 3.2, 5, 8 and 9, revision note),
   research/AUTHORIZATION-01.md (design table, AZ-F5, section 10), docs/DECISIONS.md (D-16 status).
+
+## C-014 (2026-12-07): FIPS 204 permits storing the seed; it does not recommend it
+
+- **Before:** `research/CRYPTO-VALIDATION-01.md`, finding F-6, ends "Storing the 32-byte seed, as FIPS 204
+  recommends, avoids the whole class."
+- **Corrected:** FIPS 204 says the seed can be stored for later expansion (section 3.6.3) and that one can store only
+  the 32-byte seed to save space (section 4); it makes no recommendation. The statement that importing expanded
+  private keys is not recommended is the Wycheproof documentation's (`doc/mldsa.md`), not the standard's.
+- **Why:** found by the independent fact check of crypto resilience 01, which had repeated the wording.
+- **Affects:** the wording of F-6 only. The observation in F-6 (the implementations treat a malformed expanded
+  private key differently, and a seed has no malformed encoding of the right length) and the sealed package
+  `evidence/crypto-validation-01` are unchanged.
+- **Now in:** research/CRYPTO-RESILIENCE-01.md (section 6, item 3).

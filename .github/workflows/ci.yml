@@ -81,6 +81,9 @@ jobs:
       - name: Security margins results tables match the sealed package (Python standard library, offline)
         run: python -I tools/margins_report.py evidence/security-margins-01 research/security-margins-01-results.md --check
 
+      - name: Crypto resilience results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/cr_report.py evidence/crypto-resilience-01 research/crypto-resilience-01-results.md --check
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

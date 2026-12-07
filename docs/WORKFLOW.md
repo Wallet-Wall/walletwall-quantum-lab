@@ -56,6 +56,9 @@ python -m walletwall_quantum.margins check OUT/ql04/ql04-security-margins-01.jso
 python -I tools/margins_report.py evidence/security-margins-01 research/security-margins-01-results.md --check
 python -m walletwall_quantum.cv resilience --wycheproof WYCHEPROOF_DIR --crucible CRUCIBLE_EXE --crucible-source CRUCIBLE_DIR --openssl OPENSSL --out OUT
 python -I tools/cr_report.py evidence/crypto-resilience-01 research/crypto-resilience-01-results.md --check
+# diverse authorization 01: the off-chain steps (under a minute); the EVM measurement is described in evm/README.md
+python -m walletwall_quantum.cv diverse --acvp ACVP_DIR --evm-inputs OUT/evm-inputs.json --openssl OPENSSL --out OUT
+python -I tools/da_report.py evidence/diverse-authorization-01 research/diverse-authorization-01-results.md --check
 ```
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the

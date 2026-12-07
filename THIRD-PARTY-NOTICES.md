@@ -36,6 +36,11 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   Built locally from source and run as a test battery; no source or binary of it is included here. The evidence
   records quote its test identifiers, names and classifications. The harness in
   `python/walletwall_quantum/cv/crucible.py` implements its documented line protocol and copies no code from it.
+- **skalenetwork/slhdsa-solidity** (commit 30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6) and
+  **skalenetwork/pq-verifier-interface** (commit 6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02), MIT License. The
+  SLH-DSA verifier measured by diverse authorization 01. Read at the pinned commits and compiled locally; no source
+  or build output of either is included here. `evm/probe/SlhProbe.sol` calls the library's public functions and
+  copies no code from it. The evidence records quote its parameter-set table and its stated gas figures.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

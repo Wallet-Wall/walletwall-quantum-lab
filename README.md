@@ -24,6 +24,7 @@ carries SHA-512 commitments that any reader can recompute.
 | EVM verifier economics | Gas, size and capacity of published ML-DSA-65 and ML-DSA-87 EVM verifiers on a local simulated EVM, for the 371-byte authorization message under its class contexts; key storage versus calldata; scheduled and proposed rule changes kept apart from measurements (research only, nothing deployed) | `evm/`, `research/VERIFIER-ECONOMICS-01.md` |
 | QL-04 security margins (first increment) | Generic attack costs of hash functions by property, checked against the NIST tables; quantum costs in the query model and under a depth limit; NIST categories as floors with their reference figures; published lattice estimates read against them; a weakest-link model of authorization profiles (digest signing, larger parameter sets, dual signatures, migration windows); every figure labelled normative, guidance, published, derived, conditional, measured or unresolved (arithmetic on published figures; nothing is attacked and no date is predicted) | `python/walletwall_quantum/margins/`, `experiments/ql04/`, `research/SECURITY-MARGINS-01.md` |
 | Crypto resilience (external batteries) | The six validated ML-DSA implementations against the pinned Wycheproof ML-DSA vectors and the Crucible ML-DSA battery; nine outcomes of which three are passes; seven deliberately defective controls that show which battery sees which defect class; the status of the locked versions against nineteen published defects | `python/walletwall_quantum/cv/` (`wycheproof`, `crucible`, `controls`, `defects`), `experiments/cr01/`, `tools/cr_report.py` |
+| Diverse authorization (two foundations) | Published constructions for joining two signatures, executed with ML-DSA and SLH-DSA on the six implementations (concatenation and strong nesting; what each component verifies as, and where); a published SLH-DSA verifier measured on a local simulated EVM for the six SHA2 parameter sets, alone and beside the ML-DSA verifiers, with out-of-gas kept apart from rejection (research only; no construction defined, no profile selected, nothing deployed) | `python/walletwall_quantum/cv/diverse.py`, `evm/src/slh.mjs`, `tools/da_report.py`, `research/DIVERSE-AUTHORIZATION-01.md` |
 
 ## Quick start (local only)
 
@@ -47,6 +48,7 @@ The proposed authorization message format and its cross-language evidence: `rese
 What ML-DSA verification costs inside the EVM, measured: `research/VERIFIER-ECONOMICS-01.md`.
 Where an authorization profile's security floor is set, and what moves it: `research/SECURITY-MARGINS-01.md`.
 How the validated implementations fare on external test batteries, and what each battery can see: `research/CRYPTO-RESILIENCE-01.md`.
+What joining an ML-DSA and an SLH-DSA signature gives and does not give, and what SLH-DSA verification costs inside the EVM: `research/DIVERSE-AUTHORIZATION-01.md`.
 
 ## Layout
 

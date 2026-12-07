@@ -137,6 +137,20 @@ The implementations under test and their versions are unchanged from crypto vali
 `experiments/cr01/published-defects.json` names, for each published defect, the locked versions it was reviewed
 against; the evaluation and a test both fail when a lockfile holds anything else.
 
+## The SLH-DSA verifier measured by diverse authorization 01
+
+Not a dependency of the code: read at a pinned commit and compiled locally, never vendored. `evm/slh-upstream.lock.json`
+holds the commits and the SHA-512 of every file read; the measurement refuses any other bytes.
+
+| Source | Revision | Licence | Use | Notes |
+| --- | --- | --- | --- | --- |
+| skalenetwork/slhdsa-solidity | `30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6` (2026-10-08) | MIT | the Solidity library and contract for pure SLH-DSA verification (six SHA2 parameter sets), compiled with solc 0.8.37 and 0.8.39 | its authors state that it is unaudited; nothing in it is modified; its pre-built artefacts, if any, are not used |
+| skalenetwork/pq-verifier-interface | `6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02` | MIT | three interface files the contract imports | the commit the verifier's own submodule names |
+
+The compilers are the official solc builds, each checked against the sha256 and keccak256 of the release list by
+`evm/tools/fetch_solc.mjs`. The npm packages are those of the EVM harness below, unchanged: the committed lockfile is
+the one verifier economics 01 sealed, so the exception VE-X1 still applies to it as written.
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

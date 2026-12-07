@@ -1,0 +1,64 @@
+{
+  "allIdentical": true,
+  "commit": "546bdd9f8c89f7fed686fe6f9b00894823d45a57",
+  "evmInputsSha512": "5684ac7f10422569da45b2acdeccf74b835a01ee5cb3d12529da0efd07311bd5c0c80bd66e255cf066901c87b9f33a7a2b9645073cdfe740fa523e06e3f5239b",
+  "records": [
+    {
+      "compared": "the result and the measured versions",
+      "identical": true,
+      "record": "records/composition.json",
+      "resultSha512Run1": "700bf428ef2709351d379918d7a983cb7167fbcdc21e2dfdbf2cf9172fb6dbbacaa54f1f5b041ab216d841f99d83b09bd29a245ac397990e3f2125683c6a47e4",
+      "resultSha512Run2": "700bf428ef2709351d379918d7a983cb7167fbcdc21e2dfdbf2cf9172fb6dbbacaa54f1f5b041ab216d841f99d83b09bd29a245ac397990e3f2125683c6a47e4"
+    },
+    {
+      "compared": "the result and the measured versions",
+      "identical": true,
+      "record": "records/slh-inputs.json",
+      "resultSha512Run1": "ef86900dbe0231932ff922c9c27adee7341fc77bc008ce65b0f550828a9df38291ba345789867984e8df80231adee79397c4a1cec0bebd3508119a9db3a93dfd",
+      "resultSha512Run2": "ef86900dbe0231932ff922c9c27adee7341fc77bc008ce65b0f550828a9df38291ba345789867984e8df80231adee79397c4a1cec0bebd3508119a9db3a93dfd"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "c8fea00141c0b707e905ac707e6913abea990f295e6f68f8232fc86a43977ef753065973deea5015c4c65e0a47cfa63585ce0092eed820091aa2c85f6e8aa549",
+      "fileSha512Run2": "c8fea00141c0b707e905ac707e6913abea990f295e6f68f8232fc86a43977ef753065973deea5015c4c65e0a47cfa63585ce0092eed820091aa2c85f6e8aa549",
+      "identical": true,
+      "record": "records/evm/environment.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "7528a4b31a28f4acd6254886c97f24b66f6582021d6066386873234800513d68bf8eb2d66cc9497ff92d8442e72543a9fa7095f283f5eb8f8cc5e802a505a738",
+      "fileSha512Run2": "7528a4b31a28f4acd6254886c97f24b66f6582021d6066386873234800513d68bf8eb2d66cc9497ff92d8442e72543a9fa7095f283f5eb8f8cc5e802a505a738",
+      "identical": true,
+      "record": "records/evm/inputs.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "d1aa885f7e7f08702a142db8aaad03bef76c5f2c2115ff37c80644f5883696fa858a757310d74650fdf7688e4305341af55f1a98daaa0b08b8251a39c23f51da",
+      "fileSha512Run2": "d1aa885f7e7f08702a142db8aaad03bef76c5f2c2115ff37c80644f5883696fa858a757310d74650fdf7688e4305341af55f1a98daaa0b08b8251a39c23f51da",
+      "identical": true,
+      "record": "records/evm/deployments.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "6215cc050752238a67c97be6e657b724b932647759de7538daa9b59b762363ddb47e2be605c4cd45ed4e54e8e0d5b8fedd58e98701a75035e9d410740f259f1b",
+      "fileSha512Run2": "6215cc050752238a67c97be6e657b724b932647759de7538daa9b59b762363ddb47e2be605c4cd45ed4e54e8e0d5b8fedd58e98701a75035e9d410740f259f1b",
+      "identical": true,
+      "record": "records/evm/verification.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "558769d12b8b07f3e0f0ee3c99d26654fdb73af4ebf8164cdb93607e84fd8d1a4f3e1305eca08f4538da5cf887285e14ae14a48006b62f89da4b6e24204794ca",
+      "fileSha512Run2": "558769d12b8b07f3e0f0ee3c99d26654fdb73af4ebf8164cdb93607e84fd8d1a4f3e1305eca08f4538da5cf887285e14ae14a48006b62f89da4b6e24204794ca",
+      "identical": true,
+      "record": "records/evm/dual.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "93f599edd10bd3d654c6a917795dd66c2d0bc22ad123acfbca7696c30c83283132a092948958cfd2181035623c0e11fc79c4d27711495565c0f5e07fe69786ba",
+      "fileSha512Run2": "93f599edd10bd3d654c6a917795dd66c2d0bc22ad123acfbca7696c30c83283132a092948958cfd2181035623c0e11fc79c4d27711495565c0f5e07fe69786ba",
+      "identical": true,
+      "record": "records/evm/vendor-reconciliation.json"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit. The two off-chain records have identical results and measured versions and differ only in their timestamps and durations; the input file handed to the measurement and the six records of the measurement are identical byte for byte."
+}

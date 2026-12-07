@@ -51,8 +51,51 @@ HARDHAT_DISABLE_TELEMETRY=true node src/measure.mjs --upstream UPSTREAM --solc-d
 node src/report.mjs EVIDENCE_DIR ../research/verifier-economics-01-results.md --check
 ```
 
-`hardhat.config.js` defines the only network: EDR, chain type l1, hardfork osaka (EIP-7825 per-transaction cap
-enforced), 60,000,000 block gas limit, zero base fee. Two runs on the same inputs produce byte-identical records.
+`hardhat.config.js` defines the network these measurements use, `edr`: EDR, chain type l1, hardfork osaka (EIP-7825
+per-transaction cap enforced), 60,000,000 block gas limit, zero base fee. Two runs on the same inputs produce
+byte-identical records. (A second network, `edrUncapped`, was added later for the SLH-DSA measurement below; this
+measurement does not use it.)
+
+## SLH-DSA verification (diverse authorization 01)
+
+`src/slh.mjs` measures a published Solidity verifier of FIPS 205, alone and beside the ML-DSA verifiers above.
+Results and their interpretation: `research/DIVERSE-AUTHORIZATION-01.md`,
+`research/diverse-authorization-01-results.md`, `evidence/diverse-authorization-01`.
+
+| Measured | Upstream | Notes |
+| --- | --- | --- |
+| `SLHDSA` library and `SLHDSAVerifier` contract, six SHA2 parameter sets | skalenetwork/slhdsa-solidity at `30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6` with skalenetwork/pq-verifier-interface at `6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02` (MIT) | pure SLH-DSA only; its authors state that it is unaudited; compiled with their profile (solc 0.8.37, evm cancun, via-IR, optimizer runs 200) and, for sensitivity, solc 0.8.39 |
+
+Both checkouts are refused unless every file read matches `slh-upstream.lock.json` (SHA-512). `probe/SlhProbe.sol`
+exposes the library's entry points and forwards calls while reading the gas counter; it combines no verdicts.
+
+The simulator refuses any call above the per-transaction cap under osaka. `edrUncapped` therefore runs the rules
+before the cap (prague) with a 120,000,000 block: it prices a verification the cap forbids, and nothing run on it is
+a transaction Ethereum accepts today. Every case runs on both networks, and wherever the capped network returns a
+verdict both must have charged the same gas. `src/slh_rules.mjs` holds the reading rules (a call that runs out of gas
+gave no verdict and is never a rejection; a refusal is not the rejection of a well-formed input; every case needs
+two off-chain opinions); it imports nothing and `test/slh_rules.test.mjs` tests it offline.
+
+```text
+# inputs: keys, messages, signatures and the opinion of every validated implementation (repository root)
+python -m walletwall_quantum.cv diverse --acvp ACVP_DIR --evm-inputs INPUTS.json --openssl OPENSSL_3_5 --out OUT
+# compilers and upstream checkouts V (verifier) and I (interface) at the pinned commits, then:
+node tools/fetch_solc.mjs SOLC_DIR_SLH 0.8.37 0.8.39
+node src/slh.mjs pins check V I slh-upstream.lock.json
+HARDHAT_DISABLE_TELEMETRY=true node src/slh.mjs --verifier V --interface I --solc-dir SOLC_DIR_SLH \
+     --pins slh-upstream.lock.json --inputs INPUTS.json --mldsa-upstream UPSTREAM --mldsa-solc-dir SOLC_DIR \
+     --mldsa-pins upstream.lock.json --repo .. --out OUT/evm
+python -I ../tools/da_report.py EVIDENCE_DIR ../research/diverse-authorization-01-results.md --check
+```
+
+| Record (`--out`) | Content |
+| --- | --- |
+| `environment.json` | both networks, packages, compilers, upstream pins of both verifier families, the probe |
+| `inputs.json` | SHA-512 and sizes of every key, message and signature measured |
+| `deployments.json` | sizes, headroom, deployment gas and code hashes, per compiler and network |
+| `verification.json` | per parameter set: every case with its expectation, the off-chain opinions, the verdict and gas without the cap and under it; direct transactions for the valid cases |
+| `dual.json` | one ML-DSA and one SLH-DSA verification in one transaction, per verifier and parameter set |
+| `vendor-reconciliation.json` | the vendor's stated figures against this harness, in the vendor's setting |
 
 ## Dependencies
 

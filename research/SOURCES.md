@@ -168,6 +168,35 @@ implementation defects; none was found. Trail of Bits appears only as a source l
 Wycheproof signing vectors and through its ML-DSA implementation in Crucible's published results. No published
 conformance defect in an SLH-DSA implementation was found.
 
+## Diverse authorization 01
+
+Prose that cites these sources is in `research/DIVERSE-AUTHORIZATION-01.md`. The retrieval status, SHA-512 and size
+of every local copy are in `evidence/diverse-authorization-01/inputs/sources.json`. Retrieval date 2026-12-07.
+"Abstract" means that only the abstract page was read and nothing else of the work is relied on.
+
+| Source | Kind | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204; NIST FIPS 205 | standards | 2024-08-13 | the context string of both schemes; the unforgeability notion each standard states; FIPS 205 Table 2, section 11.2 (hash functions of the SHA2 parameter sets) and its note on SP 800-230 | read in part (the copies of earlier studies) |
+| NIST IR 8547, Transition to Post-Quantum Cryptography Standards | agency guidance | Oct 2026 (final) | section 3.2.2, dual signatures; the categories of the parameter sets | read in part (the copy of security margins 01) |
+| NIST, Post-Quantum Cryptography FAQs, dual-signature entries | agency guidance | entry updated 2024-11-18 | the definition of a dual signature, the accommodation in FIPS 140 validation, the statement on long-term use | read (those entries) |
+| RFC 9955, Hybrid Signature Spectrums (Bindel, Hale, Connolly, Driscoll) | IETF, Informational | July 2026 | weak and strong non-separability, simultaneous verification; concatenation, nesting, fused; component algorithm forgery and key reuse | read in part (sections 1.3, 2, 3, 5 and 6); the last Internet-Draft was read first and the quoted passages checked against the RFC |
+| RFC 10073, Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure (Ounsworth, Gray, Pala, Klaussner, Fluhrer) | IETF, Standards Track | November 2026 | the published composite construction, its labels, its registered pairs, sections 9.2 and 9.3 | read in part (sections 2, 3, 5, 6 and 9) |
+| RFC 9794, Terminology for Post-Quantum Traditional Hybrid Schemes (Driscoll, Parsons, Hale) | IETF, Informational | June 2025 | terminology | read in part |
+| Bindel, Herath, McKague, Stebila, "Transitioning to a quantum-resistant public key infrastructure", PQCrypto 2017 | paper (the author's copy) | 2017 | the concatenation and nesting combiners, Theorems 1 to 5, non-separability | read in part (sections 1, 3 and 4, Table 1); its Greek letters were lost in text extraction, so nothing of it is quoted |
+| Bindel, Hale, "A Note on Hybrid Signature Schemes", IACR ePrint 2023/423; the ePrint page of the 2017 paper (2017/460) | papers | 2023; 2017 | named as the origin of the vocabulary RFC 9955 uses | abstract; the paper files were refused (403) |
+| Kobeissi (Symbolic Software), Post-Quantum Migration Playbook, v0.3 | vendor publication | 2026-12-02 | its advice on hybrid signatures and its description of SLH-DSA | read in part (sections 3.4 and 4) |
+| zkSecurity, "Post-Confusion: Disentangling Post-AI and Post-Quantum Cryptography" | vendor publication | 2026-12-01 | the argument for diverse foundations and its stated limits | read |
+| Trail of Bits, "We wrote the code, and the code won"; "How we avoided side-channels in our new post-quantum Go cryptography libraries" | vendor publications | 2024-08-15; 2025-11-14 | the origin of the RustCrypto `slh-dsa` crate; the comparative difficulty of constant-time ML-DSA and SLH-DSA | read |
+| skalenetwork/slhdsa-solidity at `30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6`; skalenetwork/pq-verifier-interface at `6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02` | software, MIT | 2026-10-08 | the SLH-DSA verifier measured; its README states its gas figures and that it is unaudited | sources read; pinned by SHA-512; compiled and run locally |
+| Kysil, Seres, Kutas, Kelecsenyi, "poqeth: Efficient, post-quantum signature verification on Ethereum", IACR ePrint 2025/091 | paper | 2025 | that full on-chain verification of post-quantum signatures is often prohibitively costly | abstract |
+| EIP-7825, Transaction Gas Limit Cap; EIP-7623, Increase calldata cost | Ethereum improvement proposals | - | the per-transaction gas cap and the calldata floor of the rules in force | read |
+| NIST SP 800-230, Recommendation for Additional Stateless Hash-Based Digital Signature Parameter Sets | agency publication | - | - | not read: NIST's site answered 503 at every attempt on the retrieval date; known here only through FIPS 205, footnote 20 and reference 24 |
+| NSA, CNSA 2.0 FAQ | guidance | - | - | not read (403); the paraphrase recorded by security margins 01 is relied on |
+
+Other published SLH-DSA or SPHINCS+ verifiers for the EVM were seen in a search and not measured; some replace the
+standard's hash functions and are therefore not FIPS 205. Trail of Bits and zkSecurity were searched for published
+work on combining ML-DSA with SLH-DSA; none was found.
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

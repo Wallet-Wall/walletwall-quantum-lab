@@ -54,6 +54,8 @@ python -m walletwall_quantum.margins model --params experiments/ql04/security-ma
 python -m walletwall_quantum.margins validate --params experiments/ql04/generic-attack-validation.params.json --out OUT/ql04/ql04-generic-attack-validation-01.json --run-id RUN-ID
 python -m walletwall_quantum.margins check OUT/ql04/ql04-security-margins-01.json OUT/ql04/ql04-generic-attack-validation-01.json
 python -I tools/margins_report.py evidence/security-margins-01 research/security-margins-01-results.md --check
+python -m walletwall_quantum.cv resilience --wycheproof WYCHEPROOF_DIR --crucible CRUCIBLE_EXE --crucible-source CRUCIBLE_DIR --openssl OPENSSL --out OUT
+python -I tools/cr_report.py evidence/crypto-resilience-01 research/crypto-resilience-01-results.md --check
 ```
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the

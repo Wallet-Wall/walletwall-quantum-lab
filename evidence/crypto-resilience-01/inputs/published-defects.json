@@ -1,0 +1,272 @@
+{
+  "note": "Defects that primary sources document in ML-DSA software, and the probes that exercise their class in the external batteries. A test is listed as a probe for a class where a defect-class control of that class makes it fail (the controls record), or, for a class no control can express at the batch interface, where the battery's own description of the test names the class. The register is complete, on the review date, for the advisories OSV lists for the packages under test; beyond that it holds what the cited sources document. Version ranges are quoted from the sources. basis says where the violated requirement comes from: normative (a FIPS 204 algorithm step), test-suite (an expectation of a battery that FIPS 204 does not impose), or published-finding (a behaviour a publication documents, with no single violated step). lockedVersions is what this register was reviewed against; evaluation fails if the lock holds anything else.",
+  "reviewedAt": "2026-12-07",
+  "defects": [
+    {
+      "id": "PD-01",
+      "title": "Verification accepts a signature whose hint encoding repeats an index",
+      "class": "hint encoding: non-strict ordering",
+      "basis": "normative: FIPS 204 Algorithm 21 (HintBitUnpack) requires strictly increasing positions",
+      "sources": [
+        {"id": "GHSA-5x2r-hc65-25f9 (CVE-2026-24850)", "url": "https://github.com/advisories/GHSA-5x2r-hc65-25f9"}
+      ],
+      "library": {"implementations": ["rustcrypto"], "package": "ml-dsa", "affected": ">= 0.0.4, < 0.1.0-rc.4", "fixed": "0.1.0-rc.4", "lockedVersions": ["0.1.2"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "commentContains": "repeated hint"}
+      ]
+    },
+    {
+      "id": "PD-02",
+      "title": "The same defect in a second, unrelated implementation (reported from a Wycheproof run)",
+      "class": "hint encoding: non-strict ordering",
+      "basis": "normative: FIPS 204 Algorithm 21 (HintBitUnpack) requires strictly increasing positions",
+      "sources": [
+        {"id": "dilithium-py issue 34 and release 1.5", "url": "https://github.com/GiacomoPope/dilithium-py/issues/34"}
+      ],
+      "library": {"implementations": ["dilithium-py"], "package": "dilithium-py", "affected": "= 1.4.0", "fixed": "1.5", "lockedVersions": ["1.5.1"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "commentContains": "repeated hint"}
+      ]
+    },
+    {
+      "id": "PD-03",
+      "title": "UseHint adds one where the standard subtracts one when the low part is exactly zero: valid signatures rejected",
+      "class": "UseHint: the r0 = 0 case",
+      "basis": "normative: FIPS 204 Algorithm 40 (UseHint), the r0 <= 0 branch",
+      "sources": [
+        {"id": "GHSA-h37v-hp6w-2pp8", "url": "https://github.com/advisories/GHSA-h37v-hp6w-2pp8"}
+      ],
+      "library": {"implementations": ["rustcrypto"], "package": "ml-dsa", "affected": "<= 0.1.0-rc.4", "fixed": "0.1.0-rc.5", "lockedVersions": ["0.1.2"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "commentContains": "use_hint(1, 0)"}
+      ]
+    },
+    {
+      "id": "PD-04",
+      "title": "The vectorised UseHint mishandles the same case: an invalid signature can be accepted",
+      "class": "UseHint: the r0 = 0 case",
+      "basis": "normative: FIPS 204 Algorithm 40 (UseHint), the r0 <= 0 branch",
+      "sources": [
+        {"id": "GHSA-fhvh-vw7h-9xf3 (RUSTSEC-2026-0125)", "url": "https://github.com/advisories/GHSA-fhvh-vw7h-9xf3"},
+        {"id": "Wycheproof pull request 234 (the vectors that exposed it)", "url": "https://github.com/C2SP/wycheproof/pull/234"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": "< 0.0.9", "fixed": "0.0.9", "lockedVersions": ["0.0.12"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "commentContains": "use_hint(1, 0)"}
+      ]
+    },
+    {
+      "id": "PD-05",
+      "title": "Verification checks the norm of the response z against the wrong bound",
+      "class": "norm bound on z",
+      "basis": "normative: FIPS 204 Algorithm 8 (Verify_internal), the infinity-norm check on z",
+      "sources": [
+        {"id": "GHSA-cp57-fq8g-qh6v (RUSTSEC-2026-0077)", "url": "https://github.com/advisories/GHSA-cp57-fq8g-qh6v"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": "< 0.0.8", "fixed": "0.0.8", "lockedVersions": ["0.0.12"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "flag": "InfinityNormViolation"},
+        {"battery": "crucible", "idPrefix": "norms-z-norm-bound"}
+      ]
+    },
+    {
+      "id": "PD-06",
+      "title": "Hint decoding reads past the hint section on a crafted counter (panic)",
+      "class": "hint encoding: counter bounds",
+      "basis": "normative: FIPS 204 Algorithm 21 (HintBitUnpack), the bound on each cumulative counter",
+      "sources": [
+        {"id": "GHSA-xrf2-5r3p-5wgj (RUSTSEC-2026-0076)", "url": "https://github.com/advisories/GHSA-xrf2-5r3p-5wgj"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": "< 0.0.8", "fixed": "0.0.8", "lockedVersions": ["0.0.12"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "flag": "InvalidHintsEncoding"},
+        {"battery": "crucible", "idPrefix": "norms-malformed-hint"},
+        {"battery": "crucible", "idPrefix": "norms-hint-leftover-nonzero"}
+      ]
+    },
+    {
+      "id": "PD-07",
+      "title": "Omitted modular reductions: published for one library's signing path; the Wycheproof vectors that cite the paper exercise a verifier that omits one",
+      "class": "arithmetic: reduction placement",
+      "basis": "published-finding: reduction placement is an implementation choice; the standard fixes only the results",
+      "sources": [
+        {"id": "Lee, Lim, Yoon, IACR ePrint 2026/1032 (abstract)", "url": "https://eprint.iacr.org/2026/1032"},
+        {"id": "Wycheproof pull request 255 and the MissingReduction note in the ML-DSA-87 verification file, which cites the paper", "url": "https://github.com/C2SP/wycheproof/pull/255"}
+      ],
+      "library": null,
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "verify", "flag": "MissingReduction"}
+      ]
+    },
+    {
+      "id": "PD-08",
+      "title": "Signing defects that still verify: repeated mask coefficients, a repeated or predictable mask",
+      "class": "signing: mask generation",
+      "basis": "published-finding: the signatures are valid under FIPS 204 verification; only their bytes differ from the standard's",
+      "sources": [
+        {"id": "Bernstein, Exploiting ML-DSA bugs (2026-06-01), sections 3.2 and 6.2", "url": "https://cr.yp.to/papers/mldsa-20260601.pdf"}
+      ],
+      "library": null,
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "sign_seed", "expected": "valid"},
+        {"battery": "wycheproof", "kind": "sign_noseed", "expected": "valid"},
+        {"battery": "crucible", "idPrefix": "signing-deterministic-sign"},
+        {"battery": "crucible", "idPrefix": "timing-hedged-signing-variance"}
+      ]
+    },
+    {
+      "id": "PD-09",
+      "title": "Key generation that loses the signing secret K: every signature still verifies",
+      "class": "key generation: lost secret",
+      "basis": "published-finding: the public key and the signatures' validity are unchanged; only the private key differs",
+      "sources": [
+        {"id": "Bernstein, Exploiting ML-DSA bugs (2026-06-01), section 5", "url": "https://cr.yp.to/papers/mldsa-20260601.pdf"}
+      ],
+      "library": null,
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "sign_seed", "expected": "valid"},
+        {"battery": "crucible", "idPrefix": "signing-deterministic-keygen"}
+      ]
+    },
+    {
+      "id": "PD-10",
+      "title": "Signing with an expanded private key whose coefficients are out of range aborts",
+      "class": "private key decoding",
+      "basis": "test-suite: FIPS 204 section 7.2 says skDecode should only be run on input from trusted sources; Wycheproof expects such a key to be refused",
+      "sources": [
+        {"id": "RustCrypto/signatures issue 1133 (closed as not planned; the expanded-key interface was then deprecated)", "url": "https://github.com/RustCrypto/signatures/issues/1133"}
+      ],
+      "library": {"implementations": ["rustcrypto"], "package": "ml-dsa", "affected": null, "fixed": null, "lockedVersions": ["0.1.2"]},
+      "scope": "class",
+      "probes": [
+        {"battery": "wycheproof", "kind": "sign_noseed", "flag": "InvalidPrivateKey"}
+      ]
+    },
+    {
+      "id": "PD-11",
+      "title": "Execution time of the decomposition depends on secret-derived values (division instruction)",
+      "class": "timing",
+      "basis": "published-finding: FIPS 204 does not specify execution time",
+      "sources": [
+        {"id": "GHSA-hcp2-x6j4-29j7 (CVE-2026-22705, RUSTSEC-2025-0144)", "url": "https://github.com/advisories/GHSA-hcp2-x6j4-29j7"}
+      ],
+      "library": {"implementations": ["rustcrypto"], "package": "ml-dsa", "affected": "<= 0.1.0-rc.2", "fixed": "0.1.0-rc.3", "lockedVersions": ["0.1.2"]},
+      "scope": "class",
+      "notMeasured": "no battery here measures execution time",
+      "probes": []
+    },
+    {
+      "id": "PD-12",
+      "title": "A wrong multiplication specification under machine-checked proofs of the vectorised arithmetic",
+      "class": "proof and specification",
+      "basis": "published-finding: concerns the proofs, not an observable output",
+      "sources": [
+        {"id": "Kobeissi, Verification Theatre, IACR ePrint 2026/192 (abstract)", "url": "https://eprint.iacr.org/2026/192"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": null, "fixed": null, "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "no battery here inspects proofs or specifications",
+      "probes": []
+    },
+    {
+      "id": "PD-13",
+      "title": "Incremental SHAKE squeezing returns wrong output past one block",
+      "class": "hash interface",
+      "basis": "normative for the hash function (FIPS 202); the advisory states ML-DSA in the same library does not use the affected interface",
+      "sources": [
+        {"id": "GHSA-q29p-9pfr-j652 (RUSTSEC-2026-0074)", "url": "https://github.com/advisories/GHSA-q29p-9pfr-j652"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-sha3", "affected": "< 0.0.8", "fixed": "0.0.8", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the affected interface is not reached through ML-DSA, by the advisory's own statement",
+      "probes": []
+    },
+    {
+      "id": "PD-14",
+      "title": "Wrong results from a fallback intrinsic on one processor architecture",
+      "class": "platform-specific arithmetic",
+      "basis": "published-finding: wrong SHA-3 digests and wrong sampling on the affected platform",
+      "sources": [
+        {"id": "GHSA-2cgv-28vr-rv6j (RUSTSEC-2025-0133)", "url": "https://github.com/advisories/GHSA-2cgv-28vr-rv6j"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-intrinsics", "affected": "= 0.0.3", "fixed": "0.0.4", "lockedVersions": ["0.0.10"]},
+      "scope": "library",
+      "platform": "aarch64",
+      "probes": []
+    },
+    {
+      "id": "PD-15",
+      "title": "Unsound operand declarations in an opt-in assembly back end of the Keccak permutation",
+      "class": "platform-specific arithmetic",
+      "basis": "published-finding: undefined behaviour with no observed effect on the generated code, by the advisory's own statement",
+      "sources": [
+        {"id": "GHSA-3288-p39f-rqpv (RUSTSEC-2026-0012)", "url": "https://github.com/advisories/GHSA-3288-p39f-rqpv"}
+      ],
+      "library": {"implementations": ["rustcrypto", "integritychain"], "package": "keccak", "affected": "< 0.1.6", "fixed": "0.1.6", "lockedVersions": ["0.1.6", "0.2.2"]},
+      "scope": "library",
+      "platform": "aarch64",
+      "probes": []
+    },
+    {
+      "id": "PD-16",
+      "title": "A command-line signing path silently truncates input beyond 16 MB",
+      "class": "tool input handling",
+      "basis": "published-finding: concerns one command of the tool, not the algorithm",
+      "sources": [
+        {"id": "CVE-2025-15469 (OpenSSL advisory, 27 January 2026)", "url": "https://openssl-library.org/news/vulnerabilities-3.5/index.html"}
+      ],
+      "library": {"implementations": ["openssl"], "package": "openssl", "affected": ">= 3.5.0, < 3.5.5", "fixed": "3.5.5", "lockedVersions": ["3.5.6"]},
+      "scope": "library",
+      "notMeasured": "no case here is larger than 16 MB, and the adapter uses a different command (pkeyutl, not dgst)",
+      "probes": []
+    },
+    {
+      "id": "PD-17",
+      "title": "The vectorised arithmetic did not fully reduce intermediate values before the inverse transform",
+      "class": "arithmetic: reduction placement",
+      "basis": "published-finding: the advisory reports a difference in the panic behaviour of internal functions and knows no input to key generation, signing or verification that triggers it",
+      "sources": [
+        {"id": "RUSTSEC-2026-0126", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0126.html"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": "< 0.0.9", "fixed": "0.0.9", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the batteries drive only the public interfaces, for which the advisory knows no triggering input",
+      "probes": []
+    },
+    {
+      "id": "PD-18",
+      "title": "Incremental SHAKE squeezing drops bytes when the output is taken in several calls",
+      "class": "hash interface",
+      "basis": "normative for the hash function (FIPS 202); the advisory states ML-DSA in the same library is not affected",
+      "sources": [
+        {"id": "RUSTSEC-2026-0207", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0207.html"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-sha3", "affected": "< 0.0.10", "fixed": "0.0.10", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the affected use is not reached through ML-DSA, by the advisory's own statement",
+      "probes": []
+    },
+    {
+      "id": "PD-19",
+      "title": "A possible panic in the vectorised SHAKE-256 for output lengths ML-DSA does not use",
+      "class": "hash interface",
+      "basis": "published-finding: the advisory states ML-DSA in the same library is not affected",
+      "sources": [
+        {"id": "RUSTSEC-2026-0208", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0208.html"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-sha3", "affected": "< 0.0.10", "fixed": "0.0.10", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the affected output lengths are not used by ML-DSA, by the advisory's own statement",
+      "probes": []
+    }
+  ]
+}

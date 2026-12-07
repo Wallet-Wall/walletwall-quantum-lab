@@ -122,6 +122,21 @@ file, `cargo hax`, a proof or extraction job); OSV publishes another advisory fo
 changes or withdraws this one; or a release of `core-models`, `libcrux-ml-dsa` or
 `libcrux-intrinsics` leaves the `hax-lib` 0.3 line.
 
+## External test batteries (crypto resilience 01)
+
+Not dependencies of the code: inputs and one locally built tool, fetched by revision and never vendored. The pin
+file `experiments/cr01/external-batteries.json` holds the revision, the tree, and per file the git blob identifier,
+size and SHA-512; a run refuses a battery directory that does not match it.
+
+| Battery | Revision | Licence | Use | Notes |
+| --- | --- | --- | --- | --- |
+| C2SP Wycheproof | `c0cfeee0654850a5f407628a00381e6e685227cd` (2026-11-29) | Apache-2.0 | nine ML-DSA vector files, read as data | no SLH-DSA vector file exists in that tree |
+| Symbolic Software Crucible | `0522518e19559ef39ed1ff23643f52d2ac606084` (2026-06-10) | Apache-2.0 as declared in `Cargo.toml` and the README; no licence text file | the `crucible` command, built with `cargo build --release --locked -p crucible-cli` (Rust 1.96.0) | only source files were fetched; the pre-built harness binaries in that repository were neither downloaded nor run. Its build compiles 22 crates.io packages from its own lockfile (serde, serde_json, thiserror, hex, sha3 and their dependencies); they are not in this repository's lockfiles and are not linked into anything here |
+
+The implementations under test and their versions are unchanged from crypto validation 01. The register
+`experiments/cr01/published-defects.json` names, for each published defect, the locked versions it was reviewed
+against; the evaluation and a test both fail when a lockfile holds anything else.
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

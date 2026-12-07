@@ -142,6 +142,32 @@ Trail of Bits and zkSecurity were searched for published work bearing on these q
 through the Crucible publication, which lists a Trail of Bits ML-DSA implementation among those it tested; no zkSecurity
 publication on post-quantum signature margins was found. Neither is cited for a figure.
 
+## Crypto resilience 01
+
+Prose that cites these sources is in `research/CRYPTO-RESILIENCE-01.md`. The retrieval status, SHA-512 and size of
+every local copy are in `evidence/crypto-resilience-01/inputs/sources.json`. Retrieval date 2026-12-07. "Abstract"
+means that only the abstract page was read and nothing else of the work is relied on.
+
+| Source | Kind | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST, FIPS 204 potential updates (errata) sheet | standard, pending corrections | 2026-07-31 | the sheet states its corrections add no technical requirement; it corrects, among others, the return value of verification on an over-long context and the description of Montgomery reduction | read |
+| C2SP Wycheproof, commit c0cfeee0654850a5f407628a00381e6e685227cd | test vectors, Apache-2.0 | 2026-11-29 | the nine ML-DSA vector files (1138 tests) and `doc/mldsa.md` | read; pinned by SHA-512 |
+| Symbolic Software Crucible, commit 0522518e19559ef39ed1ff23643f52d2ac606084 | test battery, Apache-2.0 as declared | 2026-06-10 | the ML-DSA battery and its harness protocol | sources read; pinned by SHA-512; built and run locally |
+| GitHub Advisory Database: GHSA-5x2r-hc65-25f9, GHSA-h37v-hp6w-2pp8, GHSA-hcp2-x6j4-29j7, GHSA-fhvh-vw7h-9xf3, GHSA-cp57-fq8g-qh6v, GHSA-xrf2-5r3p-5wgj, GHSA-q29p-9pfr-j652, GHSA-2cgv-28vr-rv6j, GHSA-3288-p39f-rqpv | advisories | 2025-12 to 2026-05 | the published-defect register | read |
+| OSV: package queries for the eleven crates under test and for dilithium-py; RUSTSEC-2026-0126, RUSTSEC-2026-0207, RUSTSEC-2026-0208 | advisories | 2026-04 to 2026-05 | completeness of the register; three advisories that have no GitHub identifier | read |
+| cryspen/libcrux pull requests 1347, 1348, 1352, 1398; C2SP/wycheproof pull requests 234 and 255 | upstream records | 2026 | what each defect was, and that the pinned vectors include the cases added for it | descriptions read |
+| GiacomoPope/dilithium-py issue 34 and release 1.5 | upstream record | 2026-09-29 | a repeated hint index accepted by release 1.4.0, found with Wycheproof; release 1.5 is titled as fixing a bug found through Wycheproof tests | read |
+| RustCrypto/signatures issue 1133 and pull request 1493 | upstream records | 2026-01, 2026-10 | the panic on a malformed expanded private key; verification vectors with a context that the crate's own tests had skipped | read |
+| OpenSSL vulnerabilities, 3.5 series: CVE-2025-15469 | advisory | 2026-01-27 | the only entry naming ML-DSA or SLH-DSA | read |
+| D. J. Bernstein, "Exploiting ML-DSA bugs" (cr.yp.to) | preprint | 2026-06-01 | which signing defects interoperate and which tests see them | sections 3.2, 5, 6.1 and 6.2 read (section 5 includes a short description of how its example defect is used). Sections 4 and 6.3 were not read; the demonstration software was not obtained or run |
+| N. Kobeissi, IACR ePrint 2026/192; S. Lee, H. Lim, S. Yoon, IACR ePrint 2026/1032 | preprint pages | 2026 | two register entries | abstracts only; the papers were refused to a scripted retrieval and were not read |
+| NSA, CNSA 2.0 FAQ | guidance | 2026 | why the external-mu form was run | not read again; the paraphrase recorded by security margins 01 is relied on |
+
+Trail of Bits and zkSecurity were searched on the retrieval date for published work on ML-DSA or SLH-DSA
+implementation defects; none was found. Trail of Bits appears only as a source label on three groups of the pinned
+Wycheproof signing vectors and through its ML-DSA implementation in Crucible's published results. No published
+conformance defect in an SLH-DSA implementation was found.
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

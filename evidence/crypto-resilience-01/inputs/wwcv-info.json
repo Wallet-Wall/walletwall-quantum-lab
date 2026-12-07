@@ -1,0 +1,135 @@
+{
+  "build": {
+    "buildProfile": "release",
+    "optLevel": "3",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "target": "x86_64-unknown-linux-gnu"
+  },
+  "capabilities": [
+    {
+      "ML-DSA": {
+        "external": true,
+        "internal": true,
+        "mu": true,
+        "prehash": []
+      },
+      "SLH-DSA": {
+        "external": true,
+        "internal": true,
+        "prehash": []
+      },
+      "crates": [
+        "ml-dsa",
+        "slh-dsa"
+      ],
+      "implementation": "rustcrypto"
+    },
+    {
+      "ML-DSA": {
+        "external": true,
+        "internal": "acvp-internal hook",
+        "mu": "acvp-internal hook",
+        "prehash": [
+          "SHA2-224",
+          "SHA2-256",
+          "SHA2-384",
+          "SHA2-512",
+          "SHA2-512/224",
+          "SHA2-512/256",
+          "SHA3-224",
+          "SHA3-256",
+          "SHA3-384",
+          "SHA3-512",
+          "SHAKE-128",
+          "SHAKE-256"
+        ]
+      },
+      "SLH-DSA": {
+        "external": true,
+        "internal": "acvp-internal hook",
+        "prehash": [
+          "SHA2-224",
+          "SHA2-256",
+          "SHA2-384",
+          "SHA2-512",
+          "SHA2-512/224",
+          "SHA2-512/256",
+          "SHA3-224",
+          "SHA3-256",
+          "SHA3-384",
+          "SHA3-512",
+          "SHAKE-128",
+          "SHAKE-256"
+        ]
+      },
+      "crates": [
+        "fips204",
+        "fips205"
+      ],
+      "implementation": "integritychain"
+    },
+    {
+      "ML-DSA": {
+        "external": true,
+        "internal": "acvp feature",
+        "mu": false,
+        "prehash": [
+          "SHAKE-128"
+        ]
+      },
+      "SLH-DSA": false,
+      "crates": [
+        "libcrux-ml-dsa"
+      ],
+      "implementation": "libcrux-portable"
+    },
+    {
+      "ML-DSA": {
+        "external": true,
+        "internal": "acvp feature",
+        "mu": false,
+        "prehash": [
+          "SHAKE-128"
+        ]
+      },
+      "SLH-DSA": false,
+      "crates": [
+        "libcrux-ml-dsa (simd256)"
+      ],
+      "implementation": "libcrux-avx2"
+    }
+  ],
+  "cargoLockSha512": "72e6dd843c8921c27ae1bb35c168bc6d8d35bb169ccc63d0fcd74c83a86e0de8a821c7717015483ab6178480681753a3876feb76dcff39f3e78aebd28d67cc99",
+  "dependencies": {
+    "fips204": "0.5.0",
+    "fips205": "0.5.0",
+    "hybrid-array": "0.4.15",
+    "keccak": "0.1.6,0.2.2",
+    "libcrux-intrinsics": "0.0.10",
+    "libcrux-ml-dsa": "0.0.12",
+    "libcrux-sha3": "0.0.12",
+    "ml-dsa": "0.1.2",
+    "module-lattice": "0.2.4",
+    "rand_core": "0.6.4,0.10.1",
+    "sha2": "0.10.9,0.11.3",
+    "sha3": "0.10.9",
+    "shake": "0.1.0",
+    "slh-dsa": "0.2.0",
+    "zeroize": "1.9.2"
+  },
+  "executableSha512": "a7e0ab0f06ddb9ba2a401901c4da3718ba236dc742413a4350d66dc08dad3e9845de1d252486d657960ac6515028c2bb63a8367e3f00513e2191294eb47f9beb",
+  "implementations": [
+    "rustcrypto",
+    "integritychain",
+    "libcrux-portable",
+    "libcrux-avx2"
+  ],
+  "platform": {
+    "arch": "x86_64",
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "logicalCpus": "16",
+    "os": "linux"
+  },
+  "tool": "wwcv",
+  "version": "0.1.0"
+}

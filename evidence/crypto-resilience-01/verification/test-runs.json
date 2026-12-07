@@ -1,0 +1,6 @@
+{
+  "commit": "a555a5920c8195bdebf8d6706a2242156a83e439",
+  "passed": "706",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1, the pinned batteries present)",
+  "summary": "706 passed in 33.46s"
+}

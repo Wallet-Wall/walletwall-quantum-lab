@@ -27,6 +27,15 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   c719d09ba78c58c8a2083f0967c23fafb2e088bc). Used by the crypto validation as test inputs and
   expected outputs; not redistributed. The evidence records their SHA-512 digests and the outcome
   of every test.
+- **C2SP Wycheproof** (`C2SP/wycheproof`, commit c0cfeee0654850a5f407628a00381e6e685227cd), Apache License 2.0.
+  Its ML-DSA vector files are test inputs of crypto resilience 01 and are not redistributed. The evidence records
+  quote, for each test, its identifier, its flags and its one-line comment, as the vectors give them, with the
+  SHA-512 of every file.
+- **Symbolic Software Crucible** (`symbolicsoft/crucible`, commit 0522518e19559ef39ed1ff23643f52d2ac606084),
+  Apache License 2.0 as declared in its workspace manifest and README (the repository holds no licence text file).
+  Built locally from source and run as a test battery; no source or binary of it is included here. The evidence
+  records quote its test identifiers, names and classifications. The harness in
+  `python/walletwall_quantum/cv/crucible.py` implements its documented line protocol and copies no code from it.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

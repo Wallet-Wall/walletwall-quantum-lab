@@ -1,0 +1,39 @@
+{
+  "allIdentical": true,
+  "commit": "a555a5920c8195bdebf8d6706a2242156a83e439",
+  "records": [
+    {
+      "fileSha512Run1": "0b3a41f19dfdb1c185002e4e6dc67a4b5e9fde0872ed5ff68eb3f0e9bf43de210b8db170b5977de13b1273b55d2b9b6927a005f333963b31bb38584ba0ba8312",
+      "fileSha512Run2": "231e240a564d78b0549f72c1eec8d6b5a69dbabacb4a01aba506393f476e3ded1cbbf13b72d30a0547686cf5c4ec2cf6063be755495c9509f75100dd194fb49b",
+      "record": "records/wycheproof.json",
+      "resultIdentical": true,
+      "resultSha512Run1": "cc4e3cb81df473410342f6c8aab2150389d76205b01e9311ada7fd00b2d9e673c48150562076d6a32a94370413e7bd04f268a0c3258db88be301e7e778f5ecc4",
+      "resultSha512Run2": "cc4e3cb81df473410342f6c8aab2150389d76205b01e9311ada7fd00b2d9e673c48150562076d6a32a94370413e7bd04f268a0c3258db88be301e7e778f5ecc4"
+    },
+    {
+      "fileSha512Run1": "d8a828b32c03f2895b0d3adce4d4c38b2020380082173710e6c2491c76aa76b88a4974f4b14c4bfb2f7c2fffa77be5d4b05547962bb7624f9eb7938316d9240f",
+      "fileSha512Run2": "43f6888805d76ad9b21a9f857db9c5fc58f48e4e31c91a6edc94e664c2ffc0113eae94d2d34b103577444d7f10514b4003852c11c74c14cd7d808883ba182c48",
+      "record": "records/crucible.json",
+      "resultIdentical": true,
+      "resultSha512Run1": "d19dc317c8a34c1abc387aba16f69dc94baecce66a13a24efb91690bb2cd898509060edd51df44e28ca0145d81bcbad1d8e8716f85874c8a80f730d582b26359",
+      "resultSha512Run2": "d19dc317c8a34c1abc387aba16f69dc94baecce66a13a24efb91690bb2cd898509060edd51df44e28ca0145d81bcbad1d8e8716f85874c8a80f730d582b26359"
+    },
+    {
+      "fileSha512Run1": "8933b0cef2e696d5595543e6cb09f3281901174c648a11014a5977d201e5d00829beed6c7a019185f1433e25fc7bd6f181e1196dc7696fd5c6921ce4a143aba3",
+      "fileSha512Run2": "9b2abf683ac85a02ba2e8b1b8be75770691e9fa3acf6ca0055202865026b8fc9803e10ae9a8df525eb413d90bd7f8119a54d3a126df0119c070c3c86b78e30d1",
+      "record": "records/controls.json",
+      "resultIdentical": true,
+      "resultSha512Run1": "847c2c72861ab9be1790bba33c29f047d8dc7d79c375a79da679b7baf03109eabc051f3485d1b99b7e4a793a38fed94424d2252760063b9859c7ac4ec79e2607",
+      "resultSha512Run2": "847c2c72861ab9be1790bba33c29f047d8dc7d79c375a79da679b7baf03109eabc051f3485d1b99b7e4a793a38fed94424d2252760063b9859c7ac4ec79e2607"
+    },
+    {
+      "fileSha512Run1": "35afdb188dd6bdf5e010028fae893311c08b2439581af662c7bc6c770c48e4a99330f1f3dfbed6da08d1d372bdcdeee76b388dc7ffa6e8b6705f10e4b0a2564d",
+      "fileSha512Run2": "2c5f63e3b23ef65a42aeb5c67f3a096d5463401a7cf739ecf62962938e9c1f11ee77a0e5dfdd79ab0c263c4cf05922b7ecbb44039cab0029b12771b3ca9c0c76",
+      "record": "records/defects.json",
+      "resultIdentical": true,
+      "resultSha512Run1": "b29b289880d4b1f5ab0f96236fb24eaf1d6ec210ee19377a4ae1075051115e9069c7bc700596ef198c86f311fa4e4f10bd5378767994fd6055018728874a1ffa",
+      "resultSha512Run2": "b29b289880d4b1f5ab0f96236fb24eaf1d6ec210ee19377a4ae1075051115e9069c7bc700596ef198c86f311fa4e4f10bd5378767994fd6055018728874a1ffa"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit. The results and the measured versions are identical; the files differ only in their timestamps and durations. resultSha512 is the SHA-512 of the record's result member, serialized with sorted keys and no white space."
+}

@@ -6,6 +6,14 @@ usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES
                                        [--reference-record FILE] [--quick]
        python -m walletwall_quantum.cv bench-summary --out FILE SESSION.json...
        python -m walletwall_quantum.cv reanalyze-independence --record INDEPENDENCE.json --out FILE
+       python -m walletwall_quantum.cv resilience --wycheproof DIR --crucible EXE --crucible-source DIR --out DIR
+                                       [--only NAMES] [--openssl EXE] [--steps NAMES] [--pins FILE] [--control-base NAME]
+
+`resilience` runs the external conformance batteries of crypto resilience 01 (``wycheproof``, ``crucible``), the
+defect-class controls (``controls``) and the published-defect register (``defects``, which reads the first two
+records from the output directory). The battery directories are used only after every file named in the pin file
+(default: experiments/cr01/external-batteries.json) has been matched by SHA-512. An implementation that cannot be
+started is recorded as unavailable, never left out. Exit status 1 when the pins do not match or a step cannot run.
 
 `key-admission` runs the key admission 01 steps (``admission_conformance``) on the ML-DSA key-generation and
 signature-verification vector files in DIR (ACVP layout) and writes one record per step and a run log. It compares
@@ -34,7 +42,7 @@ import time
 from typing import Any
 
 from .. import provenance
-from . import acvp, authorization_interop, experiments, independence, oracles
+from . import acvp, authorization_interop, crucible, defects, experiments, independence, oracles, pins, resilience, wycheproof
 from . import admission_conformance as ac
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))
@@ -180,6 +188,71 @@ def cmd_authorization(a: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_resilience(a: argparse.Namespace) -> int:
+    os.makedirs(a.out, exist_ok=True)
+    names = a.only.split(",") if a.only else list(oracles.ALL_IMPLEMENTATIONS)
+    pin = pins.load(a.pins)
+    ors, unavailable = resilience.availability(names, REPO, a.openssl)
+    o = ors.get("openssl")
+    ssl_exe = o.exe if isinstance(o, oracles.OpenSSLOracle) else a.openssl
+    try:
+        with open(oracles.find_wwcv(REPO), "rb") as fh:
+            wwcv_sha512: str | None = hashlib.sha512(fh.read()).hexdigest()
+    except FileNotFoundError:
+        wwcv_sha512 = None
+    prov = {"sourceRevision": provenance.source_revision(REPO), "wwcvExecutableSha512": wwcv_sha512, "opensslExecutable": ssl_exe}
+    measured = resilience.versions(REPO, ssl_exe)
+    log: list[dict[str, str]] = []
+    for step in [s.strip() for s in a.steps.split(",")]:
+        t0, started = time.time(), stamp()
+        try:
+            if step == "wycheproof":
+                out: Any = wycheproof.run(ors, unavailable, a.wycheproof, pin["wycheproof"])
+            elif step == "crucible":
+                out = crucible.run(list(ors), unavailable, a.crucible, a.crucible_source, pin["crucible"], sys.executable, ssl_exe)
+            elif step == "controls":
+                out = resilience.controls_step(
+                    a.control_base,
+                    REPO,
+                    a.wycheproof,
+                    pin["wycheproof"],
+                    a.crucible,
+                    a.crucible_source,
+                    pin["crucible"],
+                    sys.executable,
+                    ssl_exe,
+                )
+            elif step == "defects":
+                with open(os.path.join(a.out, "wycheproof.json"), encoding="ascii") as fh:
+                    w = json.load(fh)["result"]
+                with open(os.path.join(a.out, "crucible.json"), encoding="ascii") as fh:
+                    c = json.load(fh)["result"]
+                out = defects.evaluate(defects.load(a.register), measured, w, c)
+            else:
+                print(f"unknown step {step}", file=sys.stderr)
+                return 64
+        except (pins.PinError, wycheproof.VectorError, defects.RegisterError, OSError) as exc:
+            # No record: a record written after a failed pin or register check would read as a result.
+            print(f"{step}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        record = {
+            "step": step,
+            "provenance": prov,
+            "implementations": names,
+            "unavailable": unavailable,
+            "versions": measured,
+            "startedAt": started,
+            "finishedAt": stamp(),
+            "seconds": f"{time.time() - t0:.1f}",
+            "result": out,
+        }
+        write(os.path.join(a.out, f"{step}.json"), record)
+        log.append({"step": step, "seconds": record["seconds"]})
+        print(f"{step}: {record['seconds']} s", flush=True)
+    write(os.path.join(a.out, "run-log.json"), {"steps": log, "finishedAt": stamp()})
+    return 0
+
+
 def cmd_reanalyze_independence(a: argparse.Namespace) -> int:
     with open(a.record, "rb") as fh:
         raw = fh.read()
@@ -276,9 +349,22 @@ def main(argv: list[str] | None = None) -> int:
     z.add_argument("--vectors", default=None)
     z.add_argument("--only", default="")
     z.add_argument("--openssl", default=None)
+    e = sub.add_parser("resilience")
+    e.add_argument("--wycheproof", required=True)
+    e.add_argument("--crucible", required=True)
+    e.add_argument("--crucible-source", required=True)
+    e.add_argument("--out", required=True)
+    e.add_argument("--only", default="")
+    e.add_argument("--openssl", default=None)
+    e.add_argument("--steps", default="wycheproof,crucible,controls,defects")
+    e.add_argument("--pins", default=None)
+    e.add_argument("--register", default=None)
+    e.add_argument("--control-base", default="integritychain")
     a = ap.parse_args(argv)
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "resilience":
+        return cmd_resilience(a)
     if a.cmd == "authorization":
         return cmd_authorization(a)
     if a.cmd == "key-admission":

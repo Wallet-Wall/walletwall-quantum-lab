@@ -31,7 +31,7 @@ signed release source. Its `inputs/environment.json` records the exact environme
 | --- | --- | --- | --- | --- | --- |
 | sha2 | 0.11.3 | MIT OR Apache-2.0 | 2026-11-30 | SHA-512 | RUSTSEC-2021-0100 / GHSA-xpww-g9jx-hp8r (AVX2 backend miscomputation, 2021), GHSA-fc7x-2cmc-8j2g (2022) |
 | serde | 1.0.229 | MIT OR Apache-2.0 | 2026-07-18 | parser plumbing | none |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | 2026-10-11 | JSON tokenizer for strict admission | none |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | 2026-12-07 | JSON tokenizer for strict admission | RUSTSEC-2026-0649 (deserializing `RawValue` from a `Map` skips JSON validation) and RUSTSEC-2026-0650 (parsing a `Value` from untrusted input can overflow the stack), both published 2026-12-06 and fixed in 1.0.157; see the note below (released on the day of the upgrade: little field exposure) |
 | ml-dsa | 0.1.2 | Apache-2.0 OR MIT | 2026-10-31 | ML-DSA-65 | GHSA-5x2r-hc65-25f9 (accepted repeated hint indices, 2026-01-28), GHSA-h37v-hp6w-2pp8 (UseHint off by two, 2026-02-02), RUSTSEC-2025-0144 / GHSA-hcp2-x6j4-29j7 (timing side channel in decomposition) |
 | slh-dsa | 0.2.0 | Apache-2.0 OR MIT | 2026-12-03 | SLH-DSA-SHA2-192s | none (released two days before verification: little field exposure) |
 | getrandom | 0.4.3 | MIT OR Apache-2.0 | 2026-06-17 | OS entropy (`sys_rng`) | none |
@@ -48,6 +48,62 @@ zerocopy, zerocopy-derive, zeroize, zmij and others; the complete list with lice
 results is the lock audit output. Licences: MIT and/or Apache-2.0 for all, plus
 BSD-2-Clause alternatives (zerocopy), Unicode-3.0 (unicode-ident) and an LGPL alternative
 (r-efi, used under MIT/Apache-2.0).
+
+### serde_json 1.0.154 to 1.0.157: RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (2026-12-07)
+
+RustSec published two advisories for `serde_json` on 2026-12-06, both fixed in 1.0.157:
+RUSTSEC-2026-0649 (deserializing `RawValue` from a `Map` skips JSON validation; 1.0.131 and
+later) and RUSTSEC-2026-0650 (parsing a `Value` from untrusted input can overflow the stack: an
+input that uses serde_json's private `RawValue` key gets past the nesting limit of 128; 1.0.29 and
+later). The locked 1.0.154 is in both ranges, so the advisory audit failed, as it is built to. The
+remedy is the upgrade: the workspace requirement and `Cargo.lock` name 1.0.157, the first fixed
+release, and no other entry of `Cargo.lock` moved. It is a remediation, not an exception: nothing
+was added to `tools/advisory-exceptions.json`.
+
+Reassessment of the replaced version, made on 2026-12-07 and limited to this workspace as locked:
+
+- **Features.** `serde_json` resolves with the features `default` and `std` only (`cargo tree -e
+  features -i serde_json`, and `cargo metadata` without a platform filter). `lab-core`,
+  `lab-crypto-validation` and the tests of `lab-authorization` ask for it without naming a feature;
+  so does `hax-lib-macros-types`, which is reached only under `cfg(hax)` and is never built here.
+- **Source.** In 1.0.154 the module that defines the private key (`src/raw.rs`) is compiled only
+  with the `raw_value` feature, and so is every line that uses it; the key's text occurs in no
+  other source file.
+- **Observation, with a positive control.** A scratch crate outside this repository ran the inputs
+  the two advisories publish. With the default features, 1.0.154 reads them as an ordinary object
+  with one string member, an input of 400 layers returns normally, and code that names `RawValue`
+  does not compile. With `raw_value` turned on, the same inputs on 1.0.154 do what the advisories
+  describe (a `RawValue` holding text that is not one JSON value; 240 nested arrays read past the
+  limit; a stack overflow at 400 layers), and 1.0.157 refuses them with an error.
+
+So the affected code was not compiled into the lab's binaries. That is a statement about this
+lockfile and these features, not about `serde_json` 1.0.154 in general. The audit is fail-closed
+by design, and the upgrade is the remedy whatever the reachability.
+
+The change between the two releases was read in full from the published sources; the 1.0.157
+sources equal the upstream repository at tag `v1.0.157` (commit
+fb0e0849a5f39efdf2847519d762fd130ec9f290). The dependencies and features are unchanged (one
+development dependency of serde_json itself moved), and the fixes are in code compiled only with
+`raw_value`. What does change in this workspace's build: the build script also writes two small
+generated source files into cargo's output directory; formatting a `Value` with `Display` is
+buffered; the error for a map key read as `bool` reports the whole key; and a fallback branch of
+the value-skipping loop, unreachable as read here, is gone. No error message changed, so the
+mapping in `lab-core` that `tests/admission.rs` pins holds as it was.
+
+The lockfile changed, which is a trigger to revisit the accepted exception RUSTSEC-2026-0173
+(below). Revisited on 2026-12-07: its path and versions are the same entries of `Cargo.lock`, the
+host build still neither lists nor builds `proc-macro-error2`, OSV still lists that one
+informational advisory for it and none for `proc-macro-error-attr2`, and `core-models` 0.0.7 is
+still the latest release and still requires `hax-lib ^0.3.7`. The exception stands unchanged.
+
+Sealed evidence keeps the dependency identities of its own time: packages produced before this
+change record `serde_json` 1.0.154 and the `Cargo.lock` digest of their run, and are not
+rewritten. The reviewed identities of the independence analysis
+(`python/walletwall_quantum/cv/reviewed-identities.json`) likewise name 1.0.154, which the sealed
+measurement found in the libcrux closure (through `hax-lib-macros-types`). 1.0.157 has not been
+reviewed there, so a new measurement of this lockfile reports it as not reviewed and gives
+`unknown`, not `separate`, for the four libcrux pairs at the arithmetic and hash levels until it
+is. The published analysis, computed from the sealed record, is unchanged.
 
 ## Python: direct dependencies
 

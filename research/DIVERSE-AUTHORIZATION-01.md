@@ -463,3 +463,65 @@ public WWIP 0.1 verifier. Identity and integrity only: the package is not signed
 - The measured empty-message limit of crypto resilience 01 is specific to the interfaces and configurations tested
   there; no case here uses an empty message.
 - Nothing here concerns a real key, a wallet, a network or a production system.
+
+## 12. Addendum after acceptance (2026-12-07)
+
+The project owner accepted this study as experimental research and decided what follows from it (D-23 in
+`docs/DECISIONS.md`). Sections 1 to 11 are unchanged by this addendum, and so is the package.
+
+### 12.1 Historical measurements and the current build
+
+Everything measured in this record, and every record of the package, was produced at commit
+`546bdd9f8c89f7fed686fe6f9b00894823d45a57` with the dependency identities of that commit, which the package
+records: `Cargo.lock` with SHA-512
+
+`72e6dd843c8921c27ae1bb35c168bc6d8d35bb169ccc63d0fcd74c83a86e0de8a821c7717015483ab6178480681753a3876feb76dcff39f3e78aebd28d67cc99`
+
+(serde_json 1.0.154), the EVM harness lockfile, the compilers and the pinned verifier sources. Those identities are
+historical facts about the measurement. They are not rewritten.
+
+After the study, two advisories were published against serde_json 1.0.154 (RUSTSEC-2026-0649 and RUSTSEC-2026-0650).
+A separate maintenance change on the main branch (`15d91b73f5bc5259339a78d5b253205f52986fc6`) moved the workspace
+to serde_json 1.0.157, and this branch was then merged with main. Its `Cargo.lock` now has SHA-512
+
+`c7a8e87cdfd7accaa1e6e86e15e08d379bbac5fcd6a9ceb1b901f53301ba4aa5af451a77061339074836214c3ff946ccb6a7bbea1976a5f9ec89090341f14983`
+
+and differs from the producing commit's in the serde_json entry only. So:
+
+- the `wwcv` and `wwql` binaries built from the current tree are not the binaries that produced the package: they
+  link another serde_json;
+- the campaign was not run again because the lockfile changed. The package, its manifest identity and its producing
+  commit are as section 10 states them, and the tests that read the package compare it with its own contents, with
+  the committed tables and with the files it pins, not with the current `Cargo.lock`;
+- no cryptographic implementation, vector, compiler, pinned verifier source or EVM harness package changed, and no
+  code of this study changed after the producing commit. What a run on the current tree would differ in was not
+  measured, and nothing here claims that it would differ in nothing;
+- the reassessment of the replaced version is in `docs/DEPENDENCIES.md`. It is a statement about the historical build.
+
+The reviewed identities of the independence analysis (`python/walletwall_quantum/cv/reviewed-identities.json`) are not
+changed by this branch. They name serde_json 1.0.154; 1.0.157 is unreviewed there, so a future independence
+measurement of the current lockfile reports it as not reviewed and classifies the pairs it reaches as unknown, not as
+separate, until it has been reviewed. That classification is kept as it is.
+
+### 12.2 Decisions, and what is carried into convergence (D-23)
+
+Authorization message format 1 is unchanged. Versioned multi-signature profiles may be considered prospectively, as a
+design question, during Vault convergence. No combiner, parameter pair or production profile is selected, and the
+target security category is not lowered to fit the EVM's current limits. SM-C1 to SM-C6 and CR-C1 to CR-C6 are
+preserved; R-20 to R-24 stay queued. Carried into that work, as findings and not as a design:
+
+- the measured gas costs, with the verifiers measured (sections 4.8 to 4.11);
+- the limits on message binding: what FIPS 205 says SLH-DSA lacks, and that the pair's message-boundness rests on
+  the lattice component and on requiring both signatures over the same message (section 4.6);
+- the key independence requirements: whether two keys are independent and belong to one profile only is a rule for
+  key generation and admission, which no verifier can check (section 4.7; section 6, items 2 and 3);
+- the no-verdict semantics: accepted, rejected and no verdict are three outcomes, and a mined transaction is not a
+  verdict (section 4.9).
+
+### 12.3 NIST SP 800-230
+
+The official draft is at https://csrc.nist.gov/pubs/sp/800/230/ipd. Its publication page, read on 2026-12-07 after
+the package was sealed, describes an initial public draft of 13 April 2026, "Additional SLH-DSA Parameter Sets for
+Limited Signature Use Cases": six additional parameter sets for security levels 1, 3 and 5, with a strict limit of
+2^24 signatures per signing key, which the page says are not approved for general-purpose use. The draft itself was
+not studied, and nothing in sections 1 to 11 relies on it. R-23 stays queued.

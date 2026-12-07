@@ -87,6 +87,31 @@
   within the tested conditions" is not "free of the class"; timing defects are not evaluated at all.
 - **The batteries are not redistributed.** Reproduction needs the two upstream repositories at the pinned
   revisions; the run refuses any other bytes.
+- **The measured empty-message limit is specific to what was tested** (D-21): the interfaces and configurations of
+  that study, with a positive control on one parameter set (ML-DSA-44). It is not proof for every parameter set.
+
+## Two signatures on different foundations (diverse authorization 01)
+
+- **Nothing is proved.** The composition checks record what component signatures verify as on finite inputs. They
+  are not evidence of unforgeability, strong non-separability, simultaneous verification, key independence or the
+  downgrade resistance of any system; the record lists each of these as not measured.
+- **No construction, pair or profile is defined or selected.** Only published constructions are executed, and the
+  context strings used are test labels.
+- **The on-chain SLH-DSA verifier is third-party research code that its authors state is unaudited**, at one commit,
+  compiled with one profile. Agreement on 49 cases per parameter set is not a correctness claim, and every cost
+  stated is that one verifier's, not SLH-DSA's in general. The NIST pre-hash vectors do not apply to it and are
+  counted as not run.
+- **Gas above the per-transaction cap is not a transaction.** The category 3 and 5 figures come from a simulated
+  network without the cap. Under the rules in force the verifier measured returns no verdict for any well-formed
+  input of those sets; it answers only malformed ones.
+- **Only the SHA2 parameter sets and pure signing were measured.** The SHAKE sets, pre-hash signing, execution time
+  and side channels were not.
+- **The negative vectors made for the measurement are not a battery.** Their expectations are what the validated
+  implementations answer; they add no conformance evidence about those implementations (R-21 stays open).
+- **Two sources were not read**, NIST SP 800-230 and NSA's CNSA 2.0 questions and answers (retrieval failed), and
+  two papers were read in their abstracts only.
+- **One statement is a short derivation, not a published result**: that a pair accepted only when both components
+  verify over the same message is message-bound to the extent ML-DSA is.
 
 ## Platform
 

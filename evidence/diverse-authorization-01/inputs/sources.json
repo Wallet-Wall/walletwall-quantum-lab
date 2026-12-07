@@ -1,0 +1,258 @@
+{
+  "note": "Sources cited by diverse authorization 01. class: normative (a standard), guidance (an agency's or standards body's informational text), specification (a protocol specification), publication (a paper or vendor publication), software. status: read (the whole document), read-in-part (the named parts), abstract (the abstract page only), not-read (retrieval refused or failed; nothing is quoted from it). sha512 and bytes are of the copy read, where one was kept.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (sections 3 and 5: the context string, the statement that ML-DSA is designed to be strongly unforgeable; Table 2)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "the context string; the unforgeability notion stated; sizes"
+    },
+    {
+      "bytes": "1055752",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-02",
+      "sha512": "87e59e355b82f77c115ef64537f5ebf664fb7e2a6bb409dca363b3eca14f044ed7c22cbc7eb84b8b50927efccae9903770ad5c5b459ac6201eb961a1130e2c60",
+      "status": "read-in-part (sections 10 and 11, Table 2, footnote 20, reference 24)",
+      "title": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205",
+      "usedFor": "the context string; parameter sets and sizes; the hash functions of each SHA2 set; the 2^64 signature bound; the note on SP 800-230"
+    },
+    {
+      "bytes": "739649",
+      "class": "guidance",
+      "date": "2026-10",
+      "id": "S-03",
+      "sha512": "be6696f2c22d9aa04aeaaebdeff2f29a62fecc1c5daa2b8aa97ba5c288eafad1f3026cc52d7c9a776cf2c602177c046d310fc919ada56fc2c22b36669d08de9b",
+      "status": "read-in-part (section 3.2, the tables of parameter-set categories)",
+      "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+      "url": "https://doi.org/10.6028/NIST.IR.8547",
+      "usedFor": "dual signatures; categories"
+    },
+    {
+      "bytes": "131407",
+      "class": "guidance",
+      "date": "2024-11-18",
+      "id": "S-04",
+      "sha512": "7f21753288c7776b03b54984b1b202c15c53f9e5c5008103fb63de447fb74b9169f409605127e5ccf95ce64590cc76cad7cf546218d22a053a5abf83acade96a",
+      "status": "read-in-part (the entries on dual signatures and hybrid modes)",
+      "title": "NIST, Post-Quantum Cryptography FAQs (dual-signature entries)",
+      "url": "https://csrc.nist.gov/projects/post-quantum-cryptography/faqs",
+      "usedFor": "the definition of a dual signature; accommodation in FIPS 140 validation; long-term use"
+    },
+    {
+      "bytes": "69639",
+      "class": "guidance",
+      "date": "2026-07",
+      "id": "S-05",
+      "sha512": "c6a3fc6b369ce6de40d0b5eee297b83b4caf66e18784fd8ad5d511882c132c488b0fca9128cab45784d870da3532b762ff2ae9de195798e68497356a6f2741e7",
+      "status": "read-in-part (sections 1.3, 2, 3, 5 and 6)",
+      "title": "RFC 9955, Hybrid Signature Spectrums",
+      "url": "https://www.rfc-editor.org/rfc/rfc9955.txt",
+      "usedFor": "non-separability, simultaneous verification, design categories, component algorithm forgery, key reuse"
+    },
+    {
+      "bytes": "661708",
+      "class": "normative",
+      "date": "2026-11",
+      "id": "S-06",
+      "sha512": "89f2209d0cf3a2dd6a2dc95f662d124be22a2fcae32bc1d70ab1bcad4489abdd8433fa74478ece88612761401e9a60f732729872b29d83e920b54d9b4fb0efa9",
+      "status": "read-in-part (sections 2, 3, 5, 6 and 9)",
+      "title": "RFC 10073, Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+      "url": "https://www.rfc-editor.org/rfc/rfc10073.txt",
+      "usedFor": "the published composite construction and its security considerations"
+    },
+    {
+      "bytes": "41902",
+      "class": "guidance",
+      "date": "2025-06",
+      "id": "S-07",
+      "sha512": "b0a42333681ae0a7c9d0916deb24f606e012ea1f0b302feb6ab0b3298ab063b82dda5d46d570e913caf53e39647a95f3baf772758160dd4aa3908df2741ffc22",
+      "status": "read-in-part",
+      "title": "RFC 9794, Terminology for Post-Quantum Traditional Hybrid Schemes",
+      "url": "https://www.rfc-editor.org/rfc/rfc9794.txt",
+      "usedFor": "terminology"
+    },
+    {
+      "bytes": "164184",
+      "class": "guidance",
+      "date": "2025-06; 2026-04",
+      "id": "S-08",
+      "sha512": "fa161b590b2daaf4b661a5a49e184b71558686214009624ee6796c02b396062f2fb8b8e2980fd47c75d31b0172fb52c68a35880f6b29a64bc4a47e41f09a716e",
+      "status": "read-in-part; superseded by the RFCs, against which every quoted passage was checked",
+      "title": "draft-ietf-pquip-hybrid-signature-spectrums-07 and draft-ietf-lamps-pq-composite-sigs-19 (the last Internet-Drafts of S-05 and S-06)",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-pquip-hybrid-signature-spectrums",
+      "usedFor": "first reading"
+    },
+    {
+      "bytes": "639323",
+      "class": "publication",
+      "date": "2017",
+      "id": "S-09",
+      "sha512": "97172c48a576144ba0172b0249f3a8bda7bb88b588857a07765f54b3c2a3bb878e31c2772b59089f59ca94146f053999369ed8ac160818a147a06fa7de4c3fef",
+      "status": "read-in-part (sections 1, 3 and 4, Table 1)",
+      "title": "Bindel, Herath, McKague, Stebila, Transitioning to a quantum-resistant public key infrastructure, PQCrypto 2017",
+      "url": "https://www.douglas.stebila.ca/files/research/papers/PQCrypto-BHMS17.pdf",
+      "usedFor": "the concatenation and nesting combiners and their properties"
+    },
+    {
+      "bytes": "15591",
+      "class": "publication",
+      "date": "2023",
+      "id": "S-10",
+      "sha512": "553452fd524c143ed660ad174d21ed1f8fa743545d3d490981fe2a5c2578ac01707f2116bffe794fe368751736b3fab3d6e9420bd35e9930f33adbfbbab131fe",
+      "status": "abstract",
+      "title": "Bindel, Hale, A Note on Hybrid Signature Schemes, IACR ePrint 2023/423",
+      "url": "https://eprint.iacr.org/2023/423",
+      "usedFor": "origin of the vocabulary of S-05"
+    },
+    {
+      "bytes": "15514",
+      "class": "publication",
+      "date": "2017",
+      "id": "S-11",
+      "sha512": "e18e67668849525d70a19aebde38a9f5b04c4776c7d5960f6d8016e3464e933bdcd1edc2febe9145b679873c8107cde1b119d6a16be8474d9993706877bf85dd",
+      "status": "abstract",
+      "title": "IACR ePrint 2017/460 (the ePrint page of S-09)",
+      "url": "https://eprint.iacr.org/2017/460",
+      "usedFor": "-"
+    },
+    {
+      "bytes": "412216",
+      "class": "publication",
+      "date": "2026-12-02",
+      "id": "S-12",
+      "sha512": "3ba64a7d6ac96e7947561502686c6b6ff91bf2b1e87f06669746278161a11d5124742838d9d0ddf384ef493b56cd89aedb9718f9bffd1a0ee92a6898ca54ecf0",
+      "status": "read-in-part (sections 3.4 and 4)",
+      "title": "Kobeissi (Symbolic Software), Post-Quantum Migration Playbook, v0.3",
+      "url": "https://pq-migration.symbolic.software/static/pdf/playbook.pdf",
+      "usedFor": "advice on hybrid signatures; description of SLH-DSA"
+    },
+    {
+      "bytes": "56313",
+      "class": "publication",
+      "date": "2026-12-01",
+      "id": "S-13",
+      "sha512": "8073ef374351099754f0c7e0eff0fa9740f366fb798bac67b320a39b31a6899b13bd592201c934a8ea7ba795ee925b2b0a144734a8f969c225620a1ac06bc366",
+      "status": "read",
+      "title": "zkSecurity, Post-Confusion: Disentangling Post-AI and Post-Quantum Cryptography",
+      "url": "https://blog.zksecurity.xyz/posts/post-ai-post-quantum/",
+      "usedFor": "the argument for diverse foundations and its limits"
+    },
+    {
+      "bytes": "22057",
+      "class": "publication",
+      "date": "2024-08-15",
+      "id": "S-14",
+      "sha512": "8bc25c21f197c92675187c5b36bf49db85adb4d0be5ea8f922ac696221efdbb3d410d8db1ce3749ce9aa1cec0d73ac90c217882ba7c3989d33fa38b15cc45aa6",
+      "status": "read",
+      "title": "Trail of Bits, We wrote the code, and the code won",
+      "url": "https://blog.trailofbits.com/2024/08/15/we-wrote-the-code-and-the-code-won/",
+      "usedFor": "the origin of the RustCrypto slh-dsa crate"
+    },
+    {
+      "bytes": "56743",
+      "class": "publication",
+      "date": "2025-11-14",
+      "id": "S-15",
+      "sha512": "6f0ca0edd689b023b4c1ce7669f0935819bfbd509303ae6369497d14dc019cf065955a88da7bdf3b45d810348beb14cca4f2c5784c00e5dbdb7002d2e6cc3a08",
+      "status": "read",
+      "title": "Trail of Bits, How we avoided side-channels in our new post-quantum Go cryptography libraries",
+      "url": "https://blog.trailofbits.com/2025/11/14/how-we-avoided-side-channels-in-our-new-post-quantum-go-cryptography-libraries/",
+      "usedFor": "comparative difficulty of constant-time ML-DSA and SLH-DSA"
+    },
+    {
+      "bytes": "5483",
+      "class": "software",
+      "date": "2026-10-08",
+      "id": "S-16",
+      "sha512": "e4782e9ef2b7c86079ff897decb895fafa33537d8a99caf015be57f1b97b0bb472553d329262c0eee00c0c8b1abbaa728e7fab5c2416349a73da6f9c1657e05a",
+      "status": "read (sources and documentation); compiled and run locally",
+      "title": "skalenetwork/slhdsa-solidity at 30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6 (file manifest of the checkout)",
+      "url": "https://github.com/skalenetwork/slhdsa-solidity",
+      "usedFor": "the SLH-DSA verifier measured"
+    },
+    {
+      "bytes": "2091",
+      "class": "software",
+      "date": "-",
+      "id": "S-17",
+      "sha512": "89f6c40da0f6d25c0fa3ac78d5d92ad23a97b9445c124c92f63c8230c8a0472e4b75a4d43daba403737120bc7d61289b417a119f1a8f2068da87e2c6b93fcb76",
+      "status": "read",
+      "title": "skalenetwork/pq-verifier-interface at 6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02 (file manifest of the checkout)",
+      "url": "https://github.com/skalenetwork/pq-verifier-interface",
+      "usedFor": "the interface files the verifier imports"
+    },
+    {
+      "bytes": "16878",
+      "class": "publication",
+      "date": "2025",
+      "id": "S-18",
+      "sha512": "9ed43dc20c3a32c9210f520b20b46b6a523123078e306d5facc11a884be20f3edc65ece0b6a53094c35f88da612db2b056582daf3aab0cfafbf7f32f229dec28",
+      "status": "abstract",
+      "title": "Kysil, Seres, Kutas, Kelecsenyi, poqeth: Efficient, post-quantum signature verification on Ethereum, IACR ePrint 2025/091",
+      "url": "https://eprint.iacr.org/2025/091",
+      "usedFor": "that full on-chain verification is often prohibitively costly"
+    },
+    {
+      "bytes": "4414",
+      "class": "specification",
+      "date": "-",
+      "id": "S-19",
+      "sha512": "1c1c0ecba3cb898362c81d39f5c7efac7685921026e4cfb643c63b7ffb06765bbdcc591bf6d02588ed8334fbe454161c0202a89ad25b97b18268cfceafa2cf87",
+      "status": "read",
+      "title": "EIP-7825, Transaction Gas Limit Cap",
+      "url": "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7825.md",
+      "usedFor": "the per-transaction gas cap"
+    },
+    {
+      "bytes": "6342",
+      "class": "specification",
+      "date": "-",
+      "id": "S-20",
+      "sha512": "ebe6062112945f381e502a587ec97bba48990a98bb05c2838d4ce81eb4e540b2b082eff7536a3d70dc8699c18165caaa1213cd70e06a7f53536f286dd7749a65",
+      "status": "read",
+      "title": "EIP-7623, Increase calldata cost",
+      "url": "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7623.md",
+      "usedFor": "the calldata floor"
+    },
+    {
+      "bytes": null,
+      "class": "guidance",
+      "date": "-",
+      "id": "S-21",
+      "sha512": null,
+      "status": "not-read (HTTP 503 at every attempt on 2026-12-07); known only through S-02",
+      "title": "NIST SP 800-230, Recommendation for Additional Stateless Hash-Based Digital Signature Parameter Sets",
+      "url": "https://csrc.nist.gov/pubs/sp/800/230/ipd",
+      "usedFor": "-"
+    },
+    {
+      "bytes": null,
+      "class": "guidance",
+      "date": "-",
+      "id": "S-22",
+      "sha512": null,
+      "status": "not-read (HTTP 403); the paraphrase recorded by security margins 01 is relied on",
+      "title": "NSA, CNSA 2.0 FAQ",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF",
+      "usedFor": "-"
+    },
+    {
+      "bytes": "43989",
+      "class": "publication",
+      "date": "-",
+      "id": "S-23",
+      "sha512": "1e8cd949b244dc813040d9e1da0668fcd6553b25436677839db0ddf83f2da9febb61ae3fd42a76943f5a985a04b6862eadf4b8d5e1301147aba9d96465f0c03a",
+      "status": "seen in a search; not relied on (a variant that replaces the standard's hash functions)",
+      "title": "ethresear.ch, SPHINCS minus: efficient stateless post-quantum signature verification on the EVM",
+      "url": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "usedFor": "an example of a verifier that is not FIPS 205"
+    }
+  ]
+}

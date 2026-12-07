@@ -84,6 +84,12 @@ jobs:
       - name: Crypto resilience results tables match the sealed package (Python standard library, offline)
         run: python -I tools/cr_report.py evidence/crypto-resilience-01 research/crypto-resilience-01-results.md --check
 
+      - name: Diverse authorization results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/da_report.py evidence/diverse-authorization-01 research/diverse-authorization-01-results.md --check
+
+      - name: SLH-DSA measurement reading rules (Node.js built-ins, offline; nothing is installed)
+        run: node --test --test-reporter=spec evm/test/slh_rules.test.mjs
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

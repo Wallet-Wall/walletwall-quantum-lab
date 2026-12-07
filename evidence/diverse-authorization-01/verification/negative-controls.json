@@ -1,0 +1,218 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "18",
+  "commit": "546bdd9f8c89f7fed686fe6f9b00894823d45a57",
+  "killedByIntendedTest": "19",
+  "mutants": "19",
+  "results": [
+    {
+      "change": "an expectation counted as settled although nobody answered",
+      "failedTests": [
+        "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+        "test_inputs_are_refused_when_an_expectation_is_not_settled"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-01",
+      "intendedTest": "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsupported operation counted as the expected answer",
+      "failedTests": [
+        "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+        "test_inputs_are_refused_when_an_expectation_is_not_settled"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-02",
+      "intendedTest": "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal at the interface recorded as a rejection by the primitive",
+      "failedTests": [
+        "test_a_refusal_of_a_well_formed_input_is_not_the_rejection_a_check_expects",
+        "test_an_opinion_is_one_of_four_words_and_anything_else_is_passed_through",
+        "test_inputs_are_refused_when_an_expectation_is_not_settled",
+        "test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-03",
+      "intendedTest": "test_an_opinion_is_one_of_four_words_and_anything_else_is_passed_through",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong answer recorded as a rejection",
+      "failedTests": [
+        "test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step",
+        "test_an_opinion_is_one_of_four_words_and_anything_else_is_passed_through",
+        "test_composition_notices_a_scheme_that_does_not_bind_its_context",
+        "test_inputs_are_refused_when_an_expectation_is_not_settled"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-04",
+      "intendedTest": "test_an_opinion_is_one_of_four_words_and_anything_else_is_passed_through",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "signatures accepted as a known answer without comparing their bytes",
+      "failedTests": [
+        "test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step",
+        "test_unanimous_needs_two_answers_with_the_same_bytes"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-05",
+      "intendedTest": "test_unanimous_needs_two_answers_with_the_same_bytes",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every composition check reported as holding",
+      "failedTests": [
+        "test_a_refusal_of_a_well_formed_input_is_not_the_rejection_a_check_expects",
+        "test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step",
+        "test_composition_notices_a_scheme_that_does_not_bind_its_context"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-06",
+      "intendedTest": "test_composition_notices_a_scheme_that_does_not_bind_its_context",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the empty-context check run under the pair's own label",
+      "failedTests": [
+        "test_a_refusal_of_a_well_formed_input_is_not_the_rejection_a_check_expects",
+        "test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step",
+        "test_composition_holds_on_a_sound_scheme_and_says_what_it_does_not_measure"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-07",
+      "intendedTest": "test_composition_holds_on_a_sound_scheme_and_says_what_it_does_not_measure",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the pre-hash vectors run against a library that does not implement them",
+      "failedTests": [
+        "test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-08",
+      "intendedTest": "test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a case kept although its expectation is not settled",
+      "failedTests": [
+        "test_inputs_are_refused_when_an_expectation_is_not_settled"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-09",
+      "intendedTest": "test_inputs_are_refused_when_an_expectation_is_not_settled",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the SIG_FORS vector changes a byte of R instead",
+      "failedTests": [
+        "test_negative_vectors_change_what_they_say_and_nothing_else"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-10",
+      "intendedTest": "test_negative_vectors_change_what_they_say_and_nothing_else",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call that ran out of gas read as a rejection",
+      "failedTests": [
+        "running out of gas under the cap is no verdict, and only that failure is read as running out of gas"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-11",
+      "intendedTest": "running out of gas under the cap is no verdict",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a failed call read as a rejection",
+      "failedTests": [
+        "a verdict is a 32-byte boolean and nothing else"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-12",
+      "intendedTest": "a verdict is a 32-byte boolean and nothing else",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the opposite verdict under the cap tolerated",
+      "failedTests": [
+        "a case is consistent only with its expected verdict, or with no verdict under the cap"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-13",
+      "intendedTest": "a case is consistent only with its expected verdict",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal counted as agreeing with an expected acceptance",
+      "failedTests": [
+        "an off-chain opinion must be the expected one; unsupported is no opinion"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-14",
+      "intendedTest": "an off-chain opinion must be the expected one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal counted as the rejection of a well-formed input",
+      "failedTests": [
+        "test_a_refusal_of_a_well_formed_input_is_not_the_rejection_a_check_expects",
+        "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+        "test_inputs_are_refused_when_an_expectation_is_not_settled"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-15",
+      "intendedTest": "test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_counts_for_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an on-chain case kept with fewer than two off-chain opinions",
+      "failedTests": [
+        "an expectation needs two opinions, and unsupported is not one of them"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-16",
+      "intendedTest": "an expectation needs two opinions",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "results taken as answers without their operations' identifiers",
+      "failedTests": [
+        "test_unanimous_needs_two_answers_with_the_same_bytes"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-17",
+      "intendedTest": "test_unanimous_needs_two_answers_with_the_same_bytes",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an input offered under another parameter set put to the implementations under its own",
+      "failedTests": [
+        "test_inputs_are_refused_when_an_expectation_is_not_settled",
+        "test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it",
+        "test_the_vector_file_must_be_the_one_the_download_record_names"
+      ],
+      "file": "python/walletwall_quantum/cv/diverse.py",
+      "id": "NC-18",
+      "intendedTest": "test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a failed call with return data read as running out of gas",
+      "failedTests": [
+        "running out of gas under the cap is no verdict, and only that failure is read as running out of gas"
+      ],
+      "file": "evm/src/slh_rules.mjs",
+      "id": "NC-19",
+      "intendedTest": "running out of gas under the cap is no verdict",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

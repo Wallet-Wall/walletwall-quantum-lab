@@ -21,6 +21,6 @@
   },
   "tolerance": {
     "zMax": "4",
-    "groverAbsolute": "1e-9"
+    "groverAbsolute": "0.000000001"
   }
 }

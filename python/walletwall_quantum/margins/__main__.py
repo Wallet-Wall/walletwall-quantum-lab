@@ -6,9 +6,11 @@ Commands:
   validate --params FILE [--out FILE] [--run-id ID] [--allow-large]
         the bounded computational checks; exit 1 if a row is outside its tolerance
   check FILE...
-        verify each artifact, recompute its results from its own inputs and compare commitments
-Exit codes follow the lab's other tools: 0 ok, 1 check failed, 64 usage, 65 not admitted or
-refused, 66 unreadable, 73 output not writable.
+        verify each artifact, recompute its results from its own inputs and compare commitments;
+        exit 1 if any file does not verify, cannot be recomputed or computes to other results
+Exit codes follow the lab's other tools: 0 ok, 1 check failed, 64 usage, 65 a file that is not
+admitted or parameters that are refused (model and validate), 66 unreadable, 73 output not
+writable.
 """
 
 from __future__ import annotations
@@ -110,7 +112,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 value = model.build_validation_artifact(_admit(a.params), run_id, a.allow_large)
                 ok = _validation_ok(value["results"])
-        except model.ParamError as exc:
+        except (model.ParamError, artifact.ArtifactError) as exc:
+            # A parameter file the model refuses, or one whose content cannot be put in an artifact.
             print(f"refused: {exc}", file=sys.stderr)
             return 65
         _write(a.out, value)
@@ -128,12 +131,15 @@ def main(argv: list[str] | None = None) -> int:
             status = 1
             continue
         except model.ParamError as exc:
-            print(f"{path}: refused: {exc}")
+            print(f"{path}: NOT A QL-04 ARTIFACT THIS VERSION CAN RECOMPUTE: {exc}")
             status = 1
             continue
         same = recomputed == r["resultsCommitment"]
         print(f"  recomputed results {'IDENTICAL' if same else 'DIFFERENT: ' + recomputed}")
-        if not same or not artifact.schema_valid(value):
+        schema_ok = artifact.schema_valid(value)
+        if not schema_ok:
+            print("  JSON Schema        INVALID")
+        if not same or not schema_ok:
             status = 1
     return status
 

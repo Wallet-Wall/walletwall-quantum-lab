@@ -42,18 +42,47 @@ class Toy(Oracle):
     """A stand-in signature scheme behind the batch interface (private key = marker byte and seed)."""
 
     def __init__(
-        self, name: str = "toy", *, mu: bool = True, lenient_seed: bool = False, fail: bool = False, panic_on_bad_sk: bool = False
+        self,
+        name: str = "toy",
+        *,
+        mu: bool = True,
+        lenient_seed: bool = False,
+        fail: bool = False,
+        panic_on_bad_sk: bool = False,
+        no_empty: bool = False,
+        no_keygen: str = "",
+        wrong_ids: bool = False,
+        adapter_error: str = "",
+        hollow: bool = False,
     ) -> None:
         self.name, self.mu, self.lenient_seed, self.fail, self.panic_on_bad_sk = name, mu, lenient_seed, fail, panic_on_bad_sk
+        self.no_empty, self.no_keygen, self.wrong_ids, self.adapter_error, self.hollow = (
+            no_empty,
+            no_keygen,
+            wrong_ids,
+            adapter_error,
+            hollow,
+        )
 
     def run(self, ops: Sequence[Op]) -> list[Result]:
         if self.fail:
             raise RuntimeError("the adapter broke")
-        return [self._one(op) for op in ops]
+        out = [self._one(op) for op in ops]
+        return [{**r, "id": "someone-else"} for r in out] if self.wrong_ids else out
 
     def _one(self, op: Op) -> Result:
         kind, iface = op["op"], op.get("interface", "external")
         ctx = bytes.fromhex(op.get("context") or "")
+        if self.adapter_error:
+            return result(op, "error", self.adapter_error)
+        if self.hollow:
+            return result(op, "ok", "")
+        if self.no_empty and kind in ("sign", "verify") and op.get("message") == "":
+            if kind == "sign":
+                return result(op, "error", "exit 1: no buffer for an empty input")
+            return result(op, "ok", "refused: exit 1: no buffer for an empty input", valid=False)
+        if kind == "keygen" and self.no_keygen:
+            return result(op, self.no_keygen, "no key generation here")
         if iface == "mu" and not self.mu:
             return result(op, "unsupported", "an external mu is not exposed")
         if kind == "keygen":
@@ -304,11 +333,6 @@ def test_a_valid_test_in_a_group_without_a_key_is_unassessed() -> None:
     groups, plan = wycheproof.sign_plan(PARAM, "sign_seed", data)
     verdicts, _ = wycheproof.run_sign(Toy(), PARAM, "sign_seed", groups, plan)
     assert verdicts[6][0] == oc.UNASSESSED and "wrong length" in verdicts[6][2]
-    data = sign_file("sign_seed")
-    data["testGroups"][0]["privateSeed"] = SEED.hex()
-    groups, plan = wycheproof.sign_plan(PARAM, "sign_seed", data)
-    refusing, key_verdicts = wycheproof.run_sign(Toy(mu=False, fail=False), PARAM, "sign_seed", groups, plan)
-    assert key_verdicts[1] is not None and key_verdicts[1][0] == oc.REJECTED_INVALID and refusing[6][0] == oc.REJECTED_INVALID
 
 
 def test_vector_files_in_an_unexpected_form_are_refused() -> None:
@@ -357,7 +381,8 @@ def test_whole_run_counts_every_case_once_and_keeps_unavailable_apart(tmp_path: 
         ("no-mu", oc.UNSUPPORTED, "18"),
         ("absent", oc.UNAVAILABLE, str(cases)),
     }
-    assert "sk" not in json.dumps(record) and "signature" not in json.dumps(record["files"])
+    written = json.dumps(record)
+    assert SEED.hex() not in written and toy_sig(PK, toy_mu(PK, MSG, b""), bytes(32)).hex() not in written
 
 
 def test_a_changed_or_missing_battery_file_stops_the_run(tmp_path: Any) -> None:
@@ -401,7 +426,6 @@ def test_harness_translates_requests_and_answers_honestly() -> None:
     broken, entry = ask(Toy(fail=True), "ML_DSA_KeyGen", {"seed": SEED.hex()})
     assert broken["error"].startswith("harness failure") and entry["status"] == "adapter-exception"
     assert crucible.respond(toy, "not json")[1]["status"] == "bad-request"
-    assert "sk" not in json.dumps(entry)
 
 
 def test_harness_loop_writes_one_answer_and_one_transcript_line_per_request() -> None:
@@ -608,6 +632,200 @@ def test_an_implementation_that_cannot_start_is_unavailable() -> None:
     assert ready == {} and "openssl" in missing
     ready, missing = resilience.availability(["not-an-implementation"], REPO, None)
     assert ready == {} and "ValueError" in missing["not-an-implementation"]
+
+
+# ---------------------------------------------------------------- review corrections
+
+
+def empty_ops() -> tuple[list[tuple[dict[str, Any], Op]], Op]:
+    """Two verification cases with an empty message (one valid, one invalid) and the matching signing operation."""
+    sig = toy_sig(PK, toy_mu(PK, b"", b""), bytes(32))
+    base: Op = {"alg": "ML-DSA", "param": PARAM, "op": "verify", "pk": PK.hex(), "message": ""}
+    valid = ({"expected": "valid"}, {**base, "id": "0/1", "signature": sig.hex()})
+    invalid = ({"expected": "invalid"}, {**base, "id": "0/2", "signature": (bytes([sig[0] ^ 1]) + sig[1:]).hex()})
+    sign: Op = {"id": "s", "alg": "ML-DSA", "param": PARAM, "op": "sign", "sk": (b"Z" + SEED).hex(), "message": ""}
+    return [valid, invalid], sign
+
+
+def test_an_implementation_that_refuses_every_empty_message_gets_unsupported_not_a_pass() -> None:
+    limits = resilience.empty_message_limits({"toy": Toy(), "cli": Toy("cli", no_empty=True)})
+    assert limits["toy"] == {} and set(limits["cli"]) == {"sign", "verify"}
+    assert "refuses to verify any empty message" in limits["cli"]["verify"]
+    plan, sign = empty_ops()
+    cli = Toy("cli", no_empty=True)
+    # Without the measured limit, the refusal of the invalid case would read as a correct rejection.
+    assert outcomes_of(wycheproof.run_verify(cli, plan)) == [oc.DISAGREEMENT, oc.REJECTED_INVALID]
+    assert outcomes_of(wycheproof.run_verify(cli, plan, limits["cli"])) == [oc.UNSUPPORTED, oc.UNSUPPORTED]
+    assert outcomes_of(wycheproof.run_verify(Toy(), plan, limits["toy"])) == [oc.ACCEPTED_VALID, oc.REJECTED_INVALID]
+    refused = cli.run([sign])[0]
+    assert oc.limited("sign", "", refused, limits["cli"]) == limits["cli"]["sign"]
+    assert oc.limited("sign", "6d", refused, limits["cli"]) is None
+    assert oc.limited("sign", "", {"status": "ok", "signature": "aa"}, limits["cli"]) is None
+    assert oc.limited("sign", "", {"status": "error", "detail": "the implementation panicked: x"}, limits["cli"]) is None
+    assert oc.limited("verify", "", {"status": "ok", "valid": False, "detail": "rejected"}, limits["cli"]) is None
+    # A limit holds only for the operation it was measured on.
+    assert outcomes_of(wycheproof.run_verify(cli, plan, {"sign": limits["cli"]["sign"]})) == [oc.DISAGREEMENT, oc.REJECTED_INVALID]
+
+
+def test_results_that_do_not_carry_the_operations_identifiers_are_a_harness_failure() -> None:
+    plan = wycheproof.verify_plan(PARAM, verify_file())
+    assert set(outcomes_of(wycheproof.run_verify(Toy(wrong_ids=True), plan))) == {oc.HARNESS_FAILURE}
+
+
+def test_tests_in_a_group_whose_key_generation_gave_no_key() -> None:
+    groups, plan = wycheproof.sign_plan(PARAM, "sign_seed", sign_file("sign_seed"))
+    verdicts, key_verdicts = wycheproof.run_sign(Toy(no_keygen="unsupported"), PARAM, "sign_seed", groups, plan)
+    assert key_verdicts[0] is not None and key_verdicts[0][0] == oc.UNSUPPORTED
+    assert outcomes_of(verdicts)[:6] == [oc.UNSUPPORTED] * 6
+    verdicts, key_verdicts = wycheproof.run_sign(Toy(no_keygen="error"), PARAM, "sign_seed", groups, plan)
+    assert key_verdicts[0] is not None and key_verdicts[0][0] == oc.DISAGREEMENT
+    assert outcomes_of(verdicts)[:6] == [oc.UNASSESSED] * 6 and "no private key" in verdicts[0][2]
+    assert not any(oc.is_pass(o) for o in outcomes_of(verdicts)[:6])
+
+
+def test_harness_marks_adapter_faults_and_declined_verifications_and_copies_no_key() -> None:
+    cli = Toy("cli", no_empty=True)
+    declined, entry = ask(cli, "ML_DSA_Verify", {"pk": PK.hex(), "message": "", "sigma": "00" * 32})
+    assert declined == {"outputs": {"valid": "00"}} and entry["refused"] is True and entry["lengths"]["message"] == "0"
+    rejected, entry = ask(Toy(), "ML_DSA_Verify", {"pk": PK.hex(), "message": "6d", "sigma": "00" * 32})
+    assert rejected == {"outputs": {"valid": "00"}} and entry["refused"] is False
+    fault, entry = ask(Toy(adapter_error="adapter: truncated"), "ML_DSA_KeyGen", {"seed": SEED.hex()})
+    assert fault["error"].startswith("harness failure") and entry["status"] == "adapter-fault"
+    fault, entry = ask(Toy(adapter_error="malformed operation: missing field pk"), "ML_DSA_KeyGen", {"seed": SEED.hex()})
+    assert entry["status"] == "adapter-fault"
+    refusal, entry = ask(Toy(adapter_error="malformed operation: seed must be 32 bytes"), "ML_DSA_KeyGen", {"seed": SEED.hex()})
+    assert refusal == {"error": "malformed operation: seed must be 32 bytes"} and entry["status"] == "error"
+    hollow, entry = ask(Toy(hollow=True), "ML_DSA_Verify", {"pk": PK.hex(), "message": "6d", "sigma": "00" * 32})
+    assert hollow["error"].startswith("harness failure") and entry["status"] == "adapter-fault"
+    key, _ = ask(Toy(), "ML_DSA_KeyGen", {"seed": SEED.hex()})
+    signed, entry = ask(Toy(), "ML_DSA_Sign", {"sk": key["outputs"]["sk"], "message": "6d", "rnd": "00" * 32})
+    written = json.dumps(entry)
+    assert key["outputs"]["sk"] not in written and signed["outputs"]["signature"] not in written and SEED.hex() not in written
+
+
+def test_crucible_verdicts_with_measured_limits_and_declined_verifications() -> None:
+    limits = {"sign": "refuses to sign any empty message", "verify": "refuses to verify any empty message"}
+    empty_sign = {"function": "ML_DSA_Sign", "status": "error", "panic": False, "detail": "exit 1", "lengths": {"message": "0"}}
+    empty_verify = {
+        "function": "ML_DSA_Verify",
+        "status": "ok",
+        "panic": False,
+        "refused": True,
+        "detail": "refused: exit 1",
+        "lengths": {"message": "0"},
+    }
+    declined = {**empty_verify, "lengths": {"message": "8"}}
+    for status in ("pass", "fail", "error"):
+        assert crucible.classify(crucible_result(status, message="m"), [empty_sign], limits)[:2] == (oc.UNSUPPORTED, "")
+        assert crucible.classify(crucible_result(status, message="m"), [empty_verify], limits)[0] == oc.UNSUPPORTED
+    # Without a measured limit the same transcript is a refusal, and never a pass on an error verdict.
+    assert crucible.classify(crucible_result("error", message="m"), [empty_sign], {})[:2] == (oc.DISAGREEMENT, oc.MODE_REFUSED)
+    assert crucible.classify(crucible_result("fail", expected="a", actual="b"), [declined], limits)[0] == oc.HARNESS_FAILURE
+    assert crucible.classify(crucible_result("pass"), [declined], limits)[0] == oc.COMPOSITE_PASS
+    long_hex = "ab" * 40
+    why = crucible.classify(crucible_result("fail", expected=long_hex, actual="cd" * 16), [], {})[2]
+    assert long_hex not in why and "<40 bytes>" in why and "<16 bytes>" in why
+
+
+def fake_report(statuses: Sequence[str]) -> dict[str, Any]:
+    results = [
+        {
+            "meta": {"id": f"t{i}-ML-DSA-44", "name": "n", "bug_class": {"category": "c", "subcategory": "s"},
+                     "spec_ref": {"standard": "FIPS 204", "location": "x"}, "severity": "high"},
+            "outcome": {"status": s, "message": "m", "expected": "e", "actual": "a"},
+            "parameter_set": "ML-DSA-44",
+        }
+        for i, s in enumerate(statuses)
+    ]  # fmt: skip
+    return {"implementation": "fake", "results": results, "summary": {"total": len(results)}}
+
+
+def test_driver_runs_tests_alone_when_anything_needs_attribution(monkeypatch: pytest.MonkeyPatch) -> None:
+    ok = {"function": "ML_DSA_Verify", "status": "ok", "panic": False, "detail": "", "lengths": {"message": "8"}}
+    panic = {"function": "ML_DSA_Sign", "status": "error", "panic": True, "detail": "the implementation panicked: x", "lengths": {}}
+    calls: list[str | None] = []
+
+    def clean(exe: str, python: str, name: str, openssl: str | None, workdir: str, test_id: str | None = None) -> Any:
+        calls.append(test_id)
+        return fake_report(["pass", "pass"]), [ok], ""
+
+    monkeypatch.setattr(crucible, "invoke", clean)
+    got = crucible.run_one("exe", "py", "fake", None, ".")
+    assert [v[0] for v in got["verdicts"]] == [oc.COMPOSITE_PASS] * 2 and calls == [None]
+
+    def panicking(exe: str, python: str, name: str, openssl: str | None, workdir: str, test_id: str | None = None) -> Any:
+        calls.append(test_id)
+        if test_id is None:
+            return fake_report(["pass", "pass"]), [ok, panic], ""
+        index = int(test_id[1])
+        return (
+            fake_report(["pass", "pass"][index : index + 1]) | {"results": fake_report(["pass", "pass"])["results"][index : index + 1]},
+            ([panic] if index == 1 else [ok]),
+            "",
+        )
+
+    calls.clear()
+    monkeypatch.setattr(crucible, "invoke", panicking)
+    got = crucible.run_one("exe", "py", "fake", None, ".")
+    assert calls == [None, "t0-ML-DSA-44", "t1-ML-DSA-44"]
+    assert [v[0] for v in got["verdicts"]] == [oc.COMPOSITE_PASS, oc.ABORTED] and got["attribution"].startswith("every test run again")
+
+    def changing(exe: str, python: str, name: str, openssl: str | None, workdir: str, test_id: str | None = None) -> Any:
+        if test_id is None:
+            return fake_report(["fail"]), [ok], ""
+        return fake_report(["pass"]), [ok], ""
+
+    monkeypatch.setattr(crucible, "invoke", changing)
+    assert crucible.run_one("exe", "py", "fake", None, ".")["verdicts"][0][0] == oc.HARNESS_FAILURE
+
+    monkeypatch.setattr(crucible, "invoke", lambda *a, **k: (None, [], "crucible exit 2"))
+    failed = crucible.run_one("exe", "py", "fake", None, ".")
+    assert failed["failed"] == "crucible exit 2" and failed["verdicts"] == []
+
+
+def test_a_battery_that_could_not_run_gives_no_passing_code(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "f").write_bytes(b"x")
+    exe = tmp_path / "exe"
+    exe.write_bytes(b"binary")
+    pin = {"repository": "r", "revision": "0" * 40, "revisionDate": "-", "tree": "-", "licence": "-",
+           "files": {"f": {"bytes": "1", "sha512": hashlib.sha512(b"x").hexdigest(), "gitBlob": pins.git_blob_id(b"x")}}}  # fmt: skip
+
+    def invoke(exe_: str, python: str, name: str, openssl: str | None, workdir: str, test_id: str | None = None) -> Any:
+        if name == "broken":
+            return None, [], "crucible exit 2"
+        return fake_report(["pass", "pass"] if name == "good" else ["pass"]), [], ""
+
+    monkeypatch.setattr(crucible, "invoke", invoke)
+    record = crucible.run(["good", "broken", "other"], {"absent": "no binary"}, str(exe), str(source), pin, "py", None)
+    assert record["outcomes"] == {"good": "CC", "broken": "HH", "other": "HH", "absent": "VV"}
+    assert set(record["notRun"]) == {"broken", "other", "absent"}
+    assert oc.passes(record["totals"]["broken"]) == 0 and oc.passes(record["totals"]["absent"]) == 0
+    assert record["battery"]["executableSha512"] == hashlib.sha512(b"binary").hexdigest()
+
+
+def test_a_control_is_noticed_only_by_a_disagreement_or_an_abort() -> None:
+    assert resilience._flips("AAAAA", "ADdXH") == [1, 2, 3]
+    assert resilience._flips("UA", "DA") == []
+    assert resilience._inconclusive("AAAAA", "ADdXH") == 1
+    assert resilience._inconclusive("AAUA", "AAUA") == 0 and resilience._inconclusive("AU", "AH") == 0
+    assert resilience._inconclusive("AA", "") > 0
+
+
+def test_versions_architectures_and_records_from_other_versions() -> None:
+    assert defects.in_range("1.5.0", "<= 1.5") and defects.in_range("1.5", "= 1.5.0") and not defects.in_range("1.5.1", "= 1.5")
+    assert defects.architecture("ARM64") == defects.architecture("aarch64") == "aarch64"
+    assert defects.architecture("AMD64") == "x86_64" and defects.architecture("riscv64") == "riscv64"
+    arm = {"probes": [], "scope": "library", "platform": "aarch64"}
+    assert defects.status_of(arm, True, False, "arm64", [])[0] == defects.FIXED_UPSTREAM
+    probed = {"probes": [{"battery": "wycheproof"}], "scope": "class"}
+    only_adapter = defects.status_of(probed, True, False, "x86_64", ["r", "r"])
+    assert only_adapter[0] == defects.UNRESOLVED and "rejected by the adapter" in only_adapter[1]
+    a = {"cargoLockSha512": "1", "wwcvCargoLockSha512": "1", "packages": {"p": ["1.0.0"]}, "machine": "x86_64", "python": "3.13"}
+    assert defects.same_versions(a, {**a, "python": "3.12"})
+    assert not defects.same_versions(a, {**a, "packages": {"p": ["1.0.1"]}})
+    assert not defects.same_versions(a, {**a, "wwcvCargoLockSha512": "2"})
 
 
 # ---------------------------------------------------------------- the pinned batteries (when present)

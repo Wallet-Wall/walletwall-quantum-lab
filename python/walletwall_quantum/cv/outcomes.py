@@ -159,6 +159,22 @@ def classify_verify(expected_valid: bool, got: Result) -> Verdict:
     return REJECTED_INVALID, (MODE_INTERFACE if interface_refusal(detail) else MODE_IMPLEMENTATION), detail[:200]
 
 
+def refusal(got: Result) -> bool:
+    """A result that is no answer: an error that is not a panic, or a verification the tool declined to perform."""
+    status, detail = got.get("status"), _detail(got)
+    if status == "error":
+        return not detail.startswith(PANIC_PREFIX)
+    return status == "ok" and got.get("valid") is False and detail.startswith(REFUSED_PREFIX)
+
+
+def limited(operation: str, message: str, got: Result, limits: Mapping[str, str]) -> str | None:
+    """The reason, when this result is a refusal of an empty message by an implementation that was measured, with a
+    valid input, to refuse every empty message for this operation. Such a case is unsupported whatever the battery
+    expected: the refusal says nothing about the property under test."""
+    reason = limits.get(operation)
+    return reason if reason and message == "" and refusal(got) else None
+
+
 def tally(outcomes: Iterable[str]) -> dict[str, str]:
     """Counts per outcome, every outcome present, as strings (records hold no JSON numbers)."""
     c = Counter(outcomes)

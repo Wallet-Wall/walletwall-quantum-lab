@@ -202,14 +202,20 @@ def cmd_resilience(a: argparse.Namespace) -> int:
         wwcv_sha512 = None
     prov = {"sourceRevision": provenance.source_revision(REPO), "wwcvExecutableSha512": wwcv_sha512, "opensslExecutable": ssl_exe}
     measured = resilience.versions(REPO, ssl_exe)
+    if any(n in oracles.WWCV_IMPLEMENTATIONS for n in ors) and measured["wwcvBuiltFromThisLock"] is not True:
+        # The versions a record states are read from Cargo.lock; a binary built from another lock would make them false.
+        print("resilience: the wwcv binary was not built from this Cargo.lock; rebuild it", file=sys.stderr)
+        return 1
+    limits = resilience.empty_message_limits(ors)
     log: list[dict[str, str]] = []
     for step in [s.strip() for s in a.steps.split(",")]:
         t0, started = time.time(), stamp()
+        versions_used: Any = measured
         try:
             if step == "wycheproof":
-                out: Any = wycheproof.run(ors, unavailable, a.wycheproof, pin["wycheproof"])
+                out: Any = wycheproof.run(ors, unavailable, a.wycheproof, pin["wycheproof"], limits)
             elif step == "crucible":
-                out = crucible.run(list(ors), unavailable, a.crucible, a.crucible_source, pin["crucible"], sys.executable, ssl_exe)
+                out = crucible.run(list(ors), unavailable, a.crucible, a.crucible_source, pin["crucible"], sys.executable, ssl_exe, limits)
             elif step == "controls":
                 out = resilience.controls_step(
                     a.control_base,
@@ -224,10 +230,14 @@ def cmd_resilience(a: argparse.Namespace) -> int:
                 )
             elif step == "defects":
                 with open(os.path.join(a.out, "wycheproof.json"), encoding="ascii") as fh:
-                    w = json.load(fh)["result"]
+                    w = json.load(fh)
                 with open(os.path.join(a.out, "crucible.json"), encoding="ascii") as fh:
-                    c = json.load(fh)["result"]
-                out = defects.evaluate(defects.load(a.register), measured, w, c)
+                    c = json.load(fh)
+                if not defects.same_versions(w["versions"], c["versions"]):
+                    raise defects.RegisterError("the two battery records were produced by different versions")
+                # The statuses are about the code that produced the records, so their versions are used, not today's.
+                versions_used = w["versions"]
+                out = defects.evaluate(defects.load(a.register), versions_used, w["result"], c["result"])
             else:
                 print(f"unknown step {step}", file=sys.stderr)
                 return 64
@@ -240,7 +250,8 @@ def cmd_resilience(a: argparse.Namespace) -> int:
             "provenance": prov,
             "implementations": names,
             "unavailable": unavailable,
-            "versions": measured,
+            "versions": versions_used,
+            "emptyMessageLimits": limits,
             "startedAt": started,
             "finishedAt": stamp(),
             "seconds": f"{time.time() - t0:.1f}",

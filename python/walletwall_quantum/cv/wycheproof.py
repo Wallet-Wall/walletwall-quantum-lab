@@ -175,14 +175,24 @@ def _run(oracle: Oracle, ops: Sequence[Op]) -> tuple[list[Result] | None, str]:
         return None, f"{type(exc).__name__}: {str(exc)[:160]}"
     if len(results) != len(ops):
         return None, f"{len(results)} results for {len(ops)} operations"
+    if any(got.get("id") != op["id"] for op, got in zip(ops, results, strict=True)):
+        return None, "the results do not carry the operations' identifiers in order"
     return list(results), ""
 
 
-def run_verify(oracle: Oracle, plan: Sequence[tuple[dict[str, Any], Op]]) -> list[Verdict]:
+def _unsupported_here(op: Op, got: Result, limits: Mapping[str, str]) -> Verdict | None:
+    reason = oc.limited(str(op["op"]), str(op["message"]), got, limits)
+    return None if reason is None else (oc.UNSUPPORTED, "", reason)
+
+
+def run_verify(oracle: Oracle, plan: Sequence[tuple[dict[str, Any], Op]], limits: Mapping[str, str] | None = None) -> list[Verdict]:
     results, why = _run(oracle, [op for _, op in plan])
     if results is None:
         return [(oc.HARNESS_FAILURE, "", why)] * len(plan)
-    return [oc.classify_verify(meta["expected"] == "valid", got) for (meta, _), got in zip(plan, results, strict=True)]
+    return [
+        _unsupported_here(op, got, limits or {}) or oc.classify_verify(meta["expected"] == "valid", got)
+        for (meta, op), got in zip(plan, results, strict=True)
+    ]
 
 
 def _private_keys(oracle: Oracle, param: str, kind: str, groups: Sequence[dict[str, Any]]) -> tuple[list[str | None], list[Verdict | None]]:
@@ -221,7 +231,12 @@ def _without_key(meta: Mapping[str, Any], seed_ok: bool, key_verdict: Verdict | 
 
 
 def run_sign(
-    oracle: Oracle, param: str, kind: str, groups: Sequence[dict[str, Any]], plan: Sequence[tuple[dict[str, Any], Op]]
+    oracle: Oracle,
+    param: str,
+    kind: str,
+    groups: Sequence[dict[str, Any]],
+    plan: Sequence[tuple[dict[str, Any], Op]],
+    limits: Mapping[str, str] | None = None,
 ) -> tuple[list[Verdict], list[Verdict | None]]:
     keys, key_verdicts = _private_keys(oracle, param, kind, groups)
     ops: list[Op] = []
@@ -242,7 +257,9 @@ def run_sign(
         if results is None:
             verdicts[i] = (oc.HARNESS_FAILURE, "", why)
         else:
-            verdicts[i] = oc.classify_sign(meta["expected"] == "valid", meta["signature"], results[n])
+            verdicts[i] = _unsupported_here(ops[n], results[n], limits or {}) or oc.classify_sign(
+                meta["expected"] == "valid", meta["signature"], results[n]
+            )
     done = [v for v in verdicts if v is not None]
     if len(done) != len(plan):
         raise RuntimeError("a signing case was left without a verdict")
@@ -253,9 +270,17 @@ def _public(meta: Mapping[str, Any]) -> dict[str, Any]:
     return {k: meta[k] for k in ("tcId", "group", "form", "flags", "comment", "expected")}
 
 
-def run(oracles: Mapping[str, Oracle], unavailable: Mapping[str, str], root: str, pin: Mapping[str, Any]) -> dict[str, Any]:
+def run(
+    oracles: Mapping[str, Oracle],
+    unavailable: Mapping[str, str],
+    root: str,
+    pin: Mapping[str, Any],
+    limits: Mapping[str, Mapping[str, str]] | None = None,
+) -> dict[str, Any]:
     """Every pinned ML-DSA file on every implementation. ``unavailable`` maps an implementation that could not be
-    started to the reason; all its cases are recorded as unavailable."""
+    started to the reason; all its cases are recorded as unavailable. ``limits`` maps an implementation to the
+    operations for which it was measured to refuse a valid empty message (``resilience.empty_message_limits``)."""
+    limits = limits or {}
     checked = pins.verify(root, pin)
     by_path = {c["path"]: c for c in checked}
     missing = [p for p in all_paths() if p not in by_path]
@@ -297,15 +322,17 @@ def run(oracles: Mapping[str, Oracle], unavailable: Mapping[str, str], root: str
                     verdicts: list[Verdict] = [(oc.UNAVAILABLE, "", unavailable[name])] * len(plan)
                     key_verdicts: list[Verdict | None] = [(oc.UNAVAILABLE, "", unavailable[name])] * len(groups)
                 elif kind == "verify":
-                    verdicts, key_verdicts = run_verify(oracles[name], plan), []
+                    verdicts, key_verdicts = run_verify(oracles[name], plan, limits.get(name)), []
                 else:
-                    verdicts, key_verdicts = run_sign(oracles[name], param, kind, groups, plan)
+                    verdicts, key_verdicts = run_sign(oracles[name], param, kind, groups, plan, limits.get(name))
                 case_codes[name][rel] = "".join(code(v) for v in verdicts)
                 picked = [key_verdicts[int(g)] for g in checked_groups]
                 keygen_codes[name][rel] = "".join(code(v) for v in picked if v is not None)
-                for (meta, _), (outcome, _mode, why) in zip(plan, verdicts, strict=True):
+                for (meta, _), (outcome, mode, why) in zip(plan, verdicts, strict=True):
                     if outcome in (oc.DISAGREEMENT, oc.ABORTED, oc.HARNESS_FAILURE):
-                        not_passing.append({"implementation": name, "path": rel, **_public(meta), "outcome": outcome, "why": why})
+                        not_passing.append(
+                            {"implementation": name, "path": rel, **_public(meta), "outcome": outcome, "mode": mode, "why": why}
+                        )
                     elif outcome in (oc.UNSUPPORTED, oc.UNASSESSED, oc.UNAVAILABLE):
                         grouped[(name, outcome, why)] += 1
                 for g, v in zip(checked_groups, picked, strict=True):

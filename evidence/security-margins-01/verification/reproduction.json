@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "ql04-generic-attack-validation-01.json": {
+      "fileSha512Run1": "83f202f51015c3fb5625725ad163f9f945abefa5fcf6c7c1d165d84add64c1981bcfac30316d812732defbdb9e242568af8716a4c737205ceba06b8b0e373d05",
+      "fileSha512Run2": "a8214053e8235ba1644cb344d7edaaa8d3c9ef78af644f6b2929fdfae2e302145563cc4114fb8bc54173d4dbd3435c97fe196c110c8d304549c87cbb45ea9fa9",
+      "inputsCommitment": "a94425b36900e03643712eaf95fc5f8f899ad9c931f779738e8e89c045e1cbad04b75b9aa3854bbb9902bba8ba60746bfac08a597be2b7edd5f71522a2b3ebb3",
+      "resultsCommitmentRun1": "c02e8325fd6b2f15be662ca8311d64793dde4d6236ce5223ac09874e6416fe87016c402b864ef51aaece368a9cf473e487249324279bce13b4d03ab347db5a00",
+      "resultsCommitmentRun2": "c02e8325fd6b2f15be662ca8311d64793dde4d6236ce5223ac09874e6416fe87016c402b864ef51aaece368a9cf473e487249324279bce13b4d03ab347db5a00",
+      "resultsIdentical": true,
+      "runIds": [
+        "e2-run-1",
+        "e2-run-2"
+      ]
+    },
+    "ql04-security-margins-01.json": {
+      "fileSha512Run1": "1cde178f96cf5213f021518a40cf4f418a7123f6f24bc3fbe73cc0531dec4b750b1fa61e03838a26864f6fb9ad7fac4cd2db0cae1ac424a4125fd290c6d2fd70",
+      "fileSha512Run2": "dcd637a456170f71f8fab4c3a3083d69a9755b93b5408c2492da64b50991c3cf15f3766709ce815feaf31439a49405c92e463f365d6e2b848829a901ee55d7ba",
+      "inputsCommitment": "86db38a0865f26a69227f841fc6d529785803748846280c4e919aacecefe0cbdaeecc0dd944acda406d48f40e70a47b65e42a5738b21047acaf2540deeb43270",
+      "resultsCommitmentRun1": "df7678317267f7645e9674f380f3b8ed328dd186179fcb5ef47ca004802b2e204edd2d57471607077472beab4fc88b9130010bbcb729b29c4e493c2b4d912aa5",
+      "resultsCommitmentRun2": "df7678317267f7645e9674f380f3b8ed328dd186179fcb5ef47ca004802b2e204edd2d57471607077472beab4fc88b9130010bbcb729b29c4e493c2b4d912aa5",
+      "resultsIdentical": true,
+      "runIds": [
+        "e2-run-1",
+        "e2-run-2"
+      ]
+    }
+  },
+  "commit": "93df362960ca55a999c7d7208bc8a866b596a2b1",
+  "recomputedByCheck": "2",
+  "statement": "Both artifacts were produced twice, in separate processes, from a clean checkout of the commit; their results are identical. The files differ only in the run identifier. A third computation (`margins check` on the first run's files) recomputed both results from the artifacts' own inputs."
+}

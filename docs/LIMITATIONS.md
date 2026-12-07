@@ -43,6 +43,21 @@
   SLH-DSA-SHA2-192s); passing them does not show that every invalid signature is rejected.
 - **No cross-implementation interoperability test yet**: both schemes are measured with one
   implementation each (roadmap R-4).
+- **QL-04 is arithmetic on published figures.** Security margins 01 computes generic and published
+  costs; none is the cost of an attack anyone can run, and none predicts a date. Its quantum rows
+  are query counts, not circuits or resources. Its lattice figures are the designers' estimates of
+  2021, taken as published and not recomputed. A NIST category is a floor defined by a reference
+  attack and is never turned into an attack cost.
+- **QL-04 composition is a model.** The weakest-link results depend on stated rules (series,
+  hybrid, alternatives), assume sound combination and correct implementations, and cover generic
+  attacks only. The profiles are a message layout published in an earlier record of this lab, the
+  authorization interface of a published research prototype with a verifier assumed behind it, and
+  hypothetical variants; none is a deployed system, and only the goals written in the parameter
+  file are modelled.
+- **QL-04 validation runs at toy sizes.** Collisions and preimages are searched on hash values
+  truncated to 8 to 32 bits, and Grover's closed-form success probability is compared with a
+  classical simulation of at most 2^14 amplitudes: a check of the arithmetic in floating point,
+  not a quantum computation. Nothing there may be extrapolated to full-length functions.
 
 ## Security
 

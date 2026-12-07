@@ -1,0 +1,366 @@
+{
+  "baselineAfter": "138 passed in 1.28s",
+  "baselineBefore": "138 passed in 1.28s",
+  "commit": "93df362960ca55a999c7d7208bc8a866b596a2b1",
+  "killedByIntendedTest": "30",
+  "mutants": "30",
+  "results": [
+    {
+      "change": "Merkle-Damgard collision strength n/3 instead of n/2",
+      "failedTests": [
+        "test_a_hash_leaf_honours_its_message_length",
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_digest_rule_matrix",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_full_message_signing_reaches_the_parameter_set",
+        "test_hand_typed_strengths",
+        "test_ml_dsa_87_variant"
+      ],
+      "file": "python/walletwall_quantum/margins/hashes.py",
+      "id": "NC-01",
+      "intendedTest": "test_every_typed_standards_cell_is_reproduced",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the long-message second-preimage term is dropped",
+      "failedTests": [
+        "test_a_hash_leaf_honours_its_message_length",
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_hand_typed_strengths",
+        "test_hash_rows_say_where_their_category_floors_come_from"
+      ],
+      "file": "python/walletwall_quantum/margins/hashes.py",
+      "id": "NC-02",
+      "intendedTest": "test_hand_typed_strengths",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sponge's preimage strength ignores its capacity",
+      "failedTests": [
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_hand_typed_strengths",
+        "test_hash_rows_say_where_their_category_floors_come_from"
+      ],
+      "file": "python/walletwall_quantum/margins/hashes.py",
+      "id": "NC-03",
+      "intendedTest": "test_hand_typed_strengths",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "SHA-384 modelled with a 384-bit chaining value",
+      "failedTests": [
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_hand_typed_strengths"
+      ],
+      "file": "python/walletwall_quantum/margins/hashes.py",
+      "id": "NC-04",
+      "intendedTest": "test_every_typed_standards_cell_is_reproduced",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "192 bits of collision strength mapped to category 3 instead of 4",
+      "failedTests": [
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_hash_category_steps"
+      ],
+      "file": "python/walletwall_quantum/margins/categories.py",
+      "id": "NC-05",
+      "intendedTest": "test_hash_category_steps",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a capacity-limited preimage is not classed with collision attacks",
+      "failedTests": [
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check",
+        "test_every_typed_standards_cell_is_reproduced",
+        "test_hash_category_steps"
+      ],
+      "file": "python/walletwall_quantum/margins/categories.py",
+      "id": "NC-06",
+      "intendedTest": "test_hash_category_steps",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the margin to the reference has the wrong sign",
+      "failedTests": [
+        "test_a_negative_margin_is_not_within_the_uncertainty_by_default",
+        "test_lattice_rows_are_the_published_figures_and_their_arithmetic"
+      ],
+      "file": "python/walletwall_quantum/margins/categories.py",
+      "id": "NC-07",
+      "intendedTest": "test_lattice_rows_are_the_published_figures_and_their_arithmetic",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a hybrid takes the minimum",
+      "failedTests": [
+        "test_composition_operators_on_a_synthetic_tree",
+        "test_digest_then_sign_is_bound_by_the_digest",
+        "test_hybrids_and_alternatives"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-08",
+      "intendedTest": "test_digest_then_sign_is_bound_by_the_digest",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "alternatives take the maximum (the downgrade rule is lost)",
+      "failedTests": [
+        "test_composition_operators_on_a_synthetic_tree",
+        "test_hybrids_and_alternatives"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-09",
+      "intendedTest": "test_hybrids_and_alternatives",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a series takes the maximum (the weakest link is lost)",
+      "failedTests": [
+        "test_cli_model_and_check",
+        "test_composition_operators_on_a_synthetic_tree",
+        "test_digest_then_sign_is_bound_by_the_digest",
+        "test_full_message_signing_reaches_the_parameter_set",
+        "test_ml_dsa_87_variant",
+        "test_raising_the_parameter_set_alone_changes_nothing_under_a_256_bit_digest"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-10",
+      "intendedTest": "test_digest_then_sign_is_bound_by_the_digest",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the chosen-content setting uses the fixed-content property",
+      "failedTests": [
+        "test_cli_model_and_check",
+        "test_digest_then_sign_is_bound_by_the_digest",
+        "test_full_message_signing_reaches_the_parameter_set",
+        "test_ml_dsa_87_variant",
+        "test_raising_the_parameter_set_alone_changes_nothing_under_a_256_bit_digest"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-11",
+      "intendedTest": "test_digest_then_sign_is_bound_by_the_digest",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "depth-limited total work falls with the square of the depth",
+      "failedTests": [
+        "test_depth_limited_exponents"
+      ],
+      "file": "python/walletwall_quantum/margins/grover.py",
+      "id": "NC-12",
+      "intendedTest": "test_depth_limited_exponents",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "Grover's angle uses 2k instead of 2k + 1",
+      "failedTests": [
+        "test_cli_validate_small",
+        "test_grover_closed_form_matches_simulation",
+        "test_grover_known_answers_and_the_sealed_ql01_values",
+        "test_repeat_strategy_matches_its_formula_at_small_sizes",
+        "test_validation_run_is_deterministic_and_within_tolerance"
+      ],
+      "file": "python/walletwall_quantum/margins/grover.py",
+      "id": "NC-13",
+      "intendedTest": "test_grover_closed_form_matches_simulation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the repeat strategy's expected work is off by a factor of four",
+      "failedTests": [
+        "test_depth_limited_exponents"
+      ],
+      "file": "python/walletwall_quantum/margins/grover.py",
+      "id": "NC-14",
+      "intendedTest": "test_depth_limited_exponents",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the quantum sieving constant is wrong",
+      "failedTests": [
+        "test_constants_do_not_depend_on_the_callers_decimal_context",
+        "test_constants_match_floating_point",
+        "test_constants_round_to_the_published_three",
+        "test_lattice_rows_are_the_published_figures_and_their_arithmetic"
+      ],
+      "file": "python/walletwall_quantum/margins/exact.py",
+      "id": "NC-15",
+      "intendedTest": "test_constants_match_floating_point",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "exponents are truncated instead of rounded half to even",
+      "failedTests": [
+        "test_constants_do_not_depend_on_the_callers_decimal_context",
+        "test_depth_limited_exponents",
+        "test_fmt_is_exact_half_even",
+        "test_lattice_rows_are_the_published_figures_and_their_arithmetic",
+        "test_lattice_scaling_ratios",
+        "test_published_search_circuit_rows"
+      ],
+      "file": "python/walletwall_quantum/margins/exact.py",
+      "id": "NC-16",
+      "intendedTest": "test_fmt_is_exact_half_even",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the birthday variance sum is wrong",
+      "failedTests": [
+        "test_birthday_moments_exact_small_case_and_asymptotics"
+      ],
+      "file": "python/walletwall_quantum/margins/validation.py",
+      "id": "NC-17",
+      "intendedTest": "test_birthday_moments_exact_small_case_and_asymptotics",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a collision trial reports one evaluation too few",
+      "failedTests": [
+        "test_collision_and_preimage_trials_against_a_direct_computation"
+      ],
+      "file": "python/walletwall_quantum/margins/validation.py",
+      "id": "NC-18",
+      "intendedTest": "test_collision_and_preimage_trials_against_a_direct_computation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a disagreeing standards cell is reported as agreeing",
+      "failedTests": [
+        "test_a_wrong_table_cell_is_reported_not_hidden",
+        "test_cli_model_and_check"
+      ],
+      "file": "python/walletwall_quantum/margins/model.py",
+      "id": "NC-19",
+      "intendedTest": "test_a_wrong_table_cell_is_reported_not_hidden",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the digest rule checks second preimages only",
+      "failedTests": [
+        "test_digest_rule_matrix"
+      ],
+      "file": "python/walletwall_quantum/margins/model.py",
+      "id": "NC-20",
+      "intendedTest": "test_digest_rule_matrix",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a search exactly at the unrestricted depth is split",
+      "failedTests": [
+        "test_depth_limited_exponents"
+      ],
+      "file": "python/walletwall_quantum/margins/grover.py",
+      "id": "NC-21",
+      "intendedTest": "test_depth_limited_exponents",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a nested hybrid passes on the union of its legs' assumption families",
+      "failedTests": [
+        "test_nested_hybrids_share_only_what_every_leg_shares"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-22",
+      "intendedTest": "test_nested_hybrids_share_only_what_every_leg_shares",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a negative margin counts as within the stated uncertainty",
+      "failedTests": [
+        "test_a_negative_margin_is_not_within_the_uncertainty_by_default"
+      ],
+      "file": "python/walletwall_quantum/margins/categories.py",
+      "id": "NC-23",
+      "intendedTest": "test_a_negative_margin_is_not_within_the_uncertainty_by_default",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a collision is called capacity-limited by the preimage test",
+      "failedTests": [
+        "test_capacity_limited_says_which_term_is_the_smaller"
+      ],
+      "file": "python/walletwall_quantum/margins/hashes.py",
+      "id": "NC-24",
+      "intendedTest": "test_capacity_limited_says_which_term_is_the_smaller",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the relation of a standards cell is not checked against the cell",
+      "failedTests": [
+        "test_model_refuses_bad_parameters"
+      ],
+      "file": "python/walletwall_quantum/margins/model.py",
+      "id": "NC-25",
+      "intendedTest": "test_model_refuses_bad_parameters",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a parameter set missing from a lattice table is reported as identical",
+      "failedTests": [
+        "test_lattice_parameters_of_the_two_documents_are_identical"
+      ],
+      "file": "python/walletwall_quantum/margins/model.py",
+      "id": "NC-26",
+      "intendedTest": "test_lattice_parameters_of_the_two_documents_are_identical",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "counts are parsed as int() would",
+      "failedTests": [
+        "test_a_scheme_category_must_be_a_plain_count_from_0_to_5",
+        "test_count_refuses_everything_int_would_tolerate",
+        "test_model_refuses_bad_parameters",
+        "test_validation_bounds"
+      ],
+      "file": "python/walletwall_quantum/margins/exact.py",
+      "id": "NC-27",
+      "intendedTest": "test_count_refuses_everything_int_would_tolerate",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unknown member of a tree node is ignored",
+      "failedTests": [
+        "test_composition_refusals",
+        "test_profile_floors_are_compared_exactly"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-28",
+      "intendedTest": "test_composition_refusals",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unknown member of the parameter file is ignored",
+      "failedTests": [
+        "test_model_refuses_bad_parameters",
+        "test_validation_bounds"
+      ],
+      "file": "python/walletwall_quantum/margins/model.py",
+      "id": "NC-29",
+      "intendedTest": "test_model_refuses_bad_parameters",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a hybrid may have a single leg",
+      "failedTests": [
+        "test_composition_refusals"
+      ],
+      "file": "python/walletwall_quantum/margins/composition.py",
+      "id": "NC-30",
+      "intendedTest": "test_composition_refusals",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the model changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

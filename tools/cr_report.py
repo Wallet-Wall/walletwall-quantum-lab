@@ -24,12 +24,13 @@ ORDER = (
     "unavailable",
     "harness-failure",
     "aborted",
-    "disagreement",
+    "wrong answer",
+    "refusal of a valid input",
     "unassessed",
 )
 PASSING = ("accepted-valid", "rejected-invalid", "composite-pass")
 CODE = {"A": "accepted-valid", "R": "rejected-invalid", "r": "rejected-invalid", "C": "composite-pass", "U": "unsupported",
-        "V": "unavailable", "H": "harness-failure", "X": "aborted", "D": "disagreement", "d": "disagreement", "N": "unassessed"}  # fmt: skip
+        "V": "unavailable", "H": "harness-failure", "X": "aborted", "D": "wrong answer", "d": "refusal of a valid input", "N": "unassessed"}  # fmt: skip
 STATUS_SHORT = {
     "confirmed-affected": "AFFECTED",
     "confirmed-unaffected-within-tested-conditions": "unaffected (tested)",
@@ -114,6 +115,11 @@ def source_section(w: Any, c: Any) -> list[str]:
         "",
         "Unavailable in this run: " + (", ".join(f"{k} ({ascii_text(x)})" for k, x in w["unavailable"].items()) or "none") + ".",
         "",
+        "Measured limits (each implementation was asked to sign and to verify a valid empty message; a battery case with "
+        "an empty message that such an implementation refuses is unsupported, whatever the battery expected): "
+        + ("; ".join(f"{n}: {ascii_text(' / '.join(v.values()))}" for n, v in sorted(w["emptyMessageLimits"].items()) if v) or "none")
+        + ".",
+        "",
     ]
 
 
@@ -126,7 +132,6 @@ def matrix_section(w: Any, c: Any) -> list[str]:
         ck = counts("".join(wr["keyGenerationOutcomes"][n].values()))
         cc = counts(cr["outcomes"].get(n, ""))
         by_interface = "".join(wr["outcomes"][n].values()).count("r")
-        refused = "".join(wr["outcomes"][n].values()).count("d")
         rows.append(
             [
                 n,
@@ -135,7 +140,8 @@ def matrix_section(w: Any, c: Any) -> list[str]:
                 f"{cw['rejected-invalid']} ({by_interface})",
                 str(cw["unsupported"]),
                 str(cw["aborted"]),
-                f"{cw['disagreement']} ({refused})",
+                str(cw["wrong answer"]),
+                str(cw["refusal of a valid input"]),
                 str(cw["harness-failure"] + cw["unassessed"] + cw["unavailable"]),
                 cell(ck),
                 cell(cc),
@@ -146,14 +152,14 @@ def matrix_section(w: Any, c: Any) -> list[str]:
         "",
         "Wycheproof columns count cases (one test in one form). A pass is an accepted valid input or a rejected invalid "
         "one; the number in brackets after the rejections is how many were refused by the adapter because the "
-        "implementation's interface takes fixed-size values. The number in brackets after the disagreements is how many "
-        "were refusals: a valid input the implementation or its tool gave no answer to, as opposed to a wrong answer. The "
-        "last two columns give passes out of cases, then every other outcome by name. Unsupported, aborted, unassessed and "
-        "unavailable cases are never counted as passes.",
+        "implementation's interface takes fixed-size values. A disagreement is shown as a wrong answer (an invalid input "
+        "accepted, a valid one rejected after processing, or different bytes) or as a refusal of a valid input (no answer). "
+        "The last two columns give passes out of cases, then every other outcome by name. Unsupported, aborted, unassessed "
+        "and unavailable cases are never counted as passes.",
         "",
         table(
             ["Implementation", "Wycheproof cases", "accepted valid", "rejected invalid (by interface)", "unsupported", "aborted",
-             "disagreement (refusals)", "harness failure, unassessed or unavailable", "Wycheproof key generation checks", "Crucible tests"],
+             "wrong answer", "refusal of a valid input", "harness failure, unassessed or unavailable", "Wycheproof key generation checks", "Crucible tests"],
             rows,
         ),
         "",
@@ -179,7 +185,9 @@ def by_kind_section(w: Any) -> list[str]:
         "",
         table(["File", "Parameter set", "Tests", "Cases", "Key generation checks", "SHA-512 (first 16 hex digits)"], files),
         "",
-        f"Units: {wr['units']}. All three parameter sets together:",
+        f"{sum(int(f['tests']) for f in wr['files'])} tests in {len(wr['files'])} files, run as "
+        f"{sum(len(f['cases']) for f in wr['files'])} cases, and {sum(len(f['keyGenerationChecks']) for f in wr['files'])} key "
+        f"generation checks. Units: {wr['units']}. All three parameter sets together:",
         "",
         table(["Kind", "Form", *names], rows),
         "",
@@ -214,7 +222,7 @@ def not_passing_section(w: Any) -> list[str]:
     grouped: Counter[tuple[str, str, str, str, str, str, str]] = Counter()
     ids: dict[tuple[str, str, str, str, str, str, str], list[str]] = {}
     for r in wr["notPassing"]:
-        key = (r["implementation"], r["outcome"], r["path"].split("/")[-1].replace("_test.json", ""), r["form"],
+        key = (r["implementation"], r["outcome"] + (f" ({r['mode']})" if r.get("mode") else ""), r["path"].split("/")[-1].replace("_test.json", ""), r["form"],
                "+".join(r.get("flags", [])), ascii_text(r.get("comment", "")), ascii_text(r["why"]))  # fmt: skip
         grouped[key] += 1
         ids.setdefault(key, []).append(str(r.get("tcId", r.get("group", ""))))
@@ -276,7 +284,7 @@ def crucible_section(c: Any) -> list[str]:
     ]
     if cr["notPassing"] or cr["notRun"]:
         out += [table(["Implementation", "Test", "Outcome", "What happened"],
-                      [[r["implementation"], f"`{r['id']}`", r["outcome"], ascii_text(r["why"])] for r in cr["notPassing"]]
+                      [[r["implementation"], f"`{r['id']}`", r["outcome"] + (f" ({r['mode']})" if r.get("mode") else ""), ascii_text(r["why"])] for r in cr["notPassing"]]
                       + [[n, "(whole battery)", "not run", ascii_text(why)] for n, why in cr["notRun"].items()]), ""]  # fmt: skip
     else:
         out += ["Every test passed on every implementation; no panic and no adapter fault was observed.", ""]
@@ -294,7 +302,7 @@ def controls_section(k: Any) -> list[str]:
                 r["wycheproof"]["casesNoLongerPassing"],
                 r["wycheproof"]["keyGenerationChecksNoLongerPassing"],
                 r["crucible"]["testsNoLongerPassing"],
-                ", ".join(r["detectedBy"]) or "NOT DETECTED",
+                (", ".join(r["detectedBy"]) or "NOT DETECTED") + ("" if r["conclusive"] else " (RUN INCONCLUSIVE)"),
                 ascii_text(flags) or "-",
                 ascii_text(", ".join(f"`{i}`" for i in r["crucible"]["ids"])) or "-",
             ]
@@ -305,6 +313,8 @@ def controls_section(k: Any) -> list[str]:
         "",
         f"Base implementation: {kr['base']}. Baseline on the unmodified base: Wycheproof {cell(Counter({o: int(n) for o, n in kr['baseline']['wycheproof'].items()}))}, "
         f"Crucible {cell(Counter({o: int(n) for o, n in kr['baseline']['crucible'].items()}))}; clean: {str(kr['baseline']['clean']).lower()}. "
+        f"Every control run conclusive (each case that passed on the base still passes, or became a disagreement or an "
+        f"abort): {str(kr['everyControlRunConclusive']).lower()}. "
         f"Controls valid: {str(kr['valid']).lower()}. Every control detected by at least one battery: "
         f"{str(kr['everyControlDetectedByAtLeastOneBattery']).lower()}.",
         "",

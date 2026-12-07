@@ -14,14 +14,18 @@ so the driver can tell an implementation's refusal from a panic and from a fault
 alone so that each transcript belongs to one test.
 
 Mapping: Crucible ``pass`` is ``composite-pass`` (a test bundles several checks) unless its transcript holds a panic
-(``aborted``) or an adapter fault (``harness-failure``); ``fail`` is ``disagreement``; ``skip`` is ``unsupported``;
-``error`` is ``harness-failure``, ``aborted`` or ``disagreement`` (mode ``refused``) according to the transcript.
+(``aborted``) or an adapter fault (``harness-failure``); ``fail`` is ``disagreement``, or ``harness-failure`` when
+the transcript holds a verification the tool declined, which a "not valid" answer cannot be told from; ``skip`` is
+``unsupported``; ``error`` is ``harness-failure``, ``aborted`` or ``disagreement`` (mode ``refused``) according to the
+transcript. A test in which the implementation refused an empty message that it was measured to refuse always is
+``unsupported``, whatever Crucible's verdict.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -97,14 +101,22 @@ def respond(oracle: Oracle, line: str) -> tuple[dict[str, Any], Entry]:
     entry.update(status=str(status), detail=detail[:160], panic=detail.startswith(oc.PANIC_PREFIX))
     if status == "unsupported":
         return {"unsupported": True}, entry
+    if status == "error" and detail.startswith(("adapter: ", oc.MALFORMED_PREFIX)) and not oc.interface_refusal(detail):
+        entry["status"] = "adapter-fault"
+        return {"error": "harness failure: " + detail[:160]}, entry
     if status != "ok":
         return {"error": detail or "refused"}, entry
+    wanted = {"ML_DSA_KeyGen": ("pk", "sk"), "ML_DSA_Sign": ("signature",), "ML_DSA_Verify": ()}[function]
+    if any(not isinstance(got.get(k), str) for k in wanted) or (function == "ML_DSA_Verify" and not isinstance(got.get("valid"), bool)):
+        entry.update(status="adapter-fault", detail="an ok result without its value")
+        return {"error": "harness failure: an ok result without its value"}, entry
     if function == "ML_DSA_KeyGen":
         return {"outputs": {"pk": got["pk"], "sk": got["sk"]}}, entry
     if function == "ML_DSA_Sign":
         return {"outputs": {"signature": got["signature"]}}, entry
-    entry["valid"] = bool(got.get("valid"))
-    return {"outputs": {"valid": "01" if got.get("valid") is True else "00"}}, entry
+    entry["valid"] = got["valid"]
+    entry["refused"] = oc.refusal(got)
+    return {"outputs": {"valid": "01" if got["valid"] else "00"}}, entry
 
 
 def serve(oracle: Oracle, name: str, stdin: TextIO, stdout: TextIO, transcript: TextIO) -> None:
@@ -162,7 +174,7 @@ def invoke(
         report: dict[str, Any] = json.loads(p.stdout)
     except ValueError as exc:
         return None, entries, f"crucible wrote no JSON report ({exc}); stderr: {p.stderr.strip()[-200:]}"
-    if not isinstance(report.get("results"), list):
+    if not isinstance(report.get("results"), list) or not report["results"]:
         return None, entries, "the report has no results"
     return report, entries, ""
 
@@ -179,34 +191,60 @@ def test_meta(result: Mapping[str, Any]) -> dict[str, str]:
     }
 
 
-def classify(result: Mapping[str, Any], entries: Sequence[Entry] | None) -> tuple[str, str, str]:
-    """Outcome and explanation for one Crucible result; ``entries`` is that test's own transcript, or ``None`` when
-    the test was not run alone (possible only when the whole run passed without a panic or an adapter fault)."""
+FAULTS = ("adapter-exception", "adapter-fault", "bad-request")
+HEX_RUN = re.compile(r"[0-9a-fA-F]{32,}")
+
+
+def _plain(text: str) -> str:
+    """Battery text for a record: byte strings are replaced by their length, so no key or signature is copied."""
+    return HEX_RUN.sub(lambda m: f"<{len(m.group(0)) // 2} bytes>", text)
+
+
+def limited_refusal(entry: Entry, limits: Mapping[str, str]) -> str | None:
+    """The reason, when this transcript entry is a refusal of an empty message by an implementation measured to
+    refuse every empty message for that operation."""
+    if entry.get("lengths", {}).get("message") != "0":
+        return None
+    if entry["function"] == "ML_DSA_Sign" and entry["status"] == "error" and not entry.get("panic"):
+        return limits.get("sign")
+    if entry["function"] == "ML_DSA_Verify" and entry.get("refused"):
+        return limits.get("verify")
+    return None
+
+
+def classify(result: Mapping[str, Any], entries: Sequence[Entry] | None, limits: Mapping[str, str] | None = None) -> tuple[str, str, str]:
+    """Outcome, mode and explanation for one Crucible result; ``entries`` is that test's own transcript, or ``None``
+    when the test was not run alone (possible only when the whole run passed with nothing in its transcript to
+    attribute). ``limits`` are the implementation's measured empty-message limits."""
     outcome = result["outcome"]
     status = outcome.get("status")
-    faults = [e for e in (entries or []) if e["status"] in ("adapter-exception", "bad-request")]
-    panics = [e for e in (entries or []) if e.get("panic")]
-    refusals = [e for e in (entries or []) if e["status"] == "error" and not e.get("panic")]
+    own = list(entries or [])
+    faults = [e for e in own if e["status"] in FAULTS]
+    panics = [e for e in own if e.get("panic")]
+    cannot = [r for r in (limited_refusal(e, limits or {}) for e in own) if r]
+    refusals = [e for e in own if e["status"] == "error" and not e.get("panic") and not limited_refusal(e, limits or {})]
+    declined = [e for e in own if e.get("refused") and not limited_refusal(e, limits or {})]
+    if status == "skip":
+        return oc.UNSUPPORTED, "", _plain(str(outcome.get("reason", "")))[:200]
+    if status not in ("pass", "fail", "error"):
+        return oc.HARNESS_FAILURE, "", f"unknown Crucible status {status!r}"
+    message = _plain(str(outcome.get("message", "")))[:200]
+    if faults:
+        return oc.HARNESS_FAILURE, "", f"{status}: the adapter faulted: {faults[0]['detail']}"
+    if panics:
+        return oc.ABORTED, "", f"{status}: {panics[0]['function']} panicked: {panics[0]['detail']}"
+    if cannot:
+        return oc.UNSUPPORTED, "", cannot[0]
     if status == "pass":
-        if faults:
-            return oc.HARNESS_FAILURE, "", f"passed, but the adapter faulted: {faults[0]['detail']}"
-        if panics:
-            return oc.ABORTED, "", f"passed by the battery, but {panics[0]['function']} panicked: {panics[0]['detail']}"
         return oc.COMPOSITE_PASS, "", ""
     if status == "fail":
-        return oc.DISAGREEMENT, "", f"expected {outcome.get('expected')}; observed {outcome.get('actual')}"[:300]
-    if status == "skip":
-        return oc.UNSUPPORTED, "", str(outcome.get("reason", ""))[:200]
-    if status == "error":
-        message = str(outcome.get("message", ""))[:200]
-        if faults:
-            return oc.HARNESS_FAILURE, "", f"{message} (adapter: {faults[0]['detail']})"
-        if panics:
-            return oc.ABORTED, "", f"{message} ({panics[0]['function']} panicked: {panics[0]['detail']})"
-        if refusals:
-            return oc.DISAGREEMENT, oc.MODE_REFUSED, f"{message} (the implementation refused: {refusals[0]['detail']})"
-        return oc.HARNESS_FAILURE, "", message
-    return oc.HARNESS_FAILURE, "", f"unknown Crucible status {status!r}"
+        if declined:
+            why = f"failed, but a verification was declined by the tool ({declined[0]['detail']}), which this verdict cannot be told from"
+            return oc.HARNESS_FAILURE, "", why
+        return oc.DISAGREEMENT, "", _plain(f"expected {outcome.get('expected')}; observed {outcome.get('actual')}")[:300]
+    if refusals:
+        return oc.DISAGREEMENT, oc.MODE_REFUSED, f"{message} (the implementation refused: {refusals[0]['detail']})"
+    return oc.HARNESS_FAILURE, "", message
 
 
 def calls(entries: Sequence[Entry]) -> dict[str, dict[str, str]]:
@@ -219,18 +257,21 @@ def calls(entries: Sequence[Entry]) -> dict[str, dict[str, str]]:
     return out
 
 
-def run_one(crucible: str, python: str, implementation: str, openssl: str | None, workdir: str) -> dict[str, Any]:
+def run_one(
+    crucible: str, python: str, implementation: str, openssl: str | None, workdir: str, limits: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     """The whole battery on one implementation, with attribution runs when anything is not a clean pass."""
+    limits = limits or {}
     report, entries, why = invoke(crucible, python, implementation, openssl, workdir)
     if report is None:
         return {"failed": why, "tests": [], "verdicts": [], "calls": calls(entries), "attribution": "none", "summary": None}
     results = report["results"]
     clean = all(r["outcome"].get("status") == "pass" for r in results) and not any(
-        e.get("panic") or e["status"] in ("adapter-exception", "bad-request") for e in entries
+        e.get("panic") or e["status"] in FAULTS or limited_refusal(e, limits) for e in entries
     )
     verdicts: list[tuple[str, str, str]] = []
     if clean:
-        verdicts = [classify(r, None) for r in results]
+        verdicts = [classify(r, None, limits) for r in results]
     else:
         for r in results:
             alone, own, reason = invoke(crucible, python, implementation, openssl, workdir, test_id=r["meta"]["id"])
@@ -239,7 +280,7 @@ def run_one(crucible: str, python: str, implementation: str, openssl: str | None
             elif alone["results"][0]["outcome"].get("status") != r["outcome"].get("status"):
                 verdicts.append((oc.HARNESS_FAILURE, "", "the verdict run alone differs from the verdict in the whole battery"))
             else:
-                verdicts.append(classify(alone["results"][0], own))
+                verdicts.append(classify(alone["results"][0], own, limits))
     return {
         "failed": "",
         "tests": [test_meta(r) for r in results],
@@ -259,9 +300,12 @@ def run(
     pin: Mapping[str, Any],
     python: str,
     openssl: str | None,
+    limits: Mapping[str, Mapping[str, str]] | None = None,
 ) -> dict[str, Any]:
     """The battery on every implementation. ``source`` is the directory the executable was built from; its pinned
-    files are verified before anything runs."""
+    files are verified before anything runs. The executable itself is identified by its SHA-512 only: that it was
+    built from that source is a statement about the build procedure, recorded with the run's environment."""
+    limits = limits or {}
     checked = pins.verify(source, pin)
     battery = pins.summary("Symbolic Software Crucible, ML-DSA battery", pin, checked)
     battery["executableSha512"] = pins.sha512_file(crucible)
@@ -269,7 +313,7 @@ def run(
     per: dict[str, dict[str, Any]] = {}
     with tempfile.TemporaryDirectory(prefix="crucible-") as workdir:
         for name in names:
-            per[name] = run_one(crucible, python, name, openssl, workdir)
+            per[name] = run_one(crucible, python, name, openssl, workdir, limits.get(name))
             if per[name]["tests"] and not tests:
                 tests = per[name]["tests"]
     codes: dict[str, str] = {}
@@ -282,9 +326,9 @@ def run(
             codes[name] = CODES[(oc.HARNESS_FAILURE, "")] * len(tests)
             continue
         codes[name] = "".join(CODES[(outcome, mode)] for outcome, mode, _ in got["verdicts"])
-        for t, (outcome, _mode, why) in zip(tests, got["verdicts"], strict=True):
+        for t, (outcome, mode, why) in zip(tests, got["verdicts"], strict=True):
             if not oc.is_pass(outcome):
-                not_passing.append({"implementation": name, "id": t["id"], "outcome": outcome, "why": why})
+                not_passing.append({"implementation": name, "id": t["id"], "outcome": outcome, "mode": mode, "why": why})
     for name, why in unavailable.items():
         codes[name] = CODES[(oc.UNAVAILABLE, "")] * len(tests)
         failed[name] = f"unavailable: {why}"

@@ -8,8 +8,9 @@ For every defect and every implementation this module derives one status from th
 
 - ``confirmed-affected``: on a probe case the implementation gave a wrong answer or aborted.
 - ``confirmed-unaffected-within-tested-conditions``: at least one probe case was executed and every executed one passed.
-  A probe case the implementation refused to process (a valid input it gave no answer to) is not executed: it is
-  counted apart and decides nothing.
+  A probe case the implementation refused to process (a valid input it gave no answer to), and one the adapter
+  rejected because it does not fit the implementation's fixed-size interface, are not executed: they are counted
+  apart and decide nothing.
 - ``fixed-upstream-not-evaluated-locally``: the defect is in a library under test, no probe can measure it here, and
   every locked version of that library is outside the published affected range.
 - ``not-applicable``: the defect is specific to a platform, build option or library that is not part of this study,
@@ -56,6 +57,7 @@ def version_key(version: str) -> tuple[tuple[int, ...], tuple[Any, ...]]:
         numbers = tuple(int(x) for x in core.split("."))
     except ValueError as exc:
         raise RegisterError(f"not a version: {version!r}") from exc
+    numbers += (0,) * (3 - len(numbers))  # 1.5 and 1.5.0 are the same version
     if not pre:
         return numbers, (1,)
     ids = tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in pre.split("."))
@@ -107,7 +109,15 @@ def load(path: str | None = None) -> dict[str, Any]:
 
 NOT_EXECUTED = "N"
 WRONG = ("D", "X")
-INCONCLUSIVE = ("U", "V", "N", "d")
+# Not executed by the implementation: unsupported, unavailable, unassessed, a refusal of a valid input, and a
+# rejection the adapter made because the input does not fit the implementation's fixed-size interface.
+INCONCLUSIVE = ("U", "V", "N", "d", "r")
+ARCHITECTURES = {"arm64": "aarch64", "aarch64": "aarch64", "amd64": "x86_64", "x86_64": "x86_64"}
+
+
+def architecture(machine: str) -> str:
+    """One name per processor architecture, whatever the operating system calls it."""
+    return ARCHITECTURES.get(machine.lower(), machine.lower())
 
 
 def wycheproof_matches(probe: Mapping[str, Any], record: Mapping[str, Any], implementation: str) -> list[str]:
@@ -142,7 +152,7 @@ def status_of(
     """The status and the reason, from the rules in the module description."""
     platform_only = defect.get("platform")
     if not defect["probes"]:
-        if platform_only and platform_only != machine:
+        if platform_only and architecture(platform_only) != architecture(machine):
             return NOT_APPLICABLE, f"reported for {platform_only}; this machine is {machine}"
         if not named:
             if defect["scope"] == "library":
@@ -157,7 +167,9 @@ def status_of(
         )
     executed = [c for c in probe_codes if c not in INCONCLUSIVE]
     refused = sum(1 for c in probe_codes if c == "d")
+    by_adapter = sum(1 for c in probe_codes if c == "r")
     note = f"; {refused} more were refused and decide nothing" if refused else ""
+    note += f"; {by_adapter} more were rejected by the adapter and decide nothing" if by_adapter else ""
     if any(c in WRONG for c in executed):
         return AFFECTED, "on a probe case the implementation gave a wrong answer or aborted" + note
     if any(c == "H" for c in executed):
@@ -169,9 +181,17 @@ def status_of(
     return UNAFFECTED, f"{len(executed)} probe cases executed, all passed" + note
 
 
+def same_versions(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Whether two records were produced by the same code under test, as far as the records say."""
+    keys = ("cargoLockSha512", "wwcvCargoLockSha512", "packages", "machine")
+    return all(a.get(k) == b.get(k) for k in keys)
+
+
 def evaluate(
     register: Mapping[str, Any], measured: Mapping[str, Any], wycheproof: Mapping[str, Any], crucible: Mapping[str, Any]
 ) -> dict[str, Any]:
+    """``measured`` must be the versions recorded with the two battery records, not those of the present
+    environment: a status is about the code that produced the results."""
     implementations = list(wycheproof["outcomes"])
     if list(crucible["outcomes"]) != implementations:
         raise RegisterError("the two battery records name different implementations")

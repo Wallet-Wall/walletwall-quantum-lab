@@ -1,5 +1,5 @@
 {
-  "note": "Defects that primary sources document in ML-DSA software, and the probes that exercise their class in the external batteries. A test is listed as a probe for a class only where a defect-class control of that class makes it fail (the controls record), or where its upstream description names the class and no control can express it. Version ranges are quoted from the sources. basis says where the violated requirement comes from: normative (a FIPS 204 algorithm step), test-suite (an expectation of a battery that FIPS 204 does not impose), or published-finding (a behaviour a publication documents, with no single violated step). lockedVersions is what this register was reviewed against; evaluation fails if the lock holds anything else.",
+  "note": "Defects that primary sources document in ML-DSA software, and the probes that exercise their class in the external batteries. A test is listed as a probe for a class where a defect-class control of that class makes it fail (the controls record), or, for a class no control can express at the batch interface, where the battery's own description of the test names the class. The register is complete, on the review date, for the advisories OSV lists for the packages under test; beyond that it holds what the cited sources document. Version ranges are quoted from the sources. basis says where the violated requirement comes from: normative (a FIPS 204 algorithm step), test-suite (an expectation of a battery that FIPS 204 does not impose), or published-finding (a behaviour a publication documents, with no single violated step). lockedVersions is what this register was reviewed against; evaluation fails if the lock holds anything else.",
   "reviewedAt": "2026-12-07",
   "defects": [
     {
@@ -24,7 +24,7 @@
       "sources": [
         {"id": "dilithium-py issue 34 and release 1.5", "url": "https://github.com/GiacomoPope/dilithium-py/issues/34"}
       ],
-      "library": {"implementations": ["dilithium-py"], "package": "dilithium-py", "affected": "< 1.5", "fixed": "1.5", "lockedVersions": ["1.5.1"]},
+      "library": {"implementations": ["dilithium-py"], "package": "dilithium-py", "affected": "= 1.4.0", "fixed": "1.5", "lockedVersions": ["1.5.1"]},
       "scope": "class",
       "probes": [
         {"battery": "wycheproof", "kind": "verify", "commentContains": "repeated hint"}
@@ -92,12 +92,12 @@
     },
     {
       "id": "PD-07",
-      "title": "A verifier that omits a modular reduction in the transform path overflows and decides wrongly",
+      "title": "Omitted modular reductions: published for one library's signing path; the Wycheproof vectors that cite the paper exercise a verifier that omits one",
       "class": "arithmetic: reduction placement",
       "basis": "published-finding: reduction placement is an implementation choice; the standard fixes only the results",
       "sources": [
         {"id": "Lee, Lim, Yoon, IACR ePrint 2026/1032 (abstract)", "url": "https://eprint.iacr.org/2026/1032"},
-        {"id": "Wycheproof pull request 255 (vectors for an omitted reduction in verification)", "url": "https://github.com/C2SP/wycheproof/pull/255"}
+        {"id": "Wycheproof pull request 255 and the MissingReduction note in the ML-DSA-87 verification file, which cites the paper", "url": "https://github.com/C2SP/wycheproof/pull/255"}
       ],
       "library": null,
       "scope": "class",
@@ -119,7 +119,7 @@
         {"battery": "wycheproof", "kind": "sign_seed", "expected": "valid"},
         {"battery": "wycheproof", "kind": "sign_noseed", "expected": "valid"},
         {"battery": "crucible", "idPrefix": "signing-deterministic-sign"},
-        {"battery": "crucible", "idPrefix": "timing-"}
+        {"battery": "crucible", "idPrefix": "timing-hedged-signing-variance"}
       ]
     },
     {
@@ -227,6 +227,45 @@
       "library": {"implementations": ["openssl"], "package": "openssl", "affected": ">= 3.5.0, < 3.5.5", "fixed": "3.5.5", "lockedVersions": ["3.5.6"]},
       "scope": "library",
       "notMeasured": "no case here is larger than 16 MB, and the adapter uses a different command (pkeyutl, not dgst)",
+      "probes": []
+    },
+    {
+      "id": "PD-17",
+      "title": "The vectorised arithmetic did not fully reduce intermediate values before the inverse transform",
+      "class": "arithmetic: reduction placement",
+      "basis": "published-finding: the advisory reports a difference in the panic behaviour of internal functions and knows no input to key generation, signing or verification that triggers it",
+      "sources": [
+        {"id": "RUSTSEC-2026-0126", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0126.html"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-ml-dsa", "affected": "< 0.0.9", "fixed": "0.0.9", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the batteries drive only the public interfaces, for which the advisory knows no triggering input",
+      "probes": []
+    },
+    {
+      "id": "PD-18",
+      "title": "Incremental SHAKE squeezing drops bytes when the output is taken in several calls",
+      "class": "hash interface",
+      "basis": "normative for the hash function (FIPS 202); the advisory states ML-DSA in the same library is not affected",
+      "sources": [
+        {"id": "RUSTSEC-2026-0207", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0207.html"}
+      ],
+      "library": {"implementations": ["libcrux-portable", "libcrux-avx2"], "package": "libcrux-sha3", "affected": "< 0.0.10", "fixed": "0.0.10", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the affected use is not reached through ML-DSA, by the advisory's own statement",
+      "probes": []
+    },
+    {
+      "id": "PD-19",
+      "title": "A possible panic in the vectorised SHAKE-256 for output lengths ML-DSA does not use",
+      "class": "hash interface",
+      "basis": "published-finding: the advisory states ML-DSA in the same library is not affected",
+      "sources": [
+        {"id": "RUSTSEC-2026-0208", "url": "https://rustsec.org/advisories/RUSTSEC-2026-0208.html"}
+      ],
+      "library": {"implementations": ["libcrux-avx2"], "package": "libcrux-sha3", "affected": "< 0.0.10", "fixed": "0.0.10", "lockedVersions": ["0.0.12"]},
+      "scope": "library",
+      "notMeasured": "the affected output lengths are not used by ML-DSA, by the advisory's own statement",
       "probes": []
     }
   ]

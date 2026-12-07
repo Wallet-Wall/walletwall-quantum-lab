@@ -4,8 +4,13 @@
   recorded as unavailable for every case, never skipped silently.
 - ``versions`` reads the versions under test from ``Cargo.lock`` (bound to the ``wwcv`` binary by the lock's
   SHA-512, which the binary carries), the OpenSSL command and the Python environment.
+- ``empty_message_limits`` asks each implementation to sign and to verify a valid empty message. One that refuses
+  has a measured limit; a battery case with an empty message that it refuses is then unsupported whatever the
+  battery expected, because that refusal says nothing about the property under test.
 - ``controls_step`` runs both batteries on an unmodified base implementation and on each defect-class control, and
-  reports which battery noticed which control. The controls are void unless the base itself is clean.
+  reports which battery noticed which control. The controls are void unless the base itself is clean, and a control
+  counts as not noticed by a battery only if that run was conclusive: every case that passed on the base either
+  still passes or became a disagreement or an abort.
 """
 
 from __future__ import annotations
@@ -69,6 +74,33 @@ def availability(names: Sequence[str], repo: str, openssl: str | None) -> tuple[
     return ready, missing
 
 
+def empty_message_limits(ready: Mapping[str, Oracle]) -> dict[str, dict[str, str]]:
+    """Per implementation, the operations ("sign", "verify") for which it refuses a valid empty message, with the
+    reason. Measured on a synthetic ML-DSA-44 key: each implementation signs the empty message with its own key; the
+    first signature obtained is the reference every implementation is asked to verify."""
+    seed = derive("cr01/limits/seed", 0, 32).hex()
+    limits: dict[str, dict[str, str]] = {name: {} for name in ready}
+    reference: tuple[str, str] | None = None
+    for name, oracle in ready.items():
+        key = oracle.run([{"id": "k", "alg": "ML-DSA", "param": "ML-DSA-44", "op": "keygen", "seed": seed}])[0]
+        if key.get("status") != "ok":
+            continue
+        got = oracle.run([{"id": "s", "alg": "ML-DSA", "param": "ML-DSA-44", "op": "sign", "sk": key["sk"], "message": "", "context": ""}])[
+            0
+        ]
+        if got.get("status") == "ok" and isinstance(got.get("signature"), str):
+            reference = reference or (key["pk"], got["signature"])
+        elif oc.refusal(got):
+            limits[name]["sign"] = f"this implementation refuses to sign any empty message: {str(got.get('detail', ''))[:120]}"
+    if reference is not None:
+        op: Op = {"id": "v", "alg": "ML-DSA", "param": "ML-DSA-44", "op": "verify", "pk": reference[0], "message": "", "context": ""}
+        for name, oracle in ready.items():
+            got = oracle.run([{**op, "signature": reference[1]}])[0]
+            if got.get("valid") is not True and oc.refusal(got):
+                limits[name]["verify"] = f"this implementation refuses to verify any empty message: {str(got.get('detail', ''))[:120]}"
+    return limits
+
+
 def cargo_lock_versions(repo: str) -> tuple[dict[str, list[str]], str]:
     """Every locked version of the crates under test, and the SHA-512 of ``Cargo.lock``."""
     with open(os.path.join(repo, "Cargo.lock"), "rb") as fh:
@@ -117,15 +149,28 @@ def versions(repo: str, openssl: str | None) -> dict[str, Any]:
     return out
 
 
+NOTICED = ("D", "d", "X")  # a disagreement (wrong answer or refusal) or an abort: the battery reported the control
+
+
 def _flips(base_codes: str, control_codes: str) -> list[int]:
-    """Positions that pass on the base and do not pass on the control."""
+    """Positions that pass on the base and are a disagreement or an abort on the control."""
     if len(base_codes) != len(control_codes):
         raise ValueError("the control ran a different number of cases than the base")
     return [
-        i
-        for i, (b, c) in enumerate(zip(base_codes, control_codes, strict=True))
-        if oc.is_pass(wycheproof.OUTCOME_OF[b]) and not oc.is_pass(wycheproof.OUTCOME_OF[c])
+        i for i, (b, c) in enumerate(zip(base_codes, control_codes, strict=True)) if oc.is_pass(wycheproof.OUTCOME_OF[b]) and c in NOTICED
     ]
+
+
+def _inconclusive(base_codes: str, control_codes: str) -> int:
+    """Cases that passed on the base and, on the control, neither pass nor are noticed (a harness failure, an
+    unsupported or unassessed case): the control run says nothing about them."""
+    if len(base_codes) != len(control_codes):
+        return max(len(base_codes), 1)
+    return sum(
+        1
+        for b, c in zip(base_codes, control_codes, strict=True)
+        if oc.is_pass(wycheproof.OUTCOME_OF[b]) and not oc.is_pass(wycheproof.OUTCOME_OF[c]) and c not in NOTICED
+    )
 
 
 def _lost_secret(base: Oracle, control: Oracle) -> dict[str, Any]:
@@ -191,15 +236,20 @@ def controls_step(
         c = crucible.run([spec], {}, crucible_exe, crucible_source, crucible_pin, python, openssl)
         by_flag: Counter[tuple[str, str, str]] = Counter()
         w_flipped = 0
+        unclear = 0
         for f in w0["files"]:
-            for i in _flips(w0["outcomes"][base_name][f["path"]], w["outcomes"][spec][f["path"]]):
+            base_codes, control_codes = w0["outcomes"][base_name][f["path"]], w["outcomes"][spec][f["path"]]
+            unclear += _inconclusive(base_codes, control_codes)
+            for i in _flips(base_codes, control_codes):
                 case = f["cases"][i]
                 w_flipped += 1
                 by_flag[(f["kind"], case["expected"], "+".join(case["flags"]))] += 1
+            unclear += _inconclusive(w0["keyGenerationOutcomes"][base_name][f["path"]], w["keyGenerationOutcomes"][spec][f["path"]])
         key_flipped = sum(
             len(_flips(w0["keyGenerationOutcomes"][base_name][f["path"]], w["keyGenerationOutcomes"][spec][f["path"]])) for f in w0["files"]
         )
-        c_ids = [c0["tests"][i]["id"] for i in _flips(c0["outcomes"][base_name], c["outcomes"][spec])] if c["outcomes"][spec] else []
+        c_unclear = _inconclusive(c0["outcomes"][base_name], c["outcomes"][spec]) + (1 if c["notRun"].get(spec) else 0)
+        c_ids = [c0["tests"][i]["id"] for i in _flips(c0["outcomes"][base_name], c["outcomes"][spec])] if not c_unclear else []
         detected = [n for n, hit in (("wycheproof", w_flipped + key_flipped > 0), ("crucible", bool(c_ids))) if hit]
         rows.append(
             {
@@ -207,6 +257,7 @@ def controls_step(
                 "wycheproof": {
                     "casesNoLongerPassing": str(w_flipped),
                     "keyGenerationChecksNoLongerPassing": str(key_flipped),
+                    "inconclusiveCases": str(unclear),
                     "byKindExpectationAndFlags": [
                         {"kind": k, "expected": e, "flags": fl, "cases": str(n)} for (k, e, fl), n in sorted(by_flag.items())
                     ],
@@ -214,10 +265,12 @@ def controls_step(
                 },
                 "crucible": {
                     "testsNoLongerPassing": str(len(c_ids)),
+                    "inconclusiveTests": str(c_unclear),
                     "ids": c_ids,
                     "totals": c["totals"][spec],
                     "notRun": c["notRun"].get(spec),
                 },
+                "conclusive": unclear == 0 and c_unclear == 0,
                 "detectedBy": detected,
             }
         )
@@ -227,6 +280,7 @@ def controls_step(
         "baseline": {"wycheproof": w0["totals"][base_name], "crucible": c0["totals"][base_name], "clean": clean},
         "controls": rows,
         "everyControlDetectedByAtLeastOneBattery": clean and all(r["detectedBy"] for r in rows),
-        "valid": clean,
+        "everyControlRunConclusive": all(r["conclusive"] for r in rows),
+        "valid": clean and all(r["conclusive"] for r in rows),
         "lostSecret": lost,
     }

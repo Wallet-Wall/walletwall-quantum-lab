@@ -1,0 +1,26 @@
+{
+  "experiment": "ql04-generic-attack-validation/0.1",
+  "purpose": "Check, at sizes where it can be observed, that the generic formulas of the QL-04 margin model describe the hash functions it is applied to, and that Grover's closed-form success probability matches an explicit simulation. Sizes and trial counts were fixed before the first run.",
+  "collisions": [
+    {"function": "sha-512", "bits": ["16", "20", "24", "28", "32"], "trials": "256"},
+    {"function": "shake256", "bits": ["16", "24", "32"], "trials": "256"}
+  ],
+  "preimages": [
+    {"function": "sha-512", "bits": ["8", "12", "16"], "trials": "256"},
+    {"function": "shake256", "bits": ["8", "16"], "trials": "256"}
+  ],
+  "grover": {
+    "spaceBits": ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    "marked": ["1", "2", "3"],
+    "partitions": [
+      {"spaceBits": "12", "maxIterations": "4"},
+      {"spaceBits": "12", "maxIterations": "8"},
+      {"spaceBits": "12", "maxIterations": "16"},
+      {"spaceBits": "14", "maxIterations": "8"}
+    ]
+  },
+  "tolerance": {
+    "zMax": "4",
+    "groverAbsolute": "1e-9"
+  }
+}

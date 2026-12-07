@@ -1,0 +1,142 @@
+"""Command line: python -m walletwall_quantum.margins COMMAND ...
+
+Commands:
+  model --params FILE [--out FILE] [--run-id ID]
+        the margin model (deterministic arithmetic); exit 1 if a standards table cell disagrees
+  validate --params FILE [--out FILE] [--run-id ID] [--allow-large]
+        the bounded computational checks; exit 1 if a row is outside its tolerance
+  check FILE...
+        verify each artifact, recompute its results from its own inputs and compare commitments
+Exit codes follow the lab's other tools: 0 ok, 1 check failed, 64 usage, 65 not admitted or
+refused, 66 unreadable, 73 output not writable.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from typing import Any
+
+from .. import artifact
+from ..digest import TAG_LAB_RESULTS, l1_digest
+from ..jcs import canonicalize
+from ..jsonstrict import AdmissionError, admit
+from ..provenance import default_run_id
+from . import MODEL_ID, VALIDATION_ID, model
+
+
+def _admit(path: str) -> Any:
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError as exc:
+        print(f"cannot read {path}: {exc}", file=sys.stderr)
+        raise SystemExit(66) from None
+    try:
+        return admit(data)
+    except AdmissionError as exc:
+        print(f"{path} not admitted: {exc}", file=sys.stderr)
+        raise SystemExit(65) from None
+
+
+def _write(path: str, value: Any) -> None:
+    try:
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, "wb") as fh:
+            fh.write((canonicalize(value) + "\n").encode("utf-8"))
+    except OSError as exc:
+        print(f"cannot write {path}: {exc}", file=sys.stderr)
+        raise SystemExit(73) from None
+
+
+def _report(label: str, value: Any) -> dict[str, str]:
+    r = artifact.verify(value)
+    print(label)
+    print(f"  identity           {r['identity']}")
+    print(f"  inputs commitment  {r['inputsCommitment']}")
+    print(f"  results commitment {r['resultsCommitment']}")
+    return r
+
+
+def _model_ok(results: dict[str, Any]) -> bool:
+    return bool(results["standardsAgreement"]["allAgree"]) and all(r["identical"] for r in results["latticeParameterIdentity"])
+
+
+def _validation_ok(results: dict[str, Any]) -> bool:
+    s = results["summary"]
+    return bool(s["statisticalRows"] == s["statisticalRowsWithinTolerance"] and s["groverRows"] == s["groverRowsMatching"])
+
+
+def _recompute(value: dict[str, Any]) -> dict[str, Any]:
+    inputs = value["inputs"]
+    if inputs.get("model") == MODEL_ID:
+        return model.run_model(inputs)
+    if inputs.get("experiment") == VALIDATION_ID:
+        return model.run_validation(inputs, allow_large=True)
+    raise model.ParamError("NOT_A_QL04_ARTIFACT")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="walletwall_quantum.margins")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("model")
+    m.add_argument("--params", required=True)
+    m.add_argument("--out", default="ql04-security-margins-01.json")
+    m.add_argument("--run-id", default=None)
+    v = sub.add_parser("validate")
+    v.add_argument("--params", required=True)
+    v.add_argument("--out", default="ql04-generic-attack-validation-01.json")
+    v.add_argument("--run-id", default=None)
+    v.add_argument("--allow-large", action="store_true")
+    c = sub.add_parser("check")
+    c.add_argument("files", nargs="+")
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as exc:
+        return 64 if exc.code not in (0, None) else 0
+
+    if a.cmd in ("model", "validate"):
+        run_id = a.run_id or default_run_id()
+        if not artifact.is_id(run_id):
+            print("--run-id must match [a-z0-9][a-z0-9._-]{2,127}", file=sys.stderr)
+            return 64
+        try:
+            if a.cmd == "model":
+                value = model.build_model_artifact(_admit(a.params), run_id)
+                ok = _model_ok(value["results"])
+            else:
+                value = model.build_validation_artifact(_admit(a.params), run_id, a.allow_large)
+                ok = _validation_ok(value["results"])
+        except model.ParamError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 65
+        _write(a.out, value)
+        _report(a.out, value)
+        print(f"  result             {'OK' if ok else 'CHECK FAILED (see the artifact)'}")
+        return 0 if ok else 1
+    status = 0
+    for path in a.files:
+        value = _admit(path)
+        try:
+            r = _report(path, value)
+            recomputed = l1_digest(TAG_LAB_RESULTS, _recompute(value))
+        except artifact.ArtifactError as exc:
+            print(f"{path}: NOT VERIFIED: {exc}")
+            status = 1
+            continue
+        except model.ParamError as exc:
+            print(f"{path}: refused: {exc}")
+            status = 1
+            continue
+        same = recomputed == r["resultsCommitment"]
+        print(f"  recomputed results {'IDENTICAL' if same else 'DIFFERENT: ' + recomputed}")
+        if not same or not artifact.schema_valid(value):
+            status = 1
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

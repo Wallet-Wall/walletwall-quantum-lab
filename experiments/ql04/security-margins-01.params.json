@@ -1,0 +1,403 @@
+{
+  "model": "ql04-security-margins/0.1",
+  "scope": "Generic attack costs of the hash functions and signature parameter sets WalletWall research relies on, NIST security categories and their published reference figures, published lattice estimates read against those figures, and how component strengths compose in an authorization profile. Arithmetic on published formulas and figures only; no key, signature or digest of any real system is an input.",
+  "standardsTables": [
+    {
+      "id": "fips202-table4",
+      "source": "NIST FIPS 202 (August 2015), Appendix A.1, Table 4 and the text below it; L(M) = log2(len(M)/B), B = 512 for SHA-1, SHA-224 and SHA-256 and 1024 for SHA-512",
+      "kind": "NORMATIVE",
+      "cells": [
+        {"function": "sha-1", "property": "collision", "bits": "80", "relation": "standard-states-less", "stated": "< 80"},
+        {"function": "sha-1", "property": "preimage", "bits": "160", "stated": "160"},
+        {"function": "sha-1", "property": "second-preimage", "blocksLog2": "0", "bits": "160", "stated": "160 - L(M)"},
+        {"function": "sha-1", "property": "second-preimage", "blocksLog2": "55", "bits": "105", "stated": "160 - L(M)"},
+        {"function": "sha-224", "property": "collision", "bits": "112", "stated": "112"},
+        {"function": "sha-224", "property": "preimage", "bits": "224", "stated": "224"},
+        {"function": "sha-224", "property": "second-preimage", "blocksLog2": "0", "bits": "224", "stated": "min(224, 256 - L(M))"},
+        {"function": "sha-224", "property": "second-preimage", "blocksLog2": "32", "bits": "224", "stated": "min(224, 256 - L(M))"},
+        {"function": "sha-224", "property": "second-preimage", "blocksLog2": "55", "bits": "201", "stated": "min(224, 256 - L(M))"},
+        {"function": "sha-512/224", "property": "collision", "bits": "112", "stated": "112"},
+        {"function": "sha-512/224", "property": "preimage", "bits": "224", "stated": "224"},
+        {"function": "sha-512/224", "property": "second-preimage", "blocksLog2": "118", "bits": "224", "stated": "224"},
+        {"function": "sha-256", "property": "collision", "bits": "128", "stated": "128"},
+        {"function": "sha-256", "property": "preimage", "bits": "256", "stated": "256"},
+        {"function": "sha-256", "property": "second-preimage", "blocksLog2": "0", "bits": "256", "stated": "256 - L(M)"},
+        {"function": "sha-256", "property": "second-preimage", "blocksLog2": "55", "bits": "201", "stated": "256 - L(M)"},
+        {"function": "sha-512/256", "property": "collision", "bits": "128", "stated": "128"},
+        {"function": "sha-512/256", "property": "preimage", "bits": "256", "stated": "256"},
+        {"function": "sha-512/256", "property": "second-preimage", "blocksLog2": "118", "bits": "256", "stated": "256"},
+        {"function": "sha-384", "property": "collision", "bits": "192", "stated": "192"},
+        {"function": "sha-384", "property": "preimage", "bits": "384", "stated": "384"},
+        {"function": "sha-384", "property": "second-preimage", "blocksLog2": "118", "bits": "384", "stated": "384"},
+        {"function": "sha-512", "property": "collision", "bits": "256", "stated": "256"},
+        {"function": "sha-512", "property": "preimage", "bits": "512", "stated": "512"},
+        {"function": "sha-512", "property": "second-preimage", "blocksLog2": "0", "bits": "512", "stated": "512 - L(M)"},
+        {"function": "sha-512", "property": "second-preimage", "blocksLog2": "16", "bits": "496", "stated": "512 - L(M)"},
+        {"function": "sha-512", "property": "second-preimage", "blocksLog2": "118", "bits": "394", "stated": "512 - L(M)"},
+        {"function": "sha3-224", "property": "collision", "bits": "112", "stated": "112"},
+        {"function": "sha3-224", "property": "preimage", "bits": "224", "stated": "224"},
+        {"function": "sha3-224", "property": "second-preimage", "bits": "224", "stated": "224"},
+        {"function": "sha3-256", "property": "collision", "bits": "128", "stated": "128"},
+        {"function": "sha3-256", "property": "preimage", "bits": "256", "stated": "256"},
+        {"function": "sha3-256", "property": "second-preimage", "bits": "256", "stated": "256"},
+        {"function": "sha3-384", "property": "collision", "bits": "192", "stated": "192"},
+        {"function": "sha3-384", "property": "preimage", "bits": "384", "stated": "384"},
+        {"function": "sha3-384", "property": "second-preimage", "bits": "384", "stated": "384"},
+        {"function": "sha3-512", "property": "collision", "bits": "256", "stated": "256"},
+        {"function": "sha3-512", "property": "preimage", "bits": "512", "stated": "512"},
+        {"function": "sha3-512", "property": "second-preimage", "bits": "512", "stated": "512"},
+        {"function": "shake128", "outputBits": "256", "property": "collision", "bits": "128", "stated": "min(d/2, 128)"},
+        {"function": "shake128", "outputBits": "256", "property": "preimage", "bits": "128", "stated": ">= min(d, 128)"},
+        {"function": "shake128", "outputBits": "256", "property": "second-preimage", "bits": "128", "stated": "min(d, 128)"},
+        {"function": "shake128", "outputBits": "224", "property": "collision", "bits": "112", "stated": "text: d = 224 gives 112 bits of collision resistance"},
+        {"function": "shake128", "outputBits": "224", "property": "preimage", "bits": "128", "stated": "text: d = 224 gives 128 bits of preimage resistance"},
+        {"function": "shake256", "outputBits": "512", "property": "collision", "bits": "256", "stated": "min(d/2, 256)"},
+        {"function": "shake256", "outputBits": "512", "property": "preimage", "bits": "256", "stated": ">= min(d, 256)"},
+        {"function": "shake256", "outputBits": "512", "property": "second-preimage", "bits": "256", "stated": "min(d, 256)"},
+        {"function": "shake256", "outputBits": "224", "property": "collision", "bits": "112", "stated": "text: d = 224 gives 112 bits of collision resistance"},
+        {"function": "shake256", "outputBits": "224", "property": "preimage", "bits": "224", "stated": "text: d = 224 gives 224 bits of preimage resistance"}
+      ]
+    },
+    {
+      "id": "sp800-107r1-table1",
+      "source": "NIST SP 800-107 Revision 1 (August 2012), section 4.2 Table 1 and Appendix A; the low end of a second-preimage range is the function's maximum message length, the high end a short message",
+      "kind": "NORMATIVE",
+      "cells": [
+        {"function": "sha-1", "property": "second-preimage", "blocksLog2": "55", "bits": "105", "stated": "105-160"},
+        {"function": "sha-1", "property": "second-preimage", "blocksLog2": "0", "bits": "160", "stated": "105-160"},
+        {"function": "sha-224", "property": "second-preimage", "blocksLog2": "55", "bits": "201", "stated": "201-224"},
+        {"function": "sha-224", "property": "second-preimage", "blocksLog2": "0", "bits": "224", "stated": "201-224"},
+        {"function": "sha-256", "property": "second-preimage", "blocksLog2": "55", "bits": "201", "stated": "201-256"},
+        {"function": "sha-256", "property": "second-preimage", "blocksLog2": "0", "bits": "256", "stated": "201-256"},
+        {"function": "sha-256", "property": "second-preimage", "blocksLog2": "24", "bits": "232", "stated": "Appendix A example: a message of 2^33 bits gives 256 - 24 = 232"},
+        {"function": "sha-384", "property": "second-preimage", "blocksLog2": "118", "bits": "384", "stated": "384"},
+        {"function": "sha-512", "property": "second-preimage", "blocksLog2": "118", "bits": "394", "stated": "394-512"},
+        {"function": "sha-512", "property": "second-preimage", "blocksLog2": "0", "bits": "512", "stated": "394-512"},
+        {"function": "sha-512/224", "property": "second-preimage", "blocksLog2": "118", "bits": "224", "stated": "224"},
+        {"function": "sha-512/256", "property": "second-preimage", "blocksLog2": "118", "bits": "256", "stated": "256"},
+        {"function": "sha-224", "property": "collision", "bits": "112", "stated": "112"},
+        {"function": "sha-256", "property": "collision", "bits": "128", "stated": "128"},
+        {"function": "sha-384", "property": "collision", "bits": "192", "stated": "192"},
+        {"function": "sha-512", "property": "collision", "bits": "256", "stated": "256"},
+        {"function": "sha-512/224", "property": "collision", "bits": "112", "stated": "112"},
+        {"function": "sha-512/256", "property": "collision", "bits": "128", "stated": "128"},
+        {"function": "sha-384", "property": "preimage", "bits": "384", "stated": "384"},
+        {"function": "sha-512", "property": "preimage", "bits": "512", "stated": "512"},
+        {"function": "sha-256", "outputBits": "130", "property": "second-preimage", "blocksLog2": "0", "bits": "130", "stated": "section 5.1: a 130-bit truncation of SHA-256 has 130 bits"}
+      ]
+    },
+    {
+      "id": "ir8547-table8",
+      "source": "NIST IR 8547 (October 2026), section 4.1.3, Table 8; preimage strength there covers first and second preimages (its note 3); XOF rows assume a large enough output",
+      "kind": "GUIDANCE",
+      "cells": [
+        {"function": "sha-1", "property": "collision", "bits": "80", "relation": "standard-states-less", "category": "<1", "stated": "<80 bits, <1"},
+        {"function": "sha-1", "property": "preimage", "bits": "160", "category": "1", "stated": "160 bits, 1"},
+        {"function": "sha-224", "property": "collision", "bits": "112", "category": "<1", "stated": "112 bits, <1"},
+        {"function": "sha-224", "property": "preimage", "bits": "224", "category": "3", "stated": "224 bits, 3"},
+        {"function": "sha-512/224", "property": "collision", "bits": "112", "category": "<1", "stated": "112 bits, <1"},
+        {"function": "sha-512/224", "property": "preimage", "bits": "224", "category": "3", "stated": "224 bits, 3"},
+        {"function": "sha-256", "property": "collision", "bits": "128", "category": "2", "stated": "128 bits, 2"},
+        {"function": "sha-256", "property": "preimage", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "sha-512/256", "property": "collision", "bits": "128", "category": "2", "stated": "128 bits, 2"},
+        {"function": "sha-512/256", "property": "preimage", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "sha-384", "property": "collision", "bits": "192", "category": "4", "stated": "192 bits, 4"},
+        {"function": "sha-384", "property": "preimage", "bits": "384", "category": "5", "stated": "384 bits, 5"},
+        {"function": "sha-512", "property": "collision", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "sha-512", "property": "preimage", "bits": "512", "category": "5", "stated": "512 bits, 5"},
+        {"function": "sha3-224", "property": "collision", "bits": "112", "category": "<1", "stated": "112 bits, <1"},
+        {"function": "sha3-224", "property": "preimage", "bits": "224", "category": "3", "stated": "224 bits, 3"},
+        {"function": "sha3-256", "property": "collision", "bits": "128", "category": "2", "stated": "128 bits, 2"},
+        {"function": "sha3-256", "property": "preimage", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "sha3-384", "property": "collision", "bits": "192", "category": "4", "stated": "192 bits, 4"},
+        {"function": "sha3-384", "property": "preimage", "bits": "384", "category": "5", "stated": "384 bits, 5"},
+        {"function": "sha3-512", "property": "collision", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "sha3-512", "property": "preimage", "bits": "512", "category": "5", "stated": "512 bits, 5"},
+        {"function": "shake128", "outputBits": "512", "property": "collision", "bits": "128", "category": "2", "stated": "128 bits, 2"},
+        {"function": "shake128", "outputBits": "512", "property": "preimage", "bits": "128", "category": "2", "stated": "128 bits, 2"},
+        {"function": "shake256", "outputBits": "1024", "property": "collision", "bits": "256", "category": "5", "stated": "256 bits, 5"},
+        {"function": "shake256", "outputBits": "1024", "property": "preimage", "bits": "256", "category": "5", "stated": "256 bits, 5"}
+      ]
+    }
+  ],
+  "hashRows": [
+    {"id": "sha-512-short", "function": "sha-512", "blocksLog2": "0", "use": "WWIP file fingerprints and domain-separated commitments, lab artifact commitments, authorization 01 policy commitment and authorization identifier (short inputs)"},
+    {"id": "sha-512-8mib", "function": "sha-512", "blocksLog2": "16", "use": "the same over an 8 MiB file, the largest artifact the lab admits (2^16 blocks of 1024 bits)"},
+    {"id": "sha-512-limit", "function": "sha-512", "blocksLog2": "118", "use": "the same at the function's length limit: the worst case of the long-message second-preimage term"},
+    {"id": "sha-384", "function": "sha-384", "blocksLog2": "0", "use": "the other hash of the CNSA 2.0 suite"},
+    {"id": "sha-256", "function": "sha-256", "blocksLog2": "0", "use": "comparison: the 256-bit SHA-2 function; category 2 reference attack is collision search on a 256-bit hash"},
+    {"id": "keccak-256", "function": "keccak-256", "use": "EVM-native digest: EIP-712 signing digests and contract code hashes (EXTCODEHASH)"},
+    {"id": "keccak-256-160", "function": "keccak-256", "outputBits": "160", "use": "context: the length of an EVM account address (160 bits of a Keccak-256 output)"},
+    {"id": "shake256-512", "function": "shake256", "outputBits": "512", "use": "inside ML-DSA: the message representative mu and the public-key hash tr (FIPS 204)"},
+    {"id": "shake256-384", "function": "shake256", "outputBits": "384", "use": "inside ML-DSA-65: the commitment hash c-tilde, 2 lambda = 384 bits (FIPS 204 Table 1)"},
+    {"id": "sha-512-192", "function": "sha-512", "outputBits": "192", "blocksLog2": "0", "use": "inside SLH-DSA-SHA2-192s: tree hashes truncated to n = 24 bytes (FIPS 205 section 11.2.2)"}
+  ],
+  "searchSpacesBits": ["128", "192", "256", "384", "512"],
+  "publishedSearchCircuits": {
+    "source": "M. Amy, O. Di Matteo, V. Gheorghiu, M. Mosca, A. Parent, J. Schanck, Estimating the cost of generic quantum pre-image attacks on SHA-2 and SHA-3, arXiv:1603.09383 (abstract)",
+    "statement": "A fault-tolerant surface-code estimate of a Grover preimage search on two 256-bit functions; the authors conclude that the attacks may be as much as 275 billion times more expensive than the query analysis suggests. No such estimate was verified for SHA-512 or for Keccak-256 as used by the EVM.",
+    "rows": [
+      {"function": "sha-256", "outputBits": "256", "depthSurfaceCodeCyclesLog2": "153.8", "logicalQubitsLog2": "12.6", "logicalQubitCyclesLog2": "166.4"},
+      {"function": "sha3-256", "outputBits": "256", "depthSurfaceCodeCyclesLog2": "146.5", "logicalQubitsLog2": "20", "logicalQubitCyclesLog2": "166.5"}
+    ]
+  },
+  "guidance": {
+    "source": "NIST, Submission Requirements and Evaluation Criteria for the Post-Quantum Cryptography Standardization Process (December 2016), section 4.A.5; restated without the gate counts in NIST IR 8547 (October 2026) Table 1",
+    "maxDepthsLog2": ["40", "64", "96"],
+    "maxDepthMeaning": "MAXDEPTH, a limit on the depth of a quantum circuit in logical gates: 2^40 (about a year on envisioned architectures), 2^64 (about a decade at the serial speed of current classical computers), 2^96 (a millennium at atomic-scale limits), as NIST describes them",
+    "categories": [
+      {"category": "1", "referenceAttack": "key search on a block cipher with a 128-bit key (AES-128)", "classicalGatesLog2": "143", "quantumGatesTimesMaxDepthLog2": "170"},
+      {"category": "2", "referenceAttack": "collision search on a 256-bit hash function (SHA3-256)", "classicalGatesLog2": "146", "quantumGatesTimesMaxDepthLog2": null},
+      {"category": "3", "referenceAttack": "key search on a block cipher with a 192-bit key (AES-192)", "classicalGatesLog2": "207", "quantumGatesTimesMaxDepthLog2": "233"},
+      {"category": "4", "referenceAttack": "collision search on a 384-bit hash function (SHA3-384)", "classicalGatesLog2": "210", "quantumGatesTimesMaxDepthLog2": null},
+      {"category": "5", "referenceAttack": "key search on a block cipher with a 256-bit key (AES-256)", "classicalGatesLog2": "272", "quantumGatesTimesMaxDepthLog2": "298"}
+    ],
+    "additionalReference": {"referenceAttack": "collision search on SHA3-512 (listed by NIST beside the categories)", "classicalGatesLog2": "274"}
+  },
+  "parameterSets": [
+    {"name": "ML-DSA-44", "standard": "FIPS 204", "strengthBits": "128", "claimedCategory": "2", "cnsa20": "not in the suite", "note": "category 1 if an approved random bit generator with less than 192 bits of security is used (FIPS 204 section 3.6.1; IR 8547 Table 3 note 2)"},
+    {"name": "ML-DSA-65", "standard": "FIPS 204", "strengthBits": "192", "claimedCategory": "3", "cnsa20": "not in the suite", "note": "the parameter set of the lab's benchmarks and of authorization 01"},
+    {"name": "ML-DSA-87", "standard": "FIPS 204", "strengthBits": "256", "claimedCategory": "5", "cnsa20": "in the suite", "note": "the signature parameter set of CNSA 2.0"},
+    {"name": "SLH-DSA-SHA2-128s", "standard": "FIPS 205", "strengthBits": "128", "claimedCategory": "1", "cnsa20": "not in the suite", "note": "n = 16 bytes"},
+    {"name": "SLH-DSA-SHA2-192s", "standard": "FIPS 205", "strengthBits": "192", "claimedCategory": "3", "cnsa20": "not in the suite", "note": "n = 24 bytes; the hash-based set of the lab's benchmarks"},
+    {"name": "SLH-DSA-SHA2-256s", "standard": "FIPS 205", "strengthBits": "256", "claimedCategory": "5", "cnsa20": "not in the suite", "note": "n = 32 bytes"}
+  ],
+  "parameterSetSources": "strengthBits: lambda of FIPS 204 Table 1 and 8n of FIPS 205 Table 2, equal to the classical security strength of NIST IR 8547 (October 2026) Table 3; claimedCategory: FIPS 204 section 4, FIPS 205 section 11, IR 8547 Table 3; cnsa20: NSA CNSA 2.0 as restated in the NSA-authored Internet-Draft draft-becker-cnsa2-tls-profile-06 (30 October 2026)",
+  "digestRule": {
+    "source": "FIPS 204 section 5.4 and its footnote 6; FIPS 205 section 10.2 and its footnote 18; NIST IR 8547 (October 2026) section 4.1.1",
+    "statement": "When content is hashed at the application level or with the pre-hash variant, the digest that is signed needs at least as many bits of classical collision and second-preimage strength as the parameter set's strength, which requires a digest of at least twice that many bits.",
+    "digests": [
+      {"function": "sha-256"},
+      {"function": "keccak-256"},
+      {"function": "sha3-256"},
+      {"function": "sha-384"},
+      {"function": "sha-512"},
+      {"function": "shake256", "outputBits": "512"}
+    ]
+  },
+  "latticePublished": {
+    "source": "CRYSTALS-Dilithium, Algorithm Specifications and Supporting Documentation (Version 3.1), 8 February 2021: Table 1 and Table 4 (appendix C.5); the exponent constants are those of its appendix C.1",
+    "uncertaintyStatement": "Appendix C.5.1: for the classical hardness of LWE at Levels 1 and 2 the true cost is estimated to be no more than 16 bits away from the refined estimate, in either direction; no interval is stated for Levels 3 and 5",
+    "parameterSets": [
+      {"name": "ML-DSA-44", "designerLevel": "2", "claimedCategory": "2", "lweBlockSize": "423", "lweCoreSvpClassical": "123", "lweCoreSvpQuantum": "112", "lweRefinedBlockSize": "433", "lweRefinedGatesLog2": "158.6", "lweRefinedMemoryBitsLog2": "97.8", "sisBlockSize": "423", "sisCoreSvpClassical": "123", "sisCoreSvpQuantum": "112", "statedUncertaintyBits": "16"},
+      {"name": "ML-DSA-65", "designerLevel": "3", "claimedCategory": "3", "lweBlockSize": "624", "lweCoreSvpClassical": "182", "lweCoreSvpQuantum": "165", "lweRefinedBlockSize": "638", "lweRefinedGatesLog2": "216.7", "lweRefinedMemoryBitsLog2": "138.7", "sisBlockSize": "638", "sisCoreSvpClassical": "186", "sisCoreSvpQuantum": "169", "statedUncertaintyBits": null},
+      {"name": "ML-DSA-87", "designerLevel": "5", "claimedCategory": "5", "lweBlockSize": "863", "lweCoreSvpClassical": "252", "lweCoreSvpQuantum": "229", "lweRefinedBlockSize": "883", "lweRefinedGatesLog2": "285.4", "lweRefinedMemoryBitsLog2": "187.4", "sisBlockSize": "909", "sisCoreSvpClassical": "265", "sisCoreSvpQuantum": "241", "statedUncertaintyBits": null}
+    ],
+    "latticeParameters": {
+      "note": "The published estimates describe Dilithium 3.1. They carry over to ML-DSA only if the lattice parameters are the same; both tables are typed here and compared by the model.",
+      "designerTable2": {
+        "ML-DSA-44": {"q": "8380417", "d": "13", "tau": "39", "gamma1Log2": "17", "gamma2Divisor": "88", "k": "4", "l": "4", "eta": "2", "beta": "78", "omega": "80"},
+        "ML-DSA-65": {"q": "8380417", "d": "13", "tau": "49", "gamma1Log2": "19", "gamma2Divisor": "32", "k": "6", "l": "5", "eta": "4", "beta": "196", "omega": "55"},
+        "ML-DSA-87": {"q": "8380417", "d": "13", "tau": "60", "gamma1Log2": "19", "gamma2Divisor": "32", "k": "8", "l": "7", "eta": "2", "beta": "120", "omega": "75"}
+      },
+      "fips204Table1": {
+        "ML-DSA-44": {"q": "8380417", "d": "13", "tau": "39", "gamma1Log2": "17", "gamma2Divisor": "88", "k": "4", "l": "4", "eta": "2", "beta": "78", "omega": "80"},
+        "ML-DSA-65": {"q": "8380417", "d": "13", "tau": "49", "gamma1Log2": "19", "gamma2Divisor": "32", "k": "6", "l": "5", "eta": "4", "beta": "196", "omega": "55"},
+        "ML-DSA-87": {"q": "8380417", "d": "13", "tau": "60", "gamma1Log2": "19", "gamma2Divisor": "32", "k": "8", "l": "7", "eta": "2", "beta": "120", "omega": "75"}
+      }
+    }
+  },
+  "signatureSchemes": {
+    "ml-dsa-44": {"classicalBits": "128", "category": "2", "assumptions": ["module-lattice", "keccak"], "source": "FIPS 204 Table 1; NIST IR 8547 (October 2026) Table 3"},
+    "ml-dsa-65": {"classicalBits": "192", "category": "3", "assumptions": ["module-lattice", "keccak"], "source": "FIPS 204 Table 1; NIST IR 8547 (October 2026) Table 3"},
+    "ml-dsa-87": {"classicalBits": "256", "category": "5", "assumptions": ["module-lattice", "keccak"], "source": "FIPS 204 Table 1; NIST IR 8547 (October 2026) Table 3"},
+    "slh-dsa-sha2-192s": {"classicalBits": "192", "category": "3", "assumptions": ["sha-2"], "source": "FIPS 205 Table 2; NIST IR 8547 (October 2026) Table 3"},
+    "ecdsa-secp256k1": {"classicalBits": "128", "category": "0", "assumptions": ["elliptic-curve-discrete-log"], "source": "a 256-bit prime-field curve: 128 bits by NIST SP 800-57 Part 1 Rev. 5 Table 2; quantum-vulnerable (NIST IR 8547 Table 2), so category 0 in this model"}
+  },
+  "profiles": [
+    {
+      "id": "digest-then-sign-hybrid",
+      "title": "ECDSA and ML-DSA-65, both over one 32-byte Keccak-256 digest",
+      "status": "the shape of a published research prototype",
+      "source": "Wallet-Wall/walletwall-vault at commit 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753, contracts/WalletWallVault.sol: the EIP-712 digest is computed once and both the ECDSA signature and the post-quantum verifier are checked against it; a research prototype with a pluggable verifier, not a deployed system",
+      "nominalCategory": "3",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted authorization is one that the key holders signed",
+          "tree": {"op": "series", "children": [
+            {"id": "signing-digest", "component": "hash", "function": "keccak-256", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}},
+            {"op": "hybrid", "id": "dual-signature", "children": [
+              {"id": "classical-signature", "component": "signature", "scheme": "ecdsa-secp256k1", "mode": "over the digest"},
+              {"id": "pq-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "over the digest"}
+            ]}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "digest-then-sign-ml-dsa-87",
+      "title": "ML-DSA-87 over a 32-byte Keccak-256 digest",
+      "status": "hypothetical: the signature parameter set raised, the digest unchanged",
+      "source": "constructed for comparison; verifier economics 01 measured the cost of ML-DSA-87 verification on a simulated EVM",
+      "nominalCategory": "5",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted authorization is one that the key holder signed",
+          "tree": {"op": "series", "children": [
+            {"id": "signing-digest", "component": "hash", "function": "keccak-256", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}},
+            {"id": "pq-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "over the digest"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "authorization-message-1",
+      "title": "Authorization message format 1 (research profile): pure ML-DSA-65 over the whole 371-byte message",
+      "status": "published research proposal (authorization 01)",
+      "source": "research/AUTHORIZATION-MESSAGE-1.md in this repository: full-message signing, SHA-512 policy commitment, key identity tr = SHAKE256(pk, 64 bytes), destination code hash kept as the chain's 32-byte Keccak-256 value",
+      "nominalCategory": "3",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted message is one that the key holder signed, byte for byte",
+          "tree": {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"}
+        },
+        {
+          "id": "policy-binding",
+          "statement": "the policy the signer committed to is the policy the verifier applies",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "policy-commitment", "component": "hash", "function": "sha-512", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        },
+        {
+          "id": "key-identity",
+          "statement": "the key named in the message is the key that verifies it",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "key-identity-tr", "component": "hash", "function": "shake256", "outputBits": "512", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        },
+        {
+          "id": "destination-code-identity",
+          "statement": "the contract code at the destination is the code the signer meant",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "destination-code-hash", "component": "hash", "function": "keccak-256", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "authorization-message-1-ml-dsa-87",
+      "title": "The same message format signed with ML-DSA-87",
+      "status": "hypothetical: the parameter set raised, everything else unchanged",
+      "source": "constructed for comparison",
+      "nominalCategory": "5",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted message is one that the key holder signed, byte for byte",
+          "tree": {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"}
+        },
+        {
+          "id": "policy-binding",
+          "statement": "the policy the signer committed to is the policy the verifier applies",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"},
+            {"id": "policy-commitment", "component": "hash", "function": "sha-512", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        },
+        {
+          "id": "key-identity",
+          "statement": "the key named in the message is the key that verifies it",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"},
+            {"id": "key-identity-tr", "component": "hash", "function": "shake256", "outputBits": "512", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        },
+        {
+          "id": "destination-code-identity",
+          "statement": "the contract code at the destination is the code the signer meant",
+          "tree": {"op": "series", "children": [
+            {"id": "message-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"},
+            {"id": "destination-code-hash", "component": "hash", "function": "keccak-256", "property": {"chosen-content": "collision", "fixed-content": "second-preimage"}}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "dual-signature-lattice-and-hash",
+      "title": "ML-DSA-65 and SLH-DSA-SHA2-192s, both required, each over the whole message",
+      "status": "hypothetical: two signatures on different mathematical foundations",
+      "source": "constructed for comparison; the lab validated and benchmarked both schemes (crypto validation 01)",
+      "nominalCategory": "3",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted message is one that both keys signed",
+          "tree": {"op": "hybrid", "id": "dual-signature", "children": [
+            {"id": "lattice-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "hash-based-signature", "component": "signature", "scheme": "slh-dsa-sha2-192s", "mode": "pure, over the whole message"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "dual-signature-same-family",
+      "title": "ML-DSA-65 and ML-DSA-87, both required",
+      "status": "hypothetical: two signatures on the same mathematical foundation",
+      "source": "constructed for comparison",
+      "nominalCategory": "5",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted message is one that both keys signed",
+          "tree": {"op": "hybrid", "id": "dual-signature", "children": [
+            {"id": "signature-65", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "signature-87", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "migration-window",
+      "title": "A verifier that accepts ML-DSA-65 or ML-DSA-87 authorizations during a migration",
+      "status": "hypothetical: two profile versions accepted at the same time",
+      "source": "constructed for comparison",
+      "nominalCategory": "5",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted message is one that a key holder signed under either accepted version",
+          "tree": {"op": "alternatives", "children": [
+            {"id": "version-1-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"},
+            {"id": "version-2-signature", "component": "signature", "scheme": "ml-dsa-87", "mode": "pure, over the whole message"}
+          ]}
+        }
+      ]
+    },
+    {
+      "id": "hybrid-with-classical-fallback",
+      "title": "A dual-signature path beside a path that accepts the classical signature alone",
+      "status": "hypothetical: a fallback path next to a hybrid",
+      "source": "constructed for comparison",
+      "nominalCategory": "3",
+      "goals": [
+        {
+          "id": "authorization-integrity",
+          "statement": "an accepted authorization is one that the key holders signed, on either path",
+          "tree": {"op": "alternatives", "children": [
+            {"op": "hybrid", "id": "dual-signature", "children": [
+              {"id": "hybrid-classical-signature", "component": "signature", "scheme": "ecdsa-secp256k1", "mode": "pure"},
+              {"id": "hybrid-pq-signature", "component": "signature", "scheme": "ml-dsa-65", "mode": "pure, over the whole message"}
+            ]},
+            {"id": "fallback-classical-signature", "component": "signature", "scheme": "ecdsa-secp256k1", "mode": "pure"}
+          ]}
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {"id": "U-1", "statement": "Which cost model describes quantum collision search: the query count of order 2^(n/3), the time of order 2^(2n/5) with small quantum memory, or no advantage over classical parallel search. NIST's reference figures for categories 2 and 4 are classical gate counts only."},
+    {"id": "U-2", "statement": "Whether improvements to the reported quantum quasi-polynomial algorithm for module lattices will reduce the cost of attacking parameter sets with ring degree 256. The expert assessment read for this model calls this the key question and reports the present cost as far beyond every earlier attack."},
+    {"id": "U-3", "statement": "The gate count and depth of one Grover iteration for SHA-512 and for Keccak-256. One published estimate for SHA-256 and SHA3-256 is quoted for scale; for the functions used here none was verified, so search costs are given as iteration counts only."},
+    {"id": "U-4", "statement": "The distance between published lattice estimates and true attack cost. The designers state an interval of 16 bits either way for Levels 1 and 2 and none for Levels 3 and 5."},
+    {"id": "U-5", "statement": "Whether a given way of combining two signatures is sound (for example, that neither signature can be stripped or reused alone). The hybrid rule assumes it."},
+    {"id": "U-6", "statement": "Whether a registered key was generated honestly. A parameter set's category is a claim about honestly generated keys; assurance of key generation and admission is a separate open item."},
+    {"id": "U-7", "statement": "How far the fixed structure of a typed authorization message restricts collision search. The model uses the generic bound, which a restriction could only raise."},
+    {"id": "U-8", "statement": "How long the published strengths of quantum-vulnerable public-key algorithms stay adequate. NIST stated on 3 December 2026 that these projections must be re-evaluated and that a revised, more aggressive deprecation timeline will follow. The model's figure for the classical signature (128 bits) is the published one; it is not a floor the model defends."}
+  ]
+}

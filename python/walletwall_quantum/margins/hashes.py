@@ -2,7 +2,8 @@
 
 Classical strengths follow two formulas that together reproduce every row of FIPS 202 Table 4
 and of SP 800-107 Rev. 1 Table 1 (the tests and the model's `standardsAgreement` rows check this
-cell by cell):
+cell by cell), with one exception that the model flags and does not hide: for SHA-1 the standards
+state a collision strength below the generic 80 bits, because collisions have been published:
 
 - Merkle-Damgard functions (SHA-1, SHA-2) with output n, chaining value s and a message of 2^L
   blocks: collision n/2, preimage n, second preimage min(n, s - L). The s - L term is the
@@ -123,14 +124,17 @@ def classical_strength(fn: HashFunction, prop: str, d: int | None = None, blocks
 
 
 def capacity_limited(fn: HashFunction, prop: str, d: int | None = None) -> bool:
-    """True when a sponge's preimage strength is set by its capacity and not by the output length.
+    """True when a sponge's strength for this property is set by its capacity, not its output length.
 
-    The attack that reaches the capacity bound is a collision search on the inner state, so it is
-    classed with collision attacks when a strength is mapped to a NIST category.
+    For a preimage the attack that reaches the capacity bound is a collision search on the inner
+    state, so it is classed with collision attacks when a strength is mapped to a NIST category.
+    For a collision the flag only says which term of min(n/2, c/2) is the smaller one.
     """
-    if fn.construction != "sponge" or prop == "collision":
+    if fn.construction != "sponge":
         return False
-    return Fraction(fn.capacity_bits or 0, 2) < output_bits(fn, d)
+    half_capacity = Fraction(fn.capacity_bits or 0, 2)
+    n = Fraction(output_bits(fn, d))
+    return half_capacity < (n / 2 if prop == "collision" else n)
 
 
 def quantum_query_models(n: Fraction | int) -> list[dict[str, object]]:
@@ -139,6 +143,10 @@ def quantum_query_models(n: Fraction | int) -> list[dict[str, object]]:
     Exponents are base-2 logarithms of the number of function evaluations. None of these rows is
     a circuit size, a qubit count or a running time, and the collision rows disagree with each
     other on purpose: which of them describes a realistic attacker is an open modelling question.
+
+    Every row is DERIVED. The sources state asymptotic orders (N^(1/3), 2^(2n/5), 2^(n/2)), not
+    these numbers: a collision row is the published exponent evaluated at n, with the constant
+    and any polylogarithmic factor dropped, so it is the leading term only.
     """
     n = Fraction(n)
     return [
@@ -152,29 +160,29 @@ def quantum_query_models(n: Fraction | int) -> list[dict[str, object]]:
         {
             "attack": "collision, Brassard-Hoyer-Tapp",
             "queriesLog2": n / 3,
-            "kind": "PUBLISHED_ESTIMATE",
-            "model": "order 2^(n/3) evaluations with a table of order 2^(n/3) entries that must be read in superposition",
+            "kind": "DERIVED",
+            "model": "the leading term of the published order 2^(n/3) evaluations, with a table of order 2^(n/3) entries that must be read in superposition",
             "omits": "the constant factor and the cost of the superposition-readable table, which dominates in cost models that charge for memory",
         },
         {
             "attack": "collision, Chailloux-Naya-Plasencia-Schrottenloher",
             "queriesLog2": 2 * n / 5,
-            "kind": "PUBLISHED_ESTIMATE",
-            "model": "order 2^(2n/5) time with order n qubits and order 2^(n/5) classical memory",
+            "kind": "DERIVED",
+            "model": "the leading term of the published order 2^(2n/5) time, with order n qubits and order 2^(n/5) classical memory",
             "omits": "polylogarithmic factors and the function-evaluation circuit",
         },
         {
-            "attack": "collision, classical parallel search (no quantum computer)",
+            "attack": "collision, classical search (no quantum computer)",
             "queriesLog2": n / 2,
-            "kind": "PUBLISHED_ESTIMATE",
-            "model": "order 2^(n/2) evaluations in total, divisible among machines with small memory each",
-            "omits": "the constant factor",
+            "kind": "DERIVED",
+            "model": "the leading term of the birthday bound, order 2^(n/2) evaluations, which the sources read give as the classical cost",
+            "omits": "the constant factor (the validation run measures it at small sizes) and how the search is parallelized",
         },
         {
             "attack": "collision, quantum query lower bound",
             "queriesLog2": n / 3,
-            "kind": "PUBLISHED_ESTIMATE",
-            "model": "no quantum algorithm finds a collision with fewer than order 2^(n/3) evaluations",
+            "kind": "DERIVED",
+            "model": "the leading term of the published lower bound: no quantum algorithm finds a collision of a random function with fewer than order 2^(n/3) evaluations",
             "omits": "nothing about cost: a query lower bound, not an attack",
         },
     ]

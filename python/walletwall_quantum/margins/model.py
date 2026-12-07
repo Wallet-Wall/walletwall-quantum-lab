@@ -16,7 +16,17 @@ from .. import __version__
 from ..artifact import build
 from ..provenance import dependencies, environment, source_revision
 from . import MODEL_ID, VALIDATION_ID, categories, composition, grover, hashes, validation
-from .exact import CORE_SVP_CLASSICAL, CORE_SVP_FLOOR, CORE_SVP_QUANTUM, LOG2_PI_OVER_4, ExactError, fmt, parse
+from .exact import (
+    CORE_SVP_CLASSICAL,
+    CORE_SVP_FLOOR,
+    CORE_SVP_QUANTUM,
+    LOG2_PI_OVER_4,
+    SPLIT_REPEAT_EQUAL_WORK_PROBABILITY,
+    ExactError,
+    count,
+    fmt,
+    parse,
+)
 
 MODEL_EXPERIMENT_ID = "ql04-security-margins-01"
 VALIDATION_EXPERIMENT_ID = "ql04-generic-attack-validation-01"
@@ -30,59 +40,134 @@ def _category_text(category: int) -> str:
     return "<1" if category == 0 else str(category)
 
 
-def standards_agreement(tables: list[dict[str, Any]]) -> dict[str, Any]:
-    """Every typed cell of the standards tables against the model's formulas."""
+RELATIONS = ("equal", "standard-states-less")
+_CELL_MEMBERS = ("function", "property", "bits", "stated", "outputBits", "blocksLog2", "relation", "category")
+_TABLE_KINDS = ("NORMATIVE", "GUIDANCE")
+_CELL_CATEGORIES = ("<1", "1", "2", "3", "4", "5")
+
+
+def _strict(node: Any, allowed: tuple[str, ...], required: tuple[str, ...], what: str) -> dict[str, Any]:
+    """An object with only known members and every required one; anything else is refused."""
+    if not isinstance(node, dict):
+        raise ParamError(f"PARAM_NOT_AN_OBJECT:{what}")
+    for key in node:
+        if key not in allowed:
+            raise ParamError(f"PARAM_UNKNOWN_MEMBER:{what}:{key}")
+    for key in required:
+        if key not in node:
+            raise ParamError(f"PARAM_MISSING_MEMBER:{what}:{key}")
+    return node
+
+
+def _text(node: dict[str, Any], key: str, what: str) -> str:
+    value = node[key]
+    if not isinstance(value, str) or not value:
+        raise ParamError(f"PARAM_NOT_TEXT:{what}:{key}")
+    return value
+
+
+def _rows(value: Any, what: str) -> list[Any]:
+    """A non-empty list: a table or a plan without rows would pass every check vacuously."""
+    if not isinstance(value, list) or not value:
+        raise ParamError(f"PARAM_EMPTY_OR_NOT_A_LIST:{what}")
+    return value
+
+
+def _require_ascii(value: Any, pointer: str = "") -> None:
+    """Refuse non-ASCII text before any work is done (an artifact may hold printable ASCII only)."""
+    if isinstance(value, str):
+        if not value.isascii() or not value.isprintable():
+            raise ParamError(f"PARAM_NOT_PRINTABLE_ASCII:{pointer}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            _require_ascii(item, f"{pointer}/{i}")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _require_ascii(key, f"{pointer}/{key}")
+            _require_ascii(item, f"{pointer}/{key}")
+
+
+def standards_agreement(tables: Any) -> dict[str, Any]:
+    """Every typed cell of the standards tables against the model's formulas.
+
+    A cell either equals the model's value, or is one of the cells where the standard states LESS
+    than the generic bound because cryptanalysis has gone below it (SHA-1 collisions). That
+    second relation must be declared on exactly those cells and is counted apart: it is the
+    model flagging a known break, not the model reproducing the standard.
+    """
     rows = []
-    for table in tables:
-        for cell in table["cells"]:
-            fn = hashes.function(cell["function"])
-            d = int(cell["outputBits"]) if "outputBits" in cell else None
+    summaries = []
+    for table in _rows(tables, "standardsTables"):
+        _strict(table, ("id", "source", "kind", "cells"), ("id", "source", "kind", "cells"), "standards table")
+        if table["kind"] not in _TABLE_KINDS:
+            raise ParamError(f"PARAM_BAD_TABLE_KIND:{table['id']}")
+        cells = _rows(table["cells"], f"cells of {table['id']}")
+        for cell in cells:
+            _strict(cell, _CELL_MEMBERS, ("function", "property", "bits", "stated"), "cell")
+            fn = hashes.function(_text(cell, "function", "cell"))
+            d = count(cell["outputBits"], 1, 4096) if "outputBits" in cell else None
             length = parse(cell.get("blocksLog2", "0"))
-            prop = cell["property"]
+            prop = _text(cell, "property", "cell")
             model_bits = hashes.classical_strength(fn, prop, d, length)
             relation = cell.get("relation", "equal")
+            if relation not in RELATIONS:
+                raise ParamError(f"PARAM_UNKNOWN_RELATION:{str(relation)[:40]}")
+            broken = prop == "collision" and fn.collision_note is not None
+            if (relation == "standard-states-less") != broken:
+                # Declared where no break is recorded, or missing where one is: either way the
+                # cell would be compared under the wrong rule.
+                raise ParamError(f"PARAM_RELATION_DOES_NOT_FIT:{fn.name}:{prop}")
             agrees = model_bits == parse(cell["bits"])
-            if relation == "standard-states-less":
-                # The standard reports cryptanalysis below the generic bound; the model's value is
-                # the generic bound and the function must carry the note.
-                agrees = agrees and fn.collision_note is not None
             row: dict[str, Any] = {
-                "table": table["id"],
+                "table": _text(table, "id", "standards table"),
                 "function": fn.name,
                 "outputBits": cell.get("outputBits"),
                 "blocksLog2": cell.get("blocksLog2"),
                 "property": prop,
-                "stated": cell["stated"],
+                "stated": _text(cell, "stated", "cell"),
                 "expectedBits": cell["bits"],
                 "modelBits": fmt(model_bits),
                 "relation": relation,
             }
             if "category" in cell:
+                if cell["category"] not in _CELL_CATEGORIES:
+                    raise ParamError(f"PARAM_BAD_CATEGORY:{str(cell['category'])[:40]}")
                 model_category = categories.hash_category_floor(prop, model_bits, hashes.capacity_limited(fn, prop, d))
                 row["expectedCategory"] = cell["category"]
                 row["modelCategory"] = _category_text(model_category)
                 agrees = agrees and row["modelCategory"] == cell["category"]
             row["agrees"] = agrees
             rows.append(row)
+        summaries.append(
+            {"id": table["id"], "source": _text(table, "source", "standards table"), "sourceKind": table["kind"], "cells": str(len(cells))}
+        )
+    equal = [r for r in rows if r["relation"] == "equal"]
+    less = [r for r in rows if r["relation"] == "standard-states-less"]
     return {
         "kind": "DERIVED",
-        "statement": "Each cell typed from a standard is recomputed from the model's two formulas and, where the standard gives one, from its category steps.",
-        "tables": [{"id": t["id"], "source": t["source"], "sourceKind": t["kind"], "cells": str(len(t["cells"]))} for t in tables],
+        "statement": "Each cell typed from a standard is recomputed from the model's two formulas and, where the standard gives one, from its category steps. Cells where the standard states less than the generic bound are counted apart.",
+        "tables": summaries,
         "cellsChecked": str(len(rows)),
+        "cellsReproduced": str(sum(1 for r in equal if r["agrees"])),
+        "cellsWhereTheStandardStatesLess": str(sum(1 for r in less if r["agrees"])),
         "cellsAgreeing": str(sum(1 for r in rows if r["agrees"])),
         "allAgree": all(r["agrees"] for r in rows),
         "cells": rows,
     }
 
 
-def hash_rows(spec: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def hash_rows(spec: Any) -> list[dict[str, Any]]:
     rows = []
-    for item in spec:
-        fn = hashes.function(item["function"])
-        d = int(item["outputBits"]) if "outputBits" in item else None
+    for item in _rows(spec, "hashRows"):
+        _strict(item, ("id", "function", "outputBits", "blocksLog2", "use"), ("id", "function", "use"), "hash row")
+        fn = hashes.function(_text(item, "function", "hash row"))
+        d = count(item["outputBits"], 1, 4096) if "outputBits" in item else None
         length = parse(item.get("blocksLog2", "0"))
         n = hashes.output_bits(fn, d)
-        in_nist_tables = fn.standard.startswith("FIPS")
+        nist_function = fn.standard.startswith("FIPS")
+        # NIST IR 8547 Table 8 lists the fixed-length functions at their full length. Truncations,
+        # chosen output lengths of an extendable-output function and Keccak-256 are not its rows.
+        table_row = nist_function and fn.output_bits is not None and n == fn.output_bits
         strengths = {}
         for prop in hashes.PROPERTIES:
             bits = hashes.classical_strength(fn, prop, d, length)
@@ -94,20 +179,23 @@ def hash_rows(spec: list[dict[str, Any]]) -> list[dict[str, Any]]:
             }
         rows.append(
             {
-                "id": item["id"],
+                "id": _text(item, "id", "hash row"),
                 "function": fn.name,
                 "standard": fn.standard,
                 "outputBits": str(n),
                 "messageBlocksLog2": fmt(length),
-                "use": item["use"],
+                "use": _text(item, "use", "hash row"),
                 "collision": strengths["collision"],
                 "preimage": strengths["preimage"],
                 "secondPreimage": strengths["second-preimage"],
                 "collisionNote": fn.collision_note,
-                "kind": "DERIVED" if in_nist_tables else "CONDITIONAL_MODEL_OUTPUT",
+                "kind": "DERIVED" if nist_function else "CONDITIONAL_MODEL_OUTPUT",
                 "basis": "the formulas that reproduce the standards tables"
-                if in_nist_tables
+                if nist_function
                 else "the generic sponge strengths of the function's parameters; the function is in no NIST strength table",
+                "categoryBasis": "a row of NIST IR 8547 Table 8"
+                if table_row
+                else "the model's steps, which reproduce that table; not a NIST row",
             }
         )
     return rows
@@ -171,47 +259,59 @@ def search_rows(spaces: list[str], depths: list[str]) -> list[dict[str, Any]]:
     return rows
 
 
-def published_search_rows(spec: dict[str, Any], depths: list[str]) -> dict[str, Any]:
+def published_search_rows(spec: Any) -> dict[str, Any]:
     """A published fault-tolerant search estimate beside the query count it implements.
 
-    The published figures are restated; the differences are arithmetic: how many surface-code
-    cycles the published circuit spends per Grover iteration, and by how much its depth exceeds
-    each of NIST's example depth limits.
+    The published figures are restated. One difference is added: the published depth over the
+    query-model iteration count, in surface-code cycles per iteration, to one decimal place
+    because both inputs are approximate. The published depth is in surface-code cycles and is
+    not compared with NIST's depth limits, which are in logical gates.
     """
+    _strict(spec, ("source", "statement", "rows"), ("source", "statement", "rows"), "publishedSearchCircuits")
     rows = []
-    for item in spec["rows"]:
+    members = ("function", "outputBits", "depthSurfaceCodeCyclesLog2", "logicalQubitsLog2", "logicalQubitCyclesLog2")
+    for item in _rows(spec["rows"], "publishedSearchCircuits rows"):
+        _strict(item, members, members, "published search circuit")
         depth = parse(item["depthSurfaceCodeCyclesLog2"])
-        iterations = grover.sequential_log2(parse(item["outputBits"]))
+        iterations = grover.sequential_log2(count(item["outputBits"], 1, 4096))
         rows.append(
             {
-                "function": item["function"],
+                "function": hashes.function(_text(item, "function", "published search circuit")).name,
                 "outputBits": item["outputBits"],
                 "published": {
                     "kind": "PUBLISHED_ESTIMATE",
-                    "depthSurfaceCodeCyclesLog2": item["depthSurfaceCodeCyclesLog2"],
-                    "logicalQubitsLog2": item["logicalQubitsLog2"],
-                    "logicalQubitCyclesLog2": item["logicalQubitCyclesLog2"],
+                    "depthSurfaceCodeCyclesLog2": fmt(depth),
+                    "logicalQubitsLog2": fmt(parse(item["logicalQubitsLog2"])),
+                    "logicalQubitCyclesLog2": fmt(parse(item["logicalQubitCyclesLog2"])),
                 },
                 "derived": {
                     "kind": "DERIVED",
                     "queryModelIterationsLog2": fmt(iterations),
-                    "cyclesPerIterationLog2": fmt(depth - iterations),
-                    "depthAboveLimitLog2": [{"maxDepthLog2": d, "excessLog2": fmt(depth - parse(d))} for d in depths],
+                    "cyclesPerIterationLog2": fmt(depth - iterations, 1),
+                    "note": "published depth minus the iteration count; approximate, as both inputs are",
                 },
             }
         )
-    return {"source": spec["source"], "statement": spec["statement"], "rows": rows}
+    return {
+        "source": _text(spec, "source", "publishedSearchCircuits"),
+        "statement": _text(spec, "statement", "publishedSearchCircuits"),
+        "rows": rows,
+    }
 
 
 def parameter_set_rows(params: dict[str, Any]) -> list[dict[str, Any]]:
-    rule = params["digestRule"]
+    rule = _strict(params["digestRule"], ("source", "statement", "digests"), ("source", "statement", "digests"), "digestRule")
+    digest_spec = _rows(rule["digests"], "digestRule digests")
+    members = ("name", "standard", "strengthBits", "claimedCategory", "cnsa20", "note")
     rows = []
-    for s in params["parameterSets"]:
-        strength = parse(s["strengthBits"])
+    for s in _rows(params["parameterSets"], "parameterSets"):
+        _strict(s, members, members, "parameter set")
+        strength = Fraction(count(s["strengthBits"], 1, 4096))
         digests = []
-        for item in rule["digests"]:
-            fn = hashes.function(item["function"])
-            d = int(item["outputBits"]) if "outputBits" in item else None
+        for item in digest_spec:
+            _strict(item, ("function", "outputBits"), ("function",), "digest")
+            fn = hashes.function(_text(item, "function", "digest"))
+            d = count(item["outputBits"], 1, 4096) if "outputBits" in item else None
             collision = hashes.classical_strength(fn, "collision", d)
             second = hashes.classical_strength(fn, "second-preimage", d)
             digests.append(
@@ -220,49 +320,104 @@ def parameter_set_rows(params: dict[str, Any]) -> list[dict[str, Any]]:
                     "digestBits": str(hashes.output_bits(fn, d)),
                     "collisionBits": fmt(collision),
                     "secondPreimageBits": fmt(second),
-                    "meetsRule": bool(collision >= strength and second >= strength),
-                    "nistFunction": fn.standard.startswith("FIPS"),
+                    "strongEnough": bool(collision >= strength and second >= strength),
+                    "approvedFunction": fn.standard.startswith("FIPS"),
                 }
             )
         rows.append(
             {
-                "name": s["name"],
-                "standard": s["standard"],
+                "name": _text(s, "name", "parameter set"),
+                "standard": _text(s, "standard", "parameter set"),
                 "strengthBits": s["strengthBits"],
-                "claimedCategory": s["claimedCategory"],
-                "cnsa20": s["cnsa20"],
-                "note": s["note"],
+                "claimedCategory": str(count(s["claimedCategory"], 1, categories.CATEGORY_MAX)),
+                "note": _text(s, "note", "parameter set"),
                 "kind": "NORMATIVE",
-                "source": params["parameterSetSources"],
-                "minimumDigestBits": fmt(2 * strength),
-                "digestRule": {"kind": "DERIVED", "source": rule["source"], "digests": digests},
+                "source": _text(params, "parameterSetSources", "parameters"),
+                "cnsa20": {
+                    "kind": "GUIDANCE",
+                    "membership": _text(s, "cnsa20", "parameter set"),
+                    "source": _text(params, "cnsaSource", "parameters"),
+                },
+                "digestRule": {
+                    "kind": "DERIVED",
+                    "source": _text(rule, "source", "digestRule"),
+                    "statement": _text(rule, "statement", "digestRule"),
+                    "minimumDigestBits": fmt(2 * strength),
+                    "note": "strongEnough compares generic strengths only; the standards also require an approved hash function or extendable-output function (approvedFunction)",
+                    "digests": digests,
+                },
             }
         )
     return rows
 
 
 def lattice_parameter_identity(published: dict[str, Any]) -> list[dict[str, Any]]:
-    tables = published["latticeParameters"]
+    """Whether the designers' parameters and the standard's are the same, for every set with estimates.
+
+    Driven by the sets that carry published estimates: a set missing from either table is
+    reported as not identical, never skipped.
+    """
+    tables = _strict(
+        published["latticeParameters"],
+        ("note", "designerTable2", "fips204Table1"),
+        ("designerTable2", "fips204Table1"),
+        "latticeParameters",
+    )
     rows = []
-    for name, designer in tables["designerTable2"].items():
-        standard = tables["fips204Table1"].get(name)
-        differing = sorted(k for k in set(designer) | set(standard or {}) if standard is None or designer.get(k) != standard.get(k))
+    for s in _rows(published["parameterSets"], "latticePublished parameterSets"):
+        name = _text(s, "name", "lattice parameter set")
+        designer, standard = tables["designerTable2"].get(name), tables["fips204Table1"].get(name)
+        if not isinstance(designer, dict) or not isinstance(standard, dict) or not designer:
+            rows.append({"parameterSet": name, "identical": False, "differing": ["missing from a table"], "kind": "DERIVED"})
+            continue
+        differing = sorted(k for k in set(designer) | set(standard) if designer.get(k) != standard.get(k))
         rows.append({"parameterSet": name, "identical": not differing, "differing": differing, "kind": "DERIVED"})
     return rows
 
 
+_MODEL_MEMBERS = (
+    "model",
+    "scope",
+    "standardsTables",
+    "hashRows",
+    "searchSpacesBits",
+    "publishedSearchCircuits",
+    "guidance",
+    "parameterSets",
+    "parameterSetSources",
+    "cnsaSource",
+    "digestRule",
+    "latticePublished",
+    "signatureSchemes",
+    "profiles",
+    "unresolved",
+)
+
+
 def run_model(params: Any) -> dict[str, Any]:
+    """The model's results for a parameter file.
+
+    The parameter file is read strictly (known members only, counts as plain digit strings,
+    non-empty tables). Whatever still goes wrong while reading it is reported as a parameter
+    error with the exception's type, so a malformed file never ends in a traceback.
+    """
     if not isinstance(params, dict) or params.get("model") != MODEL_ID:
         raise ParamError("PARAM_UNKNOWN_MODEL")
+    _strict(params, _MODEL_MEMBERS, _MODEL_MEMBERS, "parameters")
+    _require_ascii(params)
     try:
         lengths = sorted(
             {
-                hashes.output_bits(hashes.function(i["function"]), int(i["outputBits"]) if "outputBits" in i else None)
-                for i in params["hashRows"]
+                hashes.output_bits(hashes.function(i["function"]), count(i["outputBits"], 1, 4096) if "outputBits" in i else None)
+                for i in _rows(params["hashRows"], "hashRows")
             }
         )
         guidance = params["guidance"]
         published = params["latticePublished"]
+        spaces = _rows(params["searchSpacesBits"], "searchSpacesBits")
+        depths = _rows(guidance["maxDepthsLog2"], "maxDepthsLog2")
+        for value in spaces + depths:
+            count(value, 1, 4096)
         return {
             "constants": {
                 "kind": "DERIVED",
@@ -270,15 +425,16 @@ def run_model(params: Any) -> dict[str, Any]:
                 "coreSvpClassicalSieving": fmt(CORE_SVP_CLASSICAL, 12),
                 "coreSvpQuantumSieving": fmt(CORE_SVP_QUANTUM, 12),
                 "coreSvpGeometricFloor": fmt(CORE_SVP_FLOOR, 12),
-                "note": "log2(pi/4) and log2 of sqrt(3/2), sqrt(13/9), sqrt(4/3), fixed at 12 decimal places",
+                "splitRepeatEqualWorkSuccessProbability": fmt(SPLIT_REPEAT_EQUAL_WORK_PROBABILITY, 6),
+                "note": "log2(pi/4) and log2 of sqrt(3/2), sqrt(13/9), sqrt(4/3), fixed at 12 decimal places; 1 - exp(-pi^2/4), the success probability at which repeating a depth-limited search costs what splitting it costs, fixed at 6",
             },
             "standardsAgreement": standards_agreement(params["standardsTables"]),
             "hashStrengths": hash_rows(params["hashRows"]),
             "quantumQueryModels": quantum_rows(lengths),
-            "depthLimitedSearch": search_rows(params["searchSpacesBits"], guidance["maxDepthsLog2"]),
-            "publishedSearchCircuits": published_search_rows(params["publishedSearchCircuits"], guidance["maxDepthsLog2"]),
+            "depthLimitedSearch": search_rows(spaces, depths),
+            "publishedSearchCircuits": published_search_rows(params["publishedSearchCircuits"]),
             "categoryReferences": {
-                "maxDepthMeaning": guidance["maxDepthMeaning"],
+                "maxDepthMeaning": _text(guidance, "maxDepthMeaning", "guidance"),
                 "categories": categories.reference_table(guidance),
                 "additionalReference": {**guidance["additionalReference"], "kind": "GUIDANCE", "source": guidance["source"]},
             },
@@ -286,18 +442,24 @@ def run_model(params: Any) -> dict[str, Any]:
             "latticeParameterIdentity": lattice_parameter_identity(published),
             "latticeEstimates": categories.lattice_rows(published, guidance),
             "latticeScaling": categories.lattice_scaling(published),
-            "latticeUncertaintyStatement": {
+            "latticeStatements": {
                 "kind": "PUBLISHED_ESTIMATE",
-                "source": published["source"],
-                "statement": published["uncertaintyStatement"],
+                "source": _text(published, "source", "latticePublished"),
+                "uncertainty": _text(published, "uncertaintyStatement", "latticePublished"),
+                "scope": _text(published, "scopeStatement", "latticePublished"),
             },
-            "profiles": [composition.evaluate_profile(p, params["signatureSchemes"]) for p in params["profiles"]],
-            "unresolved": [{"id": u["id"], "statement": u["statement"], "kind": "UNRESOLVED"} for u in params["unresolved"]],
+            "profiles": [composition.evaluate_profile(p, params["signatureSchemes"]) for p in _rows(params["profiles"], "profiles")],
+            "unresolved": [
+                {"id": _text(u, "id", "unresolved"), "statement": _text(u, "statement", "unresolved"), "kind": "UNRESOLVED"}
+                for u in _rows(params["unresolved"], "unresolved")
+            ],
         }
-    except (KeyError, TypeError) as exc:
-        raise ParamError(f"PARAM_MISSING_OR_MALFORMED:{exc}") from None
-    except (ExactError, hashes.HashModelError, categories.CategoryError, composition.CompositionError, ValueError) as exc:
+    except ParamError:
+        raise
+    except (ExactError, hashes.HashModelError, categories.CategoryError, composition.CompositionError) as exc:
         raise ParamError(str(exc)) from None
+    except (KeyError, TypeError, AttributeError, IndexError, ArithmeticError, ValueError) as exc:
+        raise ParamError(f"PARAM_MISSING_OR_MALFORMED:{type(exc).__name__}:{str(exc)[:120]}") from None
 
 
 MODEL_ASSUMPTIONS = [
@@ -370,7 +532,7 @@ MODEL_LIMITATIONS = [
 MODEL_NON_CLAIMS = [
     "No prediction of when, or whether, any cryptographic system will be broken, and no date for any quantum computer.",
     "No claim that a NIST category equals a precise attack cost.",
-    "No statement about any deployed WalletWall system: the profiles are a published research prototype's shape, a published research proposal and hypothetical variants.",
+    "No statement about any deployed WalletWall system, and none about the present protection of any repository: the profiles are the interface of a published research prototype with a verifier assumed behind it, a published research proposal and hypothetical variants.",
     "No real wallet, key, signature or person is an input; nothing here attacks anything.",
     "Model outputs are not independent verification of the cited standards, estimates or papers.",
 ]
@@ -417,35 +579,77 @@ def _f(x: float, digits: int) -> str:
     return "0" if text in ("-0", "") else text
 
 
-def _counts(spec: Any, key: str) -> list[tuple[str, list[int], int]]:
+def _counts(spec: dict[str, Any], key: str) -> list[tuple[str, list[int], int]]:
     out = []
-    for item in spec[key]:
-        out.append((item["function"], [int(b) for b in item["bits"]], int(item["trials"])))
+    for item in _rows(spec[key], key):
+        _strict(item, ("function", "bits", "trials"), ("function", "bits", "trials"), key)
+        bits = [count(b, 1, 64) for b in _rows(item["bits"], f"{key} bits")]
+        out.append((_text(item, "function", key), bits, count(item["trials"], 1, 4096)))
     return out
+
+
+_VALIDATION_MEMBERS = ("experiment", "purpose", "collisions", "preimages", "grover", "tolerance")
+
+
+def _validation_plan(params: dict[str, Any], allow_large: bool) -> dict[str, Any]:
+    """Read the validation parameters strictly and check every bound before any work is done."""
+    _strict(params, _VALIDATION_MEMBERS, _VALIDATION_MEMBERS, "parameters")
+    _require_ascii(params)
+    tolerance = _strict(params["tolerance"], ("zMax", "groverAbsolute"), ("zMax", "groverAbsolute"), "tolerance")
+    z_max, grover_tolerance = parse(tolerance["zMax"]), parse(tolerance["groverAbsolute"])
+    if not 0 < z_max <= 10 or not 0 < grover_tolerance <= Fraction(1, 1000):
+        raise ParamError("TOLERANCE_OUT_OF_BOUNDS")
+    collisions, preimages = _counts(params, "collisions"), _counts(params, "preimages")
+    for kind, plan in (("collision", collisions), ("preimage", preimages)):
+        for function, bit_list, trials in plan:
+            if function not in validation.SUPPORTED:
+                raise ParamError(f"UNSUPPORTED_FUNCTION:{function}")
+            for bits in bit_list:
+                validation.check_bounds(kind, bits, trials, allow_large)
+    spec = _strict(params["grover"], ("spaceBits", "marked", "partitions"), ("spaceBits", "marked", "partitions"), "grover")
+
+    def bounded(value: Any, low: int, high: int, code: str) -> int:
+        try:
+            return count(value, low, high)
+        except ExactError as exc:
+            raise ParamError(f"{code}:{exc}") from None
+
+    space_bits = [bounded(b, 2, 14, "GROVER_SPACE_OUT_OF_BOUNDS") for b in _rows(spec["spaceBits"], "grover spaceBits")]
+    marked = [bounded(m, 1, 1 << 12, "GROVER_COUNT_OUT_OF_BOUNDS") for m in _rows(spec["marked"], "grover marked")]
+    partitions = []
+    for p in _rows(spec["partitions"], "grover partitions"):
+        _strict(p, ("spaceBits", "maxIterations"), ("spaceBits", "maxIterations"), "grover partition")
+        partitions.append(
+            (
+                bounded(p["spaceBits"], 2, 14, "GROVER_SPACE_OUT_OF_BOUNDS"),
+                bounded(p["maxIterations"], 1, 1 << 14, "GROVER_COUNT_OUT_OF_BOUNDS"),
+            )
+        )
+    return {
+        "zMax": float(z_max),
+        "groverTolerance": float(grover_tolerance),
+        "collisions": collisions,
+        "preimages": preimages,
+        "spaceBits": space_bits,
+        "marked": marked,
+        "partitions": partitions,
+    }
 
 
 def run_validation(params: Any, allow_large: bool = False) -> dict[str, Any]:
     if not isinstance(params, dict) or params.get("experiment") != VALIDATION_ID:
         raise ParamError("PARAM_UNKNOWN_EXPERIMENT")
     try:
-        z_max = float(parse(params["tolerance"]["zMax"]))
-        grover_tolerance = float(Fraction(params["tolerance"]["groverAbsolute"]))
-        collisions, preimages = _counts(params, "collisions"), _counts(params, "preimages")
-        for kind, plan in (("collision", collisions), ("preimage", preimages)):
-            for function, bit_list, trials in plan:
-                if function not in validation.SUPPORTED:
-                    raise ParamError(f"UNSUPPORTED_FUNCTION:{function}")
-                for bits in bit_list:
-                    validation.check_bounds(kind, bits, trials, allow_large)
-        space_bits = [int(b) for b in params["grover"]["spaceBits"]]
-        marked = [int(m) for m in params["grover"]["marked"]]
-        partition = [(int(p["spaceBits"]), int(p["maxIterations"])) for p in params["grover"]["partitions"]]
-        if max(space_bits + [p[0] for p in partition]) > 14 or min(space_bits + [p[0] for p in partition]) < 2:
-            raise ParamError("GROVER_SPACE_OUT_OF_BOUNDS")
-    except (KeyError, TypeError) as exc:
-        raise ParamError(f"PARAM_MISSING_OR_MALFORMED:{exc}") from None
-    except (ExactError, validation.ValidationError, ValueError) as exc:
+        plan_spec = _validation_plan(params, allow_large)
+    except ParamError:
+        raise
+    except (ExactError, validation.ValidationError) as exc:
         raise ParamError(str(exc)) from None
+    except (KeyError, TypeError, AttributeError, IndexError, ArithmeticError, ValueError) as exc:
+        raise ParamError(f"PARAM_MISSING_OR_MALFORMED:{type(exc).__name__}:{str(exc)[:120]}") from None
+    z_max, grover_tolerance = plan_spec["zMax"], plan_spec["groverTolerance"]
+    collisions, preimages = plan_spec["collisions"], plan_spec["preimages"]
+    space_bits, marked, partition = plan_spec["spaceBits"], plan_spec["marked"], plan_spec["partitions"]
 
     def measured(kind: str, plan: list[tuple[str, list[int], int]]) -> list[dict[str, Any]]:
         rows = []
@@ -479,34 +683,45 @@ def run_validation(params: Any, allow_large: bool = False) -> dict[str, Any]:
                 "spaceBits": str(r["spaceBits"]),
                 "marked": str(r["marked"]),
                 "optimalIterations": str(r["optimalIterations"]),
-                "successAtOptimum": _f(r["successAtOptimum"], 9),
+                "successAtOptimum": _f(r["successAtOptimum"], 6),
                 "closedFormMatchesSimulation": bool(r["largestDifference"] <= grover_tolerance),
                 "kind": "MEASURED",
             }
         )
     partition_rows = []
     for bits, limit in partition:
-        split = grover.partition_plan(1 << bits, limit)
-        # The model's large-size rows use (pi/4)^2 N / D for the total; here it is a plain number
-        # beside the plan found by search, to show how close the continuous formula is.
-        formula_total = (math.pi / 4) ** 2 * (1 << bits) / limit
+        space = 1 << bits
+        split = grover.partition_plan(space, limit)
+        part_size, per_part = int(split["partSize"]), int(split["iterationsPerPart"])
+        # The exact formulas at a size small enough to evaluate, beside the two continuous
+        # formulas the model uses at large sizes, and both success probabilities checked against
+        # the amplitude simulation: one part of the split plan, and one run over the whole space.
+        quarter_pi = math.pi / 4
+        split_simulated = grover.simulate(part_size, 1, per_part) if part_size > 1 else 1.0
+        repeat_closed = grover.success_probability(space, 1, limit)
+        matches = (
+            abs(float(split["successProbability"]) - split_simulated) <= grover_tolerance
+            and abs(repeat_closed - grover.simulate(space, 1, limit)) <= grover_tolerance
+        )
         partition_rows.append(
             {
                 "spaceBits": str(bits),
                 "maxIterations": str(limit),
                 "parts": str(split["parts"]),
-                "iterationsPerPart": str(split["iterationsPerPart"]),
+                "iterationsPerPart": str(per_part),
                 "totalIterations": str(split["totalIterations"]),
-                "formulaTotalIterations": _f(formula_total, 1),
+                "formulaTotalIterations": _f(quarter_pi * quarter_pi * space / limit, 1),
                 "successProbabilityInTheRightPart": _f(float(split["successProbability"]), 6),
-                "repeatExpectedTotalIterations": _f(grover.repeat_expected_total(1 << bits, limit), 1),
-                "repeatFormulaTotalIterations": _f((1 << bits) * limit / (2 * limit + 1) ** 2, 1),
-                "kind": "MEASURED",
+                "repeatExpectedTotalIterations": _f(grover.repeat_expected_total(space, limit), 1),
+                "repeatFormulaTotalIterations": _f(space * limit / ((2 * limit + 1) * (2 * limit + 1)), 1),
+                "closedFormMatchesSimulation": bool(matches),
+                "kind": "DERIVED",
             }
         )
     collision_rows = measured("collision", collisions)
     preimage_rows = measured("preimage", preimages)
     every = collision_rows + preimage_rows
+    simulated = grover_rows + partition_rows
     return {
         "collisions": collision_rows,
         "preimages": preimage_rows,
@@ -516,8 +731,8 @@ def run_validation(params: Any, allow_large: bool = False) -> dict[str, Any]:
             "kind": "MEASURED",
             "statisticalRows": str(len(every)),
             "statisticalRowsWithinTolerance": str(sum(1 for r in every if r["withinTolerance"])),
-            "groverRows": str(len(grover_rows)),
-            "groverRowsMatching": str(sum(1 for r in grover_rows if r["closedFormMatchesSimulation"])),
+            "groverRows": str(len(simulated)),
+            "groverRowsMatching": str(sum(1 for r in simulated if r["closedFormMatchesSimulation"])),
             "zMax": params["tolerance"]["zMax"],
         },
     }
@@ -542,9 +757,10 @@ VALIDATION_ASSUMPTIONS = [
 ]
 
 VALIDATION_LIMITATIONS = [
-    "Truncations of 8 to 32 bits are toy sizes chosen so that the search finishes in seconds. The run checks that the formulas describe these functions where that can be observed; it does not test, and cannot support any statement about, the full-length functions.",
+    "Truncations of a few bits to a few tens of bits (the parameter file states them) are toy sizes chosen so that the search finishes in seconds. The run checks that the formulas describe these functions where that can be observed; it does not test, and cannot support any statement about, the full-length functions.",
     "A z value is one sample of a random quantity: about 1 run in 16,000 lies beyond 4 standard errors by chance. The inputs are fixed, so a re-run reproduces the same values and does not sample again.",
-    "The Grover rows are a classical computation with at most 2^14 amplitudes. They check a formula; they are not quantum computation and say nothing about hardware.",
+    "The Grover rows are a classical computation with at most 2^14 real amplitudes. They check a formula; they are not quantum computation and say nothing about hardware. The groverPartitions rows are the exact formulas evaluated at small sizes (kind DERIVED), with their success probabilities checked against that simulation.",
+    "Evaluation counts and the statistics computed from them are identical on any host. The Grover probabilities use the platform's sine and arcsine and are recorded to six decimal places; a host whose mathematical library differs in the last bits could in principle round one of them differently.",
     "Nothing here may be extrapolated to cryptographic sizes: the model's large-size rows are arithmetic on the formulas, never a scaling of these runs.",
 ]
 
@@ -571,7 +787,7 @@ def build_validation_artifact(param_value: dict[str, Any], run_id: str, allow_la
         results=results,
         verification={
             "deterministic": True,
-            "procedure": "Re-run with the same parameter file; every evaluation count, and so the results commitment, must be identical on any host. The tests rerun small sizes and compare the birthday sums with their closed-form approximation.",
+            "procedure": "Re-run with the same parameter file; every evaluation count must be identical on any host, and the results commitment identical on hosts whose sine and arcsine agree to six decimal places at the recorded points. The tests rerun small sizes and compare the birthday sums with their closed-form approximation.",
             "reproduce": "python -m walletwall_quantum.margins validate --params experiments/ql04/generic-attack-validation.params.json",
         },
         limitations=VALIDATION_LIMITATIONS,

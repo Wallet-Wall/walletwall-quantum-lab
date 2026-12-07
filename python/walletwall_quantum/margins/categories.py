@@ -93,12 +93,15 @@ def lattice_rows(published: dict[str, Any], guidance: dict[str, Any]) -> list[di
     rows = []
     for s in published["parameterSets"]:
         ref = _reference(guidance, s["claimedCategory"])
-        b_lwe = parse(s["lweBlockSize"])
-        b_sis = parse(s["sisBlockSize"])
+        b_lwe = _block_size(s["lweBlockSize"])
+        b_sis = _block_size(s["sisBlockSize"])
+        b_sis_strong = _block_size(s["sisStrongBlockSize"])
         gates = parse(s["lweRefinedGatesLog2"])
         ref_gates = parse(ref["classicalGatesLog2"])
         margin = gates - ref_gates
         uncertainty = s.get("statedUncertaintyBits")
+        classical = [parse(s[k]) for k in ("lweCoreSvpClassical", "sisCoreSvpClassical", "sisStrongCoreSvpClassical")]
+        quantum = [parse(s[k]) for k in ("lweCoreSvpQuantum", "sisCoreSvpQuantum", "sisStrongCoreSvpQuantum")]
         rows.append(
             {
                 "parameterSet": s["name"],
@@ -115,25 +118,42 @@ def lattice_rows(published: dict[str, Any], guidance: dict[str, Any]) -> list[di
                     "sisBlockSize": s["sisBlockSize"],
                     "sisCoreSvpClassical": s["sisCoreSvpClassical"],
                     "sisCoreSvpQuantum": s["sisCoreSvpQuantum"],
+                    "sisStrongBlockSize": s["sisStrongBlockSize"],
+                    "sisStrongCoreSvpClassical": s["sisStrongCoreSvpClassical"],
+                    "sisStrongCoreSvpQuantum": s["sisStrongCoreSvpQuantum"],
                     "statedUncertaintyBits": uncertainty,
+                },
+                "lowestPublishedCoreSvp": {
+                    "kind": "DERIVED",
+                    "note": "the smallest of the three published Core-SVP figures (LWE, SIS, and SIS for strong unforgeability, which is the property ML-DSA is designed to have)",
+                    "classical": fmt(min(classical)),
+                    "quantum": fmt(min(quantum)),
                 },
                 "coreSvpByExponentConstant": {
                     "kind": "DERIVED",
                     "note": "c x b for the published block sizes. The designers' script searches for the block size under each cost constant and prints the integer part of the cost; every published classical figure equals the integer part of c x b, and one published quantum figure (229 for ML-DSA-87) is one above it (228.9), a difference this model does not resolve because the script was read, not run",
                     "lwe": _core_svp(b_lwe),
                     "sis": _core_svp(b_sis),
+                    "sisStrong": _core_svp(b_sis_strong),
                 },
                 "marginToReference": {
                     "kind": "DERIVED",
-                    "note": "published refined classical gate estimate minus NIST's 2016 reference gate count for the claimed category; two published figures in the same unit (log2 classical gates), not a prediction",
+                    "note": "published refined classical gate estimate for the LWE problem minus NIST's 2016 reference gate count for the claimed category; two published figures in log2 classical gates, not a prediction. The designers give no refined estimate for the SIS problem, and their memory estimate is not part of this difference",
                     "referenceAttack": ref["referenceAttack"],
                     "referenceClassicalGatesLog2": ref["classicalGatesLog2"],
                     "marginBits": fmt(margin),
-                    "withinStatedUncertainty": None if uncertainty is None else bool(margin <= parse(uncertainty)),
+                    "withinStatedUncertainty": None if uncertainty is None else bool(abs(margin) <= parse(uncertainty)),
                 },
             }
         )
     return rows
+
+
+def _block_size(text: Any) -> Fraction:
+    b = parse(text)
+    if b <= 0:
+        raise CategoryError(f"BLOCK_SIZE_NOT_POSITIVE:{text}")
+    return b
 
 
 def _core_svp(b: Fraction) -> dict[str, str]:
@@ -149,13 +169,14 @@ def lattice_scaling(published: dict[str, Any]) -> list[dict[str, str]]:
     """What a larger parameter set buys under any exponential model 2^(c b): ratios of block sizes.
 
     The ratio is independent of the constant c, so it holds for the classical, quantum and floor
-    constants alike. It says nothing about an attack whose cost is not exponential in b.
+    constants alike, as long as the published block sizes stand. It says nothing about an attack
+    whose cost is not exponential in b.
     """
     sets = published["parameterSets"]
     rows = []
     for small, large in zip(sets, sets[1:], strict=False):
-        for problem, key in (("LWE", "lweBlockSize"), ("SIS", "sisBlockSize")):
-            a, b = parse(small[key]), parse(large[key])
+        for problem, key in (("LWE", "lweBlockSize"), ("SIS", "sisBlockSize"), ("SIS, strong unforgeability", "sisStrongBlockSize")):
+            a, b = _block_size(small[key]), _block_size(large[key])
             rows.append(
                 {
                     "from": small["name"],

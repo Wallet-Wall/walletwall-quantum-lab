@@ -4,7 +4,7 @@
   "standardsTables": [
     {
       "id": "fips202-table4",
-      "source": "NIST FIPS 202 (August 2015), Appendix A.1, Table 4 and the text below it; L(M) = log2(len(M)/B), B = 512 for SHA-1, SHA-224 and SHA-256 and 1024 for SHA-512",
+      "source": "NIST FIPS 202 (August 2015), Appendix A.1, Table 4 and the text below it; L(M) = log2(len(M)/B), B = 512 for SHA-1, SHA-224 and SHA-256 and 1024 for SHA-512. Where the table states a formula, a cell here is that formula evaluated by hand at the message length or output length shown",
       "kind": "NORMATIVE",
       "cells": [
         {"function": "sha-1", "property": "collision", "bits": "80", "relation": "standard-states-less", "stated": "< 80"},
@@ -60,7 +60,7 @@
     },
     {
       "id": "sp800-107r1-table1",
-      "source": "NIST SP 800-107 Revision 1 (August 2012), section 4.2 Table 1 and Appendix A; the low end of a second-preimage range is the function's maximum message length, the high end a short message",
+      "source": "NIST SP 800-107 Revision 1 (August 2012), section 4.2 Table 1, section 5.1 (truncated digests) and Appendix A; the low end of a second-preimage range is the function's maximum message length, the high end a short message",
       "kind": "NORMATIVE",
       "cells": [
         {"function": "sha-1", "property": "second-preimage", "blocksLog2": "55", "bits": "105", "stated": "105-160"},
@@ -162,7 +162,8 @@
     {"name": "SLH-DSA-SHA2-192s", "standard": "FIPS 205", "strengthBits": "192", "claimedCategory": "3", "cnsa20": "not in the suite", "note": "n = 24 bytes; the hash-based set of the lab's benchmarks"},
     {"name": "SLH-DSA-SHA2-256s", "standard": "FIPS 205", "strengthBits": "256", "claimedCategory": "5", "cnsa20": "not in the suite", "note": "n = 32 bytes"}
   ],
-  "parameterSetSources": "strengthBits: lambda of FIPS 204 Table 1 and 8n of FIPS 205 Table 2, equal to the classical security strength of NIST IR 8547 (October 2026) Table 3; claimedCategory: FIPS 204 section 4, FIPS 205 section 11, IR 8547 Table 3; cnsa20: NSA CNSA 2.0 as restated in the NSA-authored Internet-Draft draft-becker-cnsa2-tls-profile-06 (30 October 2026)",
+  "parameterSetSources": "strengthBits: lambda of FIPS 204 Table 1 and 8n of FIPS 205 Table 2, equal to the classical security strength of NIST IR 8547 (October 2026) Table 3; claimedCategory: FIPS 204 section 4, FIPS 205 section 11, IR 8547 Table 3",
+  "cnsaSource": "NSA CNSA 2.0 as restated in the NSA-authored Internet-Draft draft-becker-cnsa2-tls-profile-06 (30 October 2026), which is not an IETF standard",
   "digestRule": {
     "source": "FIPS 204 section 5.4 and its footnote 6; FIPS 205 section 10.2 and its footnote 18; NIST IR 8547 (October 2026) section 4.1.1",
     "statement": "When content is hashed at the application level or with the pre-hash variant, the digest that is signed needs at least as many bits of classical collision and second-preimage strength as the parameter set's strength, which requires a digest of at least twice that many bits.",
@@ -177,11 +178,12 @@
   },
   "latticePublished": {
     "source": "CRYSTALS-Dilithium, Algorithm Specifications and Supporting Documentation (Version 3.1), 8 February 2021: Table 1 and Table 4 (appendix C.5); the exponent constants are those of its appendix C.1",
-    "uncertaintyStatement": "Appendix C.5.1: for the classical hardness of LWE at Levels 1 and 2 the true cost is estimated to be no more than 16 bits away from the refined estimate, in either direction; no interval is stated for Levels 3 and 5",
+    "uncertaintyStatement": "Appendix C.5.1: for the classical hardness of LWE at Levels 1 and 2 the true cost is estimated to be no more than 16 bits away from the refined estimate, in either direction. The specification gives this by reference to the Kyber Round 3 analysis, which was not read for this model; Dilithium has no Level 1 parameter set; no interval is stated for Levels 3 and 5",
+    "scopeStatement": "The refined gate and memory estimates are for the LWE problem only: appendix C.5.2 gives none for the SIS problem and says one is planned. Table 1 gives two SIS figures, the second (in parentheses there) for the strongly unforgeable version of the scheme; FIPS 204 section 3.1 says ML-DSA is designed to be strongly existentially unforgeable",
     "parameterSets": [
-      {"name": "ML-DSA-44", "designerLevel": "2", "claimedCategory": "2", "lweBlockSize": "423", "lweCoreSvpClassical": "123", "lweCoreSvpQuantum": "112", "lweRefinedBlockSize": "433", "lweRefinedGatesLog2": "158.6", "lweRefinedMemoryBitsLog2": "97.8", "sisBlockSize": "423", "sisCoreSvpClassical": "123", "sisCoreSvpQuantum": "112", "statedUncertaintyBits": "16"},
-      {"name": "ML-DSA-65", "designerLevel": "3", "claimedCategory": "3", "lweBlockSize": "624", "lweCoreSvpClassical": "182", "lweCoreSvpQuantum": "165", "lweRefinedBlockSize": "638", "lweRefinedGatesLog2": "216.7", "lweRefinedMemoryBitsLog2": "138.7", "sisBlockSize": "638", "sisCoreSvpClassical": "186", "sisCoreSvpQuantum": "169", "statedUncertaintyBits": null},
-      {"name": "ML-DSA-87", "designerLevel": "5", "claimedCategory": "5", "lweBlockSize": "863", "lweCoreSvpClassical": "252", "lweCoreSvpQuantum": "229", "lweRefinedBlockSize": "883", "lweRefinedGatesLog2": "285.4", "lweRefinedMemoryBitsLog2": "187.4", "sisBlockSize": "909", "sisCoreSvpClassical": "265", "sisCoreSvpQuantum": "241", "statedUncertaintyBits": null}
+      {"name": "ML-DSA-44", "designerLevel": "2", "claimedCategory": "2", "lweBlockSize": "423", "lweCoreSvpClassical": "123", "lweCoreSvpQuantum": "112", "lweRefinedBlockSize": "433", "lweRefinedGatesLog2": "158.6", "lweRefinedMemoryBitsLog2": "97.8", "sisBlockSize": "423", "sisCoreSvpClassical": "123", "sisCoreSvpQuantum": "112", "sisStrongBlockSize": "417", "sisStrongCoreSvpClassical": "121", "sisStrongCoreSvpQuantum": "110", "statedUncertaintyBits": "16"},
+      {"name": "ML-DSA-65", "designerLevel": "3", "claimedCategory": "3", "lweBlockSize": "624", "lweCoreSvpClassical": "182", "lweCoreSvpQuantum": "165", "lweRefinedBlockSize": "638", "lweRefinedGatesLog2": "216.7", "lweRefinedMemoryBitsLog2": "138.7", "sisBlockSize": "638", "sisCoreSvpClassical": "186", "sisCoreSvpQuantum": "169", "sisStrongBlockSize": "602", "sisStrongCoreSvpClassical": "176", "sisStrongCoreSvpQuantum": "159", "statedUncertaintyBits": null},
+      {"name": "ML-DSA-87", "designerLevel": "5", "claimedCategory": "5", "lweBlockSize": "863", "lweCoreSvpClassical": "252", "lweCoreSvpQuantum": "229", "lweRefinedBlockSize": "883", "lweRefinedGatesLog2": "285.4", "lweRefinedMemoryBitsLog2": "187.4", "sisBlockSize": "909", "sisCoreSvpClassical": "265", "sisCoreSvpQuantum": "241", "sisStrongBlockSize": "868", "sisStrongCoreSvpClassical": "253", "sisStrongCoreSvpQuantum": "230", "statedUncertaintyBits": null}
     ],
     "latticeParameters": {
       "note": "The published estimates describe Dilithium 3.1. They carry over to ML-DSA only if the lattice parameters are the same; both tables are typed here and compared by the model.",
@@ -207,9 +209,9 @@
   "profiles": [
     {
       "id": "digest-then-sign-hybrid",
-      "title": "ECDSA and ML-DSA-65, both over one 32-byte Keccak-256 digest",
-      "status": "the shape of a published research prototype",
-      "source": "Wallet-Wall/walletwall-vault at commit 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753, contracts/WalletWallVault.sol: the EIP-712 digest is computed once and both the ECDSA signature and the post-quantum verifier are checked against it; a research prototype with a pluggable verifier, not a deployed system",
+      "title": "ECDSA and an ML-DSA-65 verifier, both over one 32-byte Keccak-256 digest",
+      "status": "hypothetical: the authorization interface of a published research prototype, with an ML-DSA-65 verifier assumed behind it",
+      "source": "Wallet-Wall/walletwall-vault at commit 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753, contracts/WalletWallVault.sol: the EIP-712 digest is computed once and handed to ECDSA recovery and to a pluggable post-quantum verifier. The verifiers merged in that repository are a structural mock, an attestation verifier and a proof wrapper, none of which verifies ML-DSA on chain, and its threat model assumes that Keccak-256 is not broken at its output size (docs/THREAT_MODEL.md). The profile models the interface in the mode that requires both signatures, with an ML-DSA-65 verifier behind it; it says nothing about that repository's current verifiers, and its other modes, its recovery path and its verifier rotation are not modelled",
       "nominalCategory": "3",
       "goals": [
         {
@@ -392,12 +394,13 @@
   ],
   "unresolved": [
     {"id": "U-1", "statement": "Which cost model describes quantum collision search: the query count of order 2^(n/3), the time of order 2^(2n/5) with small quantum memory, or no advantage over classical parallel search. NIST's reference figures for categories 2 and 4 are classical gate counts only."},
-    {"id": "U-2", "statement": "Whether improvements to the reported quantum quasi-polynomial algorithm for module lattices will reduce the cost of attacking parameter sets with ring degree 256. The expert assessment read for this model calls this the key question and reports the present cost as far beyond every earlier attack."},
+    {"id": "U-2", "statement": "Whether improvements to the reported quantum quasi-polynomial algorithm for module lattices will reduce the cost of attacking parameter sets with ring degree 256. The expert assessment read for this model calls this the key question and reports the present cost as far beyond every earlier attack. The same assessment mentions separate recent classical, slightly subexponential-time attacks on structured lattices; they were not read or assessed here, and they too lie outside a cost model that is exponential in the block size."},
     {"id": "U-3", "statement": "The gate count and depth of one Grover iteration for SHA-512 and for Keccak-256. One published estimate for SHA-256 and SHA3-256 is quoted for scale; for the functions used here none was verified, so search costs are given as iteration counts only."},
     {"id": "U-4", "statement": "The distance between published lattice estimates and true attack cost. The designers state an interval of 16 bits either way for Levels 1 and 2 and none for Levels 3 and 5."},
     {"id": "U-5", "statement": "Whether a given way of combining two signatures is sound (for example, that neither signature can be stripped or reused alone). The hybrid rule assumes it."},
     {"id": "U-6", "statement": "Whether a registered key was generated honestly. A parameter set's category is a claim about honestly generated keys; assurance of key generation and admission is a separate open item."},
     {"id": "U-7", "statement": "How far the fixed structure of a typed authorization message restricts collision search. The model uses the generic bound, which a restriction could only raise."},
-    {"id": "U-8", "statement": "How long the published strengths of quantum-vulnerable public-key algorithms stay adequate. NIST stated on 3 December 2026 that these projections must be re-evaluated and that a revised, more aggressive deprecation timeline will follow. The model's figure for the classical signature (128 bits) is the published one; it is not a floor the model defends."}
+    {"id": "U-8", "statement": "How long the published strengths of quantum-vulnerable public-key algorithms stay adequate. NIST stated on 3 December 2026 that projections for quantum-vulnerable encryption algorithms and standards should be re-evaluated and that it will soon release a revised and more aggressive deprecation timeline; NIST IR 8547 lists ECDSA among the quantum-vulnerable signature algorithms. The model's figure for the classical signature (128 bits) is the published one; it is not a floor the model defends."},
+    {"id": "U-9", "statement": "Whether any goal of an authorization profile rests on the collision resistance of 160-bit account addresses. The authorization message format names vaults, assets, recipients and destinations by such addresses, whose generic collision strength is 80 bits; no goal built on it is modelled here, and whether one is needed is not settled."}
   ]
 }

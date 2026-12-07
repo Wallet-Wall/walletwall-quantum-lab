@@ -11,7 +11,8 @@ import {SLHDSA} from "slhdsa-solidity/SLHDSA.sol";
  * SlhTarget exposes the library's two entry points with calldata arguments, as a contract that wanted a context
  * string would (the upstream deployable contract verifies with an empty context only).
  * SlhMeter forwards one call and reports (success, raw return data, gas): a gasleft() delta that covers the callee's
- * consumption plus the STATICCALL opcode itself. measureMany does the same for several calls in a row, so that two
+ * consumption, the STATICCALL opcode itself, and the copies the forwarding makes (the call data into memory before the
+ * call, the return data after it). measureMany does the same for several calls in a row, so that two
  * verifications (one per signature scheme) can be paid for by one transaction. Neither interprets a verdict, and
  * neither is a signature combiner: no rule about which verdicts are required lives here.
  */
@@ -50,22 +51,25 @@ contract SlhMeter {
     }
 
     /// @notice Forward `datas[i]` to `targets[i]`, in order, inside one call, and report each call's
-    ///         (success, first word of the return data, gas). Nothing is combined: the caller reads two verdicts.
+    ///         (success, first word of the return data, length of the return data, gas). Nothing is combined: the
+    ///         caller reads two results, and can tell an empty or odd-sized return from a verdict.
     function measureMany(address[] calldata targets, bytes[] calldata datas)
         external
         view
-        returns (bool[] memory success, bytes32[] memory head, uint256[] memory gasUsed)
+        returns (bool[] memory success, bytes32[] memory head, uint256[] memory retBytes, uint256[] memory gasUsed)
     {
         uint256 n = targets.length;
         require(datas.length == n, "length");
         success = new bool[](n);
         head = new bytes32[](n);
+        retBytes = new uint256[](n);
         gasUsed = new uint256[](n);
         for (uint256 i = 0; i < n; i++) {
             uint256 g0 = gasleft();
             (bool ok, bytes memory ret) = targets[i].staticcall(datas[i]);
             gasUsed[i] = g0 - gasleft();
             success[i] = ok;
+            retBytes[i] = ret.length;
             if (ret.length >= 32) head[i] = bytes32(ret);
         }
     }

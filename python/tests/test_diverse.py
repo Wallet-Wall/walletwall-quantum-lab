@@ -36,17 +36,31 @@ def sig_len(param: str) -> int:
     return diverse.SLH[param]["sig"] if param in diverse.SLH else diverse.ML[param]["sig"]
 
 
+def pk_len(param: str) -> int:
+    return 2 * diverse.SLH[param]["n"] if param in diverse.SLH else diverse.ML[param]["pk"]
+
+
 class Toy(Oracle):
     """A stand-in for both schemes: a signature is a hash of the public key and the formatted message, stretched to
     the real signature length. The flags remove one property each."""
 
     def __init__(
-        self, *, no_context: bool = False, accept_all: bool = False, salt: bytes = b"", no_internal: bool = False, panic: bool = False
+        self,
+        *,
+        no_context: bool = False,
+        accept_all: bool = False,
+        salt: bytes = b"",
+        no_internal: bool = False,
+        panic: bool = False,
+        refuse: bool = False,
+        wrong_ids: bool = False,
     ) -> None:
         self.no_context, self.accept_all, self.salt, self.no_internal, self.panic = no_context, accept_all, salt, no_internal, panic
+        self.refuse, self.wrong_ids = refuse, wrong_ids
 
     def run(self, ops: Sequence[Op]) -> list[Result]:
-        return [self._one(op) for op in ops]
+        out = [self._one(op) for op in ops]
+        return [{**r, "id": "someone-else"} for r in out] if self.wrong_ids else out
 
     def _sig(self, param: str, pk: bytes, m_prime: bytes) -> bytes:
         return hashlib.shake_256(self.salt + pk + m_prime).digest(sig_len(param))
@@ -56,7 +70,7 @@ class Toy(Oracle):
         if kind == "keygen":
             material = bytes.fromhex(op["seed"] if op["alg"] == "ML-DSA" else op["skSeed"] + op["skPrf"] + op["pkSeed"])
             sk = b"\x5a" + material
-            return result(op, "ok", pk=hashlib.sha256(sk).digest().hex(), sk=sk.hex())
+            return result(op, "ok", pk=hashlib.shake_256(sk).digest(pk_len(param)).hex(), sk=sk.hex())
         ctx = bytes.fromhex(op.get("context") or "")
         msg = bytes.fromhex(op["message"])
         if iface == "internal" and self.no_internal:
@@ -65,14 +79,16 @@ class Toy(Oracle):
             return result(op, "error", "context too long") if kind == "sign" else result(op, "ok", "refused: context too long", valid=False)
         m_prime = msg if iface == "internal" or self.no_context else b"\x00" + bytes([len(ctx)]) + ctx + msg
         if kind == "sign":
-            pk = hashlib.sha256(bytes.fromhex(op["sk"])).digest()
+            pk = hashlib.shake_256(bytes.fromhex(op["sk"])).digest(pk_len(param))
             return result(op, "ok", signature=self._sig(param, pk, m_prime).hex())
         pk, sig = bytes.fromhex(op["pk"]), bytes.fromhex(op["signature"])
         if self.panic:
             return result(op, "error", "the implementation panicked: index out of bounds")
-        if len(pk) != 32:
+        if len(pk) != pk_len(param):
             return result(op, "error", "public key length")
         ok = self.accept_all or sig == self._sig(param, pk, m_prime)
+        if self.refuse and not ok:
+            return result(op, "ok", "refused: the tool declined the input", valid=False)
         return result(op, "ok", "accepted" if ok else "rejected", valid=ok)
 
 
@@ -115,6 +131,11 @@ def test_an_expectation_is_settled_by_two_expected_answers_and_unsupported_count
     assert not diverse.settled(True, {"a": "accepted", "b": "accepted", "c": "refused"})
     assert not diverse.settled(False, {"a": "rejected", "b": "rejected", "c": "accepted"})
     assert not diverse.settled(False, {"a": "rejected", "b": "rejected", "c": "disagreement"})
+    # for a well-formed input a refusal is not the rejection that is expected: the primitive has to have said no
+    assert diverse.settled(False, {"a": "rejected", "b": "rejected"}, refusal_agrees=False)
+    assert not diverse.settled(False, {"a": "rejected", "b": "rejected", "c": "refused"}, refusal_agrees=False)
+    assert not diverse.settled(False, {"a": "refused", "b": "refused"}, refusal_agrees=False)
+    assert diverse.settled(True, {"a": "accepted", "b": "accepted"}, refusal_agrees=False)
 
 
 def test_unanimous_needs_two_answers_with_the_same_bytes() -> None:
@@ -134,6 +155,9 @@ def test_unanimous_needs_two_answers_with_the_same_bytes() -> None:
         diverse.unanimous({"a": {"s": {"id": "s", "status": "error", "detail": "boom"}}, **res(b="aa", c="aa")}, "s", ("signature",))
     with pytest.raises(diverse.DiverseError, match="duplicate"):
         diverse.run_ops(toys(), [diverse.keygen_op("k", "ML-DSA-65", "p"), diverse.keygen_op("k", "ML-DSA-65", "q")])
+    # a result is taken as the answer to an operation only when it carries that operation's identifier
+    with pytest.raises(diverse.DiverseError, match="identifiers"):
+        diverse.run_ops({"rustcrypto": Toy(wrong_ids=True)}, [diverse.keygen_op("k", "ML-DSA-65", "p")])
 
 
 # ---------------------------------------------------------------- the signature layout the negative vectors rely on
@@ -181,7 +205,10 @@ def test_negative_vectors_change_what_they_say_and_nothing_else() -> None:
     assert cases["P-INTERNAL-FORMATTED"]["message"] == b"\x00\x07class-a" + bytes(371)
     # one control expects acceptance; everything else expects rejection; two cannot be put to an implementation
     assert [i for i, c in cases.items() if c["expect"] == "ACCEPT"] == ["P-INTERNAL-FORMATTED"]
-    assert sorted(i for i, c in cases.items() if not c["offchain"]) == ["N-OTHER-SET", "N-UNKNOWN-SET"]
+    assert sorted(i for i, c in cases.items() if not c["offchain"]) == ["N-UNKNOWN-SET"]
+    # which of them an implementation may refuse before the primitive runs: wrong sizes only
+    malformed = sorted(i for i, c in cases.items() if "setId" in c or not diverse.well_formed(c.get("verifyAs", param), c))
+    assert malformed == ["N-CONTEXT-256", "N-KEY-SHORT", "N-OTHER-SET", "N-SIG-EMPTY", "N-SIG-LONG", "N-SIG-SHORT", "N-UNKNOWN-SET"]
     assert cases["N-OTHER-SET"]["verifyAs"] == "SLH-DSA-SHA2-128f" and cases["N-UNKNOWN-SET"]["setId"] == "6"
     assert diverse.negatives("SLH-DSA-SHA2-256f", {**base, "signature": bytes(49856)}, b"", b"", "")[15]["verifyAs"] == "SLH-DSA-SHA2-256s"
 
@@ -231,6 +258,13 @@ def test_composition_notices_a_scheme_that_does_not_bind_its_context() -> None:
     )
 
 
+def test_a_refusal_of_a_well_formed_input_is_not_the_rejection_a_check_expects() -> None:
+    out = diverse.composition({**toys(), "openssl": Toy(refuse=True)})
+    failed = [c for p in out["pairs"] for c in p["checks"] if not c["holds"]]
+    assert out["everyCheckHeld"] is False and len(failed) == 54
+    assert all(c["expect"] == "rejected" and c["opinions"]["openssl"] == "refused" for c in failed)
+
+
 def test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step() -> None:
     out = diverse.composition({**toys(), "openssl": Toy(accept_all=True)})
     assert out["everyCheckHeld"] is False and out["summary"]["held"] == "36"
@@ -253,7 +287,7 @@ def test_a_wrong_answer_makes_its_check_fail_and_a_breakage_stops_the_step() -> 
 
 def acvp_dir(tmp_path: Any, param: str, toy: Toy) -> str:
     """A NIST-shaped verification file made with the toy: a valid and an invalid case per interface, and a pre-hash group."""
-    pk = hashlib.sha256(b"acvp key").digest()
+    pk = hashlib.shake_256(b"acvp key").digest(pk_len(param))
     msg, ctx = b"nist message", b"nist"
     external = toy._sig(param, pk, b"\x00" + bytes([len(ctx)]) + ctx + msg)
     internal = toy._sig(param, pk, msg)
@@ -313,7 +347,9 @@ def test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it
     (inp,) = evm["sets"]
     # 3 authorization messages + the short message + 17 made here + 4 NIST cases; the 2 pre-hash cases are not run
     assert rec["counts"]["cases"] == "25" and rec["counts"]["nistVectors"] == "4" and rec["counts"]["nistPreHashVectorsNotRun"] == "2"
-    assert rec["counts"]["expectAccept"] == "7" and rec["counts"]["expectReject"] == "18" and rec["counts"]["notExpressibleOffChain"] == "2"
+    assert rec["counts"]["expectAccept"] == "7" and rec["counts"]["expectReject"] == "18" and rec["counts"]["notExpressibleOffChain"] == "1"
+    assert rec["counts"]["wellFormed"] == "18" and rec["counts"]["malformed"] == "7"
+    assert len(record["source"]["acvp"]["sha512"]) == 128 and record["source"]["acvp"]["comparedWith"] == "nothing"
     ids = [c["id"] for c in inp["cases"]]
     assert ids[:4] == ["AM1/A-TRANSFER-NATIVE", "AM1/M-MIGRATE-NATIVE", "AM1/R-RECOVER-NATIVE", "SHORT-32"]
     assert ids[-4:] == ["ACVP/1/1", "ACVP/1/2", "ACVP/2/3", "ACVP/2/4"] and len(ids) == len(set(ids)) == 25
@@ -324,7 +360,12 @@ def test_inputs_carry_every_case_with_its_expectation_and_the_opinions_behind_it
     assert len(first["signature"]) == 2 * 17088 and by_id["SHORT-32"]["context"] == "" and len(by_id["SHORT-32"]["message"]) == 64
     # a context of 256 bytes is refused, not rejected; an input no implementation can be asked about has no opinions
     assert set(by_id["N-CONTEXT-256"]["offchain"].values()) == {"refused"} and set(by_id["N-KEY-SHORT"]["offchain"].values()) == {"refused"}
-    assert by_id["N-OTHER-SET"]["offchain"] == {} and by_id["N-OTHER-SET"]["verifyAs"] == "SLH-DSA-SHA2-128s"
+    # an input offered under another parameter set is put to the implementations under that set
+    assert set(by_id["N-OTHER-SET"]["offchain"].values()) == {"rejected"} and by_id["N-OTHER-SET"]["verifyAs"] == "SLH-DSA-SHA2-128s"
+    assert by_id["N-OTHER-SET"]["wellFormed"] is False and "notExpressibleOffChain" not in by_id["N-OTHER-SET"]
+    # the one input no implementation can be asked about says so and carries no opinion
+    assert by_id["N-UNKNOWN-SET"]["offchain"] == {} and by_id["N-UNKNOWN-SET"]["notExpressibleOffChain"] is True
+    assert by_id["N-MESSAGE-BIT"]["wellFormed"] is True and by_id["N-SIG-SHORT"]["wellFormed"] is False
     assert by_id["ACVP/2/3"]["interface"] == "internal" and by_id["ACVP/2/3"]["expect"] == "ACCEPT" and "context" in by_id["ACVP/2/3"]
     rows = {r["id"]: r for r in rec["cases"]}
     assert rows["ACVP/1/2"]["basis"] == "NIST vector" and rows["N-UNKNOWN-SET"]["basis"] == "made here; not expressible off-chain"
@@ -351,6 +392,26 @@ def test_inputs_are_refused_when_an_expectation_is_not_settled(tmp_path: Any) ->
         diverse.slh_inputs({**toys(), "openssl": Toy(accept_all=True)}, AM1, vectors, sets=(param,))
     with pytest.raises(diverse.DiverseError, match="fewer than two"):
         diverse.slh_inputs({"rustcrypto": Toy(), "dilithium-py": Toy()}, AM1, vectors, sets=(param,))
+    # a well-formed forgery that implementations merely refuse is not a settled rejection
+    with pytest.raises(diverse.DiverseError, match="N-MESSAGE-BIT.*refused"):
+        diverse.slh_inputs(toys(refuse=True), AM1, vectors, sets=(param,))
+    # a parameter set for which the file holds no applicable vector is refused, not passed over
+    with pytest.raises(diverse.DiverseError, match="no applicable NIST vector"):
+        diverse.slh_inputs(toys(), AM1, vectors, sets=("SLH-DSA-SHA2-192s",))
+
+
+def test_the_vector_file_must_be_the_one_the_download_record_names(tmp_path: Any) -> None:
+    param = "SLH-DSA-SHA2-128s"
+    vectors = acvp_dir(tmp_path, param, Toy())
+    with open(os.path.join(vectors, "SLH-DSA-sigVer-FIPS205", "internalProjection.json"), "rb") as fh:
+        digest = hashlib.sha512(fh.read()).hexdigest()
+    good, bad = tmp_path / "good.json", tmp_path / "bad.json"
+    good.write_text(json.dumps({"files": [{"directory": "SLH-DSA-sigVer-FIPS205", "sha512": digest}]}), encoding="ascii")
+    bad.write_text(json.dumps({"files": [{"directory": "SLH-DSA-sigVer-FIPS205", "sha512": "00" * 64}]}), encoding="ascii")
+    record, _ = diverse.slh_inputs(toys(), AM1, vectors, sets=(param,), acvp_reference=str(good))
+    assert record["source"]["acvp"]["sha512"] == digest and record["source"]["acvp"]["comparedWith"].endswith(": equal")
+    with pytest.raises(diverse.DiverseError, match="not the one the download record names"):
+        diverse.slh_inputs(toys(), AM1, vectors, sets=(param,), acvp_reference=str(bad))
 
 
 # ---------------------------------------------------------------- the real implementations, when built

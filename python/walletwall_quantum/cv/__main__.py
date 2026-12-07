@@ -19,8 +19,9 @@ started is recorded as unavailable, never left out. Exit status 1 when the pins 
 
 `diverse` runs the steps of diverse authorization 01 (``diverse``): ``composition`` (two published ways of joining an
 ML-DSA and an SLH-DSA signature, executed on every implementation) and ``slh-inputs`` (the inputs of the EVM
-measurement, which needs the NIST vector directory and writes the input file named by ``--evm-inputs``; that file
-holds signatures in full and is not a record). Every named implementation must start. Exit status 1 when a step meets
+measurement, which needs the NIST vector directory, refuses a vector file that differs from the one crypto validation
+01's download record names, and writes the input file named by ``--evm-inputs``; that file holds signatures in full
+and the public labelled seeds of the synthetic keys, and is not a record). Every named implementation must start. Exit status 1 when a step meets
 a result it cannot classify or a check does not hold.
 
 `key-admission` runs the key admission 01 steps (``admission_conformance``) on the ML-DSA key-generation and
@@ -301,7 +302,12 @@ def cmd_diverse(a: argparse.Namespace) -> int:
                 if not a.acvp or not a.evm_inputs:
                     print("slh-inputs needs --acvp and --evm-inputs", file=sys.stderr)
                     return 64
-                out, evm = diverse.slh_inputs(ors, a.vectors or os.path.join(REPO, "tests", "vectors", "authorization"), a.acvp)
+                out, evm = diverse.slh_inputs(
+                    ors,
+                    a.vectors or os.path.join(REPO, "tests", "vectors", "authorization"),
+                    a.acvp,
+                    acvp_reference=os.path.join(REPO, *KA_REFERENCE.split("/")),
+                )
                 text = json.dumps(evm, sort_keys=True, separators=(",", ":")) + "\n"
                 with open(a.evm_inputs, "w", encoding="ascii", newline="\n") as fh:
                     fh.write(text)

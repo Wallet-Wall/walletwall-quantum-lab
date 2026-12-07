@@ -8,12 +8,20 @@ usage: python -m walletwall_quantum.cv run --vectors DIR --out DIR [--only NAMES
        python -m walletwall_quantum.cv reanalyze-independence --record INDEPENDENCE.json --out FILE
        python -m walletwall_quantum.cv resilience --wycheproof DIR --crucible EXE --crucible-source DIR --out DIR
                                        [--only NAMES] [--openssl EXE] [--steps NAMES] [--pins FILE] [--control-base NAME]
+       python -m walletwall_quantum.cv diverse --out DIR [--acvp DIR --evm-inputs FILE] [--vectors DIR]
+                                       [--only NAMES] [--openssl EXE] [--steps NAMES]
 
 `resilience` runs the external conformance batteries of crypto resilience 01 (``wycheproof``, ``crucible``), the
 defect-class controls (``controls``) and the published-defect register (``defects``, which reads the first two
 records from the output directory). The battery directories are used only after every file named in the pin file
 (default: experiments/cr01/external-batteries.json) has been matched by SHA-512. An implementation that cannot be
 started is recorded as unavailable, never left out. Exit status 1 when the pins do not match or a step cannot run.
+
+`diverse` runs the steps of diverse authorization 01 (``diverse``): ``composition`` (two published ways of joining an
+ML-DSA and an SLH-DSA signature, executed on every implementation) and ``slh-inputs`` (the inputs of the EVM
+measurement, which needs the NIST vector directory and writes the input file named by ``--evm-inputs``; that file
+holds signatures in full and is not a record). Every named implementation must start. Exit status 1 when a step meets
+a result it cannot classify or a check does not hold.
 
 `key-admission` runs the key admission 01 steps (``admission_conformance``) on the ML-DSA key-generation and
 signature-verification vector files in DIR (ACVP layout) and writes one record per step and a run log. It compares
@@ -42,7 +50,7 @@ import time
 from typing import Any
 
 from .. import provenance
-from . import acvp, authorization_interop, crucible, defects, experiments, independence, oracles, pins, resilience, wycheproof
+from . import acvp, authorization_interop, crucible, defects, diverse, experiments, independence, oracles, pins, resilience, wycheproof
 from . import admission_conformance as ac
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))
@@ -264,6 +272,64 @@ def cmd_resilience(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_diverse(a: argparse.Namespace) -> int:
+    os.makedirs(a.out, exist_ok=True)
+    names = a.only.split(",") if a.only else list(oracles.ALL_IMPLEMENTATIONS)
+    ors, unavailable = resilience.availability(names, REPO, a.openssl)
+    if unavailable:
+        # Two implementations agreeing is the basis of every expectation here; a missing one is not worked around.
+        print(f"diverse: unavailable: {unavailable}", file=sys.stderr)
+        return 1
+    o = ors.get("openssl")
+    ssl_exe = o.exe if isinstance(o, oracles.OpenSSLOracle) else a.openssl
+    measured = resilience.versions(REPO, ssl_exe)
+    if any(n in oracles.WWCV_IMPLEMENTATIONS for n in ors) and measured["wwcvBuiltFromThisLock"] is not True:
+        print("diverse: the wwcv binary was not built from this Cargo.lock; rebuild it", file=sys.stderr)
+        return 1
+    with open(oracles.find_wwcv(REPO), "rb") as fh:
+        wwcv_sha512 = hashlib.sha512(fh.read()).hexdigest()
+    prov = {"sourceRevision": provenance.source_revision(REPO), "wwcvExecutableSha512": wwcv_sha512, "opensslExecutable": ssl_exe}
+    log: list[dict[str, str]] = []
+    ok = True
+    for step in [s.strip() for s in a.steps.split(",")]:
+        t0, started = time.time(), stamp()
+        try:
+            if step == "composition":
+                out: Any = diverse.composition(ors)
+                ok = ok and bool(out["everyCheckHeld"])
+            elif step == "slh-inputs":
+                if not a.acvp or not a.evm_inputs:
+                    print("slh-inputs needs --acvp and --evm-inputs", file=sys.stderr)
+                    return 64
+                out, evm = diverse.slh_inputs(ors, a.vectors or os.path.join(REPO, "tests", "vectors", "authorization"), a.acvp)
+                text = json.dumps(evm, sort_keys=True, separators=(",", ":")) + "\n"
+                with open(a.evm_inputs, "w", encoding="ascii", newline="\n") as fh:
+                    fh.write(text)
+                out["evmInputsSha512"] = hashlib.sha512(text.encode("ascii")).hexdigest()
+            else:
+                print(f"unknown step {step}", file=sys.stderr)
+                return 64
+        except (diverse.DiverseError, OSError) as exc:
+            # No record: a record written after an unclassified result would read as a finding.
+            print(f"{step}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        record = {
+            "step": step,
+            "provenance": prov,
+            "implementations": names,
+            "versions": measured,
+            "startedAt": started,
+            "finishedAt": stamp(),
+            "seconds": f"{time.time() - t0:.1f}",
+            "result": out,
+        }
+        write(os.path.join(a.out, f"{step}.json"), record)
+        log.append({"step": step, "seconds": record["seconds"]})
+        print(f"{step}: {record['seconds']} s", flush=True)
+    write(os.path.join(a.out, "run-log.json"), {"steps": log, "finishedAt": stamp()})
+    return 0 if ok else 1
+
+
 def cmd_reanalyze_independence(a: argparse.Namespace) -> int:
     with open(a.record, "rb") as fh:
         raw = fh.read()
@@ -371,9 +437,19 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--pins", default=None)
     e.add_argument("--register", default=None)
     e.add_argument("--control-base", default="integritychain")
+    d = sub.add_parser("diverse")
+    d.add_argument("--out", required=True)
+    d.add_argument("--acvp", default=None)
+    d.add_argument("--evm-inputs", default=None)
+    d.add_argument("--vectors", default=None)
+    d.add_argument("--only", default="")
+    d.add_argument("--openssl", default=None)
+    d.add_argument("--steps", default="composition,slh-inputs")
     a = ap.parse_args(argv)
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "diverse":
+        return cmd_diverse(a)
     if a.cmd == "resilience":
         return cmd_resilience(a)
     if a.cmd == "authorization":

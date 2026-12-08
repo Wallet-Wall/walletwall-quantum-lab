@@ -1,0 +1,226 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "38",
+  "commit": "7053bbc9060054552a7d5e0271e513262b5f039b",
+  "killedByIntendedTest": "20",
+  "mutants": "20",
+  "results": [
+    {
+      "change": "a wrong digest counted as correct",
+      "failedTests": [
+        "only a correct digest counts: a wrong one and a failed call are told apart and carry no cost"
+      ],
+      "file": "evm/src/hbf_rules.mjs",
+      "id": "NC-01",
+      "intendedTest": "only a correct digest counts",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a failed call read as a digest",
+      "failedTests": [
+        "only a correct digest counts: a wrong one and a failed call are told apart and carry no cost"
+      ],
+      "file": "evm/src/hbf_rules.mjs",
+      "id": "NC-02",
+      "intendedTest": "only a correct digest counts",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a per-call figure given for readings that are not linear",
+      "failedTests": [
+        "a per-call figure exists only when the readings are exactly linear"
+      ],
+      "file": "evm/src/hbf_rules.mjs",
+      "id": "NC-03",
+      "intendedTest": "a per-call figure exists only when the readings are exactly linear",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the SHA-512 padding counted one byte short",
+      "failedTests": [
+        "SHA-512 block counts follow the padding rule at every boundary"
+      ],
+      "file": "evm/src/hbf_rules.mjs",
+      "id": "NC-04",
+      "intendedTest": "SHA-512 block counts follow the padding rule at every boundary",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the compressed address takes another byte of the type word",
+      "failedTests": [
+        "the compressed address keeps byte 3, bytes 8 to 15, byte 19 and bytes 20 to 31"
+      ],
+      "file": "evm/src/hbf_rules.mjs",
+      "id": "NC-05",
+      "intendedTest": "the compressed address keeps byte 3, bytes 8 to 15, byte 19 and bytes 20 to 31",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a row accepted without comparing its stated sizes with the formulas",
+      "failedTests": [
+        "test_a_row_that_does_not_follow_from_its_table_is_refused"
+      ],
+      "file": "python/walletwall_quantum/hbf/counts.py",
+      "id": "NC-06",
+      "intendedTest": "test_a_row_that_does_not_follow_from_its_table_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the hypertree levels left out of the H calls",
+      "failedTests": [
+        "test_hash_calls_of_one_verification_worked_by_hand",
+        "test_the_counts_command_prints_every_set"
+      ],
+      "file": "python/walletwall_quantum/hbf/counts.py",
+      "id": "NC-07",
+      "intendedTest": "test_hash_calls_of_one_verification_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "SHA-512 compressions counted for a set that uses SHA-256 only",
+      "failedTests": [
+        "test_hash_calls_of_one_verification_worked_by_hand",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from"
+      ],
+      "file": "python/walletwall_quantum/hbf/counts.py",
+      "id": "NC-08",
+      "intendedTest": "test_hash_calls_of_one_verification_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the compression of the seed block left out",
+      "failedTests": [
+        "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds",
+        "test_hash_calls_of_one_verification_worked_by_hand",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_counts_command_prints_every_set",
+        "test_the_out_of_sample_check_leaves_the_predicted_set_out"
+      ],
+      "file": "python/walletwall_quantum/hbf/counts.py",
+      "id": "NC-09",
+      "intendedTest": "test_hash_calls_of_one_verification_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the checksum chains left out of the F calls",
+      "failedTests": [
+        "test_chain_step_bounds_of_the_published_sets",
+        "test_chain_steps_by_enumeration_on_a_small_alphabet",
+        "test_hash_calls_of_one_verification_worked_by_hand"
+      ],
+      "file": "python/walletwall_quantum/hbf/counts.py",
+      "id": "NC-10",
+      "intendedTest": "test_chain_steps_by_enumeration_on_a_small_alphabet",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a cost per block reported although a digest was wrong",
+      "failedTests": [
+        "test_a_per_block_cost_needs_every_digest_correct"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-11",
+      "intendedTest": "test_a_per_block_cost_needs_every_digest_correct",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "gas beside a digest that is not correct accepted",
+      "failedTests": [
+        "test_a_per_block_cost_needs_every_digest_correct"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-12",
+      "intendedTest": "test_a_per_block_cost_needs_every_digest_correct",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a malformed case entered the slope of the message hash",
+      "failedTests": [
+        "test_message_slope_recovers_a_known_cost_per_block"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-13",
+      "intendedTest": "test_message_slope_recovers_a_known_cost_per_block",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a range that straddles the cap reported as below it",
+      "failedTests": [
+        "test_verdict_names_what_the_range_settles"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-14",
+      "intendedTest": "test_verdict_names_what_the_range_settles",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the context penalty left out of a compression measured only in a probe",
+      "failedTests": [
+        "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds",
+        "test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an implementation over the size limit taken as deployable",
+      "failedTests": [
+        "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds",
+        "test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged",
+        "test_an_implementation_over_the_size_limit_is_reported_and_never_the_cheapest",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_out_of_sample_check_leaves_the_predicted_set_out"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-16",
+      "intendedTest": "test_an_implementation_over_the_size_limit_is_reported_and_never_the_cheapest",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the predicted set left among the sets it is predicted from",
+      "failedTests": [
+        "test_the_out_of_sample_check_leaves_the_predicted_set_out"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-17",
+      "intendedTest": "test_the_out_of_sample_check_leaves_the_predicted_set_out",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a derived figure marked as a measurement",
+      "failedTests": [
+        "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds",
+        "test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the upper bound on a draft set's remainder dropped",
+      "failedTests": [
+        "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-19",
+      "intendedTest": "test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the fixed part of the calls counted into the compressions' share",
+      "failedTests": [
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from"
+      ],
+      "file": "python/walletwall_quantum/hbf/analysis.py",
+      "id": "NC-20",
+      "intendedTest": "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

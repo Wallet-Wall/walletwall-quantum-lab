@@ -207,6 +207,22 @@ The compilers are the official solc builds, each checked against the sha256 and 
 `evm/tools/fetch_solc.mjs`. The npm packages are those of the EVM harness below, unchanged: the committed lockfile is
 the one verifier economics 01 sealed, so the exception VE-X1 still applies to it as written.
 
+## The SHA-512 implementations measured by hash-based feasibility 01
+
+Not dependencies of the code: read at a pinned commit and compiled locally, never vendored.
+`evm/sha512-upstream.lock.json` holds the commits and the SHA-512 of every file read (11 files); the measurement
+refuses any other bytes. The verifier's own SHA-512 is in the table above.
+
+| Source | Revision | Licence | Use | Notes |
+| --- | --- | --- | --- | --- |
+| get-smooth/crypto-lib | `5d261bd33446a6eb974f4478e36ff7dacf924120` (2026-11-17) | MIT | `src/hash/SCL_sha512.sol` and its two imports, compiled with solc 0.8.37 on both pipelines | not stated by its authors to be audited; nothing in it is modified |
+| base/nitro-validator | `0ea0d12366b4fa44f9e07e4755f2ad36561cb674` (2026-08-05) | MIT | `src/Sha2Ext.sol` and its import | as above; does not compile on the IR pipeline with the settings used |
+| rarimo/passport-contracts | `49a66b380b7e46a465f3623424b89440f63de50d` (2026-09-11) | MIT | `contracts/utils/SHA512.sol` | as above |
+| rdubois-crypto/FreshCryptoLib | `b1bf47c4c9d120e7cf8502af40f9eed36dd7a6be` (2026-11-17) | MIT | `solidity/src/FCL_sha512.sol`, read only | its header says the work is not working yet: not compiled, not run |
+
+No package was installed for the study: the EVM harness's packages and the compiler are those of verifier economics
+01 and diverse authorization 01, under the same lockfile and the same advisory exception (D-18).
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

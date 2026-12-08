@@ -197,6 +197,61 @@ Other published SLH-DSA or SPHINCS+ verifiers for the EVM were seen in a search 
 standard's hash functions and are therefore not FIPS 205. Trail of Bits and zkSecurity were searched for published
 work on combining ML-DSA with SLH-DSA; none was found.
 
+## Category 3 and 5 hash-based verification (hash-based feasibility 01)
+
+Retrieved on 2026-12-08 (UTC). The SHA-512 of each copy read is in the package (`evidence/hash-based-feasibility-01/inputs/sources.json`). Prose that cites them is in `research/HASH-BASED-FEASIBILITY-01.md`. An Ethereum improvement proposal is named with the status its own header carried on that day.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST SP 800-230 (initial public draft), Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases | draft standard | 2026-04 | the six additional parameter sets, their limit of 2^24 signatures per key, the usage and security requirements | read |
+| NIST CSRC, publication page of SP 800-230 (initial public draft) | guidance | 2026-04-13 | publication status: the comment period and that it is closed | read |
+| NIST CSRC news item, NIST Releases Initial Public Draft (IPD) SP 800-230 | guidance | 2026-04-13 | publication date; that the sets are not approved for general-purpose use | read |
+| NIST pqc-forum, Call for comments: ipd SP 800-230 (thread) | public comment | 2026-04-13 to 2026-07-01 | NIST's call; a comment by T. Wiggers; NIST's note of 2026-07-01 that the comments were posted | read |
+| NIST pqc-forum, Public comments on SP 800-230 (thread) | public comment | 2026-06-16 to 2026-07-01 | the comment of NSA Cybersecurity (M. Stern) on the draft; a comment by C. Fenner with figures for use beyond the limit | read |
+| Ericsson (J. Preuss Mattsson), comments on SP 800-230 ipd | public comment | 2026-05-04 | requests that the final text state the hash functions of each set and the security up to the limit | read |
+| NIST FIPS 205, Stateless Hash-Based Digital Signature Standard | normative | 2024-08-13 | parameter sets and sizes; the hash functions of each SHA2 set; the 2^64 signature bound; message-bound signatures; the note on SP 800-230 | read-in-part (sections 9 to 11, Table 2, footnotes 20 and 22) |
+| NIST FIPS 180-4, Secure Hash Standard | normative | 2015-08 | the padding and the block size of SHA-512 | read-in-part (sections 5.1.2 and 6.4) |
+| NIST IR 8547, Transition to Post-Quantum Cryptography Standards | guidance | 2026-10 | security categories of SLH-DSA, LMS, HSS, XMSS and XMSS^MT parameter sets | read-in-part (Table 3 and the text on stateful hash-based signatures) |
+| NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes | normative | 2020-10 | the conditions NIST attaches to LMS and XMSS: intended applications, hardware modules, no export of keys | read-in-part (sections 1, 4, 8.1 and 9.2) |
+| NSA, CNSA 2.0 and Quantum Computing FAQ | guidance | - | - | not-read (HTTP 403 to a scripted request; the document opens in a browser, 31 pages, of which only the first was seen) |
+| NSA, CNSA 2.0 algorithms advisory | guidance | - | - | not-read (HTTP 403) |
+| EIP-7825, Transaction Gas Limit Cap (Final) | specification | 2024-11-23 | the per-transaction gas cap | read |
+| EIP-170, Contract code size limit (Final) | specification | 2016-11-04 | the runtime size limit in force | read |
+| EIP-3860, Limit and meter initcode (Final) | specification | 2021-07-16 | the initcode size limit in force | read-in-part (the size limit) |
+| EIP-7623, Increase calldata cost (Final) | specification | 2024-02-13 | the calldata floor in force | read-in-part (the floor) |
+| EIP-7954, Increase Maximum Contract Size (Last Call) | specification | 2025-06-09 | the code size limits scheduled for Glamsterdam | read-in-part (abstract and constants) |
+| EIP-7976, Increase Calldata Floor Cost (Last Call) | specification | 2025-06-18 | the calldata floor scheduled for Glamsterdam | read-in-part (constants) |
+| EIP-7773, Hardfork Meta - Glamsterdam (Last Call) | specification | 2024-09-26 | which proposals are scheduled for that upgrade | read |
+| EIP-8081, Hardfork Meta - Hegota (Draft) | specification | 2025-11-11 | which proposals are scheduled for, considered for and declined for that upgrade | read |
+| EIP-7723, Network Upgrade Inclusion Stages (Last Call) | specification | 2024-06-12 | what scheduled, considered and declined mean | read-in-part (the stage definitions) |
+| EIP-8141, Frame Transaction (Draft) | specification | 2026-01-29 | the protocol-level hash-based verifier proposed for Ethereum, its message, key and limit; the rules for contract verifiers | read-in-part (protocol verifiers, mempool constants, and the rationale and security sections on leanSPHINCS, verifiers and aggregation) |
+| EIP-8288, In-mempool signature and proof aggregation (Draft) | specification | 2026-06-03 | the proposed proof-based route and its stated trust assumptions | read-in-part (abstract, motivation, constants, Lean Ethereum integration, rationale, security considerations) |
+| EIP-8051, Precompile for ML-DSA signature verification (Draft) | specification | 2025-10-15 | a proposed verification precompile and the message it takes | read-in-part (abstract, motivation, interface, gas) |
+| EIP-8355, Precompiles for ML-DSA Verification (Draft) | specification | 2026-07-30 | a proposed verification precompile that takes the whole message; its inclusion status | read-in-part (abstract, motivation, gas) |
+| EIP-8200, EVMification (Draft) | specification | 2026-03-21 | the stated cost of precompiles to clients and to proving | read-in-part (abstract and motivation) |
+| EIP-665, Add precompiled contract for Ed25519 signature verification (Stagnant) | specification | 2018-03-25 | the only earlier proposal found whose verification needs SHA-512, and its status | read-in-part (header) |
+| EIP-8310, Post-Quantum Keystore for Stateful Keys (Draft) | specification | 2026-06-19 | the stated hazard of stateful hash-based keys | read-in-part (abstract and motivation) |
+| EIP-7904, Compute Gas Cost Analysis (Last Call, informational) | specification | 2025-02-05 | that no repricing of hashing is specified by it | read-in-part (the statement that it changes nothing, and the KECCAK256 rows) |
+| ethereum/EthLib at f0e41b61, Cryptography/Sphincs: README and Proofs/Sphincs/Security/README | specification | - | what leanSPHINCS is and what is claimed for it | read-in-part (parameters, departures from FIPS 205, security statement, what is not proved) |
+| ethereum/EthLib at f0e41b61, Cryptography/LeanVm/README | specification | - | the stated security of the proof system the aggregation proposal names | read-in-part (the soundness statement and what is not proved) |
+| Ethereum Magicians, EIP-8355: Precompiles for ML-DSA verification (thread) | publication | 2026-07-31 to 2026-11-04 | the positions taken for and against verification precompiles | read-in-part (posts 1, 4, 9, 10, 15, 16 and 20) |
+| ethresear.ch, SPHINCS minus: efficient stateless post-quantum signature verification on the EVM | publication | 2026-06-12 | a published variant that leaves FIPS 205, its gas figures and its authors' caveats | read-in-part (post 1) |
+| M.-F. Sie, Post-Quantum Authentication of IoT Data on Ethereum: Signatures, the Calldata Floor, and Device-Signed Merkle Roots, arXiv:2611.08108v1 | publication | 2026-11-05 | a published LMS/HSS verifier for the EVM and its gas; the statement that no precompile is proposed for SLH-DSA, LMS or XMSS | read-in-part (abstract, sections 1 to 3, the verifier results, the conclusions) |
+| Kysil, Seres, Kutas, Kelecsenyi, poqeth: Efficient, post-quantum signature verification on Ethereum, IACR ePrint 2025/091 | publication | 2025 | full on-chain verification and the optimistic mode, as the abstract states them | abstract |
+| Fluhrer, Dang, Smaller Sphincs+, IACR ePrint 2024/018 | publication | 2024 | the work the draft cites for sets with fewer signatures | abstract |
+| Kolbl, Philipoom, A note on SPHINCS+ parameter sets, IACR ePrint 2022/1725 | publication | 2022 | that security can degrade slowly beyond a limit, for carefully chosen parameters, as the abstract states | abstract |
+| Kudinov, Wagner, Wambsgans, The Exact Bit Security of Hash-Based Signatures, IACR ePrint 2026/2626 | publication | 2026 | a published bound for SLH-DSA-128s | abstract |
+| Kobeissi (Symbolic Software), Post-Quantum Migration Playbook v0.3 | publication | 2026-12-02 | when the playbook suggests SLH-DSA and stateful schemes | read-in-part (the sections on signatures) |
+| zkSecurity, Post-Confusion: Disentangling Post-AI and Post-Quantum Cryptography | publication | 2026-12-01 | what is and is not assured for hash-based proof systems | read-in-part (the passages on hash-based schemes and on proof systems) |
+| Trail of Bits, We wrote the code, and the code won | publication | 2024-08-15 | the use cases Trail of Bits names for SLH-DSA | read-in-part (the passages on SLH-DSA) |
+| skalenetwork/slhdsa-solidity at 30b9d8bd (MIT): src/SHA512.sol, src/SLHDSA.sol | software | 2026-10-08 | the measured verifier and its own SHA-512 | read (sources); compiled and run locally through measurement probes |
+| get-smooth/crypto-lib at 5d261bd3 (MIT): src/hash/SCL_sha512.sol | software | 2026-11-17 | a published SHA-512 for the EVM | read (the file and its imports); compiled and run locally |
+| base/nitro-validator at 0ea0d123 (MIT): src/Sha2Ext.sol | software | 2026-08-05 | a published SHA-512 for the EVM | read (the file and its import); compiled and run locally |
+| rarimo/passport-contracts at 49a66b38 (MIT): contracts/utils/SHA512.sol | software | 2026-09-11 | a published SHA-512 for the EVM | read; compiled and run locally |
+| rdubois-crypto/FreshCryptoLib at b1bf47c4 (MIT): solidity/src/FCL_sha512.sol | software | 2026-11-17 | a published SHA-512 for the EVM that was not measured | read; not compiled, not run (its header says the work is not working yet) |
+
+Searched and not found: a proposal for a SHA-512 precompile or for native SLH-DSA, LMS or XMSS verification callable by contracts (a keyword search of the proposal repository); a published verifier of the SP 800-230 draft parameter sets for the EVM; published work by zkSecurity or Trail of Bits on verifying hash-based signatures through proofs.
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

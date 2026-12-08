@@ -97,6 +97,47 @@ python -I ../tools/da_report.py EVIDENCE_DIR ../research/diverse-authorization-0
 | `dual.json` | one ML-DSA and one SLH-DSA verification in one transaction, per verifier and parameter set |
 | `vendor-reconciliation.json` | the vendor's stated figures against this harness, in the vendor's setting |
 
+## SHA-512 and the verifier's hash functions (hash-based feasibility 01)
+
+`src/hbf.mjs` measures what the SLH-DSA measurement above did not isolate: the gas of single calls of `F`, `H` and
+`T` of the pinned verifier, and of SHA-512 over whole messages by four published implementations. Results and their
+interpretation: `research/HASH-BASED-FEASIBILITY-01.md`, `research/hash-based-feasibility-01-results.md`,
+`evidence/hash-based-feasibility-01`.
+
+| Measured | Upstream | Notes |
+| --- | --- | --- |
+| `F`, `H`, `T` and `SHA512.hash` of the verifier above | skalenetwork/slhdsa-solidity at `30b9d8bdeb2cf28a6fb7f8885b83f14b07049dc6` | through `probe/HbfPrimitives.sol` and `probe/Sha512Skale.sol`; unmodified |
+| `SCL_sha512.sha512` | get-smooth/crypto-lib at `5d261bd33446a6eb974f4478e36ff7dacf924120` (MIT) | `probe/Sha512Scl.sol` |
+| `Sha2Ext.sha512` | base/nitro-validator at `0ea0d12366b4fa44f9e07e4755f2ad36561cb674` (MIT) | `probe/Sha512Nitro.sol` |
+| `SHA512.sha512` | rarimo/passport-contracts at `49a66b380b7e46a465f3623424b89440f63de50d` (MIT) | `probe/Sha512Rarimo.sol` |
+
+Each SHA-512 upstream is a checkout named `NAME-COMMIT` under one directory, refused unless it is at its commit and
+every file read matches `sha512-upstream.lock.json` (SHA-512). `src/hbf_upstream.mjs` lists them; a fifth,
+FreshCryptoLib, is pinned and read but not measured. Every probe is compiled with the verifier's compiler, once with
+its settings (the IR pipeline) and, for the SHA-512 probes, once on the legacy pipeline.
+
+A third network, `edrUnlimitedCode`, is the uncapped network without the contract size limits. It prices a build that
+the limits in force refuse to deploy, and nothing run on it is a contract Ethereum accepts today. `src/hbf_rules.mjs`
+holds the reading rules (a gas figure is kept only with an output equal to a reference computed outside the EVM; a
+per-call figure exists only when the readings are exactly linear); it imports nothing and `test/hbf_rules.test.mjs`
+tests it, and the pin list, offline.
+
+```text
+node src/hbf.mjs pins check EXT sha512-upstream.lock.json
+HARDHAT_DISABLE_TELEMETRY=true node src/hbf.mjs --verifier V --interface I --sha512-ext EXT --solc-dir SOLC_DIR_SLH \
+     --pins slh-upstream.lock.json --sha512-pins sha512-upstream.lock.json --out OUT/evm
+python -m walletwall_quantum.hbf analyze --package ../evidence/diverse-authorization-01 --evm OUT/evm \
+     --params ../experiments/hbf01/parameter-sets.json --out OUT
+python -I ../tools/hbf_report.py EVIDENCE_DIR ../research/hash-based-feasibility-01-results.md --check
+```
+
+| Record (`--out`) | Content |
+| --- | --- |
+| `environment.json` | the three networks, the compiler, the pins, the probe sources |
+| `deployments.json` | every probe and pipeline: whether it compiles, its size, whether it deploys |
+| `digests.json` | SHA-512 readings by implementation, pipeline and message length; gas only beside a correct digest |
+| `primitives.json` | `F`, `H` and `T` per parameter set: the readings, the exact per-call gas, the known-answer check |
+
 ## Dependencies
 
 `package.json` pins hardhat 3.14.0, ethers 6.17.0, @noble/post-quantum 0.7.0 and @noble/hashes 2.3.0, the versions the

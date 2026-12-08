@@ -113,6 +113,33 @@
 - **One statement is a short derivation, not a published result**: that a pair accepted only when both components
   verify over the same message is message-bound to the extent ML-DSA is.
 
+## Category 3 and 5 hash-based verification (hash-based feasibility 01)
+
+- **No verifier of the draft parameter sets was run.** The verifier measured fixes its Winternitz parameter and
+  cannot verify them, and none was found. Every figure for a set of NIST SP 800-230 is arithmetic on counts and on
+  per-call costs measured for other sets: derived, given as a range, never a measurement.
+- **The draft may change.** SP 800-230 is an initial public draft. Its parameter sets, its conditions of use and the
+  hash functions of its sets (which it does not restate, and which are assumed here to be those of FIPS 205) are as
+  read on 8 December 2026.
+- **The counting is checked on sets unlike the ones it is then applied to.** Out of sample it reproduces the six
+  measured transactions to within 0.3 percent, all of them with the Winternitz parameter and the many tree layers of
+  FIPS 205. The draft sets have one layer and shorter chains. Their figures are ranges between two bounds on what a
+  verification costs beyond its hash calls; the upper bound is an assumption.
+- **A compression costs more in a verifier than in a probe.** The same SHA-512 source read 59,806 gas per block in a
+  probe contract of its own and 61,662 inside the verifier's build. An implementation that was only measured in a
+  probe is priced as a range for that reason, and its cost inside a verifier is not known.
+- **A cost is that of one source under one compiler profile.** The same published SHA-512 source differs by a factor
+  of sixteen between the compiler's two pipelines. The implementations are third-party code that their authors do
+  not state to be audited; a correct digest on the inputs tried is not a correctness claim.
+- **Routes are described, not tested.** Native, proof-based, optimistic and stateful routes are assessed from their
+  specifications and from published claims that were not checked here, among them the gas of a published LMS
+  verifier. Proposals are described as their text and status stood on 8 December 2026.
+- **Two terms are this record's reading.** "Independent verifier" is not defined elsewhere in the repository; the
+  record states the reading it uses.
+- **Not read:** NSA's CNSA 2.0 documents (retrieval refused); four papers were read in their abstracts only.
+- **Only the SHA2 parameter sets and pure signing are covered.** The SHAKE sets, signing cost and side channels are
+  not.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

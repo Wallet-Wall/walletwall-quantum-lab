@@ -179,6 +179,8 @@ async function main(A) {
         const outcome = digestOutcome({ success: un.success, out: un.out }, expected);
         const cappedOutcome = deployable ? digestOutcome({ success: cap.success, out: cap.out }, expected) : 'NOT_DEPLOYABLE';
         if (outcome === 'CORRECT' && cappedOutcome === 'CORRECT' && un.gas !== cap.gas) throw new Error(`${p.id}/${profile} ${bytes} bytes: the two networks disagree (${cap.gas} / ${un.gas})`);
+        // the two networks run the same code on the same input: where both returned, they must have returned the same
+        if (deployable && un.success && cap.success && cappedOutcome !== outcome) throw new Error(`${p.id}/${profile} ${bytes} bytes: the two networks returned different digests`);
         if (outcome !== 'CORRECT' && cappedOutcome === 'CORRECT') throw new Error(`${p.id}/${profile} ${bytes} bytes: correct under the cap only`);
         const row = { bytes, blocks: sha512Blocks(bytes), outcome, cappedOutcome, ladder: (bytes - 111) % 128 === 0 };
         if (outcome === 'CORRECT') row.gas = un.gas; // a cost is kept only with a correct digest

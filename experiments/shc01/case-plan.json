@@ -1,0 +1,65 @@
+{
+ "schema": "walletwall.quantum-lab/stateful-hash-conformance-01/case-plan.v1",
+ "label": "walletwall.quantum-lab/stateful-hash-conformance-01/",
+ "note": "What stateful hash conformance 01 runs. Known answers are extracted from the two RFC copies named here and refused if a copy differs from its SHA-512. Everything else is derived from them by one stated change, or synthetic (keys and randomizers derived from the public label, signed by pyhsslms after it reproduced the RFC signatures byte for byte), and is labelled as such. No case here is a published known answer unless its family is known-answer.",
+ "rfcSources": [
+  {
+   "id": "rfc8554",
+   "file": "rfc8554.txt",
+   "url": "https://www.rfc-editor.org/rfc/rfc8554.txt",
+   "sha512": "8984d4efcc754c36eb183db9e058570ffcd27e467d7437b955566231544baf5456c2ec3a96525325c86d8836580ba6dc122a294c05482523ffb89862c9fd97c2",
+   "appendix": "F"
+  },
+  {
+   "id": "rfc9858",
+   "file": "rfc9858.txt",
+   "url": "https://www.rfc-editor.org/rfc/rfc9858.txt",
+   "sha512": "4b0d7298bfe5920734399fff844dd43ab825ad9aa2e6713b6f1d59a3a97cfb9138001ec2de1f302e07c421efa5573273b33c5d5fc0524d70b03bdc9dcb12cf9e",
+   "appendix": "A"
+  }
+ ],
+ "signerKnownAnswers": {
+  "maxHeight": "10",
+  "note": "A signer reproduces a published signature only where it implements every level's parameter set and the tree is small enough to build; a height-20 tree has 1,048,576 leaves."
+ },
+ "derivedNegatives": [
+  {"id": "message-bit", "change": "the last byte of what the level signs, lowest bit flipped"},
+  {"id": "C-byte", "change": "the first byte of the randomizer C, lowest bit flipped"},
+  {"id": "y0-byte", "change": "the first byte of y[0], lowest bit flipped"},
+  {"id": "path-last-byte", "change": "the last byte of the signature (last authentication path node), lowest bit flipped"},
+  {"id": "q-plus-one", "change": "the leaf number q increased by one"},
+  {"id": "q-out-of-range", "change": "the leaf number q set to 2^h, one past the last leaf"},
+  {"id": "key-root-byte", "change": "the last byte of the public key's root, lowest bit flipped"},
+  {"id": "key-I-byte", "change": "the first byte of the public key's identifier I, lowest bit flipped"},
+  {"id": "sig-ots-type", "change": "the signature's LM-OTS type replaced by the type of the same digest length and the next Winternitz parameter"},
+  {"id": "sig-lms-type", "change": "the signature's LMS type replaced by the type of the same digest length and the next height"},
+  {"id": "key-shake-type", "change": "the public key's LMS type replaced by the SHAKE256 type of the same digest length and height (RFC 9858)"},
+  {"id": "sig-truncated", "change": "the signature's last byte removed"},
+  {"id": "sig-extended", "change": "one zero byte appended to the signature"}
+ ],
+ "entryForms": [
+  {"id": "standard", "change": "the vector as published: public key, signature and the whole message, concatenated as the entry point reads its input"},
+  {"id": "stand-in", "change": "the vector's public key and signature with SHA-256 of its message in the message's place: the 32-byte value an application that pre-hashes would pass"}
+ ],
+ "levelsField": {
+  "vector": "rfc8554/tc1",
+  "form": "stand-in",
+  "values": ["0", "3", "5", "9"],
+  "note": "RFC 8554 allows one to eight levels; the entry point reads a first word of 5 or more as an LMS type"
+ },
+ "synthetic": [
+  {"id": "hss1-n32-w8", "levels": [["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"]], "note": "one level, a 32-byte message: the positive control of the entry point"},
+  {"id": "hss1-n24-w8", "levels": [["LMS_SHA256_M24_H5", "LMOTS_SHA256_N24_W8"]], "note": "one level, SHA-256/192"},
+  {"id": "hss2-w4-over-w8", "levels": [["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W4"], ["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"]], "note": "two levels with different parameter sets and one hash function, as SP 800-208 allows"},
+  {"id": "hss2-n32-over-n24", "levels": [["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"], ["LMS_SHA256_M24_H5", "LMOTS_SHA256_N24_W8"]], "note": "a SHA-256 level over a SHA-256/192 level: two hash functions, which SP 800-208 does not allow"},
+  {"id": "hss2-n24-over-n32", "levels": [["LMS_SHA256_M24_H5", "LMOTS_SHA256_N24_W8"], ["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"]], "note": "a SHA-256/192 level over a SHA-256 level: two hash functions"},
+  {"id": "hss3-n32-w8", "levels": [["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"], ["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"], ["LMS_SHA256_M32_H5", "LMOTS_SHA256_N32_W8"]], "note": "three levels, which RFC 8554 and SP 800-208 allow"}
+ ],
+ "syntheticMessageBytes": "32",
+ "gasLadder": {
+  "items": ["rfc8554/tc2/level-1", "rfc9858/a1/level-0"],
+  "shares": ["2/1", "1/1", "3/4", "1/2", "1/4"],
+  "negative": "message-bit"
+ },
+ "replay": {"case": "synthetic/hss1-n32-w8/standard", "contract": "v3", "transactions": "2"}
+}

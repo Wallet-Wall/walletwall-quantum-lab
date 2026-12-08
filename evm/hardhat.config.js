@@ -28,5 +28,17 @@ export default defineConfig({
       initialBaseFeePerGas: 0,
       throwOnTransactionFailures: false,
     },
+    // Hash-based feasibility 01 only (src/hbf.mjs): the uncapped network again, without the contract size limits of
+    // EIP-170 and EIP-3860. It prices code that the limits in force refuse to deploy; nothing run on it is a contract
+    // Ethereum accepts today.
+    edrUnlimitedCode: {
+      type: 'edr-simulated',
+      chainType: 'l1',
+      hardfork: 'prague',
+      blockGasLimit: 120_000_000,
+      allowUnlimitedContractSize: true,
+      initialBaseFeePerGas: 0,
+      throwOnTransactionFailures: false,
+    },
   },
 });

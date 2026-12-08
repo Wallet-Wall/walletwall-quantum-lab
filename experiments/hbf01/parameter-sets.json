@@ -1,0 +1,29 @@
+{
+  "schema": "walletwall.quantum-lab/hash-based-feasibility-01/parameter-sets.v1",
+  "note": "SHA2 parameter sets only. Every value is copied from the table named by its source; nothing here is chosen by this laboratory. The sets of the draft may change before a final publication.",
+  "sources": {
+    "fips205": {
+      "document": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard, Table 2",
+      "status": "final standard, published 13 August 2024",
+      "signatureLimitLog2": "64",
+      "instantiation": "FIPS 205 section 11.2.1 (n = 16) and 11.2.2 (n = 24, 32)"
+    },
+    "sp800-230-ipd": {
+      "document": "NIST SP 800-230 initial public draft, Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases, Table 1",
+      "status": "draft, April 2026; public comment period closed 12 June 2026; no final publication found on 8 December 2026",
+      "signatureLimitLog2": "24",
+      "instantiation": "assumed to be that of FIPS 205 section 11.2 for the same n; the draft does not restate it"
+    }
+  },
+  "sets": [
+    {"name": "SLH-DSA-SHA2-128s", "source": "fips205", "n": "16", "h": "63", "d": "7", "hp": "9", "a": "12", "k": "14", "lgw": "4", "m": "30", "category": "1", "pkBytes": "32", "sigBytes": "7856"},
+    {"name": "SLH-DSA-SHA2-128f", "source": "fips205", "n": "16", "h": "66", "d": "22", "hp": "3", "a": "6", "k": "33", "lgw": "4", "m": "34", "category": "1", "pkBytes": "32", "sigBytes": "17088"},
+    {"name": "SLH-DSA-SHA2-192s", "source": "fips205", "n": "24", "h": "63", "d": "7", "hp": "9", "a": "14", "k": "17", "lgw": "4", "m": "39", "category": "3", "pkBytes": "48", "sigBytes": "16224"},
+    {"name": "SLH-DSA-SHA2-192f", "source": "fips205", "n": "24", "h": "66", "d": "22", "hp": "3", "a": "8", "k": "33", "lgw": "4", "m": "42", "category": "3", "pkBytes": "48", "sigBytes": "35664"},
+    {"name": "SLH-DSA-SHA2-256s", "source": "fips205", "n": "32", "h": "64", "d": "8", "hp": "8", "a": "14", "k": "22", "lgw": "4", "m": "47", "category": "5", "pkBytes": "64", "sigBytes": "29792"},
+    {"name": "SLH-DSA-SHA2-256f", "source": "fips205", "n": "32", "h": "68", "d": "17", "hp": "4", "a": "9", "k": "35", "lgw": "4", "m": "49", "category": "5", "pkBytes": "64", "sigBytes": "49856"},
+    {"name": "SLH-DSA-SHA2-128-24", "source": "sp800-230-ipd", "n": "16", "h": "22", "d": "1", "hp": "22", "a": "24", "k": "6", "lgw": "2", "m": "21", "category": "1", "pkBytes": "32", "sigBytes": "3856"},
+    {"name": "SLH-DSA-SHA2-192-24", "source": "sp800-230-ipd", "n": "24", "h": "21", "d": "1", "hp": "21", "a": "25", "k": "9", "lgw": "3", "m": "32", "category": "3", "pkBytes": "48", "sigBytes": "7752"},
+    {"name": "SLH-DSA-SHA2-256-24", "source": "sp800-230-ipd", "n": "32", "h": "21", "d": "1", "hp": "21", "a": "25", "k": "12", "lgw": "2", "m": "41", "category": "5", "pkBytes": "64", "sigBytes": "14944"}
+  ]
+}

@@ -1,0 +1,958 @@
+{
+ "schema": "walletwall.quantum-lab/stateful-hash-feasibility-01/vector-plan.v1",
+ "label": "walletwall.quantum-lab/stateful-hash-feasibility-01/",
+ "note": "Synthetic inputs only. Every key seed, key identifier, signature randomizer and message is derived from the public label by SHA-512 in counter mode, so every private key here is public by construction and protects nothing. Leaves are named explicitly so that the authentication paths measured cover few and many right turns; the generator refuses a leaf that was used before, except in the stateReuse entries and in the composed entry that certifies two trees with one leaf, where the second use is the point.",
+ "keys": [
+  {
+   "id": "n32-w1-h5",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W1"
+  },
+  {
+   "id": "n32-w1-h10",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W1"
+  },
+  {
+   "id": "n32-w2-h5",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W2"
+  },
+  {
+   "id": "n32-w2-h10",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W2"
+  },
+  {
+   "id": "n32-w4-h5",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w4-h10",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w8-h5",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W8"
+  },
+  {
+   "id": "n32-w8-h10",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W8"
+  },
+  {
+   "id": "n32-w4-h15",
+   "lms": "LMS_SHA256_M32_H15",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n24-w1-h5",
+   "lms": "LMS_SHA256_M24_H5",
+   "ots": "LMOTS_SHA256_N24_W1"
+  },
+  {
+   "id": "n24-w1-h10",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W1"
+  },
+  {
+   "id": "n24-w2-h5",
+   "lms": "LMS_SHA256_M24_H5",
+   "ots": "LMOTS_SHA256_N24_W2"
+  },
+  {
+   "id": "n24-w2-h10",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W2"
+  },
+  {
+   "id": "n24-w4-h5",
+   "lms": "LMS_SHA256_M24_H5",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n24-w4-h10",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n24-w8-h5",
+   "lms": "LMS_SHA256_M24_H5",
+   "ots": "LMOTS_SHA256_N24_W8"
+  },
+  {
+   "id": "n24-w8-h10",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W8"
+  },
+  {
+   "id": "n24-w4-h15",
+   "lms": "LMS_SHA256_M24_H15",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n32-w4-h5-b",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w4-h5-c",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n24-w4-h5-b",
+   "lms": "LMS_SHA256_M24_H5",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n32-w4-h10-s0",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w4-h10-s1",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w4-h10-s2",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n32-w4-h10-s3",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n24-w4-h10-s0",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n24-w4-h10-s1",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n24-w4-h10-s2",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n24-w4-h10-s3",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n32-w4-h10-top",
+   "lms": "LMS_SHA256_M32_H10",
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "n24-w4-h10-top",
+   "lms": "LMS_SHA256_M24_H10",
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "n32-w4-h5-top",
+   "lms": "LMS_SHA256_M32_H5",
+   "ots": "LMOTS_SHA256_N32_W4"
+  }
+ ],
+ "hss": [
+  {
+   "id": "hss-n32-w4-h5x2",
+   "levels": [
+    "LMS_SHA256_M32_H5",
+    "LMS_SHA256_M32_H5"
+   ],
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "hss-n32-w4-h10x2",
+   "levels": [
+    "LMS_SHA256_M32_H10",
+    "LMS_SHA256_M32_H10"
+   ],
+   "ots": "LMOTS_SHA256_N32_W4"
+  },
+  {
+   "id": "hss-n24-w4-h5x2",
+   "levels": [
+    "LMS_SHA256_M24_H5",
+    "LMS_SHA256_M24_H5"
+   ],
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "hss-n24-w4-h10x2",
+   "levels": [
+    "LMS_SHA256_M24_H10",
+    "LMS_SHA256_M24_H10"
+   ],
+   "ots": "LMOTS_SHA256_N24_W4"
+  },
+  {
+   "id": "hss-n32-w4-h10x1",
+   "levels": [
+    "LMS_SHA256_M32_H10"
+   ],
+   "ots": "LMOTS_SHA256_N32_W4"
+  }
+ ],
+ "valid": [
+  {
+   "key": "n32-w1-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w1-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w2-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w2-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w4-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    1,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w4-h10",
+   "group": "grid",
+   "leaves": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7,
+    15,
+    63,
+    255,
+    341,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w8-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w8-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w4-h15",
+   "group": "grid",
+   "leaves": [
+    0,
+    21845,
+    32767
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w1-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w1-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w2-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w2-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w4-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    1,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w4-h10",
+   "group": "grid",
+   "leaves": [
+    0,
+    1,
+    7,
+    341,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w8-h5",
+   "group": "grid",
+   "leaves": [
+    0,
+    30,
+    31
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w8-h10",
+   "group": "grid",
+   "leaves": [
+    1,
+    682,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n24-w4-h15",
+   "group": "grid",
+   "leaves": [
+    0,
+    21845,
+    32767
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "n32-w4-h10",
+   "group": "length",
+   "leaves": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+   ],
+   "messageBytes": [
+    0,
+    1,
+    64,
+    128,
+    371,
+    512,
+    1024,
+    2048,
+    4096
+   ]
+  },
+  {
+   "key": "n24-w4-h10",
+   "group": "length",
+   "leaves": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+   ],
+   "messageBytes": [
+    0,
+    1,
+    64,
+    128,
+    371,
+    512,
+    1024,
+    2048,
+    4096
+   ]
+  },
+  {
+   "key": "hss-n32-w4-h5x2",
+   "group": "grid",
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "hss-n32-w4-h10x2",
+   "group": "grid",
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "hss-n24-w4-h5x2",
+   "group": "grid",
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "hss-n24-w4-h10x2",
+   "group": "grid",
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "key": "hss-n32-w4-h10x1",
+   "group": "grid",
+   "messageBytes": [
+    32,
+    32,
+    32
+   ]
+  }
+ ],
+ "negatives": [
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-c-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-y-first-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-y-last-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-path-first-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-path-last-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "msg-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-q-neighbour"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-q-out-of-range"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-q-max"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-ots-type-other-w"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-ots-type-other-n"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-lms-type-other-h"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-truncated"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "sig-extended"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-root-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-identifier-bit"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-lms-type-unregistered"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-lms-type-shake"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-ots-type-shake"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-ots-type-other-n"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-lms-type-other-h"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-truncated"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-extended"
+  },
+  {
+   "base": "n32-w4-h5/grid/0",
+   "mutation": "pk-other-key",
+   "other": "n32-w4-h5-b"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-c-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-y-first-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-y-last-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-path-first-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-path-last-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "msg-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-q-neighbour"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-q-out-of-range"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-q-max"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-ots-type-other-w"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-ots-type-other-n"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-lms-type-other-h"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-truncated"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "sig-extended"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-root-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-identifier-bit"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-lms-type-unregistered"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-lms-type-shake"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-ots-type-shake"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-ots-type-other-n"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-lms-type-other-h"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-truncated"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-extended"
+  },
+  {
+   "base": "n24-w4-h5/grid/0",
+   "mutation": "pk-other-key",
+   "other": "n24-w4-h5-b"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-levels-zero"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-levels-three"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-nspk-mismatch"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-top-sig-bit"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-child-pk-bit"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-bottom-sig-bit"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "msg-bit"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-truncated"
+  },
+  {
+   "base": "hss-n32-w4-h5x2/grid/0",
+   "mutation": "hss-extended"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-levels-zero"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-levels-three"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-nspk-mismatch"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-top-sig-bit"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-child-pk-bit"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-bottom-sig-bit"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "msg-bit"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-truncated"
+  },
+  {
+   "base": "hss-n24-w4-h5x2/grid/0",
+   "mutation": "hss-extended"
+  }
+ ],
+ "stateReuse": [
+  {
+   "id": "reuse-n32",
+   "key": "n32-w4-h5",
+   "leaf": 7,
+   "messageBytes": [
+    32,
+    32
+   ],
+   "note": "the leaf counter is set back to its earlier value between the two signatures, as a restored backup or a lost write would leave it"
+  },
+  {
+   "id": "reuse-n24",
+   "key": "n24-w4-h5",
+   "leaf": 7,
+   "messageBytes": [
+    32,
+    32
+   ],
+   "note": "as reuse-n32, with the 192-bit parameter set"
+  }
+ ],
+ "composed": [
+  {
+   "id": "hss-top-reuse-n32",
+   "kind": "top-leaf-signs-two-trees",
+   "top": "n32-w4-h5-top",
+   "topLeaf": 9,
+   "children": [
+    "n32-w4-h5-b",
+    "n32-w4-h5-c"
+   ],
+   "messageBytes": 32,
+   "note": "two lower trees certified by the same one-time key of the top tree, as a top-level state set back would leave it; each resulting HSS signature is composed as SP 800-208 section 7.1 describes"
+  },
+  {
+   "id": "hss-mixed-hash",
+   "kind": "levels-with-different-hash",
+   "top": "n32-w4-h5-top",
+   "topLeaf": 11,
+   "children": [
+    "n24-w4-h5-b"
+   ],
+   "messageBytes": 32,
+   "note": "a 256-bit top tree certifying a 192-bit lower tree: RFC 8554 allows different parameter sets per level; SP 800-208 section 4 requires one hash function for all levels"
+  }
+ ],
+ "series": [
+  {
+   "id": "hss-series-n32",
+   "top": "n32-w4-h10-top",
+   "topLeaves": [
+    64,
+    96,
+    853,
+    1020
+   ],
+   "children": [
+    "n32-w4-h10-s0",
+    "n32-w4-h10-s1",
+    "n32-w4-h10-s2",
+    "n32-w4-h10-s3"
+   ],
+   "childLeaves": [
+    0,
+    341,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ],
+   "note": "two-level HSS signatures composed from LMS signatures as SP 800-208 section 7.1 describes: each lower tree is certified once, by its own leaf of a top tree that signs nothing else, and no leaf is used twice"
+  },
+  {
+   "id": "hss-series-n24",
+   "top": "n24-w4-h10-top",
+   "topLeaves": [
+    64,
+    96,
+    853,
+    1020
+   ],
+   "children": [
+    "n24-w4-h10-s0",
+    "n24-w4-h10-s1",
+    "n24-w4-h10-s2",
+    "n24-w4-h10-s3"
+   ],
+   "childLeaves": [
+    0,
+    341,
+    1023
+   ],
+   "messageBytes": [
+    32,
+    32,
+    32
+   ],
+   "note": "two-level HSS signatures composed from LMS signatures as SP 800-208 section 7.1 describes: each lower tree is certified once, by its own leaf of a top tree that signs nothing else, and no leaf is used twice"
+  }
+ ]
+}

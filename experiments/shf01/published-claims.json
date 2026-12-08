@@ -1,0 +1,171 @@
+{
+ "schema": "walletwall.quantum-lab/stateful-hash-feasibility-01/published-claims.v1",
+ "note": "Figures published by the authors of the measured verifier, copied by hand from the places named. They are claims that were read: nothing here was measured by this laboratory.",
+ "sources": {
+  "paper": "arXiv:2611.08108, section 6.2, Table 4 and Appendix A",
+  "results4": "onchain/results4/pq4_results.json of the pinned commit, key regression",
+  "results3": "onchain/results3/pq3_results.json of the pinned commit, keys lms_verify and lms_regression",
+  "latest": "CHANGELOG.md of the same repository at commit 0926b9cd7c378093c8190ae0af8970f29864ca52, the latest commit read (its first entry is an unreleased v2.10), whose three contract files are byte for byte those of the pinned commit"
+ },
+ "regressions": [
+  {
+   "id": "results4",
+   "source": "results4",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "samples": 40,
+   "stepsMin": 420,
+   "stepsMax": 570,
+   "perStep": "321.803",
+   "intercept": "111314.667",
+   "rSquared": "0.9956",
+   "worstSteps": 990,
+   "worstGas": 429900,
+   "meanGas": 268677,
+   "paperStates": "111,315 gas plus 322 gas per step"
+  },
+  {
+   "id": "results3",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "samples": 40,
+   "stepsMin": 450,
+   "stepsMax": 615,
+   "perStep": "314.745",
+   "intercept": "114766.598",
+   "worstSteps": 990,
+   "worstGas": 426364,
+   "meanGas": 276349,
+   "maxAbsResidual": "4870.638"
+  }
+ ],
+ "readings": [
+  {
+   "id": "results4-min",
+   "source": "results4",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "smallest of 40 readings",
+   "gas": 246817,
+   "stepsWithin": [
+    420,
+    570
+   ]
+  },
+  {
+   "id": "results4-max",
+   "source": "results4",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "largest of 40 readings",
+   "gas": 294342,
+   "stepsWithin": [
+    420,
+    570
+   ]
+  },
+  {
+   "id": "results3-h10-min",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "smallest reading",
+   "gas": 256267
+  },
+  {
+   "id": "results3-h10-median",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "median reading",
+   "gas": 270422
+  },
+  {
+   "id": "results3-h10-max",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "largest reading",
+   "gas": 294057
+  },
+  {
+   "id": "results3-h15-min",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W4",
+   "statistic": "smallest reading",
+   "gas": 257155
+  },
+  {
+   "id": "results3-h15-median",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W4",
+   "statistic": "median reading",
+   "gas": 280790
+  },
+  {
+   "id": "results3-h15-max",
+   "source": "results3",
+   "contract": "v2",
+   "set": "LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W4",
+   "statistic": "largest reading",
+   "gas": 294955
+  },
+  {
+   "id": "paper-v3-n32-median",
+   "source": "paper",
+   "contract": "v3",
+   "set": "LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W4",
+   "statistic": "median of 6 readings",
+   "gas": 327684
+  },
+  {
+   "id": "paper-v3-n24-median",
+   "source": "paper",
+   "contract": "v3",
+   "set": "LMS_SHA256_M24_H10/LMOTS_SHA256_N24_W4",
+   "statistic": "median of 6 readings",
+   "gas": 270743
+  }
+ ],
+ "hss": [
+  {
+   "id": "results3-hss",
+   "source": "results3",
+   "contract": "v2",
+   "shape": "two levels of LMS_SHA256_M32_H10 with LMOTS_SHA256_N32_W4",
+   "min": 557297,
+   "median": 581403,
+   "max": 605010
+  }
+ ],
+ "ratios": [
+  {
+   "id": "paper-generalized",
+   "source": "paper",
+   "statement": "The generalized verifier costs about 21% more than the specialized one for n = 32"
+  },
+  {
+   "id": "paper-n24",
+   "source": "paper",
+   "statement": "SHA-256/192 (n = 24, category 3) reduces it by 17% and the signature by 40% compared with n = 32 in the same verifier"
+  }
+ ],
+ "laterRegression": {
+  "id": "latest-diag",
+  "source": "latest",
+  "set": "LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W4",
+  "setAsStated": "LMS-H15",
+  "perStep": "315",
+  "residualMin": 12,
+  "residualMax": 18,
+  "meanSteps": "505.9",
+  "statement": "regression of gas on steps gives 315 gas per step and device (residual 12-18 gas) and expected costs at the mean of 505.9 steps"
+ },
+ "laterVectors": {
+  "source": "latest",
+  "statement": "the Solidity LMS/HSS verifier passes the RFC 8554 Appendix F test vectors (v2.6); the verifier passes the RFC 9858 Appendix A SHA-256/192 test vectors (v2.7)"
+ }
+}

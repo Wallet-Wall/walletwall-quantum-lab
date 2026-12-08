@@ -96,6 +96,12 @@ jobs:
       - name: SHA-512 measurement reading rules and pin list (Node.js built-ins, offline; nothing is installed)
         run: node --test --test-reporter=spec evm/test/hbf_rules.test.mjs
 
+      - name: Stateful hash feasibility results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/shf_report.py evidence/stateful-hash-feasibility-01 research/stateful-hash-feasibility-01-results.md --check
+
+      - name: LMS measurement reading rules and pin list (Node.js built-ins, offline; nothing is installed)
+        run: node --test --test-reporter=spec evm/test/shf_rules.test.mjs
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

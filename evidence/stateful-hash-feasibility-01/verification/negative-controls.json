@@ -1,0 +1,479 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "60",
+  "commit": "9f523ce0ac77f9ad862ce1c0c05dc2bb07a6f6d2",
+  "killedByIntendedTest": "40",
+  "mutants": "40",
+  "results": [
+    {
+      "change": "a call that ended without return data read as a rejection",
+      "failedTests": [
+        "a verdict needs a stated reason: everything else is no verdict",
+        "the probe returns the library function's own boolean"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-01",
+      "intendedTest": "a verdict needs a stated reason: everything else is no verdict",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a successful call read as an acceptance whatever it returned",
+      "failedTests": [
+        "a verdict needs a stated reason: everything else is no verdict"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-02",
+      "intendedTest": "a verdict needs a stated reason: everything else is no verdict",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a panic read as a refusal of the input's form",
+      "failedTests": [
+        "a verdict needs a stated reason: everything else is no verdict"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-03",
+      "intendedTest": "a verdict needs a stated reason: everything else is no verdict",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an accepted negative case counted as consistent",
+      "failedTests": [
+        "a negative case is consistent with anything but an acceptance"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-04",
+      "intendedTest": "a negative case is consistent with anything but an acceptance",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the checksum read without its left shift",
+      "failedTests": [
+        "digits, checksum and chain steps of two digests worked by hand"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-05",
+      "intendedTest": "digits, checksum and chain steps of two digests worked by hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the message chains left out of the step bounds",
+      "failedTests": [
+        "the step bounds are the least and the most over every checksum"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-06",
+      "intendedTest": "the step bounds are the least and the most over every checksum",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an appended tail written over the start of a rebuilt input",
+      "failedTests": [
+        "a negative case is rebuilt from its valid vector: keep, overwrite, append"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-07",
+      "intendedTest": "a negative case is rebuilt from its valid vector: keep, overwrite, append",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature read whatever its length",
+      "failedTests": [
+        "an LMS signature is read by its own type codes, and refused when its length does not follow"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-08",
+      "intendedTest": "an LMS signature is read by its own type codes, and refused when its length does not follow",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a cut revert reason read as a reason",
+      "failedTests": [
+        "a failed call is read by what it returned"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-09",
+      "intendedTest": "a failed call is read by what it returned",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "bits of the leaf number above the height counted as right turns",
+      "failedTests": [
+        "right turns are the set bits of the leaf number below the height"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-10",
+      "intendedTest": "right turns are the set bits of the leaf number below the height",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the lower public keys left out of an HSS signature's length",
+      "failedTests": [
+        "sizes of keys and signatures, against figures published elsewhere"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-11",
+      "intendedTest": "sizes of keys and signatures, against figures published elsewhere",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the verifier named at another commit than the pin lock's",
+      "failedTests": [
+        "the pin lock names exactly the files the study reads, each at its commit"
+      ],
+      "file": "evm/src/shf_upstream.mjs",
+      "id": "NC-12",
+      "intendedTest": "the pin lock names exactly the files the study reads, each at its commit",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an LMS row accepted without comparing its stated sizes with the formulas",
+      "failedTests": [
+        "test_a_row_that_does_not_follow_from_its_formulas_is_refused"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_row_that_does_not_follow_from_its_formulas_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the checksum chains left out of the step statistics",
+      "failedTests": [
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_step_statistics_equal_enumeration_on_a_shape_small_enough_to_enumerate",
+        "test_step_statistics_of_the_published_shapes",
+        "test_the_command_line_writes_a_canonical_record_and_reports_what_it_cannot_analyse",
+        "test_the_possible_step_counts_are_those_some_digit_sum_gives",
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_the_tail_bound_is_the_least_count_exceeded_with_at_most_the_stated_probability",
+        "test_whole_solutions_count_only_step_counts_some_digest_produces"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-14",
+      "intendedTest": "test_step_statistics_equal_enumeration_on_a_shape_small_enough_to_enumerate",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the checksum digits ignored when counting what two signatures reveal",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+        "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read",
+        "test_one_reading_off_by_a_unit_of_gas_ends_every_figure_that_leaned_on_it",
+        "test_one_signature_alone_reveals_exactly_its_own_digest",
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_command_line_writes_a_canonical_record_and_reports_what_it_cannot_analyse",
+        "test_the_digests_two_signatures_reveal_equal_enumeration_on_the_small_shape",
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_the_sample_of_digest_pairs_is_reproducible_and_ordered",
+        "test_two_level_readings_give_back_their_parts_and_published_figures_are_placed_among_readings",
+        "test_two_signatures_under_one_leaf_are_counted_and_one_alone_reveals_one_digest",
+        "test_whole_messages_cost_what_the_extra_hashed_words_cost"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-15",
+      "intendedTest": "test_one_signature_alone_reveals_exactly_its_own_digest",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the tail bound taken at a smaller probability than stated",
+      "failedTests": [
+        "test_the_tail_bound_is_the_least_count_exceeded_with_at_most_the_stated_probability"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-16",
+      "intendedTest": "test_the_tail_bound_is_the_least_count_exceeded_with_at_most_the_stated_probability",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an XMSS chain step counted as one hash call",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+        "test_hash_calls_of_one_verification_worked_by_hand",
+        "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read",
+        "test_one_reading_off_by_a_unit_of_gas_ends_every_figure_that_leaned_on_it",
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_command_line_writes_a_canonical_record_and_reports_what_it_cannot_analyse",
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_two_level_readings_give_back_their_parts_and_published_figures_are_placed_among_readings",
+        "test_two_signatures_under_one_leaf_are_counted_and_one_alone_reveals_one_digest",
+        "test_whole_messages_cost_what_the_extra_hashed_words_cost"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-17",
+      "intendedTest": "test_hash_calls_of_one_verification_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the checksum digits taken without the left shift",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+        "test_digits_and_steps_of_two_digests_worked_by_hand",
+        "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read",
+        "test_one_reading_off_by_a_unit_of_gas_ends_every_figure_that_leaned_on_it",
+        "test_one_signature_alone_reveals_exactly_its_own_digest",
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_step_statistics_equal_enumeration_on_a_shape_small_enough_to_enumerate",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_command_line_writes_a_canonical_record_and_reports_what_it_cannot_analyse",
+        "test_the_possible_step_counts_are_those_some_digit_sum_gives",
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_the_sample_of_digest_pairs_is_reproducible_and_ordered",
+        "test_two_level_readings_give_back_their_parts_and_published_figures_are_placed_among_readings",
+        "test_two_signatures_under_one_leaf_are_counted_and_one_alone_reveals_one_digest",
+        "test_whole_messages_cost_what_the_extra_hashed_words_cost"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-18",
+      "intendedTest": "test_digits_and_steps_of_two_digests_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a relation fitted on as many readings as it has unknowns",
+      "failedTests": [
+        "test_a_relation_is_fitted_only_with_a_reading_to_spare_and_exact_only_to_the_gas_unit",
+        "test_two_level_readings_give_back_their_parts_and_published_figures_are_placed_among_readings"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-19",
+      "intendedTest": "test_a_relation_is_fitted_only_with_a_reading_to_spare_and_exact_only_to_the_gas_unit",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a relation called exact whatever its residuals",
+      "failedTests": [
+        "test_a_relation_is_fitted_only_with_a_reading_to_spare_and_exact_only_to_the_gas_unit",
+        "test_one_reading_off_by_a_unit_of_gas_ends_every_figure_that_leaned_on_it"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-20",
+      "intendedTest": "test_a_relation_is_fitted_only_with_a_reading_to_spare_and_exact_only_to_the_gas_unit",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an extrapolated height labelled as measured",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+        "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read",
+        "test_one_reading_off_by_a_unit_of_gas_ends_every_figure_that_leaned_on_it",
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from",
+        "test_the_command_line_writes_a_canonical_record_and_reports_what_it_cannot_analyse",
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_two_level_readings_give_back_their_parts_and_published_figures_are_placed_among_readings",
+        "test_two_signatures_under_one_leaf_are_counted_and_one_alone_reveals_one_digest",
+        "test_whole_messages_cost_what_the_extra_hashed_words_cost"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-21",
+      "intendedTest": "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a height extrapolated for a w whose levels cost differently",
+      "failedTests": [
+        "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-22",
+      "intendedTest": "test_a_measured_height_is_repeated_and_an_unmeasured_one_is_derived_and_labelled",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the warm reading not checked against the cold one",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-23",
+      "intendedTest": "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a solution accepted at a step count no digest produces",
+      "failedTests": [
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_whole_solutions_count_only_step_counts_some_digest_produces"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-24",
+      "intendedTest": "test_whole_solutions_count_only_step_counts_some_digest_produces",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a negative case accepted on chain not counted",
+      "failedTests": [
+        "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-25",
+      "intendedTest": "test_negative_cases_and_nist_vectors_are_reported_as_they_were_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recorded steps not compared with the steps counted from the bytes",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-26",
+      "intendedTest": "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "records accepted with vectors they were not measured on",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-27",
+      "intendedTest": "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the SHA-256 precompile priced per started word less one",
+      "failedTests": [
+        "test_the_precompile_floors_are_each_call_at_its_own_input_length",
+        "test_the_price_of_the_sha256_precompile"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-28",
+      "intendedTest": "test_the_price_of_the_sha256_precompile",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the chance of an arbitrary match counted for cold readings only",
+      "failedTests": [
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_whole_solutions_count_only_step_counts_some_digest_produces"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-29",
+      "intendedTest": "test_whole_solutions_count_only_step_counts_some_digest_produces",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a NIST case without a verdict counted as agreeing",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-30",
+      "intendedTest": "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the warm reading checked for LMS signatures only",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-31",
+      "intendedTest": "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the right turns of the record not compared with the leaf in the bytes",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-32",
+      "intendedTest": "test_an_analysis_is_refused_when_its_inputs_do_not_belong_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the published step range allowed to remove a whole solution",
+      "failedTests": [
+        "test_published_readings_are_solved_for_whole_steps_never_fitted"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-33",
+      "intendedTest": "test_published_readings_are_solved_for_whole_steps_never_fitted",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a constant difference reported as explained",
+      "failedTests": [
+        "test_a_difference_of_one_unit_is_explained_only_by_one_rule_that_fits_every_length"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-34",
+      "intendedTest": "test_a_difference_of_one_unit_is_explained_only_by_one_rule_that_fits_every_length",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "forms that contradict their expectation not counted",
+      "failedTests": [
+        "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-35",
+      "intendedTest": "test_a_case_without_a_verdict_is_neither_agreement_nor_disagreement",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the message digest of a verification read with the wrong separator",
+      "failedTests": [
+        "the facts of one LMS verification follow from its bytes, worked by hand"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-36",
+      "intendedTest": "the facts of one LMS verification follow from its bytes, worked by hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "right turns read below a shorter height than the tree's",
+      "failedTests": [
+        "an HSS input is read level by level, an upper level signing the public key below it",
+        "the facts of one LMS verification follow from its bytes, worked by hand"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-37",
+      "intendedTest": "the facts of one LMS verification follow from its bytes, worked by hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every step count between the least and the most taken as possible",
+      "failedTests": [
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_the_possible_step_counts_are_those_some_digit_sum_gives",
+        "test_whole_solutions_count_only_step_counts_some_digest_produces"
+      ],
+      "file": "python/walletwall_quantum/shf/counts.py",
+      "id": "NC-39",
+      "intendedTest": "test_the_possible_step_counts_are_those_some_digit_sum_gives",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the chance of an arbitrary match taken over a range one short",
+      "failedTests": [
+        "test_published_readings_are_solved_for_whole_steps_never_fitted",
+        "test_whole_solutions_count_only_step_counts_some_digest_produces"
+      ],
+      "file": "python/walletwall_quantum/shf/analysis.py",
+      "id": "NC-40",
+      "intendedTest": "test_whole_solutions_count_only_step_counts_some_digest_produces",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an HSS key and signature read whatever levels each states",
+      "failedTests": [
+        "an HSS input is read level by level, an upper level signing the public key below it"
+      ],
+      "file": "evm/src/shf_rules.mjs",
+      "id": "NC-38",
+      "intendedTest": "an HSS input is read level by level, an upper level signing the public key below it",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

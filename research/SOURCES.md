@@ -252,6 +252,51 @@ Retrieved on 2026-12-08 (UTC). The SHA-512 of each copy read is in the package (
 
 Searched and not found: a proposal for a SHA-512 precompile or for native SLH-DSA, LMS or XMSS verification callable by contracts (a keyword search of the proposal repository); a published verifier of the SP 800-230 draft parameter sets for the EVM; published work by zkSecurity or Trail of Bits on verifying hash-based signatures through proofs.
 
+## Stateful hash-based signatures (stateful hash feasibility 01)
+
+Retrieved on 2026-12-08 (UTC). The SHA-512 of each copy read is in the package (`evidence/stateful-hash-feasibility-01/inputs/sources.json`). Prose that cites them is in `research/STATEFUL-HASH-FEASIBILITY-01.md`. An Ethereum improvement proposal is named with the status its own header carried on that day.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes | normative | 2020-10 | the approved parameter sets of LMS, HSS, XMSS and XMSS^MT; the conditions on hardware, export, random numbers and the stored leaf index; distributed multi-tree keys; the hazards of key reuse and of 192-bit hashes | read-in-part (sections 1, 4, 5.1, 5.2, 6 to 9) |
+| RFC 8554, Leighton-Micali Hash-Based Signatures | specification (IRTF, informational) | 2019-04 | the LMS and HSS algorithms, formats, sizes and formulas; the rule on storing the leaf number; different parameter sets per level | read-in-part (sections 4 to 6 and 9, Appendix B) |
+| RFC 9858, Additional Parameter Sets for HSS/LMS Hash-Based Signatures | specification (IRTF, informational) | 2025-10 | the SHA-256/192 and SHAKE256 parameter sets and their type codes; sizes | read-in-part (tables 1 to 3, section 8) |
+| RFC 8391, XMSS: eXtended Merkle Signature Scheme | specification (IRTF, informational) | 2018-05 | the XMSS and XMSS^MT algorithms: what one chain step and one tree node hash; sizes | read-in-part (sections 3 to 5) |
+| RFC 10033, Hash-Based Signatures: State and Backup Management | guidance (IETF, informational) | 2026-09 | requirements for state handling; the catalogue of state and backup approaches; what a verifier can and cannot know | read |
+| NIST IR 8547, Transition to Post-Quantum Cryptography Standards | guidance | 2026-10 | the security categories of LMS, HSS, XMSS and XMSS^MT by hash function | read-in-part (Table 3); copy retrieved for hash-based feasibility 01 |
+| NSA, Commercial National Security Algorithm Suite 2.0 and Quantum Computing Frequently Asked Questions, version 2.2 | guidance | 2026-10 | what NSA allows LMS and XMSS for, the parameter set it prefers, that HSS and XMSS^MT are not allowed in national security systems, signing and state management in hardware | read-in-part by hand (pages 11 to 13 of 31, read in a browser and transcribed; every scripted retrieval was refused with HTTP 403; the hash is of the transcription) |
+| NSA, Announcing the Commercial National Security Algorithm Suite 2.0 (advisory) | guidance | - | - | not-read (HTTP 403 to every scripted request) |
+| NIST pqc-forum, Public comments on SP 800-230 (thread) | public comment | 2026-06-16 | NSA's statement that stateful hash-based signatures are in CNSA and that it has no use case for SLH-DSA; that the draft's parameter sets for a limited number of signatures carry a risk involving state | read-in-part (the comment of NSA Cybersecurity); copy retrieved for hash-based feasibility 01 |
+| ETSI TR 103 692 V1.1.1, State management for stateful authentication mechanisms | guidance | 2021-11 | backup and restore, cloning, several signers, state reservation; smart cards; signing on a user device | read-in-part (clauses 6.2, 8.3, 9.3.2 and 9.4) |
+| D. McGrew, P. Kampanakis, S. Fluhrer, S.-L. Gazdag, D. Butin, J. Buchmann, State Management for Hash-Based Signatures (ePrint 2016/357) | publication | 2016 | that state synchronization failures are the hazard; the state reservation approach | abstract |
+| L. Groot Bruinderink, A. Huelsing, Oops, I did it again: Security of One-Time Signatures under Two-Message Attacks (ePrint 2016/1042) | publication | 2016 | what a second signature under a one-time key does to Winternitz signatures | abstract |
+| M.-F. Sie, Post-Quantum Authentication of IoT Data on Ethereum (arXiv:2611.08108v1) | published claim | 2026-11-05 | the measured verifier's published gas, its fitted line and worst case, how it was measured, its authors' remarks on state, the release it names, and its author's declaration on AI assistance | read-in-part (version 1: sections 4 to 6, Table 4, Appendix A, the statement on data and code, the declaration on generative AI) |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (release v2.3; MIT): LICENSE | software | 2026 | the licence of the measured verifier | read |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier.sol | software | 2026 | the first measured verifier (LMS, n = 32) | read; compiled and run locally |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier2.sol | software | 2026 | the second measured verifier (LMS and HSS, n = 32) | read; compiled and run locally |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier3.sol | software | 2026 | the third measured verifier (n = 32 and n = 24) and the authors' Meter contract | read; compiled and run locally |
+| Siemingfong/pq-iot-auth at e2ef8fa2: onchain/results4/pq4_results.json | published claim | 2026 | the authors' fitted line, its sample and its extremes | read-in-part (the regression) |
+| Siemingfong/pq-iot-auth at e2ef8fa2: onchain/results3/pq3_results.json | published claim | 2026 | the authors' earlier readings and fit, for one tree of height 10 and 15 and for two levels | read-in-part (lms_verify and lms_regression) |
+| Siemingfong/pq-iot-auth at e2ef8fa2: onchain/pq_gasbench4.mjs, onchain/pq_gasbench3.mjs and onchain/test_lms3.mjs | software | 2026 | how the authors measured: the compiler and its settings, the Meter, the simulated EVM (EthereumJS VM 10.1.3) and calls made straight to the EVM outside a transaction | read; not run |
+| Siemingfong/pq-iot-auth at 0926b9cd (the latest commit read; its first entry is an unreleased v2.10): CHANGELOG.md | published claim | 2026 | the authors' later regression and mean number of steps; their statements that the verifier passed the RFC 8554 and RFC 9858 test vectors; that the contract files are unchanged at that commit | read-in-part (the entries from v2.3 to the unreleased v2.10); the three contract files of the same commit compared byte for byte with the pinned ones |
+| Siemingfong/pq-iot-auth at e2ef8fa2: onchain/lms_signer.py | software | 2026 | that the authors' signer is hsslms, the library that also signed the synthetic inputs here | read; not run |
+| NIST ACVP-Server at c719d09b: LMS-sigVer-1.0 (prompt, expected results, internal projection) | test vectors | 2026 | eight LMS verification cases with NIST's expected results | read; run through the measured function |
+| NIST ACVP-Server at c719d09b: LMS-sigVer-SP800-208 (prompt, expected results, internal projection) | test vectors | 2026 | eight more LMS verification cases, with messages up to 8,192 bytes | read; run through the measured function |
+| hsslms 0.1.3 (Python Package Index; MIT): LICENSE | software | 2024 | the signer of the synthetic inputs and the first off-chain opinion | read (licence and the modules that sign and verify); run locally as a tool |
+| pyhsslms 2.0.1 (Python Package Index; BSD-3-Clause): LICENSE.txt | software | 2026-12-04 | the second off-chain opinion and the recomputation of the small trees' public keys | read (licence and the modules that sign and verify); run locally as a tool |
+| IANA, Leighton-Micali Signatures (LMS) registry | specification | 2026-12-08 | the type codes of the SHAKE256 parameter sets used in two negative cases | read |
+| EIP-8310, Post-Quantum Keystore for Stateful Keys | specification (Draft) | 2026-06-19 | how a proposal for Ethereum's own consumable keys describes leaf reuse, backups and reserved ranges | read-in-part (abstract, motivation, security considerations) |
+| EIP-8450, Post-Quantum Consensus Key Registry | specification (Draft) | 2026-10-15 | that the proposal's XMSS-like scheme is not an SP 800-208 parameter set | read-in-part (the statements on leaf indices) |
+| EIP-8530, Post-Quantum Consensus Signatures | specification (Draft) | 2026-12-03 | the proposal's statement on leaf reuse | read-in-part (security considerations) |
+| EIP-170, Contract code size limit | specification (Final) | 2016-11-04 | the 24,576-byte limit | read |
+| EIP-2929, Gas cost increases for state access opcodes | specification (Final) | 2020-09-01 | the cost of a first and of a later access to an account | read-in-part (parameters) |
+| EIP-3860, Limit and meter initcode | specification (Final) | 2021-07-16 | the initcode limit | read-in-part (parameters) |
+| EIP-7623, Increase calldata cost | specification (Final) | 2024-02-13 | the calldata floor of a transaction; 16 gas per nonzero calldata byte, which it leaves unchanged for transactions with significant computation | read-in-part (specification) |
+| EIP-7825, Transaction Gas Limit Cap | specification (Final) | 2024-11-23 | the per-transaction cap of 16,777,216 gas | read |
+| Trail of Bits, lms-go (README) | publication | 2026-12-08 | a vendor's own warnings on LMS state; not used for any figure | read |
+
+Searched and not found: a published verifier of XMSS or XMSS^MT for the EVM with a hash function NIST SP 800-208 approves; a second published LMS or HSS verifier for the EVM; a published account of a signing device for individual key holders that states conformance to SP 800-208 section 8. The search was a web search on 8 December 2026 and is not exhaustive.
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

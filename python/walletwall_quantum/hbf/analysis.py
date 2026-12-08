@@ -4,14 +4,18 @@ Inputs: the sealed package of diverse authorization 01 (whole verifications, mea
 ``evm/src/hbf.mjs`` (single hash calls and whole-message SHA-512, measured) and a parameter file (published tables).
 Everything computed here is arithmetic on those: a `measured` field repeats a record, every other figure is derived.
 
-The model of one verification's execution gas:
+Three things are kept apart.
 
-    F calls * (gas of F + bookkeeping per chain step) + H calls * gas of H + gas of the T calls
-    + gas of the message hash (+ one compression of the seed block when the state is resumed)
-
-`bookkeeping per chain step` is what the measured verifications cost beyond their hash calls, divided by their
-expected number of F calls; it is taken as a range over the measured sets. A projection is therefore a range, and it
-is checked out of sample: each measured set is predicted from the other five.
+1. One SHA-512 compression costs more inside the verifier's own build than in a separate probe contract. The cost in
+   context is fitted from the verifier's own H and T readings (gas = fixed + per block * blocks); the difference to
+   the probe's figure is the context penalty, and a compression that was only measured in a probe is priced as a
+   range from its probe figure to that figure plus the penalty.
+2. A parameter set that was measured is never modelled: a what-if for it starts from its measured transaction and
+   exchanges the cost of its SHA-512 compressions only.
+3. A parameter set that was not measured is priced from its counts. What a verification costs beyond its hash calls
+   is unknown for it: the low end takes the smallest remainder per expected F call seen on the measured sets, the
+   high end takes the whole remainder of the measured set with the same n and the smallest signature, which has more
+   tree layers, more chains and more signature bytes. That upper end is an assumption, stated as one.
 """
 
 from __future__ import annotations
@@ -28,7 +32,11 @@ from .counts import ParameterSet, load, sha512_blocks, verification_counts
 VECTOR = "AM1/A-TRANSFER-NATIVE"
 VENDOR = ("skale", "ir")
 """The SHA-512 of the measured verifier under the profile the verifier was measured with."""
+RESUMABLE = frozenset({"skale"})
+"""Implementations whose published interface lets a caller save the state after a block and resume from it, as read
+in their sources: the measured verifier's own, and no other."""
 TX_BASE = 21_000
+SCENARIOS = ("verifier-as-measured", "cheapest-measured-resumed", "cheapest-measured-from-scratch", "sha256-price")
 
 
 class AnalysisError(RuntimeError):
@@ -64,7 +72,7 @@ def implementations(digests: Any, deployments: Any) -> list[dict[str, Any]]:
     for row in digests["rows"]:
         key = (row["implementation"], row["profile"])
         d = dep[key]
-        entry: dict[str, Any] = {"implementation": key[0], "profile": key[1], "compiled": d["compiled"]}
+        entry: dict[str, Any] = {"implementation": key[0], "profile": key[1], "compiled": d["compiled"], "resumable": key[0] in RESUMABLE}
         if not d["compiled"]:
             entry.update({"measured": False, "compileError": d["compileError"]})
             out.append(entry)
@@ -73,7 +81,7 @@ def implementations(digests: Any, deployments: Any) -> list[dict[str, Any]]:
             {
                 "runtimeBytes": int(d["runtimeBytes"]),
                 "eip170Headroom": int(d["eip170Headroom"]),
-                "deployable": int(d["eip170Headroom"]) >= 0,
+                "deployable": int(d["eip170Headroom"]) >= 0 and int(d["eip3860Headroom"]) >= 0,
             }
         )
         if not row["measured"]:
@@ -96,11 +104,22 @@ def implementations(digests: Any, deployments: Any) -> list[dict[str, Any]]:
                 "oneBlockGas": ladder[0][1],
                 "maxBlocks": ladder[-1][0],
                 "perBlock": {"first": rnd(slopes[0]), "min": rnd(min(slopes)), "max": rnd(max(slopes))},
-                "_slope": slopes[0],
+                "_block": max(slopes),  # the largest reading on the ladder: what every derived figure uses
             }
         )
         out.append(entry)
     return out
+
+
+def least_squares(points: list[tuple[int, int]]) -> tuple[Fraction, Fraction]:
+    """Intercept and slope of the least-squares line through integer points, exactly."""
+    count = len(points)
+    if count < 2 or len({x for x, _ in points}) < 2:
+        raise AnalysisError("too few points for a line")
+    sx, sy = sum(x for x, _ in points), sum(y for _, y in points)
+    sxx, sxy = sum(x * x for x, _ in points), sum(x * y for x, y in points)
+    slope = Fraction(count * sxy - sx * sy, count * sxx - sx * sx)
+    return (Fraction(sy) - slope * sx) / count, slope
 
 
 def message_slope(n: int, cases: list[dict[str, Any]], context_bytes: dict[str, int]) -> tuple[int, Fraction]:
@@ -111,12 +130,9 @@ def message_slope(n: int, cases: list[dict[str, Any]], context_bytes: dict[str, 
             continue
         m_prime = int(c["messageBytes"]) + (2 + context_bytes[c["id"]] if c["interface"] == "external" else 0)
         pts.append((sha512_blocks(3 * n + m_prime), int(c["uncapped"]["gas"])))
-    if len(pts) < 3 or len({x for x, _ in pts}) < 2:
+    if len(pts) < 3:
         raise AnalysisError("too few well-formed cases for a slope")
-    count = len(pts)
-    sx, sy = sum(x for x, _ in pts), sum(y for _, y in pts)
-    sxx, sxy = sum(x * x for x, _ in pts), sum(x * y for x, y in pts)
-    return count, Fraction(count * sxy - sx * sy, count * sxx - sx * sx)
+    return len(pts), least_squares(pts)[1]
 
 
 def _prim(row: Any, name: str) -> int:
@@ -126,73 +142,26 @@ def _prim(row: Any, name: str) -> int:
     return int(p["gas"])
 
 
-class Model:
-    """Per-call costs from the measurement, and the ranges taken from the measured verifications."""
+def call_fit(wide_rows: list[Any]) -> tuple[Fraction, Fraction, Fraction]:
+    """Gas of one H or T call of a SHA-512 set as fixed + per block * blocks, fitted to the verifier's own readings.
 
-    def __init__(self, f_gas: int, narrow: dict[str, Any], h_overhead: int, vendor_block: Fraction) -> None:
-        self.f_gas = f_gas
-        self.narrow = narrow
-        self.h_overhead = h_overhead
-        self.vendor_block = vendor_block
-        self.step: tuple[Fraction, Fraction] = (Fraction(0), Fraction(0))
-        self.t_overhead: tuple[Fraction, Fraction] = (Fraction(0), Fraction(0))
-        self.per_byte: tuple[Fraction, Fraction] = (Fraction(0), Fraction(0))
-
-    def with_ranges(self, rows: list[dict[str, Any]]) -> Model:
-        """A copy whose three ranges are taken over `rows` (decomposition rows of measured sets)."""
-        m = Model(self.f_gas, self.narrow, self.h_overhead, self.vendor_block)
-        steps = [r["_step"] for r in rows]
-        bytes_ = [r["_perByte"] for r in rows]
-        t_ov = [t for r in rows for t in r["_tOverhead"]]
-        if not steps or not t_ov:
-            raise AnalysisError("no measured set to take the ranges from")
-        m.step = (min(steps), max(steps))
-        m.per_byte = (min(bytes_), max(bytes_))
-        m.t_overhead = (min(t_ov), max(t_ov))
-        return m
-
-    def narrow_t(self, value_bytes: int) -> Fraction:
-        """T by the SHA-256 precompile: the line through the two measured sizes furthest apart."""
-        (b1, g1), (b2, g2) = self.narrow["t"]
-        return Fraction(int(g1)) + Fraction(int(g2) - int(g1), int(b2) - int(b1)) * (value_bytes - int(b1))
-
-    def execution(self, p: ParameterSet, counts: dict[str, Any], scenario: dict[str, Any]) -> tuple[Fraction, Fraction]:
-        """Low and high execution gas of one verification under `scenario`."""
-        f_exp: Fraction = counts["f"]["expected"]
-        base = f_exp * self.f_gas
-        low, high = base + f_exp * self.step[0], base + f_exp * self.step[1]
-        t = counts["t"]
-        if not p.wide or scenario["kind"] == "sha256-price":
-            fixed = counts["h"] * self.narrow["h"] + self.narrow_t(t["tkBytes"]) + t["tlenCalls"] * self.narrow_t(t["tlenBytes"])
-            return low + fixed, high + fixed
-        x: Fraction = scenario["perBlock"]
-        s = counts["sha512"]
-        if scenario["resumed"]:
-            h_blocks, t_blocks, seed = s["hBlocksResumed"], s["tBlocksResumed"], 1
-        else:
-            h_blocks = counts["h"] * sha512_blocks(150 + 2 * p.n)
-            t_blocks = sha512_blocks(150 + t["tkBytes"]) + t["tlenCalls"] * sha512_blocks(150 + t["tlenBytes"])
-            seed = 0
-        fixed = h_blocks * x + counts["h"] * self.h_overhead + (seed + s["messageBlocks"]) * x
-        return low + fixed + t_blocks * (x + self.t_overhead[0]), high + fixed + t_blocks * (x + self.t_overhead[1])
-
-    def transaction(
-        self, p: ParameterSet, counts: dict[str, Any], scenario: dict[str, Any], payload_bytes: int
-    ) -> tuple[Fraction, Fraction]:
-        low, high = self.execution(p, counts, scenario)
-        return low + TX_BASE + payload_bytes * self.per_byte[0], high + TX_BASE + payload_bytes * self.per_byte[1]
-
-    def break_even(self, p: ParameterSet, counts: dict[str, Any], payload_bytes: int) -> tuple[int, int] | None:
-        """The gas per SHA-512 block at which a resumed-state verification meets the cap: (pessimistic, optimistic)."""
-        if not p.wide:
-            return None
-        zero = {"kind": "sha512", "perBlock": Fraction(0), "resumed": True}
-        low0, high0 = self.transaction(p, counts, zero, payload_bytes)
-        blocks = counts["sha512"]["resumed"]
-        return (max(0, int((TX_GAS_CAP - high0) // blocks)), max(0, int((TX_GAS_CAP - low0) // blocks)))
+    Returns the fixed part, the per-block part and the largest distance of a reading from the line.
+    """
+    points = sorted({(int(r[t]["sha512Blocks"]), _prim(r, t)) for r in wide_rows for t in ("H", "Tk", "Tlen")})
+    fixed, per_block = least_squares(points)
+    worst = max(abs(g - (fixed + per_block * b)) for b, g in points)
+    if fixed < 0 or per_block <= 0:
+        raise AnalysisError("the per-call readings do not fit a line with a positive fixed part")
+    return fixed, per_block, worst
 
 
-def verdict(low: Fraction, high: Fraction) -> str:
+def narrow_t(points: tuple[tuple[int, int], tuple[int, int]], value_bytes: int) -> Fraction:
+    """T by the SHA-256 precompile: the line through the two measured sizes furthest apart."""
+    (b1, g1), (b2, g2) = points
+    return Fraction(g1) + Fraction(g2 - g1, b2 - b1) * (value_bytes - b1)
+
+
+def verdict(low: Fraction | int, high: Fraction | int) -> str:
     if high <= TX_GAS_CAP:
         return "below the cap"
     if low > TX_GAS_CAP:
@@ -216,32 +185,40 @@ def analyze(package: str, evm: str, params_path: str) -> dict[str, Any]:
     vendor = next((i for i in impls if (i["implementation"], i["profile"]) == VENDOR), None)
     if vendor is None or not vendor.get("perBlock"):
         raise AnalysisError("no cost for the verifier's own SHA-512")
-    vendor_block: Fraction = vendor["_slope"]
     costed = [i for i in impls if i.get("perBlock") and i["deployable"]]
-    cheapest = min(costed, key=lambda i: (i["perBlock"]["max"], i["implementation"], i["profile"]))
+    cheapest = min(costed, key=lambda i: (i["_block"], i["implementation"], i["profile"]))
 
     prim = {r["parameterSet"]: r for r in primitives["rows"]}
-    f_gases = {_prim(r, "F") for r in prim.values()}
-    if len(f_gases) != 1:
-        raise AnalysisError(f"F does not cost the same in every set: {sorted(f_gases)}")
     narrow_rows = [r for r in prim.values() if not r["wide"]]
     wide_rows = [r for r in prim.values() if r["wide"]]
+    f_gases = {_prim(r, "F") for r in prim.values()}
     narrow_h = {_prim(r, "H") for r in narrow_rows}
     wide_h = {_prim(r, "H") for r in wide_rows}
-    if len(narrow_h) != 1 or len(wide_h) != 1:
-        raise AnalysisError("H does not cost the same in every set of one hash function")
-    t_points = sorted({(int(r[t]["valueBytes"]), _prim(r, t)) for r in narrow_rows for t in ("Tk", "Tlen")})
-    h_wide = wide_h.pop()
-    model = Model(f_gases.pop(), {"h": narrow_h.pop(), "t": (t_points[0], t_points[-1])}, h_wide - rnd(vendor_block), vendor_block)
-    if model.h_overhead < 0:
-        raise AnalysisError("H costs less than one compression")
+    if len(f_gases) != 1 or len(narrow_h) != 1 or len(wide_h) != 1:
+        raise AnalysisError("F or H does not cost the same in every set of one hash function")
+    f_gas, h_narrow, h_wide = f_gases.pop(), narrow_h.pop(), wide_h.pop()
+    t_all = sorted({(int(r[t]["valueBytes"]), _prim(r, t)) for r in narrow_rows for t in ("Tk", "Tlen")})
+    t_line = (t_all[0], t_all[-1])
+    fixed, in_context, worst = call_fit(wide_rows)
+    isolated: Fraction = vendor["_block"]
+    penalty = max(Fraction(0), in_context - isolated)
+    # a compression measured only in a probe: from its probe figure to that figure plus the context penalty
+    other_block = (cheapest["_block"], cheapest["_block"] + penalty)
+
+    def narrow_hash(p: ParameterSet, c: dict[str, Any]) -> Fraction:
+        """H and T of one verification at the gas measured for the SHA-256 path."""
+        return (
+            Fraction(int(c["h"]) * h_narrow)
+            + narrow_t(t_line, c["t"]["tkBytes"])
+            + int(c["t"]["tlenCalls"]) * narrow_t(t_line, c["t"]["tlenBytes"])
+        )
 
     # ------------------------------------------------------------ the measured sets, split by hash function
     decomposition: list[dict[str, Any]] = []
     for s_row in verification["sets"]:
         name = s_row["parameterSet"]
         p = by_name[name]
-        if sources[p.source] is not sources["fips205"] or int(s_row["category"]) != p.category:
+        if p.source != "fips205" or int(s_row["category"]) != p.category:
             raise AnalysisError(f"{name}: the sealed record and the parameter file disagree")
         pos = [x for x in s_row["positives"] if x["id"] == VECTOR]
         if len(pos) != 1:
@@ -254,20 +231,19 @@ def analyze(package: str, evm: str, params_path: str) -> dict[str, Any]:
         g_h, g_tk, g_tlen = _prim(r, "H"), _prim(r, "Tk"), _prim(r, "Tlen")
         if (int(r["k"]), int(r["len"]), int(r["n"])) != (p.k, p.len, p.n):
             raise AnalysisError(f"{name}: the primitives were measured for other values")
-        f_part = c["f"]["expected"] * model.f_gas
+        f_part = c["f"]["expected"] * f_gas
         ht_part = c["h"] * g_h + g_tk + p.d * g_tlen
-        msg_part = (1 + c["sha512"]["messageBlocks"]) * vendor_block if p.wide else Fraction(0)
-        other = call - f_part - ht_part - msg_part
-        if other <= 0:
-            raise AnalysisError(f"{name}: the hash calls alone exceed the measured verification")
-        sha512_part = ht_part + msg_part if p.wide else Fraction(0)
-        t_over = []
         if p.wide:
             for t_name, t_bytes in (("Tk", c["t"]["tkBytes"]), ("Tlen", c["t"]["tlenBytes"])):
-                blocks = sha512_blocks(22 + t_bytes)
-                if int(r[t_name]["sha512Blocks"]) != blocks:
+                if int(r[t_name]["sha512Blocks"]) != sha512_blocks(22 + t_bytes):
                     raise AnalysisError(f"{name} {t_name}: block count")
-                t_over.append(Fraction(_prim(r, t_name), blocks) - vendor_block)
+            sha512_total = ht_part + (1 + c["sha512"]["messageBlocks"]) * in_context
+            compressions = c["sha512"]["resumed"] * in_context
+        else:
+            sha512_total = compressions = Fraction(0)
+        other = call - f_part - (sha512_total if p.wide else ht_part)
+        if other <= 0:
+            raise AnalysisError(f"{name}: the hash calls alone exceed the measured verification")
         row: dict[str, Any] = {
             "parameterSet": name,
             "category": p.category,
@@ -276,35 +252,54 @@ def analyze(package: str, evm: str, params_path: str) -> dict[str, Any]:
             "payloadBytes": payload,
             "measured": {"forwardedCallGas": call, "transactionGas": tx, "fitsCap": tx <= TX_GAS_CAP},
             "counts": c,
-            "perCall": {"F": model.f_gas, "H": g_h, "Tk": g_tk, "Tlen": g_tlen},
-            "parts": {"sha256F": rnd(f_part), "sha512": rnd(sha512_part), "sha256HT": 0 if p.wide else ht_part, "other": rnd(other)},
-            "sha512SharePercent": tenths(sha512_part * 100 / call),
-            "otherPerChainStep": tenths(other / c["f"]["expected"]),
+            "perCall": {"F": f_gas, "H": g_h, "Tk": g_tk, "Tlen": g_tlen},
+            "parts": {
+                "sha256F": rnd(f_part),
+                "sha512Compressions": rnd(compressions),
+                "sha512AroundCompressions": rnd(sha512_total - compressions),
+                "sha256HT": 0 if p.wide else ht_part,
+                "other": rnd(other),
+            },
+            "sha512SharePercent": tenths(compressions * 100 / call),
+            "remainderPerExpectedF": tenths(other / c["f"]["expected"]),
+            "_other": other,
             "_step": other / c["f"]["expected"],
             "_perByte": Fraction(tx - call - TX_BASE, payload),
-            "_tOverhead": t_over,
+            "_sha512Total": sha512_total,
+            "_htPart": ht_part,
         }
         if p.wide:
             ctx = {x["id"]: int(x["contextBytes"]) for x in sealed_inputs["rows"] if x["parameterSet"] == name}
             n_cases, slope = message_slope(p.n, s_row["cases"], ctx)
             row["messageSlope"] = {"cases": n_cases, "gasPerBlock": rnd(slope)}
         decomposition.append(row)
-    measured_names = [r["parameterSet"] for r in decomposition]
-    if sorted(measured_names) != sorted(prim):
+    measured = {r["parameterSet"]: r for r in decomposition}
+    if sorted(measured) != sorted(prim):
         raise AnalysisError("the sealed package and the primitives cover different sets")
-    full = model.with_ranges([r for r in decomposition if r["wide"]] or decomposition)
-    full.step = (min(r["_step"] for r in decomposition), max(r["_step"] for r in decomposition))
-    full.per_byte = (min(r["_perByte"] for r in decomposition), max(r["_perByte"] for r in decomposition))
+    m_prime = decomposition[0]["mPrimeBytes"]
+    if any(r["mPrimeBytes"] != m_prime for r in decomposition):
+        raise AnalysisError("the sets were measured on messages of different sizes")
+    step_all = (min(r["_step"] for r in decomposition), max(r["_step"] for r in decomposition))
+    byte_all = (min(r["_perByte"] for r in decomposition), max(r["_perByte"] for r in decomposition))
 
-    # ------------------------------------------------------------ out-of-sample check of the model
-    as_measured = {"kind": "sha512", "perBlock": vendor_block, "resumed": True}
+    # ------------------------------------------------------------ a check of the counting model, out of sample
+    # Each measured transaction is predicted from its hash calls and from remainders taken over the OTHER five sets.
+    # This tests the counting on sets of the FIPS 205 shape only; it says nothing about a set with another shape.
     check = []
     for row in decomposition:
         others = [r for r in decomposition if r is not row]
-        m = model.with_ranges([r for r in others if r["wide"]])
-        m.step = (min(r["_step"] for r in others), max(r["_step"] for r in others))
-        m.per_byte = (min(r["_perByte"] for r in others), max(r["_perByte"] for r in others))
-        low, high = m.transaction(by_name[row["parameterSet"]], row["counts"], as_measured, row["payloadBytes"])
+        hashes = row["_sha512Total"] if row["wide"] else row["_htPart"]
+        base = hashes + row["counts"]["f"]["expected"] * f_gas + TX_BASE
+        low = (
+            base
+            + row["counts"]["f"]["expected"] * min(r["_step"] for r in others)
+            + row["payloadBytes"] * min(r["_perByte"] for r in others)
+        )
+        high = (
+            base
+            + row["counts"]["f"]["expected"] * max(r["_step"] for r in others)
+            + row["payloadBytes"] * max(r["_perByte"] for r in others)
+        )
         tx = row["measured"]["transactionGas"]
         miss = max(Fraction(0), low - tx, tx - high)
         check.append(
@@ -318,49 +313,89 @@ def analyze(package: str, evm: str, params_path: str) -> dict[str, Any]:
             }
         )
 
-    # ------------------------------------------------------------ projections, every one derived
-    scenarios: list[dict[str, Any]] = [
-        {"id": "verifier-as-measured", "kind": "sha512", "perBlock": vendor_block, "resumed": True, "published": True},
-        {"id": "cheapest-measured-resumed", "kind": "sha512", "perBlock": cheapest["_slope"], "resumed": True, "published": False},
-        {"id": "cheapest-measured-from-scratch", "kind": "sha512", "perBlock": cheapest["_slope"], "resumed": False, "published": False},
-        {"id": "sha256-price", "kind": "sha256-price", "published": False},
-    ]
-    ref = decomposition[0]
-    msg_bytes, ctx_bytes = ref["mPrimeBytes"] - 2, 0
-    for row in decomposition:  # every measured set used the same vector: one message and context size
-        if row["mPrimeBytes"] != ref["mPrimeBytes"]:
-            raise AnalysisError("the sets were measured on messages of different sizes")
+    # ------------------------------------------------------------ what-ifs and projections, every one derived
+    def scenario_row(sid: str, low: Fraction | int, high: Fraction | int, *, is_measurement: bool = False) -> dict[str, Any]:
+        return {
+            "id": sid,
+            "isMeasurement": is_measurement,
+            "transactionGasLow": rnd(low),
+            "transactionGasHigh": rnd(high),
+            "verdict": verdict(low, high),
+            "percentOfCapLow": tenths(Fraction(low) * 100 / TX_GAS_CAP),
+            "percentOfCapHigh": tenths(Fraction(high) * 100 / TX_GAS_CAP),
+        }
+
     projections = []
     for p in sets:
-        counts = verification_counts(p, ref["mPrimeBytes"])
-        payload = p.sig_bytes + p.pk_bytes + msg_bytes + ctx_bytes
+        c = verification_counts(p, m_prime)
+        s = c["sha512"]
         out_row: dict[str, Any] = {
             "parameterSet": p.name,
             "source": p.source,
             "category": p.category,
             "wide": p.wide,
             "signatureBytes": p.sig_bytes,
-            "measuredHere": p.name in measured_names,
-            "counts": counts,
+            "measuredHere": p.name in measured,
+            "counts": c,
             "scenarios": [],
+            "breakEvenGasPerCompression": None,
         }
-        be = full.break_even(p, counts, payload)
-        if be is not None:
-            out_row["breakEvenGasPerBlock"] = {"pessimistic": be[0], "optimistic": be[1]}
-        for sc in scenarios:
-            if not p.wide and sc["id"] != "verifier-as-measured":
-                continue
-            low, high = full.transaction(p, counts, sc, payload)
-            out_row["scenarios"].append(
-                {
-                    "id": sc["id"],
-                    "transactionGasLow": rnd(low),
-                    "transactionGasHigh": rnd(high),
-                    "verdict": verdict(low, high),
-                    "percentOfCapLow": tenths(low * 100 / TX_GAS_CAP),
-                    "percentOfCapHigh": tenths(high * 100 / TX_GAS_CAP),
-                }
-            )
+        if p.name in measured:
+            # measured: start from the measured transaction and exchange the cost of the SHA-512 compressions only
+            row = measured[p.name]
+            tx = row["measured"]["transactionGas"]
+            out_row["scenarios"].append(scenario_row("verifier-as-measured", tx, tx, is_measurement=True))
+            if p.wide:
+                without = tx - s["resumed"] * in_context
+                out_row["scenarios"].append(
+                    scenario_row(
+                        "cheapest-measured-resumed", without + s["resumed"] * other_block[0], without + s["resumed"] * other_block[1]
+                    )
+                )
+                out_row["scenarios"].append(
+                    scenario_row(
+                        "cheapest-measured-from-scratch",
+                        without + s["fromScratch"] * other_block[0],
+                        without + s["fromScratch"] * other_block[1],
+                    )
+                )
+                at_sha256 = tx - row["_sha512Total"] + narrow_hash(p, c)
+                out_row["scenarios"].append(scenario_row("sha256-price", at_sha256, at_sha256))
+                even = in_context - Fraction(tx - TX_GAS_CAP, s["resumed"])
+                if tx > TX_GAS_CAP and even >= 0:
+                    out_row["breakEvenGasPerCompression"] = {"low": int(even // 1), "high": int(even // 1)}
+        else:
+            # not measured: priced from its counts; the remainder beyond the hash calls is bounded, not known
+            siblings = [r for r in decomposition if by_name[r["parameterSet"]].n == p.n]
+            if not siblings:
+                raise AnalysisError(f"{p.name}: no measured set with the same n")
+            sibling = min(siblings, key=lambda r: by_name[r["parameterSet"]].sig_bytes)
+            f_exp: Fraction = c["f"]["expected"]
+            payload = p.sig_bytes + p.pk_bytes + m_prime - 2
+            common = f_exp * f_gas + TX_BASE
+            rest_low = f_exp * step_all[0] + payload * byte_all[0]
+            rest_high = max(sibling["_other"], f_exp * step_all[1]) + payload * byte_all[1]
+            out_row["remainderBoundedBy"] = sibling["parameterSet"]
+            if p.wide:
+                # every H and T call has a fixed part; the compressions are priced per block
+                calls = c["h"] + 1 + c["t"]["tlenCalls"]
+                zero_low, zero_high = common + rest_low + calls * fixed, common + rest_high + calls * fixed
+                for sid, blocks, per_block in (
+                    ("verifier-as-measured", s["resumed"], (in_context, in_context)),
+                    ("cheapest-measured-resumed", s["resumed"], other_block),
+                    ("cheapest-measured-from-scratch", s["fromScratch"], other_block),
+                ):
+                    out_row["scenarios"].append(scenario_row(sid, zero_low + blocks * per_block[0], zero_high + blocks * per_block[1]))
+                at_sha256 = narrow_hash(p, c)
+                out_row["scenarios"].append(scenario_row("sha256-price", common + rest_low + at_sha256, common + rest_high + at_sha256))
+                pessimistic, optimistic = (TX_GAS_CAP - zero_high) // s["resumed"], (TX_GAS_CAP - zero_low) // s["resumed"]
+                if pessimistic >= 0:
+                    out_row["breakEvenGasPerCompression"] = {"low": int(pessimistic), "high": int(optimistic)}
+            else:
+                at_sha256 = narrow_hash(p, c)
+                out_row["scenarios"].append(
+                    scenario_row("verifier-as-measured", common + rest_low + at_sha256, common + rest_high + at_sha256)
+                )
         projections.append(out_row)
 
     def clean(v: Any) -> Any:
@@ -386,23 +421,26 @@ def analyze(package: str, evm: str, params_path: str) -> dict[str, Any]:
                 "parameterSets": {"sha512": _sha512(params_path), "sources": sources},
             },
             "txGasCap": TX_GAS_CAP,
+            "scenarios": list(SCENARIOS),
             "implementations": impls,
             "cheapest": {
                 "implementation": cheapest["implementation"],
                 "profile": cheapest["profile"],
-                "perBlock": cheapest["perBlock"]["max"],
+                "perBlock": rnd(cheapest["_block"]),
+                "resumable": cheapest["resumable"],
+                "perBlockInContextHigh": rnd(other_block[1]),
             },
             "model": {
-                "gasOfF": model.f_gas,
-                "gasOfHNarrow": model.narrow["h"],
+                "gasOfF": f_gas,
+                "gasOfHNarrow": h_narrow,
                 "gasOfHWide": h_wide,
-                "hOverhead": model.h_overhead,
-                "vendorPerBlock": rnd(vendor_block),
-                "hWideOverNarrow": tenths(Fraction(h_wide, model.narrow["h"])),
-                "bookkeepingPerChainStep": {"min": tenths(full.step[0]), "max": tenths(full.step[1])},
-                "tOverheadPerBlock": {"min": tenths(full.t_overhead[0]), "max": tenths(full.t_overhead[1])},
-                "transactionGasPerPayloadByte": {"min": tenths(full.per_byte[0]), "max": tenths(full.per_byte[1])},
-                "messageBytes": msg_bytes + ctx_bytes,
+                "hWideOverNarrow": tenths(Fraction(h_wide, h_narrow)),
+                "callFit": {"fixed": rnd(fixed), "perBlockInContext": rnd(in_context), "largestDistance": rnd(worst)},
+                "perBlockIsolated": rnd(isolated),
+                "contextPenalty": rnd(penalty),
+                "remainderPerExpectedF": {"min": tenths(step_all[0]), "max": tenths(step_all[1])},
+                "transactionGasPerPayloadByte": {"min": tenths(byte_all[0]), "max": tenths(byte_all[1])},
+                "messageBytes": m_prime - 2,
             },
             "decomposition": decomposition,
             "outOfSample": check,

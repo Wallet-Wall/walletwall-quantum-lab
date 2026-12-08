@@ -196,7 +196,14 @@ def _digest_row(impl: str, profile: str, per_block: int, *, wrong: bool = False,
 
 
 def _deploy_row(impl: str, profile: str, runtime: int = 3000) -> dict[str, Any]:
-    return {"probe": impl, "profile": profile, "compiled": True, "runtimeBytes": str(runtime), "eip170Headroom": str(24576 - runtime)}
+    return {
+        "probe": impl,
+        "profile": profile,
+        "compiled": True,
+        "runtimeBytes": str(runtime),
+        "eip170Headroom": str(24576 - runtime),
+        "eip3860Headroom": str(49152 - runtime),
+    }
 
 
 def test_a_per_block_cost_needs_every_digest_correct() -> None:
@@ -229,7 +236,14 @@ def test_a_probe_that_does_not_compile_has_no_figure() -> None:
     digests = {"rows": [{"implementation": "x", "profile": "ir", "measured": False, "readings": []}]}
     deployments = {"rows": [{"probe": "x", "profile": "ir", "compiled": False, "compileError": "YulException: too deep"}]}
     (x,) = analysis.implementations(digests, deployments)
-    assert x == {"implementation": "x", "profile": "ir", "compiled": False, "measured": False, "compileError": "YulException: too deep"}
+    assert x == {
+        "implementation": "x",
+        "profile": "ir",
+        "compiled": False,
+        "resumable": False,
+        "measured": False,
+        "compileError": "YulException: too deep",
+    }
 
 
 def test_message_slope_recovers_a_known_cost_per_block() -> None:
@@ -263,48 +277,270 @@ def test_message_slope_recovers_a_known_cost_per_block() -> None:
         analysis.message_slope(n, cases[:2], ctx)
 
 
-def _model() -> analysis.Model:
-    m = analysis.Model(460, {"h": 742, "t": ((224, 874), (560, 1039))}, 3000, Fraction(60000))
-    m.step = (Fraction(450), Fraction(500))
-    m.t_overhead = (Fraction(1900), Fraction(2200))
-    m.per_byte = (Fraction(15), Fraction(16))
-    return m
+def test_least_squares_is_exact() -> None:
+    assert analysis.least_squares([(1, 62300), (4, 245300), (10, 611300)]) == (Fraction(1300), Fraction(61000))
+    intercept, slope = analysis.least_squares([(0, 0), (1, 1), (2, 1)])
+    assert (intercept, slope) == (Fraction(1, 6), Fraction(1, 2))
+    for bad in ([(1, 5)], [(2, 5), (2, 7)]):
+        with pytest.raises(analysis.AnalysisError, match="too few points"):
+            analysis.least_squares(bad)
 
 
-def test_the_model_prices_each_scenario_from_its_counts() -> None:
-    m = _model()
-    p = sets()["SLH-DSA-SHA2-192-24"]
-    c = counts.verification_counts(p, 417)
-    f = c["f"]["expected"]
-    resumed = {"kind": "sha512", "perBlock": Fraction(60000), "resumed": True}
-    low, high = m.execution(p, c, resumed)
-    assert low == f * (460 + 450) + 246 * 63000 + 7 * 60000 + 15 * 61900
-    assert high == f * (460 + 500) + 246 * 63000 + 7 * 60000 + 15 * 62200
-    # without the saved state every H is two blocks, every T one more, and no seed block is computed apart
-    scratch = {"kind": "sha512", "perBlock": Fraction(60000), "resumed": False}
-    low2, _ = m.execution(p, c, scratch)
-    assert low2 - low == 246 * 60000 + 2 * 61900 - 60000
-    # SHA-512 at the price measured for the SHA-256 path
-    low3, _ = m.execution(p, c, {"kind": "sha256-price"})
-    assert low3 == f * 910 + 246 * 742 + m.narrow_t(9 * 24) + m.narrow_t(67 * 24)
-    assert m.narrow_t(224) == 874 and m.narrow_t(560) == 1039
-    tx_low, tx_high = m.transaction(p, c, resumed, 8000)
-    assert (tx_low - low, tx_high - high) == (21000 + 8000 * 15, 21000 + 8000 * 16)
+def _wide_primitive(name: str, n: int, k: int, length: int, fixed: int, per_block: int) -> dict[str, Any]:
+    def call(blocks: int, value_bytes: int) -> dict[str, Any]:
+        return {
+            "gas": str(fixed + per_block * blocks),
+            "linear": True,
+            "knownAnswer": True,
+            "sha512Blocks": str(blocks),
+            "valueBytes": str(value_bytes),
+        }
+
+    return {
+        "parameterSet": name, "n": str(n), "k": str(k), "len": str(length), "wide": True,
+        "F": {"gas": "460", "linear": True, "knownAnswer": True},
+        "H": call(1, 2 * n), "Tk": call(counts.sha512_blocks(22 + k * n), k * n), "Tlen": call(counts.sha512_blocks(22 + length * n), length * n),
+    }  # fmt: skip
 
 
-def test_break_even_is_where_a_resumed_verification_meets_the_cap() -> None:
-    m = _model()
-    p = sets()["SLH-DSA-SHA2-192-24"]
-    c = counts.verification_counts(p, 417)
-    be = m.break_even(p, c, 8000)
-    assert be is not None
-    pessimistic, optimistic = be
-    assert pessimistic <= optimistic
-    for x, bound in ((pessimistic, 1), (optimistic, 0)):
-        at = m.transaction(p, c, {"kind": "sha512", "perBlock": Fraction(x), "resumed": True}, 8000)[bound]
-        above = m.transaction(p, c, {"kind": "sha512", "perBlock": Fraction(x + 1), "resumed": True}, 8000)[bound]
-        assert at <= TX_GAS_CAP < above
-    assert m.break_even(sets()["SLH-DSA-SHA2-128-24"], counts.verification_counts(sets()["SLH-DSA-SHA2-128-24"], 417), 4000) is None
+def test_the_call_fit_recovers_a_fixed_part_and_a_cost_per_block() -> None:
+    rows = [_wide_primitive("a", 24, 17, 51, 1300, 61000), _wide_primitive("b", 32, 22, 67, 1300, 61000)]
+    assert analysis.call_fit(rows) == (Fraction(1300), Fraction(61000), Fraction(0))
+    # one reading 90 gas off the line: the fit reports how far the worst reading lies
+    rows[1]["Tk"]["gas"] = str(int(rows[1]["Tk"]["gas"]) + 90)
+    fixed, per_block, worst = analysis.call_fit(rows)
+    assert 0 < worst < 90 and abs(per_block - 61000) < 20 and abs(fixed - 1300) < 60
+    # a reading that is not an exact per-call figure with a checked output is refused
+    rows[0]["H"]["knownAnswer"] = False
+    with pytest.raises(analysis.AnalysisError, match="checked output"):
+        analysis.call_fit(rows)
+
+
+def test_narrow_t_is_the_line_through_the_two_measured_sizes() -> None:
+    line = ((224, 874), (560, 1039))
+    assert analysis.narrow_t(line, 224) == 874 and analysis.narrow_t(line, 560) == 1039
+    assert analysis.narrow_t(line, 392) == Fraction(874 + 1039, 2)
+
+
+# A synthetic world whose answer is known: every cost is a round number chosen here, the sealed transactions are built
+# from the counts and those costs, and the analysis must give them back.
+GAS_F, H_NARROW, FIXED, IN_CONTEXT, ISOLATED, CHEAP = 460, 742, 1300, 61000, 59000, 40000
+PER_BYTE, VECTOR_MESSAGE, VECTOR_CONTEXT = 15, 371, 44
+REMAINDER = {
+    "SLH-DSA-SHA2-128s": 480,
+    "SLH-DSA-SHA2-128f": 470,
+    "SLH-DSA-SHA2-192s": 490,
+    "SLH-DSA-SHA2-192f": 460,
+    "SLH-DSA-SHA2-256s": 700,
+    "SLH-DSA-SHA2-256f": 475,
+}
+
+
+def _narrow_t(value_bytes: int) -> int:
+    return 700 + value_bytes
+
+
+def _synthetic(tmp_path: Path) -> tuple[Path, Path, dict[str, dict[str, Any]]]:
+    """A package directory, an EVM record directory, and what each set was built from."""
+    s = {p.name: p for p in counts.load(PARAMS)[1] if p.source == "fips205"}
+    m_prime = 2 + VECTOR_CONTEXT + VECTOR_MESSAGE
+    truth: dict[str, dict[str, Any]] = {}
+    set_rows, input_rows, prim_rows = [], [], []
+    for name, p in s.items():
+        c = counts.verification_counts(p, m_prime)
+        if p.wide:
+            prim = _wide_primitive(name, p.n, p.k, p.len, FIXED, IN_CONTEXT)
+            calls = c["h"] + 1 + p.d
+            hashes = (
+                calls * FIXED
+                + (c["sha512"]["resumed"] - 1 - c["sha512"]["messageBlocks"]) * IN_CONTEXT
+                + (1 + c["sha512"]["messageBlocks"]) * IN_CONTEXT
+            )
+        else:
+            prim = {
+                "parameterSet": name, "n": str(p.n), "k": str(p.k), "len": str(p.len), "wide": False,
+                "F": {"gas": str(GAS_F), "linear": True, "knownAnswer": True},
+                "H": {"gas": str(H_NARROW), "linear": True, "knownAnswer": True, "sha512Blocks": "0", "valueBytes": str(2 * p.n)},
+                "Tk": {"gas": str(_narrow_t(p.k * p.n)), "linear": True, "knownAnswer": True, "sha512Blocks": "0", "valueBytes": str(p.k * p.n)},
+                "Tlen": {"gas": str(_narrow_t(p.len * p.n)), "linear": True, "knownAnswer": True, "sha512Blocks": "0", "valueBytes": str(p.len * p.n)},
+            }  # fmt: skip
+            hashes = c["h"] * H_NARROW + _narrow_t(p.k * p.n) + p.d * _narrow_t(p.len * p.n)
+        prim_rows.append(prim)
+        f_part = c["f"]["expected"] * GAS_F
+        call = int(f_part + hashes + c["f"]["expected"] * REMAINDER[name])  # a whole number of gas, as a measurement is
+        payload = p.sig_bytes + p.pk_bytes + VECTOR_CONTEXT + VECTOR_MESSAGE
+        tx = call + 21000 + PER_BYTE * payload
+        truth[name] = {"p": p, "c": c, "call": call, "tx": tx, "hashes": hashes, "other": call - f_part - hashes, "payload": payload}
+        cases = []
+        for i, message in enumerate((32, 371, 1576, 7472)):
+            blocks = counts.sha512_blocks(3 * p.n + message)
+            cases.append(
+                {
+                    "id": f"c{i}",
+                    "wellFormed": True,
+                    "interface": "internal",
+                    "messageBytes": str(message),
+                    "uncapped": {"outcome": "ACCEPT", "gas": str(5_000_000 + 61_500 * blocks)},
+                }
+            )
+            input_rows.append({"parameterSet": name, "id": f"c{i}", "contextBytes": "0"})
+        set_rows.append({
+            "parameterSet": name, "category": str(p.category), "cases": cases,
+            "positives": [{"id": analysis.VECTOR, "contextBytes": str(VECTOR_CONTEXT), "messageBytes": str(VECTOR_MESSAGE), "forwardedCallGas": str(call), "uncappedTx": {"gasUsed": str(tx)}}],
+        })  # fmt: skip
+    package, evm = tmp_path / "package", tmp_path / "evm"
+    (package / "records" / "evm").mkdir(parents=True)
+    evm.mkdir()
+    (package / "MANIFEST.wwip.identity.txt").write_text("f" * 128 + "  MANIFEST.wwip.json\n", encoding="ascii")
+    (package / "records" / "evm" / "verification.json").write_text(
+        json.dumps({"txGasCap": str(TX_GAS_CAP), "sets": set_rows}), encoding="ascii"
+    )
+    (package / "records" / "evm" / "inputs.json").write_text(json.dumps({"rows": input_rows}), encoding="ascii")
+    digests = {
+        "rows": [_digest_row("skale", "ir", ISOLATED), _digest_row("scl", "legacy", CHEAP), _digest_row("scl", "ir", 10, deployable=False)]
+    }
+    deployments = {"rows": [_deploy_row("skale", "ir"), _deploy_row("scl", "legacy"), _deploy_row("scl", "ir", runtime=37004)]}
+    for name, doc in (
+        ("digests", digests),
+        ("deployments", deployments),
+        ("primitives", {"rows": prim_rows}),
+        ("environment", {"limits": {"eip7825TxGasCap": str(TX_GAS_CAP)}}),
+    ):
+        (evm / f"{name}.json").write_text(json.dumps(doc), encoding="ascii")
+    return package, evm, truth
+
+
+def test_the_analysis_gives_back_the_costs_a_synthetic_world_was_built_from(tmp_path: Path) -> None:
+    package, evm, truth = _synthetic(tmp_path)
+    a = analysis.analyze(str(package), str(evm), PARAMS)
+    m = a["model"]
+    assert m["callFit"] == {"fixed": str(FIXED), "perBlockInContext": str(IN_CONTEXT), "largestDistance": "0"}
+    assert (m["perBlockIsolated"], m["contextPenalty"], m["gasOfF"], m["gasOfHNarrow"]) == (
+        str(ISOLATED),
+        str(IN_CONTEXT - ISOLATED),
+        str(GAS_F),
+        str(H_NARROW),
+    )
+    # the cheapest is the cheapest deployable one, and it is priced from its probe figure to that plus the penalty
+    assert a["cheapest"] == {
+        "implementation": "scl",
+        "profile": "legacy",
+        "perBlock": str(CHEAP),
+        "resumable": False,
+        "perBlockInContextHigh": str(CHEAP + IN_CONTEXT - ISOLATED),
+    }
+    for row in a["decomposition"]:
+        t = truth[row["parameterSet"]]
+        parts = row["parts"]
+        compressions = t["c"]["sha512"]["resumed"] * IN_CONTEXT
+        assert int(parts["sha512Compressions"]) == compressions
+        assert int(parts["other"]) == analysis.rnd(t["other"])
+        assert row["remainderPerExpectedF"] == analysis.tenths(t["other"] / t["c"]["f"]["expected"])
+        assert row["sha512SharePercent"] == analysis.tenths(Fraction(compressions * 100, t["call"]))
+        # the parts are the whole measured call, to within the rounding of each part
+        total = sum(int(parts[k]) for k in ("sha256F", "sha512Compressions", "sha512AroundCompressions", "sha256HT", "other"))
+        assert abs(total - t["call"]) <= 2
+        if t["p"].wide:
+            assert int(parts["sha512AroundCompressions"]) == (t["c"]["h"] + 1 + t["p"].d) * FIXED and parts["sha256HT"] == "0"
+            assert row["messageSlope"] == {"cases": "4", "gasPerBlock": "61500"}
+        else:
+            assert parts["sha512Compressions"] == "0" and "messageSlope" not in row
+
+
+def test_a_measured_set_is_never_modelled_only_its_compressions_are_exchanged(tmp_path: Path) -> None:
+    package, evm, truth = _synthetic(tmp_path)
+    a = analysis.analyze(str(package), str(evm), PARAMS)
+    low_block, high_block = CHEAP, CHEAP + IN_CONTEXT - ISOLATED
+    for row in a["projections"]:
+        if not row["measuredHere"]:
+            continue
+        t = truth[row["parameterSet"]]
+        sc = {s["id"]: s for s in row["scenarios"]}
+        assert sc["verifier-as-measured"]["isMeasurement"] is True
+        assert sc["verifier-as-measured"]["transactionGasLow"] == sc["verifier-as-measured"]["transactionGasHigh"] == str(t["tx"])
+        if not t["p"].wide:
+            assert list(sc) == ["verifier-as-measured"] and row["breakEvenGasPerCompression"] is None
+            continue
+        resumed, scratch = t["c"]["sha512"]["resumed"], t["c"]["sha512"]["fromScratch"]
+        without = t["tx"] - resumed * IN_CONTEXT
+        assert (int(sc["cheapest-measured-resumed"]["transactionGasLow"]), int(sc["cheapest-measured-resumed"]["transactionGasHigh"])) == (
+            without + resumed * low_block,
+            without + resumed * high_block,
+        )
+        assert (
+            int(sc["cheapest-measured-from-scratch"]["transactionGasLow"]),
+            int(sc["cheapest-measured-from-scratch"]["transactionGasHigh"]),
+        ) == (without + scratch * low_block, without + scratch * high_block)
+        assert not any(s["isMeasurement"] for k, s in sc.items() if k != "verifier-as-measured")
+        # at the break-even cost the exchanged transaction meets the cap, and one gas more per compression exceeds it
+        even = int(row["breakEvenGasPerCompression"]["low"])
+        assert row["breakEvenGasPerCompression"]["high"] == str(even)
+        assert without + resumed * even <= TX_GAS_CAP < without + resumed * (even + 1)
+
+
+def test_a_draft_set_is_priced_from_its_counts_between_two_stated_bounds(tmp_path: Path) -> None:
+    package, evm, truth = _synthetic(tmp_path)
+    a = analysis.analyze(str(package), str(evm), PARAMS)
+    steps = [t["other"] / t["c"]["f"]["expected"] for t in truth.values()]
+    by_name = {r["parameterSet"]: r for r in a["projections"]}
+    drafts = {p.name: p for p in counts.load(PARAMS)[1] if p.source != "fips205"}
+    m_prime = 2 + VECTOR_CONTEXT + VECTOR_MESSAGE
+    for name, sibling in (("SLH-DSA-SHA2-192-24", "SLH-DSA-SHA2-192s"), ("SLH-DSA-SHA2-256-24", "SLH-DSA-SHA2-256s")):
+        row, p = by_name[name], drafts[name]
+        assert row["measuredHere"] is False and row["remainderBoundedBy"] == sibling
+        assert not any(s["isMeasurement"] for s in row["scenarios"])
+        c = counts.verification_counts(p, m_prime)
+        payload = p.sig_bytes + p.pk_bytes + VECTOR_CONTEXT + VECTOR_MESSAGE
+        hashes = (c["h"] + 1 + p.d) * FIXED + c["sha512"]["resumed"] * IN_CONTEXT
+        common = c["f"]["expected"] * GAS_F + 21000 + PER_BYTE * payload + hashes
+        low = common + c["f"]["expected"] * min(steps)
+        high = common + max(truth[sibling]["other"], c["f"]["expected"] * max(steps))
+        sc = {s["id"]: s for s in row["scenarios"]}
+        assert (int(sc["verifier-as-measured"]["transactionGasLow"]), int(sc["verifier-as-measured"]["transactionGasHigh"])) == (
+            analysis.rnd(low),
+            analysis.rnd(high),
+        )
+        assert low < high
+        # the cheaper compression moves both ends, the upper end by less because of the context penalty
+        cheap = sc["cheapest-measured-resumed"]
+        assert int(cheap["transactionGasLow"]) == analysis.rnd(low - c["sha512"]["resumed"] * (IN_CONTEXT - CHEAP))
+        assert int(cheap["transactionGasHigh"]) == analysis.rnd(high - c["sha512"]["resumed"] * (ISOLATED - CHEAP))
+        even = row["breakEvenGasPerCompression"]
+        assert int(even["low"]) <= int(even["high"])
+    narrow = by_name["SLH-DSA-SHA2-128-24"]
+    assert narrow["remainderBoundedBy"] == "SLH-DSA-SHA2-128s" and narrow["breakEvenGasPerCompression"] is None
+    assert [s["id"] for s in narrow["scenarios"]] == ["verifier-as-measured"]
+
+
+def test_the_out_of_sample_check_leaves_the_predicted_set_out(tmp_path: Path) -> None:
+    package, evm, truth = _synthetic(tmp_path)
+    a = analysis.analyze(str(package), str(evm), PARAMS)
+    by_name = {r["parameterSet"]: r for r in a["outOfSample"]}
+    # 256s was built with a remainder far above every other set's: predicted from the others it must fall outside,
+    # and the other five must not be rescued by its remainder being in their own range only
+    outlier = by_name["SLH-DSA-SHA2-256s"]
+    assert outlier["inside"] is False and int(outlier["measured"]) > int(outlier["predictedHigh"]) and outlier["missPercent"] != "0.0"
+    steps = {n: t["other"] / t["c"]["f"]["expected"] for n, t in truth.items()}
+    for name, t in truth.items():
+        others = [v for n, v in steps.items() if n != name]
+        base = t["hashes"] + t["c"]["f"]["expected"] * GAS_F + 21000 + PER_BYTE * t["payload"]
+        assert int(by_name[name]["predictedLow"]) == analysis.rnd(base + t["c"]["f"]["expected"] * min(others))
+        assert int(by_name[name]["predictedHigh"]) == analysis.rnd(base + t["c"]["f"]["expected"] * max(others))
+        assert by_name[name]["inside"] is (min(others) <= steps[name] <= max(others))
+
+
+def test_an_analysis_is_refused_when_its_inputs_do_not_belong_together(tmp_path: Path) -> None:
+    package, evm, _ = _synthetic(tmp_path)
+    env = evm / "environment.json"
+    env.write_text(json.dumps({"limits": {"eip7825TxGasCap": "30000000"}}), encoding="ascii")
+    with pytest.raises(analysis.AnalysisError, match="another gas cap"):
+        analysis.analyze(str(package), str(evm), PARAMS)
+    env.write_text(json.dumps({"limits": {"eip7825TxGasCap": str(TX_GAS_CAP)}}), encoding="ascii")
+    prim = json.loads((evm / "primitives.json").read_text(encoding="ascii"))
+    prim["rows"] = prim["rows"][:-1]
+    (evm / "primitives.json").write_text(json.dumps(prim), encoding="ascii")
+    with pytest.raises((analysis.AnalysisError, KeyError)):
+        analysis.analyze(str(package), str(evm), PARAMS)
 
 
 def test_the_counts_command_prints_every_set(capsys: pytest.CaptureFixture[str]) -> None:

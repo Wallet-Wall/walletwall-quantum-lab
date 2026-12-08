@@ -20,9 +20,9 @@ from typing import Any
 
 EVM_RECORDS = ("environment", "deployments", "digests", "primitives")
 SCENARIOS = {
-    "verifier-as-measured": "per-call costs of the measured verifier",
-    "cheapest-measured-resumed": "cheapest measured compression, seed state saved (no published verifier does this)",
-    "cheapest-measured-from-scratch": "cheapest measured implementation as published (whole-message interface, no saved state)",
+    "verifier-as-measured": "the measured verifier's costs",
+    "cheapest-measured-resumed": "cheapest measured compression, seed state saved (no published code does this)",
+    "cheapest-measured-from-scratch": "cheapest measured implementation as published",
     "sha256-price": "SHA-512 at the gas measured for the SHA-256 path (no such precompile is proposed)",
 }
 NAMES = {
@@ -58,6 +58,11 @@ def table(head: list[str], rows: list[list[str]]) -> str:
 
 def num(x: Any) -> str:
     return f"{int(x):,}"
+
+
+def span(low: Any, high: Any) -> str:
+    """One figure, or a range when the two ends differ."""
+    return num(low) if int(low) == int(high) else f"{num(low)} to {num(high)}"
 
 
 def short(name: str) -> str:
@@ -125,17 +130,26 @@ def implementations_section(analysis: Any, env: Any) -> list[str]:
     for i in analysis["implementations"]:
         name = f"{NAMES[i['implementation']]}, {PROFILES[i['profile']]}"
         if not i["compiled"]:
-            rows.append([name, "does not compile", "-", "-", "-", "-", "-"])
+            rows.append([name, "does not compile", "-", "-", "-", "-", "-", "-"])
             continue
         deploy = "yes" if i["deployable"] else f"no ({num(-int(i['eip170Headroom']))} bytes over)"
         correct = f"{i['correct']} of {i['readings']}"
+        state = "yes" if i["resumable"] else "no"
         if i["perBlock"] is None:
-            rows.append([name, num(i["runtimeBytes"]), deploy, correct, "no figure", "no figure", "-"])
+            rows.append([name, num(i["runtimeBytes"]), deploy, correct, "no figure", "no figure", "-", state])
             continue
         pb = i["perBlock"]
-        span = num(pb["first"]) if pb["min"] == pb["max"] else f"{num(pb['min'])} to {num(pb['max'])}"
         rows.append(
-            [name, num(i["runtimeBytes"]), deploy, correct, num(i["oneBlockGas"]), span, ratio(pb["max"], vendor["perBlock"]["max"])]
+            [
+                name,
+                num(i["runtimeBytes"]),
+                deploy,
+                correct,
+                num(i["oneBlockGas"]),
+                span(pb["min"], pb["max"]),
+                ratio(pb["max"], vendor["perBlock"]["max"]),
+                state,
+            ]
         )
     errors = [
         f"- {NAMES[i['implementation']]}, {PROFILES[i['profile']]}: `{i['compileError']}`"
@@ -147,11 +161,13 @@ def implementations_section(analysis: Any, env: Any) -> list[str]:
     out = [
         "## 2. SHA-512 of whole messages, by published implementation (Measured)",
         "",
-        "Each implementation is called through a probe with one entry point; gas is the `gasleft()` difference around the",
-        "library call. `Per further block` is the difference between consecutive readings of a ladder of message lengths",
-        "(111 bytes plus whole 128-byte blocks), and the last column sets it beside the measured verifier's own",
-        "implementation under the profile the verifier was measured with. A gas figure is kept only with a correct digest:",
-        "every reading was compared with the SHA-512 of the same bytes computed outside the EVM.",
+        "Each implementation is called through a probe contract of its own with one entry point; gas is the `gasleft()`",
+        "difference around the library call. `Per further block` is the difference between consecutive readings of a",
+        "ladder of message lengths (111 bytes plus whole 128-byte blocks). `Relative` sets its largest value beside that of",
+        "the measured verifier's own implementation under the profile the verifier was measured with. `State can be saved`",
+        "says whether the published interface lets a caller keep the state after a block and resume from it. A gas figure",
+        "is kept only with a correct digest: every reading was compared with the SHA-512 of the same bytes computed outside",
+        "the EVM.",
         "",
         table(
             [
@@ -161,7 +177,8 @@ def implementations_section(analysis: Any, env: Any) -> list[str]:
                 "Correct digests",
                 "Gas, one block",
                 "Gas per further block",
-                "Relative to the verifier's",
+                "Relative",
+                "State can be saved",
             ],
             rows,
         ),
@@ -176,7 +193,8 @@ def implementations_section(analysis: Any, env: Any) -> list[str]:
         ]
     out += [
         f"The cheapest deployable implementation with every digest correct is `{c['implementation']}` under the {PROFILES[c['profile']]}:",
-        f"at most {num(c['perBlock'])} gas per further block. It hashes a whole message and offers no way to save a state.",
+        f"at most {num(c['perBlock'])} gas per further block, in its own probe."
+        + ("" if c["resumable"] else " Its published interface hashes a whole message and offers no way to save a state."),
         "",
     ]
     return out
@@ -188,12 +206,19 @@ def primitives_section(prim: Any, analysis: Any) -> list[str]:
         for name in ("F", "H", "Tk", "Tlen"):
             if r[name].get("linear") is not True or r[name].get("knownAnswer") is not True:
                 raise ReportError(f"{r['parameterSet']} {name}: no exact per-call figure")
-        rows.append([
-            short(r["parameterSet"]), r["category"], r["H"]["hash"], num(r["F"]["gas"]), num(r["H"]["gas"]),
-            f"{num(r['Tk']['gas'])} ({r['Tk']['values']} values, {r['Tk']['sha512Blocks']} blocks)",
-            f"{num(r['Tlen']['gas'])} ({r['Tlen']['values']} values, {r['Tlen']['sha512Blocks']} blocks)",
-        ])  # fmt: skip
+        rows.append(
+            [
+                short(r["parameterSet"]),
+                r["category"],
+                r["H"]["hash"],
+                num(r["F"]["gas"]),
+                num(r["H"]["gas"]),
+                f"{num(r['Tk']['gas'])} ({r['Tk']['values']} values, {r['Tk']['sha512Blocks']} blocks)",
+                f"{num(r['Tlen']['gas'])} ({r['Tlen']['values']} values, {r['Tlen']['sha512Blocks']} blocks)",
+            ]
+        )
     m = analysis["model"]
+    fit = m["callFit"]
     return [
         "## 3. The measured verifier's own hash functions, one call at a time (Measured)",
         "",
@@ -206,28 +231,46 @@ def primitives_section(prim: Any, analysis: Any) -> list[str]:
         table(["Set", "Category", "Hash of H and T", "F", "H", "T over the FORS roots", "T over a WOTS+ key"], rows),
         "",
         f"One `H` costs {num(m['gasOfHWide'])} gas with SHA-512 in contract code and {num(m['gasOfHNarrow'])} gas with the SHA-256 precompile:",
-        f"{m['hWideOverNarrow']} times as much. Of the {num(m['gasOfHWide'])}, {num(m['vendorPerBlock'])} is one compression as section 2 measures it and",
-        f"{num(m['hOverhead'])} is the rest of the call.",
+        f"{m['hWideOverNarrow']} times as much.",
+        "",
+        "Derived from the table: the `H` and `T` readings of the SHA-512 sets lie on one line, "
+        f"{num(fit['fixed'])} gas per call plus {num(fit['perBlockInContext'])} gas",
+        f"per block; no reading is further than {num(fit['largestDistance'])} gas from it. So one compression costs {num(fit['perBlockInContext'])} gas inside this build,",
+        f"{num(m['contextPenalty'])} more than the {num(m['perBlockIsolated'])} that section 2 reads for the same source in a probe of its own. The same code",
+        "costs differently in different contracts; that difference is carried below as the context penalty.",
         "",
     ]
 
 
 def decomposition_section(analysis: Any) -> list[str]:
     rows, slopes = [], []
+    m = analysis["model"]
     for r in analysis["decomposition"]:
-        c, p, m = r["counts"], r["parts"], r["measured"]
-        rows.append([
-            short(r["parameterSet"]), r["category"], num(m["forwardedCallGas"]), f"{c['f']['expected']} ({num(c['f']['min'])} to {num(c['f']['max'])})",
-            num(c["h"]), num(c["sha512"]["resumed"]), num(p["sha512"]), num(int(p["sha256F"]) + int(p["sha256HT"])), num(p["other"]),
-            r["sha512SharePercent"], r["otherPerChainStep"],
-        ])  # fmt: skip
+        c, p, meas = r["counts"], r["parts"], r["measured"]
+        rows.append(
+            [
+                short(r["parameterSet"]),
+                r["category"],
+                num(meas["forwardedCallGas"]),
+                f"{c['f']['expected']} ({num(c['f']['min'])} to {num(c['f']['max'])})",
+                num(c["h"]),
+                num(c["sha512"]["resumed"]),
+                num(p["sha512Compressions"]),
+                num(p["sha512AroundCompressions"]),
+                num(int(p["sha256F"]) + int(p["sha256HT"])),
+                num(p["other"]),
+                r["sha512SharePercent"],
+                r["remainderPerExpectedF"],
+            ]
+        )
         if r["wide"]:
             slopes.append(
                 [
                     short(r["parameterSet"]),
                     r["messageSlope"]["cases"],
                     num(r["messageSlope"]["gasPerBlock"]),
-                    num(analysis["model"]["vendorPerBlock"]),
+                    num(m["callFit"]["perBlockInContext"]),
+                    num(m["perBlockIsolated"]),
                 ]
             )
     checks = [
@@ -239,16 +282,16 @@ def decomposition_section(analysis: Any) -> list[str]:
         ]
         for r in analysis["outOfSample"]
     ]
-    m = analysis["model"]
     return [
         "## 4. The sealed verifications, split by hash function (Derived from two measurements)",
         "",
         "One accepted verification of the same authorization message per set, as sealed by diverse authorization 01 (the",
-        "forwarded call, on the network without the cap for categories 3 and 5). The numbers of calls follow from the",
-        "parameter set and the message length; the number of `F` calls depends on the signature, so its expectation over",
-        "uniform digits is used and its range is shown. `SHA-512` is the `H` and `T` calls at their measured cost plus the",
-        "seed block and the message hash at the measured cost per block. `Other` is what remains of the measured",
-        "verification: loops, address arithmetic, copies.",
+        "forwarded call on the network without the cap). The numbers of calls follow from the parameter set and the",
+        "message length. `Gas of the compressions` is their number times the in-context cost of section 3. `Around them`",
+        "is the rest of the `H` and `T` calls. `SHA-256` is `F`, and for n = 16 also `H` and `T`, at their measured cost.",
+        "`Remainder` is what the measured verification cost beyond all of these: loops, address arithmetic, copies. The",
+        "number of `F` calls depends on the signature; its expectation over uniform digits is used, so the remainder, and",
+        "the last column, also carry the difference between the expected and the actual number for the signature measured.",
         "",
         table(
             [
@@ -258,28 +301,32 @@ def decomposition_section(analysis: Any) -> list[str]:
                 "F calls, expected (range)",
                 "H calls",
                 "SHA-512 compressions",
-                "SHA-512 gas",
+                "Gas of the compressions",
+                "Around them",
                 "SHA-256 gas",
-                "Other gas",
-                "SHA-512 share, percent",
-                "Other per F call",
+                "Remainder",
+                "Compressions' share, percent",
+                "Remainder per expected F call",
             ],
             rows,
         ),
         "",
-        "A second, independent reading of the cost of one compression inside the verifier: the sealed package holds",
-        "well-formed cases with messages of many lengths for every set. The least-squares slope of their gas over the",
-        "number of blocks of the message hash is set beside the per-block figure of section 2.",
+        "A second reading from the sealed package alone: its well-formed cases have messages of many lengths for every",
+        "set. The least-squares slope of their gas over the number of blocks of the message hash is shown beside the two",
+        "per-block figures. The slope also carries the copies of a longer message and the variation of the `F` calls, so it",
+        "is not a reading of one compression; it is expected near the in-context figure.",
         "",
-        table(["Set", "Well-formed sealed cases", "Slope, gas per message block", "Probe, gas per block"], slopes),
+        table(
+            ["Set", "Well-formed sealed cases", "Slope, gas per message block", "In context, gas per block", "Probe, gas per block"], slopes
+        ),
         "",
-        "### 4.1 The model, checked out of sample",
+        "### 4.1 The counting, checked out of sample on sets of the FIPS 205 shape",
         "",
-        "The projections of section 6 price a verification as: `F` calls times the gas of `F` plus a bookkeeping cost per",
-        f"call ({m['bookkeepingPerChainStep']['min']} to {m['bookkeepingPerChainStep']['max']} gas over the six sets), `H` calls times the gas of `H`, the `T` calls ({m['tOverheadPerBlock']['min']} to",
-        f"{m['tOverheadPerBlock']['max']} gas per block above one compression), the message hash, and {m['transactionGasPerPayloadByte']['min']} to {m['transactionGasPerPayloadByte']['max']} gas per byte of signature,",
-        "key, message and context between the forwarded call and a direct transaction. Each set's transaction is predicted",
-        "here from ranges taken over the other five sets only.",
+        "Each measured transaction is predicted from its own hash calls and from two quantities taken over the other five",
+        f"sets only: the remainder per expected `F` call ({m['remainderPerExpectedF']['min']} to {m['remainderPerExpectedF']['max']} gas over all six) and the gas per byte of",
+        f"signature, key, message and context between the forwarded call and a direct transaction ({m['transactionGasPerPayloadByte']['min']} to {m['transactionGasPerPayloadByte']['max']}). All six",
+        "sets are sets of FIPS 205, with its Winternitz parameter and its many tree layers: the check says nothing about a",
+        "set of another shape.",
         "",
         table(["Set", "Measured transaction gas", "Predicted from the other five", "Inside the range"], checks),
         "",
@@ -292,10 +339,19 @@ def parameters_section(analysis: Any) -> list[str]:
     for r in analysis["projections"]:
         c = r["counts"]
         s = c["sha512"]
-        rows.append([
-            short(r["parameterSet"]), "FIPS 205" if r["source"] == "fips205" else "SP 800-230 draft", r["category"], num(r["signatureBytes"]),
-            num(c["f"]["chainsPerLayer"]), c["f"]["expected"], num(c["h"]), num(s["resumed"]) if r["wide"] else "none", num(s["fromScratch"]) if r["wide"] else "none",
-        ])  # fmt: skip
+        rows.append(
+            [
+                short(r["parameterSet"]),
+                "FIPS 205" if r["source"] == "fips205" else "SP 800-230 draft",
+                r["category"],
+                num(r["signatureBytes"]),
+                num(c["f"]["chainsPerLayer"]),
+                c["f"]["expected"],
+                num(c["h"]),
+                num(s["resumed"]) if r["wide"] else "none",
+                num(s["fromScratch"]) if r["wide"] else "none",
+            ]
+        )
     lines = [
         f"- `{k}`: {v['document']}. Status: {v['status']}. Signatures per key: 2^{v['signatureLimitLog2']}. Hash functions: {v['instantiation']}."
         for k, v in sorted(sources.items())
@@ -328,53 +384,69 @@ def parameters_section(analysis: Any) -> list[str]:
 
 def projection_section(analysis: Any) -> list[str]:
     cap = int(analysis["txGasCap"])
-    rows, even = [], []
+    rows, even, bounds = [], [], []
     for r in analysis["projections"]:
         for s in r["scenarios"]:
             low, high = int(s["transactionGasLow"]), int(s["transactionGasHigh"])
             if (high <= cap, low > cap) != (s["verdict"] == "below the cap", s["verdict"] == "above the cap"):
                 raise ReportError(f"{r['parameterSet']} {s['id']}: verdict and range disagree")
-            kind = "measured set, model" if r["measuredHere"] else "draft set, derived"
+            if s["isMeasurement"] and not (r["measuredHere"] and low == high):
+                raise ReportError(f"{r['parameterSet']} {s['id']}: marked as a measurement")
+            kind = "measured" if s["isMeasurement"] else ("what-if on a measured set" if r["measuredHere"] else "derived for a draft set")
+            label = "as measured (sealed)" if s["isMeasurement"] else SCENARIOS[s["id"]]
             rows.append(
                 [
                     short(r["parameterSet"]),
                     r["category"],
                     kind,
-                    SCENARIOS[s["id"]],
-                    f"{num(low)} to {num(high)}",
-                    f"{s['percentOfCapLow']} to {s['percentOfCapHigh']}",
+                    label,
+                    span(low, high),
+                    span_text(s["percentOfCapLow"], s["percentOfCapHigh"]),
                     s["verdict"],
                 ]
             )
-        if "breakEvenGasPerBlock" in r:
-            b = r["breakEvenGasPerBlock"]
+        b = r["breakEvenGasPerCompression"]
+        if r["wide"]:
             even.append(
                 [
                     short(r["parameterSet"]),
                     r["category"],
                     num(r["counts"]["sha512"]["resumed"]),
-                    f"{num(b['pessimistic'])} to {num(b['optimistic'])}",
+                    "none: above the cap at any cost" if b is None else span(b["low"], b["high"]),
                 ]
             )
+        if "remainderBoundedBy" in r:
+            bounds.append(f"`{short(r['parameterSet'])}` by `{short(r['remainderBoundedBy'])}`")
     c, m = analysis["cheapest"], analysis["model"]
     return [
         "## 6. What one verification would cost under stated assumptions (Derived)",
         "",
-        "Nothing in this section is a measurement of a verifier. Each row applies per-call costs to the counts of section 5",
-        "and adds the transaction's own cost. For the six sets of FIPS 205 the first scenario is the model of section 4.1",
-        "applied to the set itself. For the three sets of the draft there is nothing to compare with: the measured verifier",
-        "fixes lg_w = 4 and cannot verify them, and no verifier of them was found. The percentages are of the",
-        f"per-transaction cap of {num(cap)} gas.",
+        "Only the rows marked `measured` are measurements. The others are of two kinds.",
+        "",
+        "- **What-if on a measured set.** The measured transaction, with the cost of its SHA-512 compressions exchanged and",
+        "  nothing else changed. A compression that was only measured in a probe of its own is priced as a range: from",
+        f"  its probe figure to that figure plus the context penalty of section 3 ({num(c['perBlock'])} to {num(c['perBlockInContextHigh'])} gas for the cheapest).",
+        "- **Derived for a draft set.** Hash calls from the counts of section 5 at the per-call costs of section 3, plus a",
+        "  remainder that is bounded, not known: at least the smallest remainder per expected `F` call of section 4, at most",
+        "  the whole remainder of the measured set with the same n and the smallest signature, which has more tree",
+        f"  layers, more chains and more signature bytes ({', '.join(bounds)}). The upper bound is an assumption. No verifier",
+        "  of a draft set was run: the measured verifier fixes lg_w = 4 and cannot verify them, and none was found.",
+        "",
+        f"The percentages are of the per-transaction cap of {num(cap)} gas.",
         "",
         table(["Set", "Category", "Kind", "Assumption", "Transaction gas", "Percent of the cap", "Against the cap"], rows),
         "",
-        "The gas per SHA-512 compression at which a verification with a saved seed state would meet the cap, with the",
-        f"other costs as modelled. Measured: {num(m['vendorPerBlock'])} gas in the measured verifier's implementation; at most {num(c['perBlock'])} in the",
-        f"cheapest measured one (`{c['implementation']}`, {PROFILES[c['profile']]}).",
+        "The gas per SHA-512 compression at which a verification with a saved seed state would meet the cap, everything",
+        f"else as above. For comparison: {num(m['callFit']['perBlockInContext'])} gas in the measured verifier's own build, {num(m['perBlockIsolated'])} for the same source in a",
+        f"probe of its own, and {num(c['perBlock'])} for the cheapest measured (`{c['implementation']}`, {PROFILES[c['profile']]}) in a probe of its own.",
         "",
         table(["Set", "Category", "SHA-512 compressions", "Break-even gas per compression"], even),
         "",
     ]
+
+
+def span_text(low: str, high: str) -> str:
+    return low if low == high else f"{low} to {high}"
 
 
 def verification_section(d: str) -> list[str]:

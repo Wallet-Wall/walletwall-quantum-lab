@@ -1,11 +1,12 @@
 // Offline tests of the reading rules of hash-based feasibility 01 (src/hbf_rules.mjs) and of the pin list of the
-// SHA-512 upstreams (src/hbf_impls.mjs against sha512-upstream.lock.json). No simulated EVM, no network, no compiler.
+// SHA-512 upstreams (src/hbf_upstream.mjs against sha512-upstream.lock.json). No simulated EVM, no network, no compiler,
+// and no installed package: both modules under test are free of imports.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { compressAdrs, digestOutcome, patternBytes, perCall, sha512Blocks } from '../src/hbf_rules.mjs';
-import { HBF_PROBES, SHA512_UPSTREAM } from '../src/hbf_impls.mjs';
+import { HBF_PROBES, SHA512_UPSTREAM } from '../src/hbf_upstream.mjs';
 
 const lock = JSON.parse(readFileSync(new URL('../sha512-upstream.lock.json', import.meta.url), 'utf8'));
 

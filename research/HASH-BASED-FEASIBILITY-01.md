@@ -313,8 +313,8 @@ in millions, with the percentage of the cap of 16,777,216 gas (results, section 
 
 | Set | Category | The measured verifier's costs | Cheapest measured compression with a saved state | Cheapest measured as published | SHA-512 at the SHA-256 path's price |
 | --- | --- | --- | --- | --- | --- |
-| 192s | 3 | 26.8, measured (160 percent) | 19.4 to 20.1 (115 to 120) | 32.3 to 33.6 (193 to 200) | 3.1 (18) |
-| 256s | 5 | 37.6, measured (224 percent) | 27.3 to 28.2 (162 to 168) | 43.3 to 45.0 (258 to 268) | 4.7 (28) |
+| 192s | 3 | 26.8, measured (160 percent) | 19.4 to 20.1 (115 to 120) | 32.3 to 33.6 (193 to 200) | 3.1 (18.5) |
+| 256s | 5 | 37.6, measured (224 percent) | 27.3 to 28.2 (163 to 168) | 43.3 to 45.0 (258 to 268) | 4.7 (28.3) |
 | 192-24 (draft) | 3 | 17.2 to 18.4 (103 to 110) | 12.0 to 13.7 (71 to 82) | 22.4 to 24.6 (133 to 146) | 0.6 to 1.8 (3 to 11) |
 | 256-24 (draft) | 5 | 23.5 to 25.5 (140 to 152) | 16.3 to 19.0 (97 to 113) | 29.9 to 33.2 (178 to 198) | 0.7 to 2.7 (4 to 16) |
 

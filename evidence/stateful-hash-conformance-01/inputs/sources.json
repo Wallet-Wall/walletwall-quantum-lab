@@ -1,0 +1,137 @@
+{
+  "note": "Sources cited by stateful hash conformance 01. class: normative (a standard), specification (an RFC, with its status), guidance (an agency's or standards body's informational text), software (code read, with its licence), test vectors. status: read, read-in-part (with what was read). bytes and sha512 are of the copy read; every copy is the one stateful hash feasibility 01 retrieved on 8 December 2026 (UTC) and recorded in its own package, read again here.",
+  "sources": [
+    {
+      "bytes": "135954",
+      "class": "specification (IRTF, informational)",
+      "date": "2019-04",
+      "id": "S-01",
+      "sha512": "8984d4efcc754c36eb183db9e058570ffcd27e467d7437b955566231544baf5456c2ec3a96525325c86d8836580ba6dc122a294c05482523ffb89862c9fd97c2",
+      "status": "read-in-part (sections 5 and 6, Appendix F)",
+      "title": "RFC 8554, Leighton-Micali Hash-Based Signatures",
+      "url": "https://www.rfc-editor.org/rfc/rfc8554.txt",
+      "usedFor": "the two test cases of Appendix F, extracted as the known answers; how an HSS signature is laid out and verified; that levels may use different parameter sets"
+    },
+    {
+      "bytes": "52530",
+      "class": "specification (IRTF, informational)",
+      "date": "2025-10",
+      "id": "S-02",
+      "sha512": "4b0d7298bfe5920734399fff844dd43ab825ad9aa2e6713b6f1d59a3a97cfb9138001ec2de1f302e07c421efa5573273b33c5d5fc0524d70b03bdc9dcb12cf9e",
+      "status": "read-in-part (sections 2 to 6, Appendix A)",
+      "title": "RFC 9858, Additional Parameter Sets for HSS/LMS Hash-Based Signatures",
+      "url": "https://www.rfc-editor.org/rfc/rfc9858.txt",
+      "usedFor": "the four test cases of Appendix A, extracted as the known answers; the SHA-256/192 and SHAKE256 type codes; what it says of the hash functions within HSS"
+    },
+    {
+      "bytes": "872986",
+      "class": "normative",
+      "date": "2020-10",
+      "id": "S-03",
+      "sha512": "48aad3225f05e199a66a67e6797eb465374ddedd6424738266b80a5a32c0e2875ed10d764dd69b0f961f285749ed4862546711a64d9663b86f6442526b018f40",
+      "status": "read-in-part (sections 1, 4 and 8)",
+      "title": "NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes",
+      "url": "https://doi.org/10.6028/NIST.SP.800-208",
+      "usedFor": "that all parameter sets of one HSS key use the same hash function; the conditions on signers"
+    },
+    {
+      "bytes": "739649",
+      "class": "guidance",
+      "date": "2026-10",
+      "id": "S-04",
+      "sha512": "be6696f2c22d9aa04aeaaebdeff2f29a62fecc1c5daa2b8aa97ba5c288eafad1f3026cc52d7c9a776cf2c602177c046d310fc919ada56fc2c22b36669d08de9b",
+      "status": "read-in-part (Table 3)",
+      "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+      "url": "https://doi.org/10.6028/NIST.IR.8547",
+      "usedFor": "the security category of each stateful parameter set by hash function"
+    },
+    {
+      "bytes": "55266",
+      "class": "guidance (IETF, informational)",
+      "date": "2026-09",
+      "id": "S-05",
+      "sha512": "0264d4887ecce9ece7e3675e9b40147b26b2851acf0b1c7bed18771785ba1ea69e27410d1b905a5308ce32197175b4175a8c915cc34c83e79bc7be8e25864f30",
+      "status": "read-in-part (sections 1.1, 4 and 5)",
+      "title": "RFC 10033, Hash-Based Signatures: State and Backup Management",
+      "url": "https://www.rfc-editor.org/rfc/rfc10033.txt",
+      "usedFor": "what a verifier can and cannot know about the signer's state"
+    },
+    {
+      "bytes": "5133",
+      "class": "software",
+      "date": "2026",
+      "id": "S-06",
+      "sha512": "d69e78e6f495fdd51f4a258e66a9dee992d4cb6fd8f50336d3c5e63fe61dec5f29c0844eeb7765d2ccc0fb2e3f72af615301782474dd594fda73490863148a21",
+      "status": "read; compiled and run locally",
+      "title": "Siemingfong/pq-iot-auth at e2ef8fa2 (release v2.3; MIT): onchain/LMSVerifier.sol",
+      "url": "https://github.com/Siemingfong/pq-iot-auth",
+      "usedFor": "the first published verifier and the scope its header states"
+    },
+    {
+      "bytes": "5858",
+      "class": "software",
+      "date": "2026",
+      "id": "S-07",
+      "sha512": "92ca3b91952e77be87d71822da64cb13a784db211df32c7c8e0395a804302c9ed1612cb2e40cd2904f601a29fe010ae1e00ea20dd5d829eabba907b8743d68e4",
+      "status": "read; compiled and run locally",
+      "title": "Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier2.sol",
+      "url": "https://github.com/Siemingfong/pq-iot-auth",
+      "usedFor": "the second published verifier, the scope its header states, and how it reads an HSS input"
+    },
+    {
+      "bytes": "8084",
+      "class": "software",
+      "date": "2026",
+      "id": "S-08",
+      "sha512": "0c97d5b63153ecc3611e1a5fc188c55777961a0b3d7fd8e0bb791879c9193e27f1fdae7eeff8f8ede343bed2baf1e746c9e2d4de322ee5c2b1be3542c2390361",
+      "status": "read; compiled and run locally",
+      "title": "Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier3.sol",
+      "url": "https://github.com/Siemingfong/pq-iot-auth",
+      "usedFor": "the third published verifier, its verification function, the scope its header states, and how it reads an HSS input"
+    },
+    {
+      "bytes": "64718",
+      "class": "test vectors",
+      "date": "2026",
+      "id": "S-09",
+      "sha512": "7a413731f8b6f81425e33c04e2444ba78833e6a192fac399ceea9d4d0d8c8e78008100bc7834e90cd2650ca6a15c13f670f70fead5dd5888b8f8eff72fe5f9af",
+      "status": "read; run through the verification function",
+      "title": "NIST ACVP-Server at c719d09b: LMS-sigVer-1.0 (prompt, expected results, internal projection)",
+      "url": "https://github.com/usnistgov/ACVP-Server",
+      "usedFor": "eight LMS verification cases with NIST's expected results"
+    },
+    {
+      "bytes": "115106",
+      "class": "test vectors",
+      "date": "2026",
+      "id": "S-10",
+      "sha512": "84d51c573aff930f96e587b53431c1d199b9d3f47b6fdb8ef534650bbe50acd9edceb459b701d9ec79e2ded35153cb60acbf5f5c2e354bde6417d97a00dabe5d",
+      "status": "read; run through the verification function",
+      "title": "NIST ACVP-Server at c719d09b: LMS-sigVer-SP800-208 (prompt, expected results, internal projection)",
+      "url": "https://github.com/usnistgov/ACVP-Server",
+      "usedFor": "eight more LMS verification cases with NIST's expected results"
+    },
+    {
+      "bytes": "1061",
+      "class": "software",
+      "date": "2024",
+      "id": "S-11",
+      "sha512": "c9b96f343de8557590ee6bfa98ced2583b999e73c3dd392125a6979aac9e0ab57af13c42ffb41c89fd13d0c1d33a09bbdf2b389473d6e626a3666d0196149e55",
+      "status": "read (licence and the modules that sign and verify); run locally as a tool",
+      "title": "hsslms 0.1.3 (Python Package Index; MIT): LICENSE",
+      "url": "https://pypi.org/project/hsslms/0.1.3/",
+      "usedFor": "an off-chain opinion on every case; reproduced the published signatures it implements"
+    },
+    {
+      "bytes": "1707",
+      "class": "software",
+      "date": "2026-12-04",
+      "id": "S-12",
+      "sha512": "d4d9ea4edd595aacd3052cc39d4293bdf4718b3ae0ecce3f3e678011537462094ec9d7fd36edc22c310db21a9b0e314ca238e599ca6382a5fd39825f41feec79",
+      "status": "read (licence and the modules that sign and verify); run locally as a tool",
+      "title": "pyhsslms 2.0.1 (Python Package Index; BSD-3-Clause): LICENSE.txt",
+      "url": "https://pypi.org/project/pyhsslms/2.0.1/",
+      "usedFor": "an off-chain opinion on every case; reproduced the published signatures it implements; made the synthetic cases"
+    }
+  ]
+}

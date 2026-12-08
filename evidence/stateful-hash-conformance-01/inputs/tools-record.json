@@ -1,0 +1,37 @@
+{
+  "files": [
+    {
+      "bytes": "221824",
+      "file": "cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha512": "d0d32765c6318ff66c324398559ec0401aebd8581a047427e9a00d84d05ca268604f50fbad031482b7a1d035908ac5d85611855ceb88ca977b3f26e6a5db87bd"
+    },
+    {
+      "bytes": "4922676",
+      "file": "cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl",
+      "sha512": "659eac96bc6d6250ad69f468e44f4753251ada667d9d6af3abd37a212298d558d6ab8b5ab1748b7599cf37878ef2aed2937a8b158f96ada487699cee74365693"
+    },
+    {
+      "bytes": "17755",
+      "file": "hsslms-0.1.3-py3-none-any.whl",
+      "sha512": "9f1e4559726ec89e34dc40b94b509d4e75e56b601acb8d1232921f9b924f27e57c08422d885f52bfa2ac48a5a0b92c649ee2586c2c8aa3f77f37050e8a084ce7"
+    },
+    {
+      "bytes": "62600",
+      "file": "pycparser-3.12-py3-none-any.whl",
+      "sha512": "1f2eacae450dbb77db1da10872be8be0b56612ac542685e219765929b89f1e584f3965406484b8e2c6beea20081fe8bc5640b5066bbeff1067c5f0dad128de56"
+    },
+    {
+      "bytes": "17452",
+      "file": "pyhsslms-2.0.1-py3-none-any.whl",
+      "sha512": "1e5115a2a7ee89cbe2ddd6db7c246de1848f25deb07b21a2ef3feee6854795be433d00e735b11705fe4af985c0d9b3a135b155098fac347c69e844a96f0aa6fc"
+    }
+  ],
+  "note": "The tool environment of stateful hash feasibility 01, used here unchanged: two published Python implementations of LMS and HSS and what they require, installed from these files only. They gave the off-chain opinions, reproduced the published signatures, and made the synthetic cases. None is a dependency of this repository; hsslms is MIT-licensed and pyhsslms BSD-3-Clause, by the licence files in their own packages.",
+  "packages": {
+    "cffi": "2.1.1",
+    "cryptography": "51.0.1",
+    "hsslms": "0.1.3",
+    "pycparser": "3.12",
+    "pyhsslms": "2.0.1"
+  }
+}

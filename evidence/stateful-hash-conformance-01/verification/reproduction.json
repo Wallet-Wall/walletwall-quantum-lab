@@ -1,0 +1,70 @@
+{
+  "allIdentical": true,
+  "commit": "d60c4b267eceaa4ff5451d44b6355d7e702b7b1c",
+  "records": [
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "54c98921b2dd62fd34d0bfe32cd614ddfe75778160410c57c952d827ddc12609418a8cf163b3b26711ad947fdbeab7979ed1eb7a152f20d36fb44e0de1dcce74",
+      "fileSha512Run2": "54c98921b2dd62fd34d0bfe32cd614ddfe75778160410c57c952d827ddc12609418a8cf163b3b26711ad947fdbeab7979ed1eb7a152f20d36fb44e0de1dcce74",
+      "identical": true,
+      "record": "inputs/vectors.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "05a0872af942df5dd0794b8d8a171e90d10190ee4fc0b636752646f4ffca5cfd0debcb782e69404ba9f3461b86fd5d937e0e3e1af0d2a1214117b3c65fa99475",
+      "fileSha512Run2": "05a0872af942df5dd0794b8d8a171e90d10190ee4fc0b636752646f4ffca5cfd0debcb782e69404ba9f3461b86fd5d937e0e3e1af0d2a1214117b3c65fa99475",
+      "identical": true,
+      "record": "records/evm/environment.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "c45612c202fc330d80ce4a4ac8b796cf3612b272ffd8a64f690468f7e4604d011cedadec7b6ed78e162a21c88a9203e3d20ece5ce8fbc0c3a321f891b7a44078",
+      "fileSha512Run2": "c45612c202fc330d80ce4a4ac8b796cf3612b272ffd8a64f690468f7e4604d011cedadec7b6ed78e162a21c88a9203e3d20ece5ce8fbc0c3a321f891b7a44078",
+      "identical": true,
+      "record": "records/evm/deployments.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "308d4a9190f2e969461701eaa5de81a0a5184521ac50e7407095b3920d8e8b4a9dca42d2fe8fc1bea7f5f437c38b7c5b06c2807d4f79cd4af2a008b9f1e88034",
+      "fileSha512Run2": "308d4a9190f2e969461701eaa5de81a0a5184521ac50e7407095b3920d8e8b4a9dca42d2fe8fc1bea7f5f437c38b7c5b06c2807d4f79cd4af2a008b9f1e88034",
+      "identical": true,
+      "record": "records/evm/cases.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "592214bb152135bee9902e2aba0f07908b9f42d675bb694170cfd7037138b67a66441b59c45d488b4a70e7ab03b82b4a521aaa5af5acba303e0dce81f12d0467",
+      "fileSha512Run2": "592214bb152135bee9902e2aba0f07908b9f42d675bb694170cfd7037138b67a66441b59c45d488b4a70e7ab03b82b4a521aaa5af5acba303e0dce81f12d0467",
+      "identical": true,
+      "record": "records/evm/entry.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "d295d3e422a8a813e470dff8bed3f5bd39d5df40c6f7da1feb67256f5792ca75e56b9918dfababa564108d199a6ed9116826cbaa5098209da80724c85604e496",
+      "fileSha512Run2": "d295d3e422a8a813e470dff8bed3f5bd39d5df40c6f7da1feb67256f5792ca75e56b9918dfababa564108d199a6ed9116826cbaa5098209da80724c85604e496",
+      "identical": true,
+      "record": "records/evm/function.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "564a9d6dc0977fdc021638c5431d95fb90a1464d8a1324b54c2061740a77606484f2f3f68580bbea65607671ea8af457b9ade4cfd7216758828ae271ea392732",
+      "fileSha512Run2": "564a9d6dc0977fdc021638c5431d95fb90a1464d8a1324b54c2061740a77606484f2f3f68580bbea65607671ea8af457b9ade4cfd7216758828ae271ea392732",
+      "identical": true,
+      "record": "records/evm/gaslimits.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "6477d743c8793e8bf8b23b3f4abf252155be99379a94ee08f837b41bf2fbabd317ceafd342dea50abab4170aba9f29786ecc36c9cb302c165f1af49ee97a1afb",
+      "fileSha512Run2": "6477d743c8793e8bf8b23b3f4abf252155be99379a94ee08f837b41bf2fbabd317ceafd342dea50abab4170aba9f29786ecc36c9cb302c165f1af49ee97a1afb",
+      "identical": true,
+      "record": "records/evm/replay.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "dbdf8001b4f3e4f162ec80962da2fa02edfca39cc5f2ed3c4a6ac447b2dafd55734374547950d08e895e3f9233da2e3dce5230b0da07c32c663d2770d8baf2f5",
+      "fileSha512Run2": "dbdf8001b4f3e4f162ec80962da2fa02edfca39cc5f2ed3c4a6ac447b2dafd55734374547950d08e895e3f9233da2e3dce5230b0da07c32c663d2770d8baf2f5",
+      "identical": true,
+      "record": "records/analysis.json"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit: the cases (the known answers extracted again from the pinned RFC copies and checked against the committed ones, the cases derived from them and the synthetic cases, with the opinions of two published implementations), the seven records of the measurement and the analysis record. All are identical byte for byte."
+}

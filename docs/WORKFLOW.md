@@ -65,6 +65,9 @@ python -I tools/hbf_report.py evidence/hash-based-feasibility-01 research/hash-b
 # stateful hash feasibility 01: the analysis of existing records (seconds); the vectors and the EVM measurement are described in evm/README.md
 python -m walletwall_quantum.shf analyze --evm OUT/evm --vectors OUT/vectors.json --params experiments/shf01/parameter-sets.json --claims experiments/shf01/published-claims.json --out OUT
 python -I tools/shf_report.py evidence/stateful-hash-feasibility-01 research/stateful-hash-feasibility-01-results.md --check
+# stateful hash conformance 01: the analysis of existing records (seconds); the cases and the EVM measurement are described in evm/README.md
+python -m walletwall_quantum.shc analyze --evm OUT/evm --vectors OUT/vectors.json --plan experiments/shc01/case-plan.json --out OUT
+python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 ```
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the

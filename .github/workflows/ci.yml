@@ -102,6 +102,9 @@ jobs:
       - name: LMS measurement reading rules and pin list (Node.js built-ins, offline; nothing is installed)
         run: node --test --test-reporter=spec evm/test/shf_rules.test.mjs
 
+      - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

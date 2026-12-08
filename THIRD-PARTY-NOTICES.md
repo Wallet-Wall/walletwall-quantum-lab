@@ -55,11 +55,18 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   authors' paper, result files and change log.
 - **hsslms** 0.1.3 (MIT License) and **pyhsslms** 2.0.1 (BSD 3-Clause License). Run as tools, in a Python
   environment of their own, to make and to judge the synthetic inputs of stateful hash feasibility 01
-  (`tools/shf_vectors.py`). Neither is a dependency of this repository and no code of either is included here. The
+  (`tools/shf_vectors.py`), and to judge the cases of stateful hash conformance 01 and make its synthetic ones
+  (`tools/shc_vectors.py`), after they reproduced the published RFC signatures. Neither is a dependency of this
+  repository and no code of either is included here. The
   synthetic keys and signatures they produced are in `evidence/stateful-hash-feasibility-01/inputs/vectors.json`.
 - **NIST ACVP test vectors for LMS** (`usnistgov/ACVP-Server`, the same commit as above): the LMS signature
-  verification files are test inputs of stateful hash feasibility 01 and are not redistributed. The evidence records
-  name each case, its expected result and NIST's one-line reason.
+  verification files are test inputs of stateful hash feasibility 01 and stateful hash conformance 01 and are not
+  redistributed. The evidence records name each case, its expected result and NIST's one-line reason.
+- **RFC 8554 and RFC 9858** (IRTF; Copyright (c) 2019 and 2025 IETF Trust and the persons identified as the document
+  authors; subject to BCP 78 and the IETF Trust's Legal Provisions Relating to IETF Documents,
+  https://trustee.ietf.org/license-info). `experiments/shc01/known-answers.json` and the evidence records of
+  stateful hash conformance 01 reproduce, unchanged and as test data, the test cases of RFC 8554 Appendix F and
+  RFC 9858 Appendix A (keys, messages, signatures and the published private-key seeds), with this notice.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

@@ -1,0 +1,247 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "9",
+  "commit": "d60c4b267eceaa4ff5451d44b6355d7e702b7b1c",
+  "killedByIntendedTest": "22",
+  "mutants": "22",
+  "results": [
+    {
+      "change": "the message length not compared with the 32 bytes an entry point reads",
+      "failedTests": [
+        "test_each_target_is_held_to_what_it_states_it_implements",
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-01",
+      "intendedTest": "test_each_target_is_held_to_what_it_states_it_implements",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a SHAKE256 parameter set taken as implemented",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_each_target_is_held_to_what_it_states_it_implements",
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-02",
+      "intendedTest": "test_each_target_is_held_to_what_it_states_it_implements",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every digest length taken as implemented",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_each_target_is_held_to_what_it_states_it_implements",
+        "test_the_analysis_places_every_answer_of_a_known_world",
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-03",
+      "intendedTest": "test_each_target_is_held_to_what_it_states_it_implements",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "any number of HSS levels taken",
+      "failedTests": [
+        "test_each_target_is_held_to_what_it_states_it_implements"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-04",
+      "intendedTest": "test_each_target_is_held_to_what_it_states_it_implements",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an HSS key taken by the contract that takes LMS keys only",
+      "failedTests": [
+        "test_each_target_is_held_to_what_it_states_it_implements"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-05",
+      "intendedTest": "test_each_target_is_held_to_what_it_states_it_implements",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a valid signature rejected within the stated scope called a plain rejection",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-06",
+      "intendedTest": "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsupported input reported as rejected counted as plainly unsupported",
+      "failedTests": [
+        "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls",
+        "test_the_analysis_places_every_answer_of_a_known_world",
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-07",
+      "intendedTest": "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a changed signature that was accepted called accepted",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls",
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-08",
+      "intendedTest": "test_every_answer_has_one_category_by_what_the_case_is_and_where_it_falls",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every level given category 5",
+      "failedTests": [
+        "test_each_level_carries_the_category_of_its_hash_function",
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-09",
+      "intendedTest": "test_each_level_carries_the_category_of_its_hash_function",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one hash function judged by the name of the hash alone",
+      "failedTests": [
+        "test_each_level_carries_the_category_of_its_hash_function",
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-10",
+      "intendedTest": "test_each_level_carries_the_category_of_its_hash_function",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a gas figure beside an answer other than an acceptance let through",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_records_do_not_hold_together"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-11",
+      "intendedTest": "test_an_analysis_is_refused_when_its_records_do_not_hold_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an entry reading that is missing let through",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_records_do_not_hold_together"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-12",
+      "intendedTest": "test_an_analysis_is_refused_when_its_records_do_not_hold_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the records of other cases or another plan let through",
+      "failedTests": [
+        "test_an_analysis_is_refused_when_its_records_do_not_hold_together"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-13",
+      "intendedTest": "test_an_analysis_is_refused_when_its_records_do_not_hold_together",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a build that answers otherwise not counted",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-14",
+      "intendedTest": "test_a_wrong_answer_is_named_as_wrong",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every reading counted under both builds",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_the_analysis_places_every_answer_of_a_known_world",
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-15",
+      "intendedTest": "test_the_analysis_places_every_answer_of_a_known_world",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a library that implements what the function does not counted as disagreeing",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong",
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-16",
+      "intendedTest": "test_the_analysis_places_every_answer_of_a_known_world",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a known answer with no implemented level called accepted",
+      "failedTests": [
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-17",
+      "intendedTest": "test_the_analysis_places_every_answer_of_a_known_world",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "what a library raised kept with its message, so that alike failures count apart",
+      "failedTests": [
+        "test_the_analysis_places_every_answer_of_a_known_world"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-18",
+      "intendedTest": "test_the_analysis_places_every_answer_of_a_known_world",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a library's disagreement with the function on an implemented signature not counted",
+      "failedTests": [
+        "test_a_wrong_answer_is_named_as_wrong"
+      ],
+      "file": "python/walletwall_quantum/shc/analysis.py",
+      "id": "NC-19",
+      "intendedTest": "test_a_wrong_answer_is_named_as_wrong",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a package with an accepted changed signature rendered anyway",
+      "failedTests": [
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "tools/shc_report.py",
+      "id": "NC-20",
+      "intendedTest": "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the stand-in listed before the published form",
+      "failedTests": [
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "tools/shc_report.py",
+      "id": "NC-21",
+      "intendedTest": "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a record changed after its analysis rendered anyway",
+      "failedTests": [
+        "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance"
+      ],
+      "file": "tools/shc_report.py",
+      "id": "NC-22",
+      "intendedTest": "test_the_tables_are_rendered_from_the_records_and_refuse_a_wrong_acceptance",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

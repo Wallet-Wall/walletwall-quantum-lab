@@ -1,0 +1,67 @@
+{
+ "upstream": {
+  "verifier": {
+   "repository": "https://github.com/Siemingfong/pq-iot-auth",
+   "license": "MIT",
+   "commit": "e2ef8fa253de72c413386d1c2db977d22ddb2ed7",
+   "release": "v2.3",
+   "directory": "pq-iot-auth",
+   "unitPrefix": "pq-iot-auth/",
+   "files": [
+    "onchain/LMSVerifier.sol",
+    "onchain/LMSVerifier2.sol",
+    "onchain/LMSVerifier3.sol"
+   ],
+   "records": [
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "onchain/test_lms3.mjs",
+    "onchain/lms_signer.py",
+    "onchain/package.json",
+    "onchain/pq_gasbench3.mjs",
+    "onchain/pq_gasbench4.mjs",
+    "onchain/results3/pq3_results.json",
+    "onchain/results4/pq4_results.json"
+   ]
+  },
+  "vectors": {
+   "repository": "https://github.com/usnistgov/ACVP-Server",
+   "license": "NIST software statement (see THIRD-PARTY-NOTICES.md)",
+   "commit": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+   "directory": "acvp-lms",
+   "files": [
+    "gen-val/json-files/LMS-sigVer-1.0/prompt.json",
+    "gen-val/json-files/LMS-sigVer-1.0/expectedResults.json",
+    "gen-val/json-files/LMS-sigVer-1.0/internalProjection.json",
+    "gen-val/json-files/LMS-sigVer-SP800-208/prompt.json",
+    "gen-val/json-files/LMS-sigVer-SP800-208/expectedResults.json",
+    "gen-val/json-files/LMS-sigVer-SP800-208/internalProjection.json"
+   ],
+   "records": []
+  }
+ },
+ "files": {
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-1.0/expectedResults.json": "3aa363c134561368be6943f6410e26abc180a34024749958bc10f7cd36746722ed2bfa1c4f37a286305efbe0146e1e86a341c42a9f94bb721529141243b10c04",
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-1.0/internalProjection.json": "12c847dab404d104633f1c6965a9a165ee8a0048bc7f7f7b9fcc86f8232bb031973218d1598d16cbcdccc3ad279c7ed11fde1e3c0f356a8d5cb12ebfa555915e",
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-1.0/prompt.json": "7a413731f8b6f81425e33c04e2444ba78833e6a192fac399ceea9d4d0d8c8e78008100bc7834e90cd2650ca6a15c13f670f70fead5dd5888b8f8eff72fe5f9af",
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-SP800-208/expectedResults.json": "313ff845e87629d18fd3de8ca0dfc0fbcc5533e69cff1c52eb42731fd31cea69585962549ac931196fa2121b1035fe28ef7497b9594f084147958bc9f297851e",
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-SP800-208/internalProjection.json": "1e64fb461b3d1253fd8f6a6fb323430b44921df431b70882cde0d0668fc305c4e1239b161721ad8e5200d8ce994ec5e838b319f10bd437b9bf21709ee0cfc16b",
+  "acvp-lms-c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/LMS-sigVer-SP800-208/prompt.json": "84d51c573aff930f96e587b53431c1d199b9d3f47b6fdb8ef534650bbe50acd9edceb459b701d9ec79e2ded35153cb60acbf5f5c2e354bde6417d97a00dabe5d",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/CHANGELOG.md": "38bd65aa24dab325c19caf07c5a978335a5288227f6e0fb247ba0eedd6e34737416799cc774f35785c5c87927aad401db94c7fd8ffe91f8ab443353beaed4361",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/CITATION.cff": "64f79863aa50fc3b51b67f9fde789aac04e81a0ccd7b0178bb270db2cd649e0b7c65278c14748bc8038bc9f21b8a4e6b04234811d53bcd2952bdd051112d9f3e",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/LICENSE": "42765990019e380ae638857329cf861b19d4cd23b94fbaf654c84776524a3f7a5f2465303cd91c17116e652688eb214e440d637d964966e89566e20bf6f2e7fc",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/README.md": "12c5e31e5d129d88004b8bf829c3a19db70f8e9410706bb0cded919de65475180e8ea1c294e0126aa0001dac8b02b77553a2af79ac43c3746498543c7d381776",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/LMSVerifier.sol": "d69e78e6f495fdd51f4a258e66a9dee992d4cb6fd8f50336d3c5e63fe61dec5f29c0844eeb7765d2ccc0fb2e3f72af615301782474dd594fda73490863148a21",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/LMSVerifier2.sol": "92ca3b91952e77be87d71822da64cb13a784db211df32c7c8e0395a804302c9ed1612cb2e40cd2904f601a29fe010ae1e00ea20dd5d829eabba907b8743d68e4",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/LMSVerifier3.sol": "0c97d5b63153ecc3611e1a5fc188c55777961a0b3d7fd8e0bb791879c9193e27f1fdae7eeff8f8ede343bed2baf1e746c9e2d4de322ee5c2b1be3542c2390361",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/lms_signer.py": "040e2243f8eb7835a137a379214b67d015a7dc25ded12613db29c80885c06619285ed5fe69454a40ad0c43afc534fb6abb122e6c56721c096316eb54f4197f81",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/package.json": "6c13a54d9dce1c8cec3524cca8e40e9911e2c89f94bed4d90dc056fc7b7ddd4a1369119103460efcea3f88554deee9a57c68ee4f863747fe53cda419266eb2df",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/pq_gasbench3.mjs": "748d7123629a12f8c7f50e43bb6457298456273275cccd48f0a16f792d937508b87a05700f5c00db7b1895aeb1d556ded9e2070ba8ac2196fed0c9808894af39",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/pq_gasbench4.mjs": "88a9176346be26c0e07384edcad309d2f65c83dd6645596ed0268275c2cbd7ffee44f7f6e2d17488d139b1ac49a98392e59f7bf3d18d8cd068d3482856ed5065",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/results3/pq3_results.json": "029c33c826a0fc2b1692c52fb296b400cafb74dab4449d64a1d4f830e299ee4c088f39d6024985e6b4e879a5f9b90e6f2b76ccc42cba675f802141750f482b5a",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/results4/pq4_results.json": "148de72cdbd7a3fac90c380a417180bc533886233780fdd14c9e2b5958c34e8301d4c3442674862e3d139666d90b3d07a051a4537fc66f44a61510bb7b92c76e",
+  "pq-iot-auth-e2ef8fa253de72c413386d1c2db977d22ddb2ed7/onchain/test_lms3.mjs": "8f7fa4b076619faa734012cbceb384bf36491a90a87460084f6e8355cc99b7b3756c046ed36519b5028b03cdec678c200487b633b835b7370a3a6b44e6061884"
+ }
+}

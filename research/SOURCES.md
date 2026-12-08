@@ -297,6 +297,27 @@ Retrieved on 2026-12-08 (UTC). The SHA-512 of each copy read is in the package (
 
 Searched and not found: a published verifier of XMSS or XMSS^MT for the EVM with a hash function NIST SP 800-208 approves; a second published LMS or HSS verifier for the EVM; a published account of a signing device for individual key holders that states conformance to SP 800-208 section 8. The search was a web search on 8 December 2026 and is not exhaustive.
 
+## Known answers (stateful hash conformance 01)
+
+The copies stateful hash feasibility 01 retrieved on 2026-12-08 (UTC), read again; their SHA-512 is in the package
+(`evidence/stateful-hash-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/STATEFUL-HASH-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| RFC 8554, Leighton-Micali Hash-Based Signatures | specification (IRTF, informational) | 2019-04 | the two test cases of Appendix F, extracted as the known answers; how an HSS signature is laid out and verified; that levels may use different parameter sets | read-in-part (sections 5 and 6, Appendix F) |
+| RFC 9858, Additional Parameter Sets for HSS/LMS Hash-Based Signatures | specification (IRTF, informational) | 2025-10 | the four test cases of Appendix A, extracted as the known answers; the SHA-256/192 and SHAKE256 type codes; what it says of the hash functions within HSS | read-in-part (sections 2 to 6, Appendix A) |
+| NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes | normative | 2020-10 | that all parameter sets of one HSS key use the same hash function; the conditions on signers | read-in-part (sections 1, 4 and 8) |
+| NIST IR 8547, Transition to Post-Quantum Cryptography Standards | guidance | 2026-10 | the security category of each stateful parameter set by hash function | read-in-part (Table 3) |
+| RFC 10033, Hash-Based Signatures: State and Backup Management | guidance (IETF, informational) | 2026-09 | what a verifier can and cannot know about the signer's state | read-in-part (sections 1.1, 4 and 5) |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (release v2.3; MIT): onchain/LMSVerifier.sol | software | 2026 | the first published verifier and the scope its header states | read; compiled and run locally |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier2.sol | software | 2026 | the second published verifier, the scope its header states, and how it reads an HSS input | read; compiled and run locally |
+| Siemingfong/pq-iot-auth at e2ef8fa2 (MIT): onchain/LMSVerifier3.sol | software | 2026 | the third published verifier, its verification function, the scope its header states, and how it reads an HSS input | read; compiled and run locally |
+| NIST ACVP-Server at c719d09b: LMS-sigVer-1.0 (prompt, expected results, internal projection) | test vectors | 2026 | eight LMS verification cases with NIST's expected results | read; run through the verification function |
+| NIST ACVP-Server at c719d09b: LMS-sigVer-SP800-208 (prompt, expected results, internal projection) | test vectors | 2026 | eight more LMS verification cases with NIST's expected results | read; run through the verification function |
+| hsslms 0.1.3 (Python Package Index; MIT): LICENSE | software | 2024 | an off-chain opinion on every case; reproduced the published signatures it implements | read (licence and the modules that sign and verify); run locally as a tool |
+| pyhsslms 2.0.1 (Python Package Index; BSD-3-Clause): LICENSE.txt | software | 2026-12-04 | an off-chain opinion on every case; reproduced the published signatures it implements; made the synthetic cases | read (licence and the modules that sign and verify); run locally as a tool |
+
 ## Research context (tracked, not reproduced)
 
 | Source | Class | Date | Relevance | Status |

@@ -242,6 +242,13 @@ The compiler release the verifier's authors state (solc 0.8.28) was fetched for 
 both match; solc 0.8.37 is the binary of the earlier studies. No package was installed into the EVM harness: its
 packages are those of verifier economics 01 under the same lockfile and the same advisory exception (D-18).
 
+## The inputs of stateful hash conformance 01
+
+No new dependency and no new pin. The verifier, NIST's vectors and the two Python libraries are those of stateful
+hash feasibility 01, read through `evm/lms-upstream.lock.json` and its tool environment. The two RFC copies the known
+answers are extracted from are pinned by SHA-512 in `experiments/shc01/case-plan.json` (the copies stateful hash
+feasibility 01 read, with the same digests); `tools/shc_vectors.py` refuses any other copy.
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

@@ -169,6 +169,26 @@
 - **Verifier independence is assessed in five dimensions** that this record defines for itself. They are a reading,
   not a standard's definition.
 
+## Stateful hash conformance (stateful hash conformance 01)
+
+- **Few known answers exist.** RFC 8554 Appendix F publishes two cases and RFC 9858 Appendix A four; they hold eight
+  LMS signatures, six of parameter sets the verifier implements. Neither appendix publishes a negative case: the
+  negative cases run are NIST's twelve ACVP sample vectors (SHA-256/192 with w = 1 and 2 only) and changes made here,
+  which are derived and labelled as such. The two libraries judged the cases made here, not NIST's.
+- **HSS on a whole message was not verified.** The published code verifies HSS only inside its entry points, with a
+  32-byte value as the message. Each LMS signature of a two-level known answer was verified at its own level by the
+  function, and the HSS reading of the published entry points only with a 32-byte stand-in. The harness composes no
+  HSS verification.
+- **One contract has no whole-message function, and another's was not run.** `LMSVerifier` verifies only inside its
+  entry point, on a 32-byte value; `LMSVerifier2` has an internal function that takes a whole message, as
+  `LMSVerifier3` does, and it was not probed.
+- **The scope is the one each contract states.** Every answer is read against the contract's own header; an
+  authorization profile's scope would be narrower, and this increment defines none.
+- **Not every signer check could run.** The first case of RFC 8554 publishes no private key, a height-20 tree was not
+  rebuilt, and hsslms implements no SHAKE256 parameter set.
+- **Agreement on these inputs is not a correctness claim** for the verifier, and the verifier stays one unaudited
+  implementation.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

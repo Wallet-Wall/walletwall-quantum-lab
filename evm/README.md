@@ -182,6 +182,33 @@ python -I ../tools/shf_report.py EVIDENCE_DIR ../research/stateful-hash-feasibil
 | `probe.json` | the function on whole messages: outcome and gas per input and build |
 | `transactions.json` | one direct transaction per valid input with a 32-byte message: receipt gas, calldata and execution |
 | `interface.json`, `gaslimits.json` | inputs of a form the entry point does not take; a valid and a rejected input with less and less gas, each against the reading of an accepted signature; every row says whether its outcome is the one its input allows |
+## Known answers (stateful hash conformance 01)
+
+`src/shc.mjs` runs the verifier of the section above, pinned and unchanged, on the cases `../tools/shc_vectors.py`
+makes from `../experiments/shc01/case-plan.json`: the known answers of RFC 8554 Appendix F and RFC 9858 Appendix A
+(extracted from RFC copies pinned by SHA-512 and checked against `../experiments/shc01/known-answers.json`),
+thirteen single changes to each published SHA-256 and SHA-256/192 signature, and synthetic HSS inputs. Each case goes to the three published
+entry points or, by `probe/LmsProbe.sol`, to the published verification function; NIST's sixteen cases go to the
+function. The harness verifies nothing itself: no HSS verification is composed, and the reading rules are
+`src/shf_rules.mjs`. Every reading is taken on both networks and under both builds that compile, and must agree.
+
+```text
+TOOLS/bin/python -I ../tools/shc_vectors.py build ../experiments/shc01/case-plan.json ../experiments/shc01/known-answers.json RFC_DIR OUT/vectors.json
+HARDHAT_DISABLE_TELEMETRY=true node src/shc.mjs --ext EXT --solc-dir SOLC_DIR_LMS --pins lms-upstream.lock.json \
+     --plan ../experiments/shc01/case-plan.json --vectors OUT/vectors.json --out OUT/evm
+python -m walletwall_quantum.shc analyze --evm OUT/evm --vectors OUT/vectors.json --plan ../experiments/shc01/case-plan.json --out OUT
+python -I ../tools/shc_report.py EVIDENCE_DIR ../research/stateful-hash-conformance-01-results.md --check
+```
+
+| Record (`--out`) | Content |
+| --- | --- |
+| `environment.json` | the networks, the compilers, the builds run, the pins, the probe source, the plan's and the cases' digests |
+| `deployments.json` | every contract and build: whether it compiles, its size, its deployment gas |
+| `cases.json` | every case with the two off-chain opinions; the known answers as a whole, with what the two signers reproduced of them |
+| `entry.json` | the published entry points: outcome per case, contract and build; the `Meter` reading only beside an accepted input |
+| `function.json` | the function on whole messages: outcome per case and build; gas only beside an accepted signature |
+| `gaslimits.json`, `replay.json` | a valid and a changed signature with less and less gas; one valid input sent as two transactions |
+
 ## Dependencies
 
 `package.json` pins hardhat 3.14.0, ethers 6.17.0, @noble/post-quantum 0.7.0 and @noble/hashes 2.3.0, the versions the

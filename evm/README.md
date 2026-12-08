@@ -138,6 +138,50 @@ python -I ../tools/hbf_report.py EVIDENCE_DIR ../research/hash-based-feasibility
 | `digests.json` | SHA-512 readings by implementation, pipeline and message length; gas only beside a correct digest |
 | `primitives.json` | `F`, `H` and `T` per parameter set: the readings, the exact per-call gas, the known-answer check |
 
+## LMS and HSS verification (stateful hash feasibility 01)
+
+`src/shf.mjs` measures a published LMS and HSS verifier (RFC 8554, NIST SP 800-208; SHA-256 and SHA-256/192). Results
+and their interpretation: `research/STATEFUL-HASH-FEASIBILITY-01.md`,
+`research/stateful-hash-feasibility-01-results.md`, `evidence/stateful-hash-feasibility-01`.
+
+| Measured | Upstream | Notes |
+| --- | --- | --- |
+| `LMSVerifier`, `LMSVerifier2`, `LMSVerifier3` through their entry point (key, signature and a 32-byte value, concatenated), read with the authors' `Meter` | Siemingfong/pq-iot-auth at `e2ef8fa253de72c413386d1c2db977d22ddb2ed7` (MIT) | unmodified; compiled with solc 0.8.28 (the authors' release) and 0.8.37, IR pipeline |
+| the verification function of `LMSVerifier3` on whole messages | the same | through `probe/LmsProbe.sol`, which inherits the contract's source unchanged and adds no check; the compiled code differs from the published contract's, and the records report by how much |
+| NIST's LMS signature verification cases | usnistgov/ACVP-Server at `c719d09ba78c58c8a2083f0967c23fafb2e088bc` | sixteen cases, through the probe |
+
+Each upstream is a checkout named `DIRECTORY-COMMIT` under one directory, refused unless it is at its commit and
+every file read matches `lms-upstream.lock.json` (SHA-512). `src/shf_upstream.mjs` lists them, the three builds and
+the contracts. The inputs are synthetic: `../tools/shf_vectors.py` makes them from `../experiments/shf01/vector-plan.json`
+in a Python environment of its own that holds exactly `hsslms` 0.1.3 and `pyhsslms` 2.0.1 (see
+`../docs/DEPENDENCIES.md`); every key is derived from a public label.
+
+`src/shf_rules.mjs` holds the reading rules: a gas figure is kept only with an accepted signature; a revert that
+states a failed signature check is a rejection, one that states an unreadable form is a refusal, and a call that ends
+without a stated reason (out of gas, a failed precompile, an out-of-range read, a panic) gave no verdict and is never
+counted as a rejection. It imports nothing, and `test/shf_rules.test.mjs` tests it, and the pin list, offline. Every
+reading is taken on the capped and on the uncapped network and must be identical on both.
+
+```text
+TOOLS/bin/python -I ../tools/shf_vectors.py ../experiments/shf01/vector-plan.json OUT/vectors.json
+node tools/fetch_solc.mjs SOLC_DIR_LMS 0.8.28 0.8.37
+node src/shf.mjs pins check EXT lms-upstream.lock.json
+HARDHAT_DISABLE_TELEMETRY=true node src/shf.mjs --ext EXT --solc-dir SOLC_DIR_LMS --pins lms-upstream.lock.json \
+     --vectors OUT/vectors.json --out OUT/evm
+python -m walletwall_quantum.shf analyze --evm OUT/evm --vectors OUT/vectors.json \
+     --params ../experiments/shf01/parameter-sets.json --claims ../experiments/shf01/published-claims.json --out OUT
+python -I ../tools/shf_report.py EVIDENCE_DIR ../research/stateful-hash-feasibility-01-results.md --check
+```
+
+| Record (`--out`) | Content |
+| --- | --- |
+| `environment.json` | the two networks, the compilers, the builds, the pins, the probe source, the vectors' digest |
+| `deployments.json` | every contract and build: whether it compiles, its size, its deployment gas |
+| `inputs.json` | every input: its sizes and digests, the two off-chain opinions, and the hash-chain steps a verification walks |
+| `entry.json` | the published entry points: outcome per input, contract and build; the `Meter` reading only beside an accepted signature, with the reading taken when the verifier's account is already warm |
+| `probe.json` | the function on whole messages: outcome and gas per input and build |
+| `transactions.json` | one direct transaction per valid input with a 32-byte message: receipt gas, calldata and execution |
+| `interface.json`, `gaslimits.json` | inputs of a form the entry point does not take; a valid and a rejected input with less and less gas, each against the reading of an accepted signature; every row says whether its outcome is the one its input allows |
 ## Dependencies
 
 `package.json` pins hardhat 3.14.0, ethers 6.17.0, @noble/post-quantum 0.7.0 and @noble/hashes 2.3.0, the versions the

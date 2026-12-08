@@ -1,0 +1,77 @@
+{
+  "allIdentical": true,
+  "commit": "9f523ce0ac77f9ad862ce1c0c05dc2bb07a6f6d2",
+  "records": [
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "55a7cd8ed2823b140c2e2515038bec4bd46621b4f2e034f35865ca9f0495303c3b3a11dfb70fa62f02dbe0ea782501b3ef02cb91a8f4d1b0d6613c37687b258b",
+      "fileSha512Run2": "55a7cd8ed2823b140c2e2515038bec4bd46621b4f2e034f35865ca9f0495303c3b3a11dfb70fa62f02dbe0ea782501b3ef02cb91a8f4d1b0d6613c37687b258b",
+      "identical": true,
+      "record": "inputs/vectors.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "7f00b1249cb30e221618e7dd65ca107c66d92b3a5157bea8fc619af499fb55bc486444523c4190f030cd33fded3680543bcc5423c8c69af802a9ff1b6aee2be7",
+      "fileSha512Run2": "7f00b1249cb30e221618e7dd65ca107c66d92b3a5157bea8fc619af499fb55bc486444523c4190f030cd33fded3680543bcc5423c8c69af802a9ff1b6aee2be7",
+      "identical": true,
+      "record": "records/evm/environment.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "9053c412116e9b0a3e9fe25c36e0d79fe7c7a830365619be51d2d8a405fda9e00007ca406c61f16be2db8080c9cc725ef84c612e69bd9f45053ed01d49cf7141",
+      "fileSha512Run2": "9053c412116e9b0a3e9fe25c36e0d79fe7c7a830365619be51d2d8a405fda9e00007ca406c61f16be2db8080c9cc725ef84c612e69bd9f45053ed01d49cf7141",
+      "identical": true,
+      "record": "records/evm/deployments.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "a184c9b8c9a30ce920f9f579eb108d9239f7d590a86c92bb01c6266ff20a330b8fce05a01fefbfd8f0b1d4b75a68320ec37fa505c7b9451e761dd6847e4a70da",
+      "fileSha512Run2": "a184c9b8c9a30ce920f9f579eb108d9239f7d590a86c92bb01c6266ff20a330b8fce05a01fefbfd8f0b1d4b75a68320ec37fa505c7b9451e761dd6847e4a70da",
+      "identical": true,
+      "record": "records/evm/inputs.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "af2189856f3dd549fe709c48a17d96b37df71ddea0cadaae7e2eb12849b285507729ad66ef38cad751d9740aacf182249be8d295a946d68e9a23884b12256361",
+      "fileSha512Run2": "af2189856f3dd549fe709c48a17d96b37df71ddea0cadaae7e2eb12849b285507729ad66ef38cad751d9740aacf182249be8d295a946d68e9a23884b12256361",
+      "identical": true,
+      "record": "records/evm/entry.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "061987578c1ea57ec27282c659832f643e2a420b041b412d93fd9bd667af02b2ca1638cd26eb914a1ed5b2fd8de4d2f8ec5ecdf7a89845c8b6b93f9e234d811e",
+      "fileSha512Run2": "061987578c1ea57ec27282c659832f643e2a420b041b412d93fd9bd667af02b2ca1638cd26eb914a1ed5b2fd8de4d2f8ec5ecdf7a89845c8b6b93f9e234d811e",
+      "identical": true,
+      "record": "records/evm/probe.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "12d607964f68a303f2796cf925ab4f5189fe1965b6c21872da8258752de97ca29dd181965d4630ef17f97cbb265fecb9e4658c006999f54639b592cc9b1568d8",
+      "fileSha512Run2": "12d607964f68a303f2796cf925ab4f5189fe1965b6c21872da8258752de97ca29dd181965d4630ef17f97cbb265fecb9e4658c006999f54639b592cc9b1568d8",
+      "identical": true,
+      "record": "records/evm/transactions.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "312e48d64cbd5847f23cf14d2d0baf6d2e53e4f4871c031cdd36fd49f03527a023bd76f6a7d508578285271a9b81cbbff57ce6da1ff77274c67cf668322bdd12",
+      "fileSha512Run2": "312e48d64cbd5847f23cf14d2d0baf6d2e53e4f4871c031cdd36fd49f03527a023bd76f6a7d508578285271a9b81cbbff57ce6da1ff77274c67cf668322bdd12",
+      "identical": true,
+      "record": "records/evm/interface.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "735fcd0f43cc9056576ce534c72a9681979df20eeabf8657230e6cc6560dcfd899358b2dab4c717529d4ec5a32582ad57efea1a48f4d17cf62719b7edf24bf47",
+      "fileSha512Run2": "735fcd0f43cc9056576ce534c72a9681979df20eeabf8657230e6cc6560dcfd899358b2dab4c717529d4ec5a32582ad57efea1a48f4d17cf62719b7edf24bf47",
+      "identical": true,
+      "record": "records/evm/gaslimits.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "6b83daa566b02bc30aca5a6df8955a6f368cd06e520019c5f3e756565db5c11bfc23aeb83d5d6f1fd561ba05c10ac27269b7558420bf03e90f4e17d6b3088e3c",
+      "fileSha512Run2": "6b83daa566b02bc30aca5a6df8955a6f368cd06e520019c5f3e756565db5c11bfc23aeb83d5d6f1fd561ba05c10ac27269b7558420bf03e90f4e17d6b3088e3c",
+      "identical": true,
+      "record": "records/analysis.json"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit: the synthetic vectors (generated off chain by the two published implementations with their random source replaced by a public label), the eight records of the measurement and the analysis record. All are identical byte for byte."
+}

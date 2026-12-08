@@ -223,6 +223,25 @@ refuses any other bytes. The verifier's own SHA-512 is in the table above.
 No package was installed for the study: the EVM harness's packages and the compiler are those of verifier economics
 01 and diverse authorization 01, under the same lockfile and the same advisory exception (D-18).
 
+## The verifier, the vectors and the tools of stateful hash feasibility 01
+
+Not dependencies of the code: read at a pinned commit or run as tools, never vendored. `evm/lms-upstream.lock.json`
+holds the commits and the SHA-512 of every file read (20 files); the measurement refuses any other bytes.
+
+| Source | Revision | Licence | Use | Notes |
+| --- | --- | --- | --- | --- |
+| Siemingfong/pq-iot-auth | `e2ef8fa253de72c413386d1c2db977d22ddb2ed7` (its release v2.3) | MIT, by its `LICENSE` file | `onchain/LMSVerifier.sol`, `LMSVerifier2.sol` and `LMSVerifier3.sol`, compiled with solc 0.8.28 and 0.8.37; its result files, read | each file says "Research code, not audited"; nothing in it is modified; without the IR pipeline it does not compile |
+| usnistgov/ACVP-Server | `c719d09ba78c58c8a2083f0967c23fafb2e088bc` | NIST software statement | the two LMS signature verification vector sets (six files) | test inputs with NIST's expected results; not redistributed |
+| hsslms | 0.1.3 (Python Package Index) | MIT | signs the synthetic inputs; first off-chain opinion | a tool in its own environment; requires `cryptography`, which nothing here calls |
+| pyhsslms | 2.0.1 (Python Package Index) | BSD-3-Clause | second off-chain opinion; recomputes public keys | a tool in the same environment; no further requirements |
+
+The tool environment is described by `evidence/stateful-hash-feasibility-01/inputs/tools-record.json`: every file
+downloaded for it, with its size and SHA-512. `tools/shf_vectors.py` refuses any other version of the two libraries.
+The compiler release the verifier's authors state (solc 0.8.28) was fetched for the study with
+`evm/tools/fetch_solc.mjs`, which accepts a binary only if the sha256 and the keccak256 of the official release list
+both match; solc 0.8.37 is the binary of the earlier studies. No package was installed into the EVM harness: its
+packages are those of verifier economics 01 under the same lockfile and the same advisory exception (D-18).
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

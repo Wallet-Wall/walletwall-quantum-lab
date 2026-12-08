@@ -48,6 +48,18 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   01; the first three were compiled locally and measured, the fourth was read only. No source or build output of any
   of them is included here. The probes under `evm/probe/` call their public functions and copy no code from them, and
   `evm/probe/HbfPrimitives.sol` calls functions of skalenetwork/slhdsa-solidity in the same way.
+- **Siemingfong/pq-iot-auth** (commit e2ef8fa253de72c413386d1c2db977d22ddb2ed7, its release v2.3), MIT License. The
+  LMS and HSS verifier measured by stateful hash feasibility 01, read at the pinned commit and compiled locally; no
+  source or build output of it is included here. `evm/probe/LmsProbe.sol` inherits its contract at compile time and
+  copies no code from it. `experiments/shf01/published-claims.json` and the evidence records quote figures from its
+  authors' paper, result files and change log.
+- **hsslms** 0.1.3 (MIT License) and **pyhsslms** 2.0.1 (BSD 3-Clause License). Run as tools, in a Python
+  environment of their own, to make and to judge the synthetic inputs of stateful hash feasibility 01
+  (`tools/shf_vectors.py`). Neither is a dependency of this repository and no code of either is included here. The
+  synthetic keys and signatures they produced are in `evidence/stateful-hash-feasibility-01/inputs/vectors.json`.
+- **NIST ACVP test vectors for LMS** (`usnistgov/ACVP-Server`, the same commit as above): the LMS signature
+  verification files are test inputs of stateful hash feasibility 01 and are not redistributed. The evidence records
+  name each case, its expected result and NIST's one-line reason.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

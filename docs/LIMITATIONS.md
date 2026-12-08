@@ -140,6 +140,35 @@
 - **Only the SHA2 parameter sets and pure signing are covered.** The SHAKE sets, signing cost and side channels are
   not.
 
+## Stateful hash-based signatures (stateful hash feasibility 01)
+
+- **Only verification was measured.** Signing, key generation and state keeping were not, on any hardware: none was
+  bought or examined. Everything said about hardware, backups and state comes from the documents cited.
+- **One verifier, unaudited.** The measured code is third-party research code at one commit, which its authors call
+  unaudited. It agrees with two Python implementations and with NIST's sixteen verification cases on every input
+  tried; that is not a correctness claim. One of the two, `hsslms`, is the library its authors validated it against
+  and the signer of every input here, and NIST's cases cover n = 24 with w = 1 and 2 only. No second on-chain
+  implementation was found to compare it with.
+- **A cost is a relation, not a number.** The gas of one verification depends on the message digest. Figures at the
+  fewest and the most hash-chain steps, at tree heights that were not measured, and for a transaction at the most
+  steps are derived from relations that are exact on the readings, and are labelled.
+- **The verifier's entry point takes a 32-byte value.** Whole-message verification was measured through a probe that
+  inherits the published source; the compiled code differs from the published contract's (15 gas less per hash-chain
+  step; the fixed parts are read at different places, so only the difference per step is the compiler's), and those
+  figures are the probe build's. The probe is measurement code, not a verifier.
+- **Reuse was provoked, not attacked.** Three pairs of synthetic inputs share a leaf. The count of digests two signatures
+  reveal is a count, not an attack cost, and no forgery was constructed.
+- **No XMSS or XMSS^MT verifier was measured,** because none was found for the hash functions NIST SP 800-208
+  approves; their rows are hash-call counts. The SHAKE256 parameter sets were not measured for any scheme.
+- **Published figures are the authors'.** They were compared with the measurement, never fitted to. Nine of their ten
+  single readings are possible readings of the measured relation; why the tenth is not, and why the fit their paper
+  quotes departs from the relation, was not established. Their fitted lines were not reproduced: their signatures
+  were not available and their harness was not run.
+- **One NSA document was read by hand and in part,** because every scripted retrieval was refused: three pages of the
+  CNSA 2.0 questions and answers, transcribed. The CNSA 2.0 advisory was not read.
+- **Verifier independence is assessed in five dimensions** that this record defines for itself. They are a reading,
+  not a standard's definition.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

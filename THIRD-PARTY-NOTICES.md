@@ -41,6 +41,13 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   SLH-DSA verifier measured by diverse authorization 01. Read at the pinned commits and compiled locally; no source
   or build output of either is included here. `evm/probe/SlhProbe.sol` calls the library's public functions and
   copies no code from it. The evidence records quote its parameter-set table and its stated gas figures.
+- **get-smooth/crypto-lib** (commit 5d261bd33446a6eb974f4478e36ff7dacf924120), **base/nitro-validator** (commit
+  0ea0d12366b4fa44f9e07e4755f2ad36561cb674), **rarimo/passport-contracts** (commit
+  49a66b380b7e46a465f3623424b89440f63de50d) and **rdubois-crypto/FreshCryptoLib** (commit
+  b1bf47c4c9d120e7cf8502af40f9eed36dd7a6be), MIT License. The SHA-512 implementations read by hash-based feasibility
+  01; the first three were compiled locally and measured, the fourth was read only. No source or build output of any
+  of them is included here. The probes under `evm/probe/` call their public functions and copy no code from them, and
+  `evm/probe/HbfPrimitives.sol` calls functions of skalenetwork/slhdsa-solidity in the same way.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

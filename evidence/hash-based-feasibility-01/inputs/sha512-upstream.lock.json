@@ -1,0 +1,72 @@
+{
+ "upstream": {
+  "scl": {
+   "repository": "https://github.com/get-smooth/crypto-lib",
+   "license": "MIT",
+   "commit": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+   "unitPrefix": "sha512-scl/",
+   "files": [
+    "src/hash/SCL_sha512.sol",
+    "external/sha512/Sha2Ext.sol",
+    "external/sha512/LibBytes.sol"
+   ],
+   "records": [
+    "LICENSE"
+   ],
+   "measured": true
+  },
+  "nitro": {
+   "repository": "https://github.com/base/nitro-validator",
+   "license": "MIT",
+   "commit": "0ea0d12366b4fa44f9e07e4755f2ad36561cb674",
+   "unitPrefix": "sha512-nitro/",
+   "files": [
+    "src/Sha2Ext.sol",
+    "src/LibBytes.sol"
+   ],
+   "records": [
+    "LICENSE"
+   ],
+   "measured": true
+  },
+  "rarimo": {
+   "repository": "https://github.com/rarimo/passport-contracts",
+   "license": "MIT",
+   "commit": "49a66b380b7e46a465f3623424b89440f63de50d",
+   "unitPrefix": "sha512-rarimo/",
+   "files": [
+    "contracts/utils/SHA512.sol"
+   ],
+   "records": [
+    "LICENSE"
+   ],
+   "measured": true
+  },
+  "fcl": {
+   "repository": "https://github.com/rdubois-crypto/FreshCryptoLib",
+   "license": "MIT",
+   "commit": "b1bf47c4c9d120e7cf8502af40f9eed36dd7a6be",
+   "unitPrefix": "sha512-fcl/",
+   "files": [
+    "solidity/src/FCL_sha512.sol"
+   ],
+   "records": [
+    "LICENSE"
+   ],
+   "measured": false
+  }
+ },
+ "files": {
+  "fcl-b1bf47c4c9d120e7cf8502af40f9eed36dd7a6be/LICENSE": "b4dff05c7d3bc2569505d28a22c1109904fd1d98b086b1c6b1bf8f74d5a5133257beb0d38ff3924578b48bdab8692c350d2dc18c8fc562a42be7cbea04cc237d",
+  "fcl-b1bf47c4c9d120e7cf8502af40f9eed36dd7a6be/solidity/src/FCL_sha512.sol": "9eae3459ff7c7d7d379a9e370b7837555e8d45b227880534c6e7252e8c70f05d3bb7d08b6d35c3c8b5c46e1dbc439fbd6ca28967e21fcbfd6e6c0c9fb6734cd0",
+  "nitro-0ea0d12366b4fa44f9e07e4755f2ad36561cb674/LICENSE": "c717bc4102c8dcf9f9fe0b322938b6adc6f26c6f6a3f55062a96ab5e872cfd186c28e8ed213638f4554820ebf8990226e307902fca7849ca68b71108b80d1808",
+  "nitro-0ea0d12366b4fa44f9e07e4755f2ad36561cb674/src/LibBytes.sol": "f4e513ab45edad7364dab76e8662c2b904a4d5fb32276cf4565548284932a273da443dff83754ffa6c90f53dd6fb22745f12a4075b916b235ce3dad8e3639318",
+  "nitro-0ea0d12366b4fa44f9e07e4755f2ad36561cb674/src/Sha2Ext.sol": "10ca04100e00e876b4411b340f0311739bcb26f6aa445773a166145487d8e69d4030347db5a7f3329b774106f08e6a45328dcb76bbc1cd8866ca328c6c0c2ebd",
+  "rarimo-49a66b380b7e46a465f3623424b89440f63de50d/LICENSE": "eed09a3e50b8341e59792c0e2705165b92c851fdc1586410f549160048a184ccdbb85cc8a1b713d45265567ea50a8eb6fb3f91e729f62ee75ae250c60d595083",
+  "rarimo-49a66b380b7e46a465f3623424b89440f63de50d/contracts/utils/SHA512.sol": "1e417da743ef9e93cc0b4d2f357ab0367be06d275a6a03e9bc3622b245555ece963f3afa6728d58d143697906f0c8a50eef185f572922499cf703dd762d54aa4",
+  "scl-5d261bd33446a6eb974f4478e36ff7dacf924120/LICENSE": "0ce878b1c49260c1ee964bb47a180114531dd594b109a7a20488e94c7ba2020aa578185a934419a5fc2e29df13cac35a19a6f9b77da479d17a35359bed9950d2",
+  "scl-5d261bd33446a6eb974f4478e36ff7dacf924120/external/sha512/LibBytes.sol": "f9c3e08822dd13b6f9a5d04799ede5f4e9f303b28ba2ce14cb6e1fd417ca85bb7ffeca9214f383c22f10aba0ebf6e424d491923f6d1a3627b615148367bd0c2f",
+  "scl-5d261bd33446a6eb974f4478e36ff7dacf924120/external/sha512/Sha2Ext.sol": "c6b822b0e769568fd4d718d275658389544d12fe6f514f6ab632b3a2a05cf780addbc5e62490b8463931cd67a3d5b54b4cf9c86a7294f45d5733d97f071065d7",
+  "scl-5d261bd33446a6eb974f4478e36ff7dacf924120/src/hash/SCL_sha512.sol": "d391fce2e2dc4b6e64b5d58c695fe98767cd51f8becd4313ddb7a7defc29acff7f4e6b4ca9f3c55c1d5601de440ca3251ea2ad128c60e129357421133a3255bc"
+ }
+}

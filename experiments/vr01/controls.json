@@ -1,0 +1,105 @@
+{
+ "schema": "walletwall.quantum-lab/verifier-regression/controls.v1",
+ "note": "Deliberately defective variants of the ML-DSA-65 candidate, one per regression class, to show that the framework detects each class. A source patch is applied to the compiler input in memory (each find must occur exactly once in its unit); nothing upstream or on disk is changed. An adapter control changes only what the harness declares about the interface. A control is never a candidate and its results are never a statement about the vendor's code. expect lists the regression classes the comparison must report for the control; other classes it reports are recorded as collateral.",
+ "controls": [
+  {
+   "id": "DC-01",
+   "targets": "FALSE_ACCEPTANCE",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "the strict bound on the infinity norm of z relaxed by one at both ends, the off-by-one class that pull request 40 of the vendor's repository fixed in its ML-DSA-44 code",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65_core_packed.sol",
+     "find": "uint256 constant _ZLO65 = 0x0000000000ffff3b0000000000ffff3b0000000000ffff3b0000000000ffff3b;",
+     "replace": "uint256 constant _ZLO65 = 0x0000000000ffff3c0000000000ffff3c0000000000ffff3c0000000000ffff3c;"},
+    {"file": "src/ZKNOX_dilithium65_core_packed.sol",
+     "find": "uint256 constant _ZHI65 = 0x00000000010fff3b00000000010fff3b00000000010fff3b00000000010fff3b;",
+     "replace": "uint256 constant _ZHI65 = 0x00000000010fff3c00000000010fff3c00000000010fff3c00000000010fff3c;"}
+   ],
+   "expect": ["FALSE_ACCEPTANCE"]
+  },
+  {
+   "id": "DC-02",
+   "targets": "FALSE_REJECTION",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "the domain separator byte of M' set to 1 instead of 0 in the context entry",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65.sol",
+     "find": "bytes memory mPrime = abi.encodePacked(bytes1(0), bytes1(uint8(ctx.length)), ctx, m);",
+     "replace": "bytes memory mPrime = abi.encodePacked(bytes1(uint8(1)), bytes1(uint8(ctx.length)), ctx, m);"}
+   ],
+   "expect": ["FALSE_REJECTION"]
+  },
+  {
+   "id": "DC-03",
+   "targets": "INTERFACE_REFUSAL",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "contexts longer than 127 bytes refused (FIPS 204 allows 255)",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65.sol",
+     "find": "        if (ctx.length > 255) revert ContextTooLong();",
+     "replace": "        if (ctx.length > 127) revert ContextTooLong();"}
+   ],
+   "expect": ["INTERFACE_REFUSAL"]
+  },
+  {
+   "id": "DC-04",
+   "targets": "UNSUPPORTED_INPUT",
+   "base": "zknox-dot-65@54903085",
+   "kind": "adapter",
+   "what": "the entry declared as taking the empty context only, as an interface revision that drops the context entry would be",
+   "adapter": {"interface": {"context": "false"}},
+   "expect": ["UNSUPPORTED_INPUT"]
+  },
+  {
+   "id": "DC-05",
+   "targets": "NO_VERDICT",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "a message of 2,048 bytes or more consumes every unit of gas before verification",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65.sol",
+     "find": "        if (ctx.length > 255) revert ContextTooLong();",
+     "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        if (m.length >= 2048) {\n            assembly (\"memory-safe\") {\n                for {} gt(gas(), 0) {} { mstore(0x00, gas()) }\n            }\n            revert ContextTooLong();\n        }"}
+   ],
+   "expect": ["NO_VERDICT"]
+  },
+  {
+   "id": "DC-06",
+   "targets": "HARNESS_INDUCED_FAILURE",
+   "base": "zknox-dot-65@54903085",
+   "kind": "adapter",
+   "what": "the harness wired to verify(bytes,bytes,bytes), a function the build does not have",
+   "adapter": {"interface": {"function": "verify(bytes,bytes,bytes)"}},
+   "expect": ["HARNESS_INDUCED_FAILURE"]
+  },
+  {
+   "id": "DC-07",
+   "targets": "RESOURCE_COST_REGRESSION",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "1,500 extra Keccak-256 computations in scratch memory at the start of every context verification (about 100,000 gas)",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65.sol",
+     "find": "        if (ctx.length > 255) revert ContextTooLong();",
+     "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        uint256 burn;\n        assembly (\"memory-safe\") {\n            for { let i := 0 } lt(i, 1500) { i := add(i, 1) } {\n                mstore(0x00, burn)\n                mstore(0x20, i)\n                burn := keccak256(0x00, 0x40)\n            }\n        }\n        if (burn == 0) revert ContextTooLong();"}
+   ],
+   "expect": ["RESOURCE_COST_REGRESSION"]
+  },
+  {
+   "id": "DC-08",
+   "targets": "KEY_BINDING_CHANGE",
+   "base": "zknox-dot-65@54903085",
+   "kind": "source-patch",
+   "what": "every coefficient of the expanded key's A_hat and t1_hat required to lie in [0, q), so the c + q edits are refused",
+   "patches": [
+    {"file": "src/ZKNOX_dilithium65.sol",
+     "find": "        if (ctx.length > 255) revert ContextTooLong();",
+     "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        bool nonCanonical;\n        assembly (\"memory-safe\") {\n            for { let p := 0 } lt(p, 36) { p := add(p, 1) } {\n                let row := add(pk.offset, add(mul(p, 1056), 32))\n                for { let w := 0 } lt(w, 32) { w := add(w, 1) } {\n                    let word := calldataload(add(row, mul(w, 32)))\n                    for { let s := 0 } lt(s, 256) { s := add(s, 32) } {\n                        if iszero(lt(and(shr(s, word), 0xffffffff), 8380417)) { nonCanonical := 1 }\n                    }\n                }\n            }\n        }\n        if (nonCanonical) revert BadPubKeyBlob();"}
+   ],
+   "expect": ["KEY_BINDING_CHANGE"]
+  }
+ ]
+}

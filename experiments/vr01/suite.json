@@ -1,0 +1,150 @@
+{
+ "schema": "walletwall.quantum-lab/verifier-regression/suite.v1",
+ "id": "vr01",
+ "title": "Verifier regression 01: the ZKNOX packed ML-DSA verifiers against the sealed EVM ML-DSA conformance 01 baseline",
+ "note": "What one regression run compares. A subject is one verifier build: a pinned upstream commit, an entry contract, a compiler and its settings, and the interface the harness calls. Its role is baseline-replay (a build the sealed baseline measured, run again by this harness to show that the harness reproduces the sealed records), candidate (a newer build compared with the sealed baseline of its lineage) or, in controls.json, control (a deliberately defective variant). Every number is a decimal string.",
+ "family": "ML-DSA",
+ "baseline": {
+  "id": "evm-mldsa-conformance-01",
+  "package": "evidence/evm-mldsa-conformance-01",
+  "identity": "61d72f09b2ba5d57aded92057f817fb0808dcd01318f4eda678d98690782c20d542270d7ac8d89729895a676bdc7fc910f6e9734a2ff22c790b357ad0a8c3901",
+  "producedFrom": "52d7684ac59acf396c38e85dd02deb36a5caea24",
+  "casesSha512": "the rebuilt case file must have the digest the sealed inputs/cases-index.json records as fullCasesSha512",
+  "lineages": ["zknox-65-calldata", "zknox-87-calldata"]
+ },
+ "batteries": {
+  "builder": "python -m walletwall_quantum.emc build (EVM ML-DSA conformance 01's case builder, unchanged)",
+  "acvp": {"repository": "https://github.com/usnistgov/ACVP-Server", "commit": "c719d09b", "file": "ML-DSA-sigVer-FIPS204/internalProjection.json"},
+  "wycheproof": {"repository": "https://github.com/C2SP/wycheproof", "commit": "c0cfeee0654850a5f407628a00381e6e685227cd", "files": ["testvectors_v1/mldsa_65_verify_test.json", "testvectors_v1/mldsa_87_verify_test.json"]}
+ },
+ "upstream": {
+  "repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+  "license": "MIT",
+  "remappings": ["sstore2/=lib/sstore2/contracts/", "InterfaceVerifier/=lib/InterfaceVerifier/src/"],
+  "helperHex": "test/f1600_170.hex",
+  "jsClosure": ["js/ntt_mldsa.js", "js/utils_mldsa.js"],
+  "records": ["foundry.toml", "LICENSE", "README.md", "VERSION.md", "DECISIONS.md"]
+ },
+ "subjects": [
+  {
+   "id": "zknox-65-calldata@d46aa700",
+   "role": "baseline-replay",
+   "lineage": "zknox-65-calldata",
+   "vendor": "ZKNOX",
+   "commit": "d46aa70004de4ef9cd39c37a14154189d258495a",
+   "branch": "mldsa87",
+   "parameterSet": "ML-DSA-65",
+   "entry": "src/ZKNOX_dilithium65.sol",
+   "contract": "ZKNOX_dilithium65",
+   "js": "js/mldsa65.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  },
+  {
+   "id": "zknox-87-calldata@d46aa700",
+   "role": "baseline-replay",
+   "lineage": "zknox-87-calldata",
+   "vendor": "ZKNOX",
+   "commit": "d46aa70004de4ef9cd39c37a14154189d258495a",
+   "branch": "mldsa87",
+   "parameterSet": "ML-DSA-87",
+   "entry": "src/ZKNOX_dilithium87.sol",
+   "contract": "ZKNOX_dilithium87",
+   "js": "js/mldsa87.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  },
+  {
+   "id": "zknox-dot-65@54903085",
+   "role": "candidate",
+   "lineage": "zknox-65-calldata",
+   "vendor": "ZKNOX",
+   "commit": "549030856caec615f56011a20d379b2e74842b44",
+   "branch": "perf/dot-kernels",
+   "parameterSet": "ML-DSA-65",
+   "entry": "src/ZKNOX_dilithium65.sol",
+   "contract": "ZKNOX_dilithium65",
+   "js": "js/mldsa65.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  },
+  {
+   "id": "zknox-dot-87@54903085",
+   "role": "candidate",
+   "lineage": "zknox-87-calldata",
+   "vendor": "ZKNOX",
+   "commit": "549030856caec615f56011a20d379b2e74842b44",
+   "branch": "perf/dot-kernels",
+   "parameterSet": "ML-DSA-87",
+   "entry": "src/ZKNOX_dilithium87.sol",
+   "contract": "ZKNOX_dilithium87",
+   "js": "js/mldsa87.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  },
+  {
+   "id": "zknox-dot-65@3c8a728c",
+   "role": "candidate",
+   "lineage": "zknox-65-calldata",
+   "vendor": "ZKNOX",
+   "commit": "3c8a728c0fa795678397f1c81fbd8204ca49aae8",
+   "branch": "perf/dot-kernels",
+   "parameterSet": "ML-DSA-65",
+   "entry": "src/ZKNOX_dilithium65.sol",
+   "contract": "ZKNOX_dilithium65",
+   "js": "js/mldsa65.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  },
+  {
+   "id": "zknox-dot-87@3c8a728c",
+   "role": "candidate",
+   "lineage": "zknox-87-calldata",
+   "vendor": "ZKNOX",
+   "commit": "3c8a728c0fa795678397f1c81fbd8204ca49aae8",
+   "branch": "perf/dot-kernels",
+   "parameterSet": "ML-DSA-87",
+   "entry": "src/ZKNOX_dilithium87.sol",
+   "contract": "ZKNOX_dilithium87",
+   "js": "js/mldsa87.js",
+   "keyPlacement": "calldata",
+   "build": {"compiler": "0.8.30", "settings": {"evmVersion": "osaka", "viaIR": "true", "optimizer": {"enabled": "true", "runs": "1000000"}}},
+   "interface": {"function": "verify(bytes,bytes,bytes,bytes)", "context": "true"}
+  }
+ ],
+ "comparison": {
+  "costTolerance": "0.01",
+  "note": "A case is a resource-cost regression when the candidate's forwarded execution gas exceeds the baseline's on the same case by more than the tolerance (a fraction of the baseline's gas), with both answering. Gas on this harness is deterministic, so the tolerance only absorbs changes too small to matter; it is not a noise margin."
+ },
+ "boundary": {
+  "note": "Gas-boundary sweep: each case is given a decreasing stipend through a probe that calls the subject with exactly that gas. Below the least stipend that answers, every outcome must be no verdict or a refusal; a wrong verdict at any stipend is a false acceptance or a false rejection.",
+  "cases": {"ML-DSA-65": ["W65-1", "A65-3-43", "W65-8", "W65-84"], "ML-DSA-87": ["W87-1", "A87-5-73", "W87-8", "W87-77"]},
+  "grid": "24"
+ },
+ "binding": {
+  "note": "The binding inputs of EVM ML-DSA conformance 01 (same labels, so the same bytes), plus two length edits of the expanded key. Each is an edit of published output by one stated change.",
+  "seedLabel": "walletwall.quantum-lab/evm-mldsa-conformance-01/synthetic-key/",
+  "messageLabel": "walletwall.quantum-lab/evm-mldsa-conformance-01/message",
+  "context": "walletwall.quantum-lab/evm-mldsa-conformance-01"
+ },
+ "watch": {
+  "note": "What the release-change detector (python -m walletwall_quantum.vreg detect) compares with the remote refs: the pinned commit of each ref this suite depends on or names. A change means the suite may be stale; it decides nothing and starts nothing. Not scheduled.",
+  "refs": [
+   {"repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM", "ref": "refs/heads/perf/dot-kernels", "pinned": "3c8a728c0fa795678397f1c81fbd8204ca49aae8", "why": "the candidates' branch (its newest candidate)"},
+   {"repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM", "ref": "refs/heads/mldsa87", "pinned": "d46aa70004de4ef9cd39c37a14154189d258495a", "why": "the baseline builds' branch"},
+   {"repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM", "ref": "refs/heads/for-audit", "pinned": "72ab7438351e4157c0037ba7a983f102540c13c0", "why": "a branch the vendor prepared for an audit; not measured here"},
+   {"repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM", "ref": "refs/heads/main", "pinned": "f04d3ed5d9271a3bd4d62fd5e25e38116abc07c3", "why": "the vendor's default branch (its README names the experimental branches)"},
+   {"repository": "https://github.com/skalenetwork/mldsa-solidity", "ref": "refs/heads/main", "pinned": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf", "why": "the independent verifier of the sealed baseline"},
+   {"repository": "https://github.com/C2SP/wycheproof", "ref": "refs/heads/main", "pinned": "c0cfeee0654850a5f407628a00381e6e685227cd", "why": "battery"},
+   {"repository": "https://github.com/usnistgov/ACVP-Server", "ref": "refs/heads/master", "pinned": "c719d09ba78c58c8a2083f0967c23fafb2e088bc", "why": "battery"}
+  ]
+ },
+ "controls": "experiments/vr01/controls.json",
+ "fixtures": "experiments/vr01/fixtures-v1.json",
+ "diversity": "experiments/vr01/diversity.json"
+}

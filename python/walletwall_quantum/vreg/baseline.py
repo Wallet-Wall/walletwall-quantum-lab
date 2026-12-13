@@ -1,0 +1,118 @@
+"""The sealed historical baseline: read, never written.
+
+A regression run compares candidates with a sealed evidence package. The package is used only if the lab's own
+evidence check passes on it (every file's SHA-512, the manifest identity, no extra file) and its identity is the one
+the suite names, so a baseline that changed is refused rather than silently compared against.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from .. import evidence
+
+
+class BaselineError(Exception):
+    """The sealed baseline is not the one the suite names, or it does not pass its check."""
+
+
+@dataclass(frozen=True)
+class Baseline:
+    identity: str
+    cases: dict[str, dict[str, Any]]
+    verdicts: dict[str, dict[str, Any]]
+    keys: list[dict[str, Any]]
+    derived: list[dict[str, Any]]
+    environment: dict[str, Any]
+    cases_sha512: str
+    not_expressible: list[dict[str, Any]]
+
+    def outcome(self, case_id: str, entry: str) -> dict[str, Any] | None:
+        """The sealed observation of `entry` on `case_id`, or None when the baseline has none."""
+        row = self.verdicts.get(case_id)
+        if row is None:
+            return None
+        o = row["entries"].get(entry)
+        return dict(o) if o is not None else None
+
+    def derived_row(self, input_id: str, parameter_set: str, entry: str) -> dict[str, Any] | None:
+        for d in self.derived:
+            if d["id"] == input_id and d["parameterSet"] == parameter_set and d["entry"] == entry:
+                return d
+        return None
+
+    def key_blob_sha512(self, pk_sha512: str, entry: str) -> str | None:
+        for k in self.keys:
+            if k["pkSha512"] == pk_sha512:
+                z = k.get("zknox", {}).get(entry)
+                if z and z.get("prepared"):
+                    return str(z["blobSha512"])
+        return None
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="ascii"))
+
+
+def load(repo_root: Path, suite: dict[str, Any]) -> Baseline:
+    """Check and read the suite's sealed baseline package.
+
+    Two kinds are read: an EVM ML-DSA conformance package (records/evm/verdicts.json), and a sealed verifier regression
+    package (records/comparison.json), whose subjects become the baseline's entries under their subject ids, so that a
+    later run can name an earlier regression run as its baseline. The case index of a regression package is its own
+    baseline's, read through that baseline's identity check in turn.
+    """
+    spec = suite["baseline"]
+    root = Path(repo_root, spec["package"])
+    report = evidence.check(str(root))
+    if not evidence.passed(report):
+        raise BaselineError(f"the sealed baseline {spec['package']} fails its check: {report['findings']}")
+    if report["identity"] != spec["identity"]:
+        raise BaselineError(f"the sealed baseline's identity is {report['identity']}, not {spec['identity']}")
+    if (root / "records" / "comparison.json").is_file():
+        return _load_regression_package(Path(repo_root), root, str(report["identity"]))
+    index = _load(root / "inputs" / "cases-index.json")
+    verdicts = _load(root / "records" / "evm" / "verdicts.json")["verdicts"]
+    return Baseline(
+        identity=str(report["identity"]),
+        cases={c["id"]: c for c in index["cases"]},
+        verdicts={v["id"]: v for v in verdicts},
+        keys=_load(root / "records" / "evm" / "keys.json")["keys"],
+        derived=_load(root / "records" / "evm" / "derived.json")["derived"],
+        environment=_load(root / "records" / "evm" / "environment.json"),
+        cases_sha512=str(index["fullCasesSha512"]),
+        not_expressible=list(index["notExpressible"]),
+    )
+
+
+def _load_regression_package(repo_root: Path, root: Path, identity: str) -> Baseline:
+    """A sealed verifier regression package as a baseline: every subject's observations become entries."""
+    inner_suite = _load(root / "inputs" / "suite.json")
+    inner = load(repo_root, inner_suite)
+    verdicts: dict[str, dict[str, Any]] = {cid: {"id": cid, "entries": {}} for cid in inner.cases}
+    for sid, rows in _load(root / "records" / "evm" / "observations.json")["subjects"].items():
+        for r in rows:
+            if r["id"] not in verdicts:
+                raise BaselineError(f"{root}: observation of {r['id']} is not a case of its own baseline")
+            verdicts[r["id"]]["entries"][sid] = {"outcome": r["outcome"], "gas": r["gas"], "detail": r.get("detail", "")}
+    derived = [{**r, "entry": r["subject"]} for r in _load(root / "records" / "evm" / "binding.json")["rows"] if r["id"] != "NOBLE"]
+    subjects = {s["id"]: s for s in inner_suite["subjects"]}
+    by_pk: dict[str, dict[str, Any]] = {}
+    for k in _load(root / "records" / "evm" / "keys.json")["keys"]:
+        for sid, s in subjects.items():
+            if s["commit"] == k["commit"] and s["js"] == k["js"]:
+                entry = by_pk.setdefault(k["pkSha512"], {"pkSha512": k["pkSha512"], "zknox": {}})
+                entry["zknox"][sid] = {"prepared": k["prepared"], "blobSha512": k.get("blobSha512")}
+    return Baseline(
+        identity=identity,
+        cases=inner.cases,
+        verdicts=verdicts,
+        keys=list(by_pk.values()),
+        derived=derived,
+        environment=_load(root / "records" / "evm" / "environment.json"),
+        cases_sha512=inner.cases_sha512,
+        not_expressible=inner.not_expressible,
+    )

@@ -116,8 +116,10 @@ function assess(subject, rowsList, brows) {
     if (exp === 'valid' && measured(cand.outcome) && measured(ref.outcome) && BigInt(ref.gas) > 0n) ratios.push([BigInt(cand.gas), BigInt(ref.gas)]);
   }
   const replayRows = bindingBy[lineageReplay[subject.lineage]] ?? {};
-  for (const [id, c] of Object.entries(brows)) {
+  // every input the subject or the replay ran: one the replay ran and the subject did not is not executed
+  for (const id of [...new Set([...Object.keys(brows), ...Object.keys(replayRows)])].sort()) {
     if (id === 'NOBLE') continue;
+    const c = brows[id] ?? { outcome: 'NOT_EXECUTED' };
     const sealedRow = derived.find((d) => d.id === id && d.parameterSet === subject.parameterSet && d.entry === subject.lineage);
     const ref = sealedRow ?? replayRows[id];
     if (!ref || ref.keySha512 !== c.keySha512 || ref.signatureSha512 !== c.signatureSha512 || !refOk) add('HARNESS_INDUCED_FAILURE', id);

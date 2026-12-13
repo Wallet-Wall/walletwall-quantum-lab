@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from fractions import Fraction
 from pathlib import Path
@@ -129,6 +130,20 @@ def test_a_missing_candidate_observation_is_not_executed_never_passed() -> None:
     res = compare.compare_cases(cases, "ML-DSA-65", {"X-1": obs("ACCEPT")}, {}, TOL, reference_ok=True)
     assert res["classes"] == {"not-executed": "1"}
     assert res["regressions"]["HARNESS_INDUCED_FAILURE"] == ["X-1"]
+
+
+def test_a_binding_input_the_candidate_did_not_run_is_a_harness_failure() -> None:
+    base = baseline.load(REPO, suite())
+    row = {"outcome": "REVERT", "gas": "5000", "keySha512": "k", "signatureSha512": "s"}
+    replay = {"BX-NEW": dict(row), "NOBLE": {"outcome": "RECORD"}}
+    res = compare.compare_binding(base, "ML-DSA-65", "zknox-65-calldata", replay, {}, reference_ok=True)
+    assert res["harness"] == ["BX-NEW"] and res["rows"][0]["candidate"] == "NOT_EXECUTED"
+    same = compare.compare_binding(base, "ML-DSA-65", "zknox-65-calldata", replay, {"BX-NEW": dict(row)}, reference_ok=True)
+    assert same["harness"] == [] and same["changes"] == []
+    looser = compare.compare_binding(
+        base, "ML-DSA-65", "zknox-65-calldata", replay, {"BX-NEW": {**row, "outcome": "ACCEPT"}}, reference_ok=True
+    )
+    assert looser["changes"] == ["BX-NEW"] and looser["rows"][0]["direction"] == "looser"
 
 
 def test_decimal_rounds_half_up_and_tolerance_is_bounded() -> None:
@@ -263,9 +278,10 @@ def test_every_battery_selector_names_cases_of_the_sealed_baseline_with_the_righ
 def test_ls_remote_parsing_and_detection() -> None:
     text = (
         "549030856caec615f56011a20d379b2e74842b44\trefs/heads/perf/dot-kernels\n"
-        + "d46aa70004de4ef9cd39c37a14154189d258495a\trefs/heads/mldsa87\n"
+        + "d46aa70004de4ef9cd39c37a14154189d258495a refs/heads/mldsa87\n"
     )
     refs = detect.parse_ls_remote(text)
+    assert refs["refs/heads/perf/dot-kernels"].startswith("54903085")  # as ls-remote prints it (TAB)
     assert refs["refs/heads/mldsa87"].startswith("d46aa700")
     with pytest.raises(ValueError):
         detect.parse_ls_remote("not a line\n")
@@ -308,6 +324,14 @@ def test_the_suite_is_consistent_with_its_pins_controls_and_classifications() ->
     div = json.loads((REPO / s["diversity"]).read_text(encoding="ascii"))
     assert {x["id"] for x in div["subjects"]} == {x["id"] for x in s["subjects"]}
     assert div["cryptographic"]["classification"] == "none"
+
+
+def test_the_suite_inputs_carry_no_value_shaped_like_a_private_key() -> None:
+    # the lab's secret scan (tools/secret_scan.py) reads 0x followed by 64 hex digits as a private key's shape; the
+    # suite's public constants (the patch targets of the controls) are written without the prefix
+    shape = re.compile(r"(?<![0-9a-fA-F])0x[0-9a-fA-F]{64}(?![0-9a-fA-F])")
+    for p in sorted((REPO / "experiments" / "vr01").glob("*.json")):
+        assert not shape.search(p.read_text(encoding="ascii")), p.name
 
 
 def test_the_sealed_baseline_is_refused_when_it_is_not_the_one_named(tmp_path: Path) -> None:

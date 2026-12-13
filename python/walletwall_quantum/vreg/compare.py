@@ -157,8 +157,9 @@ def compare_binding(
     changes: list[str] = []
     harness: list[str] = []
     unsupported: list[str] = []
-    for iid in sorted(i for i in cand if i != "NOBLE"):
-        c = cand[iid]
+    # every input the candidate or the replay ran: an input the replay ran and the candidate did not is not executed
+    for iid in sorted((set(cand) | set(replay)) - {"NOBLE"}):
+        c = cand.get(iid, {"outcome": "NOT_EXECUTED", "gas": "0"})
         source, r = _binding_reference(baseline, replay, ps, lineage, iid)
         row: dict[str, Any] = {"id": iid, "candidate": c["outcome"], "referenceSource": source}
         if r is None:

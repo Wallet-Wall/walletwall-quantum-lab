@@ -2,7 +2,8 @@
 
 It reads `git ls-remote` output (one file per repository, collected by whoever runs it, or fetched with --live) and
 compares each watched ref with its pin. It decides nothing and starts nothing: a change means the suite may be stale
-and a person may choose to run it again. Nothing schedules it.
+and a person may choose to run it again. Nothing schedules it. The files it writes hold one space where ls-remote
+prints a TAB (the repository's text files hold no TAB byte); it reads either form.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "walletwall.quantum-lab/verifier-regression/release-observation.v1"
-LINE_RE = re.compile(r"^([0-9a-f]{40})\t(refs/\S+)$")
+LINE_RE = re.compile(r"^([0-9a-f]{40})[\t ](refs/\S+)$")
 
 
 def slug(repository: str) -> str:
@@ -76,4 +77,4 @@ def fetch_live(watch: list[dict[str, Any]], directory: Path) -> None:
             ["git", "ls-remote", "--heads", "--tags", repo], check=True, capture_output=True, text=True, timeout=120
         ).stdout
         parse_ls_remote(text)
-        (directory / slug(repo)).write_text(text, encoding="ascii", newline="\n")
+        (directory / slug(repo)).write_text(text.replace("\t", " "), encoding="ascii", newline="\n")

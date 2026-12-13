@@ -68,6 +68,10 @@ python -I tools/shf_report.py evidence/stateful-hash-feasibility-01 research/sta
 # stateful hash conformance 01: the analysis of existing records (seconds); the cases and the EVM measurement are described in evm/README.md
 python -m walletwall_quantum.shc analyze --evm OUT/evm --vectors OUT/vectors.json --plan experiments/shc01/case-plan.json --out OUT
 python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
+# EVM ML-DSA conformance 01: the case file, then (from evm/, see evm/README.md) the measurement, then the analysis
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
+python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --blobs BLOBS --native evidence/crypto-resilience-01/records/wycheproof.json --out OUT
+python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
 ```
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the

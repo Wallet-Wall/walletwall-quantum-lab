@@ -249,6 +249,17 @@ hash feasibility 01, read through `evm/lms-upstream.lock.json` and its tool envi
 answers are extracted from are pinned by SHA-512 in `experiments/shc01/case-plan.json` (the copies stateful hash
 feasibility 01 read, with the same digests); `tools/shc_vectors.py` refuses any other copy.
 
+## The inputs of EVM ML-DSA conformance 01
+
+One new pinned source, read and never carried in this repository: skalenetwork/mldsa-solidity at
+`088fee22dcacfc788fbf79bcc1b62daf4f26a5cf` (MIT), with the two submodule commits it records,
+OpenZeppelin/openzeppelin-contracts at `acd4ff74de833399287ed6b31b4debf6b2b35527` (MIT; only `IERC165.sol` is
+compiled) and skalenetwork/pq-verifier-interface at `6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02` (MIT; the pin of
+diverse authorization 01). `evm/emc-upstream.lock.json` holds the SHA-512 of every file read, and the harness refuses
+to compile if any differs. The ZKNOX builds, the batteries (ACVP and Wycheproof at the pins of crypto validation 01
+and crypto resilience 01), the compilers (solc 0.8.30 and 0.8.37) and the harness's packages are those of earlier
+lanes, unchanged. No package was installed.
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

@@ -1,0 +1,179 @@
+{
+  "note": "Sources of evm-mldsa-conformance-01, as read on 2026-12-13 (UTC). Copies made by earlier lanes are reused unchanged; new ones were fetched once (web/FETCH-RECORD.tsv). Status says how much was read.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (Algorithms 3, 6, 8, 21, 22, 23, 30, 32 and 41; the text extraction of the earlier lanes)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "what the verification computes from the public key (Algorithm 8 lines 1, 5 and 6), the context limit (Algorithm 3), the encoding rules"
+    },
+    {
+      "bytes": "5977",
+      "class": "official",
+      "date": "2026-07-31",
+      "id": "S-02",
+      "sha512": "e85b7170521bb545b5d1ba5477dd020a6a4ff9d7080d3a4a3aad2982ae0e8f4d12c70c5ed92051d8777abb764111aceb75777d977750570a7a0aef0b4cb44a34",
+      "status": "read",
+      "title": "NIST, FIPS 204 potential updates (errata) sheet, last updated 31 July 2026",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "usedFor": "whether a planned correction touches verification: Algorithm 3 step 2 to return false instead of an error for a context over 255 bytes"
+    },
+    {
+      "bytes": "44674",
+      "class": "official",
+      "date": "2026-07-31",
+      "id": "S-03",
+      "sha512": "7ac004eed9e770235dd3e901ab3a398054adf5a48c9373a59298bcdd7b7bc67fedee4852ab78153aa8365161a24732df50a30e47d7d9c4c71553ff6476da30e4",
+      "status": "read (crypto resilience 01's copy)",
+      "title": "NIST CSRC publication page for FIPS 204 (planning note of 31 July 2026)",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "usedFor": "status of FIPS 204"
+    },
+    {
+      "bytes": "739649",
+      "class": "official",
+      "date": "2026-10",
+      "id": "S-04",
+      "sha512": "be6696f2c22d9aa04aeaaebdeff2f29a62fecc1c5daa2b8aa97ba5c288eafad1f3026cc52d7c9a776cf2c602177c046d310fc919ada56fc2c22b36669d08de9b",
+      "status": "read-in-part (hash-based feasibility 01's reading: the category tables)",
+      "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+      "url": "https://doi.org/10.6028/NIST.IR.8547",
+      "usedFor": "context only: ML-DSA-65 and ML-DSA-87 categories"
+    },
+    {
+      "class": "official",
+      "date": "2026",
+      "id": "S-05",
+      "status": "not-read (scripted retrieval refused in every earlier lane; not retried)",
+      "title": "NSA, Commercial National Security Algorithm Suite 2.0 FAQ and advisory",
+      "url": "https://media.defense.gov/",
+      "usedFor": "nothing in this record depends on it"
+    },
+    {
+      "bytes": "8261",
+      "class": "advisory",
+      "date": "2026-02-02",
+      "id": "S-06",
+      "sha512": "5be13f61b7bb24298c405f4dd4caf98b8734075844ffe5124f5d846744ff6aa42d7d3859845f2bb31a392700e6b4eee1adfca0d644f52893d579f591c7865532",
+      "status": "read",
+      "title": "GitHub Advisory Database: GHSA-5x2r-hc65-25f9 (RustCrypto ml-dsa accepts repeated hint indices)",
+      "url": "https://github.com/advisories/GHSA-5x2r-hc65-25f9",
+      "usedFor": "a published hint-encoding defect class that Wycheproof covers"
+    },
+    {
+      "bytes": "76117",
+      "class": "research blog",
+      "date": "2026-02-17",
+      "id": "S-07",
+      "sha512": "710132b1c62b1057a1345f03cb29a77cdca469e3398cfdda30f28c5e585d71f8abbede7f33fda7166f24b0663f8c280586879ece5d04acce338a4aa2ce9e70a5",
+      "status": "read (findings 1 and 2)",
+      "title": "Symbolic Software, Even More Bugs in CE Labs' libcrux: ML-DSA",
+      "url": "https://symbolic.software/blog/2026-02-17-ce-labs-mldsa/",
+      "usedFor": "two verifier defects (a dead norm check, a missing hint bound) of the classes the batteries test"
+    },
+    {
+      "bytes": "545559",
+      "class": "paper",
+      "date": "2026-06-01",
+      "id": "S-08",
+      "sha512": "cd350b1dcc63a185ac58a91200686ee7afc452633b2b941803a13943f11929578bd4c80a4797b4c0643f58e519e92b780065150c40dfc8e6720f4fdf86987ae8",
+      "status": "read-in-part (crypto resilience 01's reading)",
+      "title": "D. J. Bernstein, Exploiting ML-DSA bugs",
+      "url": "https://cr.yp.to/papers/mldsa-20260601.pdf",
+      "usedFor": "why verifier defects that interoperate matter"
+    },
+    {
+      "bytes": "16166",
+      "class": "specification draft",
+      "date": "2025-10-15",
+      "id": "S-09",
+      "sha512": "211deeecac11b0250fdf010337478c9b41cf28afa9734da417cb531185c7a3bfb0774b6f5e3d665f8abb18f09a9e89249d9f00fa958be12c7d999261988cf8fd",
+      "status": "read-in-part (the public key format and the verification pseudocode)",
+      "title": "EIP-8051, Precompile for ML-DSA signature verification (Draft)",
+      "url": "https://eips.ethereum.org/EIPS/eip-8051",
+      "usedFor": "the draft precompile takes A_hat, tr and t1 in NTT form as its public key and computes mu from the stored tr"
+    },
+    {
+      "bytes": "21148",
+      "class": "specification draft",
+      "date": "2026-07-30",
+      "id": "S-10",
+      "sha512": "6e10b7425d44354904164d99487bdcca2efd5046ebc9a66d6b34fa02cb222a7b1c5586d4a8d26ed3da9b0d68e949ebdcb8e6bf016efa4dcfa7c7605826fd3a90",
+      "status": "read-in-part (input layout, empty context, compressed public keys)",
+      "title": "EIP-8355, Precompiles for ML-DSA Verification (Draft)",
+      "url": "https://eips.ethereum.org/EIPS/eip-8355",
+      "usedFor": "the draft precompiles take the compressed FIPS 204 key and the empty context only"
+    },
+    {
+      "bytes": "4414",
+      "class": "specification",
+      "date": "2024-11-23",
+      "id": "S-11",
+      "sha512": "1c1c0ecba3cb898362c81d39f5c7efac7685921026e4cfb643c63b7ffb06765bbdcc591bf6d02588ed8334fbe454161c0202a89ad25b97b18268cfceafa2cf87",
+      "status": "read",
+      "title": "EIP-7825, Transaction Gas Limit Cap (Final)",
+      "url": "https://eips.ethereum.org/EIPS/eip-7825",
+      "usedFor": "the 16,777,216 gas cap"
+    },
+    {
+      "bytes": "6342",
+      "class": "specification",
+      "date": "2024-02-13",
+      "id": "S-12",
+      "sha512": "ebe6062112945f381e502a587ec97bba48990a98bb05c2838d4ce81eb4e540b2b082eff7536a3d70dc8699c18165caaa1213cd70e06a7f53536f286dd7749a65",
+      "status": "read-in-part (the floor constants)",
+      "title": "EIP-7623, Increase calldata cost (Final); EIP-7976, Increase Calldata Floor Cost (Last Call)",
+      "url": "https://eips.ethereum.org/EIPS/eip-7623",
+      "usedFor": "why a 38 KB or 68 KB key argument is priced per byte"
+    },
+    {
+      "bytes": "9070",
+      "class": "implementation",
+      "date": "2026-10-08",
+      "id": "S-13",
+      "sha512": "aab53560aa0115c42db9b76e1e40eac648b65b182d9d6a701a108c6ad9b62285b109e6c8a839c363d242d10d076968d57d03ab9bd7c4d6b6020530f4e7f493cb",
+      "status": "read (README, the verifier, the factory and the library entry points); compiled and run locally",
+      "title": "skalenetwork/mldsa-solidity at 088fee22 (MIT): README, CHANGELOG, src/",
+      "url": "https://github.com/skalenetwork/mldsa-solidity",
+      "usedFor": "the second verifier: its interfaces, its precomputation and its stated scope (unaudited)"
+    },
+    {
+      "bytes": "6327",
+      "class": "implementation",
+      "date": "2026-12-13",
+      "id": "S-14",
+      "sha512": "f947b919d91ab5d093be435d4504c143ba413d80dc4f3a52abaad90d0ea4a1b1c492fad565fbc9783d2ced66afa94ec9a04a915077f7e09d955742346ca618ee",
+      "status": "read",
+      "title": "ZKNoxHQ/ETHDILITHIUM README (main) and the pinned branches of verifier economics 01",
+      "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "usedFor": "the first verifier: its stated status (experimental, not audited) and key layout"
+    },
+    {
+      "bytes": "573308",
+      "class": "vendor blog",
+      "date": "2026",
+      "id": "S-15",
+      "sha512": "cfd6c4cce1118810c7a29b5a7adbf5d13eb05580011b1986d26fde88eb658565adebd50aad3ec273113ea3d5cbc45d7b0c660f9bd26710afb9009d2b38f91efd",
+      "status": "read",
+      "title": "Fireblocks, post-quantum signatures on Ethereum at lower gas (ML-DSA-44 verifier)",
+      "url": "https://www.fireblocks.com/blog/post-quantum-signatures-ethereum-cheaper-gas",
+      "usedFor": "a third on-chain ML-DSA verifier, for ML-DSA-44 only, with an expanded key deployed as code; not measured here"
+    },
+    {
+      "bytes": "229857",
+      "class": "standard",
+      "date": "2025",
+      "id": "S-16",
+      "sha512": "cd0e5827f564f56cb6e8f6e0f0f8a41b3715cd1770c8fc04501b4758020dd2fc18c5a3c59d1f843320456419268e006a873527f8efad0a9f9c76c89b06fc8529",
+      "status": "read-in-part (the public key encoding)",
+      "title": "RFC 9881, Algorithm Identifiers for ML-DSA in X.509 (IETF LAMPS)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881",
+      "usedFor": "the public key travels as the FIPS 204 encoding"
+    }
+  ]
+}

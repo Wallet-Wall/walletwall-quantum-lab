@@ -1,0 +1,49 @@
+{
+  "allIdentical": true,
+  "commit": "52d7684ac59acf396c38e85dd02deb36a5caea24",
+  "records": [
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "2a307895c4e60fb281aecd6fcb777419dab57b22ce44caac9aca3a9a1eb2886f5c608152cf375a39ab5cb30d75dd65c35d74e5d05c9b7fd0dee8245bfa2dc0ef",
+      "fileSha512Run2": "2a307895c4e60fb281aecd6fcb777419dab57b22ce44caac9aca3a9a1eb2886f5c608152cf375a39ab5cb30d75dd65c35d74e5d05c9b7fd0dee8245bfa2dc0ef",
+      "identical": true,
+      "record": "inputs/cases.json (rebuilt, not kept; see inputs/cases-index.json)"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "fed2551631a50292837b043514ef374eab162f36aa3a8fb8920ffa8ee2c6cd74f8d1798221a9c49c9347a7458155d72321b6fd6c6716732d31e5f184734d5f02",
+      "fileSha512Run2": "fed2551631a50292837b043514ef374eab162f36aa3a8fb8920ffa8ee2c6cd74f8d1798221a9c49c9347a7458155d72321b6fd6c6716732d31e5f184734d5f02",
+      "identical": true,
+      "record": "records/evm/environment.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "88ebf6841fba3868f8c6c1b9435e73b5456b70e4c4c689d9ae36fd097b1cfd78bfdaa46e29f87952006eba05bee00e51ed2913095dabd48b483b833d82138419",
+      "fileSha512Run2": "88ebf6841fba3868f8c6c1b9435e73b5456b70e4c4c689d9ae36fd097b1cfd78bfdaa46e29f87952006eba05bee00e51ed2913095dabd48b483b833d82138419",
+      "identical": true,
+      "record": "records/evm/keys.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "5345e9aac7d89be9b51ca30fb5932a5f200bb9c2f386c52d9e1c39257d934e5a3e7246bf3c82f997f65d62602e3cdca8596e5c6103d2e55205a26a465a28253d",
+      "fileSha512Run2": "5345e9aac7d89be9b51ca30fb5932a5f200bb9c2f386c52d9e1c39257d934e5a3e7246bf3c82f997f65d62602e3cdca8596e5c6103d2e55205a26a465a28253d",
+      "identical": true,
+      "record": "records/evm/verdicts.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "0458e28f2db3bf602ac717cc2e56c486eb5e837990f9388e2d12af0a0ba4edc825f10722d03500c1b12a196a74f0b44ad0b17b3262b07d05e69c5cac32bbb137",
+      "fileSha512Run2": "0458e28f2db3bf602ac717cc2e56c486eb5e837990f9388e2d12af0a0ba4edc825f10722d03500c1b12a196a74f0b44ad0b17b3262b07d05e69c5cac32bbb137",
+      "identical": true,
+      "record": "records/evm/derived.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "f2ab56544436624dea9991abcb273dc40e2bdf0225c37a693d774f594588ba8e55da7283498533871fd74f9615b4e2526fe55b9f15fd8fde1985518c5456aaef",
+      "fileSha512Run2": "f2ab56544436624dea9991abcb273dc40e2bdf0225c37a693d774f594588ba8e55da7283498533871fd74f9615b4e2526fe55b9f15fd8fde1985518c5456aaef",
+      "identical": true,
+      "record": "records/analysis.json"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit: the case file (built again from the pinned NIST ACVP and Wycheproof files, with dilithium-py's opinion on each case), the four records of the EVM measurement (each in a fresh simulated EVM, with keys prepared and registered again) and the analysis record. All are identical byte for byte."
+}

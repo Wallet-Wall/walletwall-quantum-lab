@@ -331,3 +331,24 @@ See `docs/DEPENDENCIES.md` for versions, licences and every advisory considered,
 GHSA-5x2r-hc65-25f9, GHSA-h37v-hp6w-2pp8, GHSA-hcp2-x6j4-29j7 / RUSTSEC-2025-0144 (ml-dsa, all
 fixed before 0.1.2); RUSTSEC-2026-0166 and RUSTSEC-2026-0586 (pqcrypto-mldsa, reason for its
 exclusion); GHSA-6m2c-76ff-6vrf and GHSA-fpmr-m242-xm7x (Qiskit QPY decoding).
+
+## On-chain ML-DSA verifiers (EVM ML-DSA conformance 01)
+
+Retrieved or reused on 2026-12-13 (UTC); their SHA-512 is in the package
+(`evidence/evm-mldsa-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/EVM-MLDSA-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | what verification computes from the public key; the context limit; the key encoding | read-in-part (Algorithms 3, 6, 8, 21 to 23, 30, 32, 41) |
+| NIST, FIPS 204 potential updates sheet; the CSRC page of FIPS 204 | official | 2026-07-31 | Algorithm 3 to return false for an over-long context | read |
+| NIST IR 8547 | guidance | 2026-10 | the categories of ML-DSA-65 and ML-DSA-87 (context only) | read-in-part |
+| D. J. Bernstein, Exploiting ML-DSA bugs | paper | 2026-06-01 | why verifier defects that interoperate matter | read-in-part |
+| GHSA-5x2r-hc65-25f9; Symbolic Software, libcrux ML-DSA findings | advisory; research blog | 2026-02 | published verifier defect classes | read |
+| EIP-8051 (Draft); EIP-8355 (Draft) | specification drafts | 2025-10; 2026-07 | the key formats the proposed precompiles take | read-in-part |
+| EIP-7825, EIP-7623 | specification | 2024 | the per-transaction gas cap; calldata pricing | read |
+| skalenetwork/mldsa-solidity at 088fee22 | implementation (MIT) | 2026-10-08 | the second verifier | read; compiled and run locally |
+| ZKNoxHQ/ETHDILITHIUM README | implementation | 2026-12-13 | the first verifier's stated status | read |
+| Fireblocks, ML-DSA-44 verifier post | vendor blog | 2026 | a third verifier, ML-DSA-44 only, not measured | read |
+| RFC 9881 | standard (IETF) | 2025 | the public key carried as the FIPS 204 encoding | read-in-part |
+| NSA CNSA 2.0 FAQ and advisory | official | 2026 | nothing depends on it | not read (scripted retrieval refused in earlier lanes) |

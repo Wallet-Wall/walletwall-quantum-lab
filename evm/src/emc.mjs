@@ -296,7 +296,7 @@ async function main() {
   let skaleByteOrder = null;
   for (const [id, k] of keys) {
     const pk = unhex(k.pkHex);
-    const rec = { key: id, parameterSet: k.ps, pkBytes: pk.length, pkSha512: sha512Hex(pk), pkKeccak: keccakHex(pk), zknox: {}, skale: {} };
+    const rec = { key: id, parameterSet: k.ps, pkBytes: pk.length, pkSha512: sha512Hex(pk), pkKeccak: keccakHex(pk).slice(2), zknox: {}, skale: {} };
     // ZKNOX: the vendor's own expansion (off chain), then setKey for the code build
     for (const impl of IMPLS.filter((i) => i.parameterSet === k.ps)) {
       const z = zk[impl.id];

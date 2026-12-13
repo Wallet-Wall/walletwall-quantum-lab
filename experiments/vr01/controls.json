@@ -7,14 +7,14 @@
    "targets": "FALSE_ACCEPTANCE",
    "base": "zknox-dot-65@54903085",
    "kind": "source-patch",
-   "what": "the strict bound on the infinity norm of z relaxed by one at both ends, the off-by-one class that pull request 40 of the vendor's repository fixed in its ML-DSA-44 code",
+   "what": "the strict bound on the infinity norm of z relaxed by one at both ends, the off-by-one class that pull request 40 of the vendor's repository fixed in its ML-DSA-44 code (the patch targets the hex digits of the two lane-bound constants _ZLO65 and _ZHI65)",
    "patches": [
     {"file": "src/ZKNOX_dilithium65_core_packed.sol",
-     "find": "uint256 constant _ZLO65 = 0x0000000000ffff3b0000000000ffff3b0000000000ffff3b0000000000ffff3b;",
-     "replace": "uint256 constant _ZLO65 = 0x0000000000ffff3c0000000000ffff3c0000000000ffff3c0000000000ffff3c;"},
+     "find": "0000000000ffff3b0000000000ffff3b0000000000ffff3b0000000000ffff3b;",
+     "replace": "0000000000ffff3c0000000000ffff3c0000000000ffff3c0000000000ffff3c;"},
     {"file": "src/ZKNOX_dilithium65_core_packed.sol",
-     "find": "uint256 constant _ZHI65 = 0x00000000010fff3b00000000010fff3b00000000010fff3b00000000010fff3b;",
-     "replace": "uint256 constant _ZHI65 = 0x00000000010fff3c00000000010fff3c00000000010fff3c00000000010fff3c;"}
+     "find": "00000000010fff3b00000000010fff3b00000000010fff3b00000000010fff3b;",
+     "replace": "00000000010fff3c00000000010fff3c00000000010fff3c00000000010fff3c;"}
    ],
    "expect": ["FALSE_ACCEPTANCE"]
   },

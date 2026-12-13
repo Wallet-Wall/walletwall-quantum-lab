@@ -1,0 +1,8 @@
+{
+  "commit": "52d7684ac59acf396c38e85dd02deb36a5caea24",
+  "nodeSuite": "node --test evm/test/lock.test.mjs evm/test/slh_rules.test.mjs evm/test/hbf_rules.test.mjs evm/test/shf_rules.test.mjs evm/test/emc_upstream.test.mjs",
+  "nodeSummary": "45 of 45 passed",
+  "passed": "869",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1; the two tests of crypto resilience 01 that need its external batteries skip when the batteries are not named in the environment)",
+  "summary": "869 passed, 3 skipped in 43.15s"
+}

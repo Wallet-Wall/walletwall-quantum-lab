@@ -225,6 +225,36 @@ VE-X1: for isolated local runs on controlled inputs, bound to this lockfile's fu
 UTC, and only while OSV publishes the advisory unchanged. Any change to `package-lock.json` voids it, every audit that
 accepts it prints it, and the advisory stays visible (its Dependabot alert is not dismissed).
 
+## Two on-chain ML-DSA verifiers against the batteries (EVM ML-DSA conformance 01)
+
+`src/emc.mjs` runs every case of the case file (built by `python -m walletwall_quantum.emc build` from the pinned ACVP
+and Wycheproof files) through the three ZKNOX builds of the section above and through skalenetwork/mldsa-solidity,
+pinned in `emc-upstream.lock.json` and compiled with its vendor's profile: its verifier without a factory, the same
+verifier with the key's precomputation registered in its factory, the factory's context entry, and the library's full
+computation with a context through `probe/EmcSkaleLib.sol`. Every call to a vendor contract goes through
+`probe/EmcForward.sol`, which also reports the gas it had; a forwarded call that ran out of gas is asked again directly
+with the whole cap, and if that also runs out, without the cap on the uncapped network, only to learn its answer.
+Gas is execution gas: for a vendor contract, the forwarded call's (the callee plus the call itself); for the library
+entries, the gas `probe/EmcSkaleLib.sol` measures around the library call, arguments copied to memory included. Keys are
+prepared by each vendor's own route (the ZKNOX JavaScript expansion; the SKALE factory's registration), and the key
+data each verifier reads is written to a scratch directory for the independent comparison.
+
+```text
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
+HARDHAT_DISABLE_TELEMETRY=true node src/emc.mjs --zknox UPSTREAM_DIR --skale SKALE_DIR --oz OZ_DIR --pqvi PQVI_DIR \
+     --solc-zknox SOLC_DIR_0830 --solc-skale SOLC_DIR_0837 --zknox-pins upstream.lock.json --pins emc-upstream.lock.json \
+     --cases OUT/cases.json --out OUT/evm --blobs BLOBS
+python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --blobs BLOBS \
+     --native ../evidence/crypto-resilience-01/records/wycheproof.json --out OUT
+```
+
+| Record (`--out`) | Content |
+| --- | --- |
+| `environment.json` | the networks, compilers, pins, entries, deployments and the case file's digest |
+| `keys.json` | every key: the ZKNOX preparation (or its refusal), the SKALE registration and the digests of the key data |
+| `verdicts.json` | every case on every entry: outcome, detail and gas; noble's opinion |
+| `derived.json` | the derived inputs on synthetic keys and their outcomes |
+
 ## What these figures are not
 
 They are gas on a local simulated EVM under Ethereum's current rules: not fees on any network, not a benchmark of the

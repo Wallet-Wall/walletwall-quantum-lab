@@ -189,6 +189,24 @@
 - **Agreement on these inputs is not a correctness claim** for the verifier, and the verifier stays one unaudited
   implementation.
 
+## EVM ML-DSA conformance (EVM ML-DSA conformance 01)
+
+- **The batteries are finite.** No wrong answer on the executed cases bounds nothing beyond them; no fuzzing, formal
+  analysis or source review of the verifiers was done.
+- **Not every case was run.** Every ML-DSA-44 case and the internal-interface groups of ACVP are outside this
+  increment's scope, although published verifiers expose them; the external-mu and HashML-DSA groups have no entry
+  point in either verifier. All are listed with their reasons and none is counted as passed.
+- **Two entries are a harness contract.** The SKALE library's full computation with a context, and its verification
+  against caller-supplied key data, are reached through a harness contract compiled with the vendor's profile; their
+  code and gas are the harness's, not the vendor's deployed contracts'.
+- **The forwarding probe passes on 63/64 of its gas.** A forwarded call that ran out of gas is asked again directly
+  with the whole cap; one case answered only that way, and its forwarded gas is not used as a cost.
+- **The derived inputs show that a property exists, not every way it appears.** One coefficient and one bit of tr
+  are changed; the substituted signature is made with a published signer on an edited secret key.
+- **The code-key build's deposit was not decoded;** its verdicts equal the calldata build's on every case.
+- **Both verifiers are unaudited research code** by their authors' own statements; agreement on these inputs is not a
+  correctness claim.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

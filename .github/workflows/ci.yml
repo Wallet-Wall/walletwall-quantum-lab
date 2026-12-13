@@ -105,6 +105,9 @@ jobs:
       - name: EVM ML-DSA conformance pin list (Node.js built-ins, offline; nothing is installed)
         run: node --test --test-reporter=spec evm/test/emc_upstream.test.mjs
 
+      - name: EVM ML-DSA conformance results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
+
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 

@@ -67,6 +67,11 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   https://trustee.ietf.org/license-info). `experiments/shc01/known-answers.json` and the evidence records of
   stateful hash conformance 01 reproduce, unchanged and as test data, the test cases of RFC 8554 Appendix F and
   RFC 9858 Appendix A (keys, messages, signatures and the published private-key seeds), with this notice.
+- **skalenetwork/mldsa-solidity** (MIT; with OpenZeppelin `IERC165.sol`, MIT, and skalenetwork/pq-verifier-interface,
+  MIT): compiled and run locally by EVM ML-DSA conformance 01 from a checkout pinned in `evm/emc-upstream.lock.json`.
+  No code of it is included here; `evm/probe/EmcSkaleLib.sol` imports its library by name.
+- **C2SP Wycheproof and NIST ACVP ML-DSA vectors:** the case index of EVM ML-DSA conformance 01 names each case and
+  keeps its byte strings as SHA-512 only; the vectors are not redistributed.
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

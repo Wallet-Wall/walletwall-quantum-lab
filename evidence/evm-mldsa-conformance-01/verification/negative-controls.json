@@ -1,0 +1,163 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "13",
+  "commit": "52d7684ac59acf396c38e85dd02deb36a5caea24",
+  "killedByIntendedTest": "15",
+  "mutants": "15",
+  "results": [
+    {
+      "change": "an accepted invalid case counted as accepted-valid",
+      "failedTests": [
+        "test_a_false_acceptance_is_named_and_splits_the_case",
+        "test_every_outcome_has_one_class_by_what_the_case_is"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-01",
+      "intendedTest": "test_every_outcome_has_one_class_by_what_the_case_is",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call without a verdict read as an answer",
+      "failedTests": [
+        "test_every_outcome_has_one_class_by_what_the_case_is"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-02",
+      "intendedTest": "test_every_outcome_has_one_class_by_what_the_case_is",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an interface refusal counted as a rejection by the primitive",
+      "failedTests": [
+        "test_every_outcome_has_one_class_by_what_the_case_is"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-03",
+      "intendedTest": "test_every_outcome_has_one_class_by_what_the_case_is",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sealed interface refusal counted as a rejection by the primitive",
+      "failedTests": [
+        "test_the_sealed_native_codes_keep_interface_refusals_apart"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-04",
+      "intendedTest": "test_the_sealed_native_codes_keep_interface_refusals_apart",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the internal-interface groups taken as executable",
+      "failedTests": [
+        "test_only_the_external_pure_groups_are_executable_and_the_rest_are_counted"
+      ],
+      "file": "python/walletwall_quantum/emc/cases.py",
+      "id": "NC-05",
+      "intendedTest": "test_only_the_external_pure_groups_are_executable_and_the_rest_are_counted",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "tr left out of the key-data comparison",
+      "failedTests": [
+        "test_a_different_tr_or_an_out_of_range_t1_coefficient_is_seen"
+      ],
+      "file": "python/walletwall_quantum/emc/expand.py",
+      "id": "NC-06",
+      "intendedTest": "test_a_different_tr_or_an_out_of_range_t1_coefficient_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the eight fields of a word read in the reverse order",
+      "failedTests": [
+        "test_both_layouts_decode_to_what_was_encoded_and_a_change_is_seen"
+      ],
+      "file": "python/walletwall_quantum/emc/expand.py",
+      "id": "NC-07",
+      "intendedTest": "test_both_layouts_decode_to_what_was_encoded_and_a_change_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "t1_hat left out of the range check",
+      "failedTests": [
+        "test_a_different_tr_or_an_out_of_range_t1_coefficient_is_seen"
+      ],
+      "file": "python/walletwall_quantum/emc/expand.py",
+      "id": "NC-08",
+      "intendedTest": "test_a_different_tr_or_an_out_of_range_t1_coefficient_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the published path's refusal of a substituted key not held to",
+      "failedTests": [
+        "test_a_derived_control_with_the_wrong_answer_is_counted"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-09",
+      "intendedTest": "test_a_derived_control_with_the_wrong_answer_is_counted",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a case on which verifiers disagree counted as unanimous",
+      "failedTests": [
+        "test_a_false_acceptance_is_named_and_splits_the_case",
+        "test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-10",
+      "intendedTest": "test_a_false_acceptance_is_named_and_splits_the_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a package whose analysis reports an anomaly rendered anyway",
+      "failedTests": [
+        "test_the_tables_are_refused_for_an_anomalous_or_altered_package"
+      ],
+      "file": "tools/emc_report.py",
+      "id": "NC-11",
+      "intendedTest": "test_the_tables_are_refused_for_an_anomalous_or_altered_package",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a record changed after its analysis rendered anyway",
+      "failedTests": [
+        "test_the_tables_are_refused_for_an_anomalous_or_altered_package"
+      ],
+      "file": "tools/emc_report.py",
+      "id": "NC-12",
+      "intendedTest": "test_the_tables_are_refused_for_an_anomalous_or_altered_package",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a failure of a sealed implementation left out of the failures",
+      "failedTests": [
+        "test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sealed record of another case or file joined anyway",
+      "failedTests": [
+        "test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-14",
+      "intendedTest": "test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a missing derived control not counted",
+      "failedTests": [
+        "test_a_missing_derived_control_is_counted"
+      ],
+      "file": "python/walletwall_quantum/emc/analysis.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_missing_derived_control_is_counted",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

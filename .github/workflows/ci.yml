@@ -114,5 +114,10 @@ jobs:
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 
+      - name: Quantum Lab exhibit claims, build and tests (Node.js built-ins, offline; nothing is installed)
+        run: |
+          node explore/tools/build.mjs --ci
+          node --test --test-reporter=spec explore/test/qsim.test.mjs explore/test/page.test.mjs explore/test/ci-mode.test.mjs
+
       - name: Dependency advisories (OSV, every locked version, the EVM harness's npm lockfile included)
         run: python -I tools/lock_audit.py --osv-only lock-audit.json

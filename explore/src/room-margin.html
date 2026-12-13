@@ -1,0 +1,64 @@
+<p class="lede">An authorization relies on more than its signature: hashes, a code identity, sometimes a second signature, or an older one still accepted. QL-04 gives each part a strength in classical bits and a NIST category, and finds which part sets the floor of each security goal. Choose one of the profiles the lab evaluated; all are research models, and none is deployed.</p>
+
+<figure class="instrument wallfig" id="prof" aria-labelledby="p-cap">
+  <div class="controls">
+    <label class="lab" for="p-pick">Profile</label><select id="p-pick"></select>
+    <span class="lab" id="p-set-l">Attacker</span>
+    <div class="seg" role="group" aria-labelledby="p-set-l" id="p-set">
+      <button type="button" data-set="chosen-content" aria-pressed="true">can shape the content</button><button type="button" data-set="fixed-content" aria-pressed="false">cannot</button>
+    </div>
+  </div>
+  <div class="pfacts">
+    <div><p class="note" id="p-status"></p><h3 id="p-title"></h3></div>
+    <dl class="readout" id="p-sum"></dl>
+  </div>
+  <p class="what" id="p-what" aria-live="polite"></p>
+  <div id="p-goals" class="goals"></div>
+  <div class="crow scale" aria-hidden="true"><span></span><div><!--n--><span>0</span><span>128</span><span>256</span><span>384</span><span>512 classical bits</span><!--/n--></div></div>
+  <figcaption id="p-cap">Each course is one security goal of the profile; each brick is a part the goal relies on, as long as its strength in classical bits. The brick in brick red is the part the model finds binding, and the dashed joint marks the goal's floor. Breaking any one part breaks the goal, so the weakest part usually binds; a pair of signatures that are both required counts as the stronger of the two. All {{tag:conditional}}: model outputs of QL-04 under its stated hash and lattice assumptions. The two attacker settings follow the record ({{cite:m-settings}}).</figcaption>
+</figure>
+
+<div class="cols3 lessons">
+  <div><h3>A digest caps the signature</h3><p>{{q:m-45}}. When an attacker can shape what is signed, a digest resists collisions to only half its length in bits, whatever signature stands behind it.</p></div>
+  <div><h3>Two required signatures</h3><p>{{q:m-47}}. With both required, the stronger one counts; the pair hedges against an attack on one foundation only if the foundations differ, and the model assumes the two are joined soundly.</p></div>
+  <div><h3>Accepted alternatives</h3><p>{{q:m-48}}. A verifier that also accepts an older or a classical signature is only as strong as that weakest accepted path.</p></div>
+</div>
+
+<hr class="rule">
+
+<div class="cols">
+  <div>
+    <h3>What a quantum computer changes, in NIST's reference figures</h3>
+    <p>NIST anchors each category to a reference attack with a classical cost in gates. For quantum search it also gives costs under MAXDEPTH, a limit on how many logical gates a quantum circuit can run in sequence: the shallower the allowed circuit, the more of the search must be split across machines, and the less a quantum computer saves.</p>
+    <details class="more"><summary>Why a quantum query count is not a cost</summary>
+      <p>{{q:m-42}}: Grover's search for one preimage of a {{f:ql04-sha256-bits}}-bit hash takes about <!--n-->2<!--/n--><sup>{{f:ql04-grover-iters}}</sup> iterations in the query model, while one published fault-tolerant estimate for SHA-256 is <!--n-->2<!--/n--><sup>{{f:ql04-sha256-depth}}</sup> surface-code cycles deep, about <!--n-->2<!--/n--><sup>{{f:ql04-cycles-per-iter}}</sup> cycles for every single iteration.</p>
+      <p>Published lattice estimates for ML-DSA lie between {{f:ql04-gap-lo}} and {{f:ql04-gap-hi}} bits above NIST's reference figures for their categories (the lab's arithmetic on published figures); where the designers state an uncertainty, it is larger than that gap.</p>
+    </details>
+  </div>
+  <figure class="instrument" id="depth" aria-labelledby="d-cap">
+    <div class="controls">
+      <span class="lab" id="d-l">MAXDEPTH</span>
+      <div class="seg" role="group" aria-labelledby="d-l" id="d-pick"></div>
+    </div>
+    <div id="d-bars" class="dbars"></div>
+    <figcaption id="d-cap"><!--n-->log<sub>2</sub><!--/n--> of the gates a reference attack needs, classical (charcoal) and quantum at the chosen depth limit (terracotta), for categories {{v:ql04-cat1}}, {{v:ql04-cat3}} and {{v:ql04-cat5}}. NIST guidance as the lab restates it {{tag:published}}.</figcaption>
+  </figure>
+</div>
+
+<details class="more"><summary>NIST's reference figures for the key-search categories</summary>
+  <div class="scroll">
+    <table class="tbl stack" aria-label="NIST category reference figures">
+      <thead><tr><th scope="col">Category</th><th scope="col">Reference attack</th><th scope="col">Classical, log2 gates</th><th scope="col">Quantum at depth limits, log2 gates</th></tr></thead>
+      <tbody>
+        <tr><td class="num">{{f:ql04-cat1}}</td><td>{{f:ql04-cat1-attack}}</td><td class="num">{{f:ql04-cat1-classical}}</td><td class="num">{{f:ql04-cat1-q40}}, {{f:ql04-cat1-q64}}, {{f:ql04-cat1-q96}}</td></tr>
+        <tr><td class="num">{{f:ql04-cat3}}</td><td>{{f:ql04-cat3-attack}}</td><td class="num">{{f:ql04-cat3-classical}}</td><td class="num">{{f:ql04-cat3-q40}}, {{f:ql04-cat3-q64}}, {{f:ql04-cat3-q96}}</td></tr>
+        <tr><td class="num">{{f:ql04-cat5}}</td><td>{{f:ql04-cat5-attack}}</td><td class="num">{{f:ql04-cat5-classical}}</td><td class="num">{{f:ql04-cat5-q40}}, {{f:ql04-cat5-q64}}, {{f:ql04-cat5-q96}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Quantum columns at MAXDEPTH <!--n-->2<sup>40</sup>, 2<sup>64</sup> and 2<sup>96</sup><!--/n-->. The two categories anchored to collision search have no quantum figure in NIST's table. Source: NIST's 2016 call for proposals, section <!--n-->4.A.5<!--/n-->, as recorded by the lab.</p>
+</details>
+
+<h3 class="subq">Open questions this room cannot settle</h3>
+<p class="note">The lab lists what its margin model does not decide {{tag:unresolved}}. Each is a research question, not a finding.</p>
+<div id="u-list" class="ulist">{{unresolved:ql04-unresolved}}</div>

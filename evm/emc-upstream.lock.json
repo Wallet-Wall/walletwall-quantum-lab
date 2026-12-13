@@ -1,0 +1,57 @@
+{
+ "upstream": {
+  "verifier": {
+   "repository": "https://github.com/skalenetwork/mldsa-solidity",
+   "license": "MIT",
+   "commit": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf",
+   "unitPrefix": "src/",
+   "sourceDir": "src",
+   "records": [
+    "README.md",
+    "CHANGELOG.md",
+    "foundry.toml",
+    "remappings.txt",
+    ".gitmodules",
+    "LICENSE"
+   ]
+  },
+  "openzeppelin": {
+   "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+   "license": "MIT",
+   "commit": "acd4ff74de833399287ed6b31b4debf6b2b35527",
+   "unitPrefix": "lib/openzeppelin-contracts/contracts/",
+   "sourceDir": "contracts",
+   "records": [
+    "LICENSE"
+   ]
+  },
+  "interface": {
+   "repository": "https://github.com/skalenetwork/pq-verifier-interface",
+   "license": "MIT",
+   "commit": "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02",
+   "unitPrefix": "lib/pq-verifier-interface/src/",
+   "sourceDir": "src",
+   "records": [
+    "LICENSE"
+   ]
+  }
+ },
+ "files": {
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/.gitmodules": "e98eb20efe3f846e8ed6f5f9e5045fead15245a7543935054ee5fb6370cf65bbe9e472857297471ba02e82bd58ac873b3f4eb343ce8d873cd4a3890c0f9ec865",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/CHANGELOG.md": "8fcb2499f7371dae2eb66617d45d0fda9a947f0bde1fc3cff5e426970a284d35c4ec60139fb837303b389b5ca35502525eef9889c6ddda5a6ec939a60ed40252",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/LICENSE": "682b7ea8fe723d4766e81a555eb611d4da358668d0d254af4228bc605007670d601b003a9e6f8993e701d8f2ad1d3e93577c54a93915623a3ac58b628e627938",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/README.md": "aab53560aa0115c42db9b76e1e40eac648b65b182d9d6a701a108c6ad9b62285b109e6c8a839c363d242d10d076968d57d03ab9bd7c4d6b6020530f4e7f493cb",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/foundry.toml": "b19d6720bd66697e1135bd511e5a23763087f7b834f50e914bc5e6dbe24d65d05e20358568452f15e19f4ae860b032a14ca7812a4ef434d16106bc1fc9b05c72",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/remappings.txt": "76b79f45cc56a32174f10f02258b0155daf1c748c6571f03299df9e7aae5dd64086fccf65de97f18cfe2c7a9a7203b2f78759ec1709904a43d6d1051eec46ccc",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/src/IMLDSAVerifier.sol": "d17deecab2ce01a5cfa9ec0339fb6a5038db27c9d85391b1f4e2a59cce8013f6db866217b57bce1b623796fa5d180f670155c5e5c34ac1648f9bfb30d6e4e6a5",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/src/MLDSA.sol": "92f4bd8fbe4b7e67582edef97e8f2caa0c77bb6abad08eb52cfa019eeaa63cc7466e040065f71459e557bff6c5f66b748bb21334324fa102fd0cbda5edcaa452",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/src/MLDSAKeyFactory.sol": "755c5737dda391db5f6d990e8c122a5ab94eceacee183edcb08756ea06053ac6af5502c0488eac19465dbfa4c4c16d8ba82327b119c22e57cfd6614b8ed5f725",
+  "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/src/MLDSAVerifier.sol": "48d80394ede860096456eda9b2a42f60686bf6cdb27a488c6605b3868660032cbaa550baca01de2907ea41f847ed16d481adeb3076666b66de075c6e0b6cd7ab",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/LICENSE": "682b7ea8fe723d4766e81a555eb611d4da358668d0d254af4228bc605007670d601b003a9e6f8993e701d8f2ad1d3e93577c54a93915623a3ac58b628e627938",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/IERC165.sol": "22cfa9e860a9231f7615bac614974b12090497b4e2eff6588a59cb753987674da7e3b97f13455251ae668b9706038ea6a783a9eca7c9a915ca791e213134b4da",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/IPQVerifier.sol": "6433442c1c42715103e3304d4280d0559c0faf12435392875465d692c32b660d9118c74d76354e1a5bdd01bd2759533042e8aee7f546e5b062c6e1dc8589bb1b",
+  "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02/src/PQAlgorithms.sol": "6de5a32ec790dade050586092208c83600222952d3285a2fa7663fcb4fbfa05499bc45761ec8b3329acd65c05c59575f82c2b554f3b2bb6cd3e8ca492f682e9a",
+  "acd4ff74de833399287ed6b31b4debf6b2b35527/LICENSE": "608acdcc9da98e060b50011a6b796ef766a4547479184d60d35dc4773183ba2a004d78774e5a9553aa08cef3ee2b2314d715f49e13e424761fafae45883cedbd",
+  "acd4ff74de833399287ed6b31b4debf6b2b35527/contracts/utils/introspection/IERC165.sol": "b5b645a5e770ed41d614d28523eb492cae16f5e736f21714352cbef8922cad941cbad62270a8414c3035341e606b43bcc961d9195b5a953d6074713a2fb30067"
+ }
+}

@@ -53,11 +53,13 @@ def acvp_cases(acvp_root: Path) -> tuple[list[dict[str, Any]], list[dict[str, An
         ps, iface, pre, ext_mu = g["parameterSet"], g["signatureInterface"], g["preHash"], g.get("externalMu", False)
         form = f"{iface}/{pre}" + ("/externalMu" if ext_mu else "")
         if ps not in SETS:
-            why = "no on-chain verifier of this parameter set is measured"
+            why = "outside this increment's scope: ML-DSA-44 (SKALE and ZKNOX publish verifiers of it; not measured here)"
         elif iface == "external" and pre == "pure":
             why = ""
+        elif iface == "internal" and ext_mu:
+            why = "an external mu: neither verifier has an entry point that takes mu"
         elif iface == "internal":
-            why = "the internal interface (M' or mu given) has no entry point in either verifier's measured interface"
+            why = "outside this increment's scope: the internal interface (M' given; the SKALE library exposes it, not measured here)"
         else:
             why = "HashML-DSA (pre-hash) is implemented by neither verifier"
         for t in g["tests"]:

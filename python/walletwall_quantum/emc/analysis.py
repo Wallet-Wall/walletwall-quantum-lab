@@ -54,10 +54,11 @@ def classify(expected: str, outcome: str) -> str:
     raise ValueError(f"unknown outcome {outcome}")
 
 
-def _native_outcomes(native_path: Path) -> dict[str, dict[str, str]]:
-    """case id -> {implementation: outcome code} from the sealed crypto resilience 01 record (Wycheproof only)."""
+def _native_outcomes(native_path: Path) -> dict[str, Any]:
+    """case id -> {implementation: outcome code}, and per case the expectation and the file digest, from the sealed
+    crypto resilience 01 record (Wycheproof only)."""
     rec = json.loads(native_path.read_text(encoding="utf-8"))["result"]
-    out: dict[str, dict[str, str]] = defaultdict(dict)
+    out: dict[str, Any] = defaultdict(dict)
     for f in rec["files"]:
         path = f["path"]
         if not path.endswith(("mldsa_65_verify_test.json", "mldsa_87_verify_test.json")):
@@ -71,7 +72,10 @@ def _native_outcomes(native_path: Path) -> dict[str, dict[str, str]]:
                 if case["form"] != "external":
                     raise ValueError(f"{path} {case['tcId']}: form {case['form']}")
                 out[f"W{ps}-{case['tcId']}"][impl] = code
-    return out
+            for case in f["cases"]:
+                out[f"W{ps}-{case['tcId']}"]["_expected"] = case["expected"]
+                out[f"W{ps}-{case['tcId']}"]["_fileSha512"] = f["sha512"]
+    return dict(out)
 
 
 def _native_class(expected: str, code: str) -> str:
@@ -152,6 +156,7 @@ def analyze(cases_doc: dict[str, Any], evm: dict[str, Any], blobs: Path, native:
     by_source: dict[tuple[str, str, str], Counter[str]] = defaultdict(Counter)
     failures = []
     no_verdict = []
+    forwarded: list[dict[str, Any]] = []
     cross: Counter[str] = Counter()
     gas: dict[tuple[str, str, str], list[int]] = defaultdict(list)
     for v in verdicts:
@@ -165,11 +170,23 @@ def analyze(cases_doc: dict[str, Any], evm: dict[str, Any], blobs: Path, native:
             by_source[(e, c["parameterSet"], c["source"])][cl] += 1
             if cl in ("false-accept", "false-reject"):
                 failures.append({"case": v["id"], "entry": e, "expected": exp, "outcome": o["outcome"], "detail": o["detail"]})
+            if o.get("forwardedNoVerdict"):
+                forwarded.append(
+                    {
+                        "case": v["id"],
+                        "entry": e,
+                        "expected": exp,
+                        "messageBytes": c["msgBytes"],
+                        "outcome": o["outcome"],
+                        "txGasEstimate": o.get("txGasEstimate"),
+                    }
+                )
             if cl == "no-verdict":
                 no_verdict.append(
                     {"case": v["id"], "entry": e, "expected": exp, "messageBytes": c["msgBytes"], "uncapped": o.get("uncapped")}
                 )
-            if o["outcome"] in ("ACCEPT", "REJECT") and int(o["gas"]):
+            # a call answered only directly carries the starved forwarded call's gas: not a verification's cost
+            if o["outcome"] in ("ACCEPT", "REJECT") and int(o["gas"]) and not o.get("forwardedNoVerdict"):
                 gas[(e, c["parameterSet"], o["outcome"])].append(int(o["gas"]))
         for name, verdict in (("noble", v["noble"]), ("dilithium-py (this run)", c["dilithiumPy"])):
             cl = classify(exp, verdict)
@@ -178,10 +195,17 @@ def analyze(cases_doc: dict[str, Any], evm: dict[str, Any], blobs: Path, native:
             if cl in ("false-accept", "false-reject"):
                 failures.append({"case": v["id"], "entry": name, "expected": exp, "outcome": verdict, "detail": ""})
         if c["source"] == "wycheproof":
-            for impl, code in native[v["id"]].items():
-                cl = _native_class(exp, code)
+            n = native.get(v["id"])
+            if n is None or sorted(k for k in n if not k.startswith("_")) != sorted(NATIVE):
+                raise ValueError(f"{v['id']}: the sealed record does not give all six implementations' outcomes")
+            if n["_expected"] != exp or n["_fileSha512"] != cases_doc["sources"]["wycheproof"][c["file"]]:
+                raise ValueError(f"{v['id']}: the sealed record was made from another case or file")
+            for impl in NATIVE:
+                cl = _native_class(exp, n[impl])
                 classes[impl] = cl
                 table[impl][cl] += 1
+                if cl in ("false-accept", "false-reject"):
+                    failures.append({"case": v["id"], "entry": impl, "expected": exp, "outcome": n[impl], "detail": "sealed"})
         # cross-verifier agreement on the answer (accept or not), over every verifier that answered
         answered = {e: cl for e, cl in classes.items() if cl not in ("no-verdict", "not-expressible")}
         accepts = {e for e, cl in answered.items() if cl in ("accepted-valid", "false-accept")}
@@ -211,8 +235,8 @@ def analyze(cases_doc: dict[str, Any], evm: dict[str, Any], blobs: Path, native:
     derived_wrong = _derived_controls(derived)
     unexpected = sum(n for t in table.values() for k, n in t.items() if k not in CLASSES)
     consistency = {
-        "falseAccepts": sum(1 for f in failures if f["outcome"] == "ACCEPT"),
-        "falseRejects": sum(1 for f in failures if f["outcome"] != "ACCEPT"),
+        "falseAccepts": sum(t["false-accept"] for t in table.values()),
+        "falseRejects": sum(t["false-reject"] for t in table.values()),
         "splitCases": cross.get("split", 0),
         "keyDataMismatches": keycmp["summary"]["computed"] - min(keycmp["summary"]["zknoxEqual"], keycmp["summary"]["skaleEqual"]),
         "outOfRangeCoefficients": keycmp["summary"]["outOfRangeCoefficients"],
@@ -244,6 +268,7 @@ def analyze(cases_doc: dict[str, Any], evm: dict[str, Any], blobs: Path, native:
         "bySource": {f"{e} | {ps} | {src}": dict(sorted(cnt.items())) for (e, ps, src), cnt in sorted(by_source.items())},
         "failures": failures,
         "noVerdict": no_verdict,
+        "forwardedNoVerdictAnswered": forwarded,
         "crossAgreement": dict(cross),
         "skalePathsEqual": {"compared": paths_compared, "equal": paths_equal},
         "zknox65BuildsEqual": {"compared": sum(1 for v in verdicts if v["parameterSet"] == "ML-DSA-65"), "equal": zknox_builds_equal},
@@ -269,8 +294,34 @@ DERIVED_CONTROLS = {
 }
 
 
+DERIVED_IDS = {
+    "zknox": ("BX-VALID", "BX-A-PLUS-1", "BX-T1-PLUS-1", "BX-TR-BIT", "BX-A-PLUS-Q", "BX-T1-PLUS-Q", "BX-TR-SUBST", "BX-TR-SUBST-B"),
+    "skale-library-precomputed": (
+        "BX-VALID",
+        "BX-A-PLUS-1",
+        "BX-T1-PLUS-1",
+        "BX-TR-BIT",
+        "BX-A-PLUS-Q",
+        "BX-T1-PLUS-Q",
+        "BX-TR-SUBST",
+        "BX-TR-SUBST-B",
+    ),
+    "skale-factory-ctx": ("BX-PUBLISHED-A-UNREGISTERED", "BX-PUBLISHED-A-SUBST", "BX-PUBLISHED-A-VALID"),
+    "noble": ("NOBLE",),
+}
+
+
 def _derived_controls(derived: list[dict[str, Any]]) -> int:
+    """How many derived controls gave the wrong answer, or are missing (each missing one counts once)."""
     wrong = 0
+    for ps in sorted({d["parameterSet"] for d in derived}):
+        for entry, ids in DERIVED_IDS.items():
+            have = {
+                d["id"]
+                for d in derived
+                if d["parameterSet"] == ps and (d["entry"] == entry or (entry == "zknox" and d["entry"].startswith("zknox")))
+            }
+            wrong += sum(1 for i in ids if i not in have)
     for d in derived:
         if d["id"] == "NOBLE":
             want = {"sigA_underA": "ACCEPT", "sigBx_underA": "REJECT", "sigBx_underB": "REJECT"}

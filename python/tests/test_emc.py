@@ -214,13 +214,41 @@ def test_both_layouts_decode_to_what_was_encoded_and_a_change_is_seen() -> None:
 # ---------------------------------------------------------------------------------------------- the analysis
 
 
-def _world(*, evm_accepts_invalid: bool = False, substitution_published: str = "REJECT") -> tuple[dict[str, Any], dict[str, Any]]:
+FILE = "testvectors_v1/mldsa_65_verify_test.json"
+FILE_SHA = "ab" * 64
+
+
+def _derived(substitution_published: str = "REJECT", drop: str = "") -> list[dict[str, Any]]:
+    out = []
+    for entry, ids in analysis.DERIVED_IDS.items():
+        name = "zknox-65-calldata" if entry == "zknox" else entry
+        for i in ids:
+            if i == drop:
+                continue
+            row: dict[str, Any] = {
+                "id": i,
+                "parameterSet": "ML-DSA-65",
+                "entry": name,
+                "outcome": analysis.DERIVED_CONTROLS.get(i, "ACCEPT"),
+            }
+            if i == "BX-PUBLISHED-A-SUBST":
+                row["outcome"] = substitution_published
+            if i == "NOBLE":
+                row.update(outcome="RECORD", sigA_underA="ACCEPT", sigBx_underA="REJECT", sigBx_underB="REJECT")
+            out.append(row)
+    return out
+
+
+def _world(
+    *, evm_accepts_invalid: bool = False, substitution_published: str = "REJECT", drop: str = ""
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Two cases on one entry set, and their records, as emc.mjs and the case builder write them."""
     pk = "00" * 4
     c = [
         {
             "id": "W65-1",
             "source": "wycheproof",
+            "file": FILE,
             "parameterSet": "ML-DSA-65",
             "expected": "valid",
             "pk": pk,
@@ -231,6 +259,7 @@ def _world(*, evm_accepts_invalid: bool = False, substitution_published: str = "
         {
             "id": "W65-2",
             "source": "wycheproof",
+            "file": FILE,
             "parameterSet": "ML-DSA-65",
             "expected": "invalid",
             "pk": pk,
@@ -248,22 +277,23 @@ def _world(*, evm_accepts_invalid: bool = False, substitution_published: str = "
     verdicts = [row("W65-1", True), row("W65-2", False)]
     if evm_accepts_invalid:
         verdicts[1]["entries"]["zknox-65-calldata"]["outcome"] = "ACCEPT"
-    derived = [
-        {"id": "BX-VALID", "outcome": "ACCEPT"},
-        {"id": "BX-TR-SUBST", "outcome": "ACCEPT"},  # a recorded property, not an expectation
-        {"id": "BX-PUBLISHED-A-SUBST", "outcome": substitution_published},
-        {"id": "NOBLE", "outcome": "RECORD", "sigA_underA": "ACCEPT", "sigBx_underA": "REJECT", "sigBx_underB": "REJECT"},
-    ]
     evm = {
         "environment": {"entries": [{"id": e} for e in entries], "skaleCoefficientByteOrder": "be"},
         "keys": {"keys": []},
         "verdicts": {"verdicts": verdicts},
-        "derived": {"derived": derived},
+        "derived": {"derived": _derived(substitution_published, drop)},
     }
-    return {"cases": c, "notExpressible": []}, evm
+    return {"cases": c, "notExpressible": [], "sources": {"wycheproof": {FILE: FILE_SHA}}}, evm
 
 
-NATIVE = {cid: {impl: code for impl in analysis.NATIVE} for cid, code in (("W65-1", "A"), ("W65-2", "R"))}
+def _native(codes: tuple[str, str] = ("A", "R"), sha: str = FILE_SHA) -> dict[str, dict[str, str]]:
+    return {
+        cid: {**dict.fromkeys(analysis.NATIVE, code), "_expected": exp, "_fileSha512": sha}
+        for cid, code, exp in (("W65-1", codes[0], "valid"), ("W65-2", codes[1], "invalid"))
+    }
+
+
+NATIVE = _native()
 
 
 def test_a_known_world_is_placed_and_held_consistent(tmp_path: Path) -> None:
@@ -338,3 +368,21 @@ def test_the_tables_are_refused_for_an_anomalous_or_altered_package(tmp_path: Pa
         report.render(str(_package(tmp_path / "a", zeros | {"falseAccepts": "1"})))
     with pytest.raises(SystemExit, match="keys.json is not the record"):
         report.render(str(_package(tmp_path / "b", zeros, tamper=True)))
+
+
+def test_a_sealed_native_failure_is_counted_and_a_foreign_record_refused(tmp_path: Path) -> None:
+    doc, evm = _world()
+    a = analysis.analyze(doc, evm, tmp_path, _native(("A", "A")))
+    assert a["consistency"]["falseAccepts"] == len(analysis.NATIVE) and a["consistency"]["splitCases"] == 1
+    assert {f["entry"] for f in a["failures"]} == set(analysis.NATIVE)
+    with pytest.raises(ValueError, match="another case or file"):
+        analysis.analyze(doc, evm, tmp_path, _native(sha="cd" * 64))
+    partial = _native()
+    del partial["W65-2"]["openssl"]
+    with pytest.raises(ValueError, match="all six"):
+        analysis.analyze(doc, evm, tmp_path, partial)
+
+
+def test_a_missing_derived_control_is_counted(tmp_path: Path) -> None:
+    doc, evm = _world(drop="BX-TR-SUBST")
+    assert analysis.analyze(doc, evm, tmp_path, NATIVE)["consistency"]["derivedControlsWrong"] == 2

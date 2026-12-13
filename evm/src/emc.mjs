@@ -35,8 +35,9 @@ const NOBLE = { 'ML-DSA-65': ml_dsa65, 'ML-DSA-87': ml_dsa87 };
 const Q = 8380417;
 /** The gas every eth_call carries: the EIP-7825 cap, so nothing measured here needs more than one transaction may. */
 const CALL_GAS = 16_777_216;
-/** A forwarded call that fails empty-handed above this much gas is taken as out of gas (63/64 of the cap is 16.5M). */
-const OUT_OF_GAS_FLOOR = 15_000_000;
+/** A forwarded call that fails with no return data after using all but this much of the 63/64 it was given
+ *  (EIP-150) ran out of gas. The STATICCALL itself and the copy of nothing back cost far less than this margin. */
+const OUT_OF_GAS_MARGIN = 20_000;
 /** The gas of the uncapped re-run of a library call that had no verdict under the cap (prague, no per-tx cap). */
 const UNCAPPED_GAS = 100_000_000;
 
@@ -119,9 +120,11 @@ function solcPathIn(dir, version) {
 
 // ------------------------------------------------------------------------------------------------ outcomes
 
-const boolOutcome = (I, fnName) => ([success, ret, gas]) => {
-  // a call that ends with no return data after consuming nearly all the gas it was given ran out of gas: no verdict
-  if (!success && ret === '0x' && Number(gas) > OUT_OF_GAS_FLOOR) return { outcome: 'NO_VERDICT', detail: 'out of gas under the EIP-7825 cap', gas: Number(gas) };
+const boolOutcome = (I, fnName) => ([success, ret, gas, available]) => {
+  // a call that ends with no return data after consuming all the gas it was given ran out of gas: no verdict
+  if (!success && ret === '0x' && Number(gas) + OUT_OF_GAS_MARGIN >= Math.floor((Number(available) * 63) / 64)) {
+    return { outcome: 'NO_VERDICT', detail: 'out of gas in the forwarded call', gas: Number(gas) };
+  }
   if (!success) {
     let detail = ret.slice(0, 10);
     try {
@@ -260,6 +263,30 @@ async function main() {
   }
   log('SKALE deployed; library probe runtime', libRuntime, 'on', libWorld === world ? 'edr' : 'edrUnlimitedCode');
   const fwdCall = async (to, data) => call(world, fwd.address, P, 'fwd', [to, data]);
+  // A forwarded call that ran out of gas is asked again as a direct call carrying the whole cap, as a transaction to
+  // the verifier would; if that too runs out of gas, its answer is learned on the uncapped network (deployments
+  // mirrored there), and eth_estimateGas there gives what the call would need as a transaction.
+  // (only the factory-less verifier is mirrored: the others hold per-key state that the mirror would not have)
+  const bigByAddress = {
+    [vFull.address]: (await big.deploy(verifierC.bytecode + abi.encode(['address'], [ethers.ZeroAddress]).slice(2))).address,
+  };
+  const decodeBool = (ret) => (BigInt(ret) === 1n ? 'ACCEPT' : 'REJECT');
+  const settle = async (to, data, r) => {
+    if (r.outcome !== 'NO_VERDICT') return r;
+    try {
+      const ret = await world.call(to, data, CALL_GAS);
+      const est = await world.estimate(to, data);
+      return { outcome: decodeBool(ret), detail: 'answered as a direct call with the whole cap; the forwarded call ran out of gas', gas: r.gas, forwardedNoVerdict: true, txGasEstimate: est.ok ? est.gas : null };
+    } catch (e) {
+      if (!/out of gas/i.test(String(e.message ?? e))) throw e;
+    }
+    const bigTo = bigByAddress[to];
+    if (!bigTo) return { ...r, detail: 'out of gas under the EIP-7825 cap, also as a direct call' };
+    const ret = await big.call(bigTo, data, UNCAPPED_GAS);
+    const est = await big.estimate(bigTo, data);
+    return { outcome: 'NO_VERDICT', detail: 'out of gas under the EIP-7825 cap, also as a direct call', gas: r.gas,
+      uncapped: { outcome: decodeBool(ret), txGasEstimate: est.ok ? est.gas : null, network: 'edrUnlimitedCode (prague, no per-transaction cap)' } };
+  };
 
   // ---- keys: one preparation per (parameter set, public key)
   const keyId = (ps, pkHex) => `${ps}:${sha512Hex(unhex(pkHex)).slice(0, 32)}`;
@@ -329,7 +356,7 @@ async function main() {
         continue;
       }
       const data = z.I.encodeFunctionData('verify(bytes,bytes,bytes,bytes)', [z[id], msg, sig, ctx]);
-      row.entries[impl.id] = zOut[impl.id](await fwdCall(z.address, data));
+      row.entries[impl.id] = await settle(z.address, data, zOut[impl.id](await fwdCall(z.address, data)));
     }
     for (const [eid, dep] of [['skale-verifier-full', vFull], ['skale-verifier-registered', vReg]]) {
       if (ctx.length !== 0) {
@@ -337,9 +364,12 @@ async function main() {
         continue;
       }
       const data = SV.encodeFunctionData('verify(uint8,bytes,bytes,bytes)', [set, pk, msg, sig]);
-      row.entries[eid] = sOut(await fwdCall(dep.address, data));
+      row.entries[eid] = await settle(dep.address, data, sOut(await fwdCall(dep.address, data)));
     }
-    row.entries['skale-factory-ctx'] = fOut(await fwdCall(factory.address, F.encodeFunctionData('verifyWithContext', [set, keccakHex(pk), ctx, msg, sig])));
+    {
+      const data = F.encodeFunctionData('verifyWithContext', [set, keccakHex(pk), ctx, msg, sig]);
+      row.entries['skale-factory-ctx'] = await settle(factory.address, data, fOut(await fwdCall(factory.address, data)));
+    }
     {
       const args = [set, pk, ctx, msg, sig];
       try {
@@ -347,8 +377,11 @@ async function main() {
         row.entries['skale-library-full'] = { outcome: ok ? 'ACCEPT' : 'REJECT', detail: ok ? 'true' : 'false', gas: Number(gas) };
       } catch (e) {
         if (!/out of gas/i.test(String(e.message ?? e))) throw e;
-        const [ok, gas] = L.decodeFunctionResult('full', await big.call(libBig.address, L.encodeFunctionData('full', args), UNCAPPED_GAS));
-        row.entries['skale-library-full'] = { outcome: 'NO_VERDICT', detail: 'out of gas under the EIP-7825 cap', gas: CALL_GAS, uncapped: { outcome: ok ? 'ACCEPT' : 'REJECT', gas: Number(gas), network: 'edrUnlimitedCode (prague, no per-transaction cap)' } };
+        const data = L.encodeFunctionData('full', args);
+        const [ok, gas] = L.decodeFunctionResult('full', await big.call(libBig.address, data, UNCAPPED_GAS));
+        const est = await big.estimate(libBig.address, data);
+        row.entries['skale-library-full'] = { outcome: 'NO_VERDICT', detail: 'out of gas under the EIP-7825 cap', gas: CALL_GAS,
+          uncapped: { outcome: ok ? 'ACCEPT' : 'REJECT', gas: Number(gas), txGasEstimate: est.ok ? est.gas : null, network: 'edrUnlimitedCode (prague, no per-transaction cap)' } };
       }
     }
     verdicts.push(row);
@@ -448,7 +481,7 @@ async function main() {
     node: process.version,
     platform: `${process.platform}-${process.arch}`,
     packages: Object.fromEntries(['hardhat', '@nomicfoundation/edr', 'ethers', '@noble/post-quantum', '@noble/hashes'].map((p) => [p, pkg(p)])),
-    evm: { client: world.clientVersion, chainId: world.chainId, networks: { edr: 'osaka, EIP-7825 cap, EIP-170 and EIP-3860 limits', edrUnlimitedCode: 'prague, no contract size limits (the library probe only, if it does not fit)' } },
+    evm: { client: world.clientVersion, chainId: world.chainId, networks: { edr: 'osaka, EIP-7825 cap, EIP-170 and EIP-3860 limits', edrUnlimitedCode: 'prague, no per-transaction cap and no contract size limits: only to learn the answer of a call that had none under the cap, and for the library probe if it does not fit' } },
     solc: { zknox: zSolc.record, skale: sSolc.record },
     zknoxPins: { lockSha512: sha512Hex(readFileSync(A.zknoxPins)), files: Object.keys(zLock.files).length },
     skalePins: { lockSha512: sha512Hex(readFileSync(A.pins)), files: Object.keys(sLock.files).length, upstream: EMC_UPSTREAM },

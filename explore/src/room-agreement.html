@@ -1,0 +1,32 @@
+<hr class="rule">
+<div class="room-head">
+  <h3 class="subhead">Same answers, written twice: what agreement shows, and what it cannot</h3>
+  <p class="lede">The lab ran the standard NIST ACVP and Wycheproof verification cases through two independently written on-chain verifiers and, off chain, through other ML-DSA implementations. {{q:emc-agree}}</p>
+</div>
+<div class="cols">
+  <div>
+    <h3>No wrong answer on {{f:emc-cases}} cases</h3>
+    <p>Cases on which the verifiers that answered disagreed: {{f:emc-split}}. Every verifier's false-accept and false-reject counts are zero. That is evidence about these cases on this setup, not a proof that any verifier is correct.</p>
+    <ul class="limits">
+      <li>{{q:emc-status}}</li>
+      <li>{{f:emc-not-run}} further cases were recorded as not executed, each with its reason; a case that was not run has not passed. {{q:emc-scope}}.</li>
+      <li>Running out of gas is not a rejection: {{q:emc-noverdict}}</li>
+      <li>{{q:emc-unaudited}} {{q:emc-simevm}}</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Different code, same mathematics</h3>
+    <p>Independent code can catch a defect in one implementation that the other does not share; on these cases, requiring both would have caught nothing a single verifier missed. It cannot help against an advance on the scheme itself. {{q:emc-share}} {{q:emc-diverse}}</p>
+    <h3>Which key is this?</h3>
+    <p>Both verifiers check signatures against precomputed key data rather than against the public key itself. {{q:emc-cq}} {{q:emc-tr}} {{q:emc-factory}}.</p>
+    <p class="note">A design that reads precomputed key data has to bind that data to the standard public key somewhere: in a factory that computes it, as SKALE's does, or in the caller, with a commitment checked before use.</p>
+  </div>
+</div>
+<details class="more"><summary>Every verifier's answers, case by case</summary>
+  <p class="note">{{q:r-emc-unanimity}}</p>
+  {{table:emc-outcomes:0,1,2,3,4,5,6,7}}
+</details>
+<details class="more"><summary>What a test battery can see: seven deliberate defects</summary>
+  <p>To learn what the batteries detect, the lab broke one implementation on purpose, one defect at a time. Before any change it passed Wycheproof {{f:cr01-wyche-base}} and Crucible {{f:cr01-cruc-base}}. {{q:cr01-noticed}}: a passing battery is evidence only about the defects it can see.</p>
+  {{table:cr01-controls:0,1,3,4}}
+</details>

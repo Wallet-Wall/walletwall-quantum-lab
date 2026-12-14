@@ -271,3 +271,15 @@ test('the disclosure comes before every instrument plate in the page', () => {
   assert.ok(notice > 0 && firstPlate > notice, 'the notice precedes the first plate');
   assert.ok(markup.indexOf('id="p-pick"') > notice && markup.indexOf('id="l-cmp"') > notice);
 });
+
+// ---- added during release verification: the page's scrollbar was still the browser's default ----
+test('scrollbars follow the WalletWall site: narrow, a track the colour of its surface, a charcoal thumb, terracotta while engaged', () => {
+  assert.match(css, /\*\{box-sizing:border-box;scrollbar-width:thin\}/);
+  assert.match(css, /html\{[^}]*scrollbar-color:var\(--char\) var\(--paper\)/, 'the page scrollbar is charcoal on paper');
+  assert.match(css, /\.scroll:hover,\.scroll:focus-visible\{scrollbar-color:var\(--terra\) var\(--paper\)\}/);
+  assert.match(css, /\.lb-list\{[^}]*scrollbar-color:var\(--cream-3\) var\(--char\)/, 'a list on charcoal keeps a charcoal track');
+  assert.match(css, /::-webkit-scrollbar\{width:8px;height:8px;background:var\(--paper\)\}/);
+  assert.match(css, /::-webkit-scrollbar-thumb\{background:var\(--char\);border:2px solid var\(--paper\);border-radius:0\}/);
+  assert.match(css, /::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active\{background:var\(--terra\)\}/);
+  assert.ok(!/html\{[^}]*scrollbar-width:none/.test(css) && !/body\{[^}]*overflow(-y)?:hidden/.test(css), 'the page scrollbar is never hidden');
+});

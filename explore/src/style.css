@@ -21,8 +21,17 @@
   --wall:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56' viewBox='0 0 112 56'%3E%3Cg fill='none' stroke='%23B99568' stroke-width='1' stroke-opacity='.5'%3E%3Cpath d='M0 .5H112M0 28.5H112M.5 0V28M56.5 0V28M28.5 28V56M84.5 28V56'/%3E%3C/g%3E%3C/svg%3E");
   --wall-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56' viewBox='0 0 112 56'%3E%3Cg fill='none' stroke='%23F5F1E8' stroke-width='1' stroke-opacity='.17'%3E%3Cpath d='M0 .5H112M0 28.5H112M.5 0V28M56.5 0V28M28.5 28V56M84.5 28V56'/%3E%3C/g%3E%3C/svg%3E");
 }
-*{box-sizing:border-box}
-html{scroll-padding-top:76px}
+*{box-sizing:border-box;scrollbar-width:thin}
+/* Scrollbars, as on the WalletWall site: narrow and quiet. A track the colour of the surface it scrolls, a charcoal
+   thumb, terracotta while engaged. Scrolling itself is unchanged. */
+html{scroll-padding-top:76px;scrollbar-color:var(--char) var(--paper)}
+.scroll:hover,.scroll:focus-visible{scrollbar-color:var(--terra) var(--paper)}
+::-webkit-scrollbar{width:8px;height:8px;background:var(--paper)}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--char);border:2px solid var(--paper);border-radius:0}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--terra)}
+.lb-list::-webkit-scrollbar,.lb-list::-webkit-scrollbar-track,.lb-list::-webkit-scrollbar-corner{background:var(--char)}
+.lb-list::-webkit-scrollbar-thumb{background:var(--cream-3);border-color:var(--char)}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15.5px/1.6 var(--text);-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,dl,dd,figure,ul,ol,pre,blockquote{margin:0}
 p{text-wrap:pretty}
@@ -127,7 +136,7 @@ q.lab:hover{text-decoration:underline 1px var(--accent);text-underline-offset:3p
 .lb-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-caret{width:12px;height:8px;flex:0 0 12px}
 .lb-btn[aria-expanded="true"] .lb-caret{transform:rotate(180deg)}
-.lb-list{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--char);color:var(--cream);border-top:1px solid var(--cream-3);max-height:min(420px,60vh);overflow-y:auto}
+.lb-list{scrollbar-color:var(--cream-3) var(--char);list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--char);color:var(--cream);border-top:1px solid var(--cream-3);max-height:min(420px,60vh);overflow-y:auto}
 .lb-opt,.lb-head{display:grid;grid-template-columns:30px minmax(0,1fr) 62px 46px;column-gap:8px;align-items:center;min-height:44px;padding:0 14px;border-top:1px solid rgba(245,241,232,.1);font:400 13px/1.2 var(--mono)}
 .lb-head{min-height:28px;border-top:0;font:500 11px/1 var(--text);color:var(--cream-3)}
 .lb-head span:nth-child(n+3),.lb-c2,.lb-c3{text-align:right;font-variant-numeric:tabular-nums}

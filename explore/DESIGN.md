@@ -153,6 +153,9 @@ not a check". It changes one character of an in-memory copy, hashes the copy for
 the differing bytes marked. It writes only into its own panel and cannot change the check or its result; a test
 reads the source to require that.
 
+**Scrollbars.** As on the WalletWall site: narrow and quiet, a track the colour of the surface it scrolls, a charcoal
+thumb, terracotta while engaged, square. The page scrollbar is never hidden, and scrolling itself is unchanged.
+
 ## Accessibility and narrow screens
 
 Keyboard operation throughout: figures are buttons, stops are buttons with `aria-pressed`, the board is a combobox,

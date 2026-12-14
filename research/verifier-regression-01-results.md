@@ -5,8 +5,8 @@ file is the rendering of the sealed package).
 
 | | |
 |---|---|
-| Package identity | `389ee4cf97149c3b1d18abcbc8723651cce19e64e3e196688574bbe46004daf4deeb826641d34583ad882d3ae34e391897f2d39e481abb905d006b66327d0246` |
-| Produced from commit | `c2b832bb318c866a989257e63355d5ea86b19643` |
+| Package identity | `9908f4ff4861e0e1c224056239043688eaaafe27c122b4a4c05362443e7532fffe79730a59d997006d6832108a5e174d0101ce760081c9d46d59ec5bc83141ec` |
+| Produced from commit | `1ddd359aa5ae8b660a3e13c88a9a2fb170c39a3f` |
 | Suite | `vr01`, SHA-512 `6bbabcf2fe46cb1091cb6aa5d6f4b498...` |
 | Fixture register | version 1, 13 fixtures, SHA-512 `19cbad5789d7e7ceb0d05912c7de1855...` |
 | Baseline | `evidence/evm-mldsa-conformance-01`, identity `61d72f09b2ba5d57aded92057f817fb0...` |
@@ -19,10 +19,16 @@ was sent to a network (the release-change detector of section 11 only read publi
 
 ## 1. Harness equivalence: the baseline's own builds, run again
 
-| Build (replay) | Lineage | Cases | Case mismatches (outcome or gas) | Binding mismatches | Key argument mismatches | Runtime bytes equal to the sealed deployment | Exact |
-|---|---|---|---|---|---|---|---|
-| `zknox-65-calldata@d46aa700` | `zknox-65-calldata` | 225 | 0 | 0 | 0 of 36 | yes | yes |
-| `zknox-87-calldata@d46aa700` | `zknox-87-calldata` | 256 | 0 | 0 | 0 of 37 | yes | yes |
+A replay is exact only if every column agrees with the sealed baseline: outcome and gas on every case and on every
+binding input the baseline holds; the baseline's complete key inventory for the lineage (no key missing, unexpected
+or recorded twice, each with the sealed preparation status and key-argument digest); the runtime bytes of the build;
+and the runtime bytes of the forwarding probe every observation is read through. A digest missing on either side is
+not equal.
+
+| Build (replay) | Lineage | Cases | Case mismatches (outcome or gas) | Binding mismatches | Keys the baseline holds | Keys recorded | Keys missing / unexpected / recorded twice / differing | Runtime bytes equal to the sealed deployment | Forwarding probe equal to the sealed one | Exact |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `zknox-65-calldata@d46aa700` | `zknox-65-calldata` | 225 | 0 | 0 | 36 | 36 | 0 / 0 / 0 / 0 | yes | yes | yes |
+| `zknox-87-calldata@d46aa700` | `zknox-87-calldata` | 256 | 0 | 0 | 37 | 37 | 0 / 0 / 0 / 0 | yes | yes | yes |
 
 Forwarding probe runtime equal to the sealed one: yes.
 

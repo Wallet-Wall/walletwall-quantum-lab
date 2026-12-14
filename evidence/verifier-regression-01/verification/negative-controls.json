@@ -1,0 +1,491 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": {
+    "node": "15",
+    "py": "61"
+  },
+  "commit": "c2b832bb318c866a989257e63355d5ea86b19643",
+  "killedByIntendedTest": "42",
+  "mutants": "42",
+  "results": [
+    {
+      "change": "an accepted invalid input counted as accepted-valid",
+      "failedTests": [
+        "test_a_control_is_credited_only_with_what_its_defect_changed",
+        "test_a_persisting_failure_is_still_reported",
+        "test_binding_inputs_follow_the_rules_of_the_battery_cases",
+        "test_boundary_wrong_verdicts_and_unreadable_results_are_told_apart",
+        "test_cost_is_compared_only_where_the_outcome_is_the_same",
+        "test_each_regression_class_is_detected_from_records",
+        "test_every_outcome_has_one_class"
+      ],
+      "file": "python/walletwall_quantum/vreg/taxonomy.py",
+      "id": "NC-01",
+      "intendedTest": "test_every_outcome_has_one_class",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsupported input counted as passed",
+      "failedTests": [
+        "test_only_three_classes_pass_and_unsupported_or_unexecuted_never_do"
+      ],
+      "file": "python/walletwall_quantum/vreg/taxonomy.py",
+      "id": "NC-02",
+      "intendedTest": "test_only_three_classes_pass_and_unsupported_or_unexecuted_never_do",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a false acceptance not reported",
+      "failedTests": [
+        "test_a_control_is_credited_only_with_what_its_defect_changed",
+        "test_a_persisting_failure_is_still_reported",
+        "test_binding_inputs_follow_the_rules_of_the_battery_cases",
+        "test_cost_is_compared_only_where_the_outcome_is_the_same",
+        "test_each_regression_class_is_detected_from_records"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-03",
+      "intendedTest": "test_each_regression_class_is_detected_from_records",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal where the reference answered not reported",
+      "failedTests": [
+        "test_cost_is_compared_only_where_the_outcome_is_the_same",
+        "test_each_regression_class_is_detected_from_records"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-04",
+      "intendedTest": "test_each_regression_class_is_detected_from_records",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the cost tolerance read as inclusive",
+      "failedTests": [
+        "test_no_change_and_cheaper_or_within_tolerance_are_not_regressions"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-05",
+      "intendedTest": "test_no_change_and_cheaper_or_within_tolerance_are_not_regressions",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unreproduced reference ignored",
+      "failedTests": [
+        "test_an_unreproduced_reference_turns_every_case_into_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-06",
+      "intendedTest": "test_an_unreproduced_reference_turns_every_case_into_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a key refused off chain priced as a measured call",
+      "failedTests": [
+        "test_a_key_refused_off_chain_never_enters_cost"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-07",
+      "intendedTest": "test_a_key_refused_off_chain_never_enters_cost",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unreadable sweep result taken as a wrong verdict",
+      "failedTests": [
+        "test_a_missing_empty_or_unreadable_gas_sweep_is_a_harness_failure",
+        "test_boundary_wrong_verdicts_and_unreadable_results_are_told_apart"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-08",
+      "intendedTest": "test_boundary_wrong_verdicts_and_unreadable_results_are_told_apart",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a register version that changes an earlier fixture accepted",
+      "failedTests": [
+        "test_a_version_that_rewrites_history_is_refused"
+      ],
+      "file": "python/walletwall_quantum/vreg/register.py",
+      "id": "NC-09",
+      "intendedTest": "test_a_version_that_rewrites_history_is_refused",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unexecuted fixture input counted as held",
+      "failedTests": [
+        "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure",
+        "test_fixture_statuses_never_count_an_unexecuted_input_as_held"
+      ],
+      "file": "python/walletwall_quantum/vreg/register.py",
+      "id": "NC-10",
+      "intendedTest": "test_fixture_statuses_never_count_an_unexecuted_input_as_held",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a watched ref that disappeared reported as unchanged",
+      "failedTests": [
+        "test_ls_remote_parsing_and_detection"
+      ],
+      "file": "python/walletwall_quantum/vreg/detect.py",
+      "id": "NC-11",
+      "intendedTest": "test_ls_remote_parsing_and_detection",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a baseline with another identity accepted",
+      "failedTests": [
+        "test_the_sealed_baseline_is_refused_when_it_is_not_the_one_named"
+      ],
+      "file": "python/walletwall_quantum/vreg/baseline.py",
+      "id": "NC-12",
+      "intendedTest": "test_the_sealed_baseline_is_refused_when_it_is_not_the_one_named",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a control patch applied where it matches more than once",
+      "failedTests": [
+        "a patch must match exactly once and change something; the result records both digests"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-13",
+      "intendedTest": "a patch must match exactly once and change something; the result records both digests",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a forwarded call that ran out of gas read as a refusal",
+      "failedTests": [
+        "a forwarded call is read as the conformance study read it"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-14",
+      "intendedTest": "a forwarded call is read as the conformance study read it",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a binding input the candidate did not run left out",
+      "failedTests": [
+        "test_a_binding_input_the_candidate_did_not_run_is_a_harness_failure",
+        "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_binding_input_the_candidate_did_not_run_is_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a dearer call with another outcome counted as a cost regression",
+      "failedTests": [
+        "test_cost_is_compared_only_where_the_outcome_is_the_same"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-16",
+      "intendedTest": "test_cost_is_compared_only_where_the_outcome_is_the_same",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "binding inputs exempt from the battery's rules",
+      "failedTests": [
+        "test_binding_inputs_follow_the_rules_of_the_battery_cases"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-17",
+      "intendedTest": "test_binding_inputs_follow_the_rules_of_the_battery_cases",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a changed key argument reported as a harness failure",
+      "failedTests": [
+        "test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a key argument of other bytes not reported",
+      "failedTests": [
+        "test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-19",
+      "intendedTest": "test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "sweep outcomes out of order not reported",
+      "failedTests": [
+        "test_boundary_outcomes_out_of_the_expected_order_are_reported"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-20",
+      "intendedTest": "test_boundary_outcomes_out_of_the_expected_order_are_reported",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fixture that names no input reported as held",
+      "failedTests": [
+        "test_fixture_statuses_never_count_an_unexecuted_input_as_held"
+      ],
+      "file": "python/walletwall_quantum/vreg/register.py",
+      "id": "NC-21",
+      "intendedTest": "test_fixture_statuses_never_count_an_unexecuted_input_as_held",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a run made with another suite file accepted",
+      "failedTests": [
+        "test_a_run_of_another_suite_controls_or_build_is_refused_and_missing_phases_are_reported"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-22",
+      "intendedTest": "test_a_run_of_another_suite_controls_or_build_is_refused_and_missing_phases_are_reported",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a regression against the previous candidate left out of the verdict",
+      "failedTests": [
+        "test_a_candidate_is_also_compared_with_its_previous_candidate",
+        "test_a_previous_candidate_that_did_not_run_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-23",
+      "intendedTest": "test_a_candidate_is_also_compared_with_its_previous_candidate",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a control credited with a defect its base build already had",
+      "failedTests": [
+        "test_a_control_is_credited_only_with_what_its_defect_changed"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-24",
+      "intendedTest": "test_a_control_is_credited_only_with_what_its_defect_changed",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a direct call's out-of-range word read as an answer",
+      "failedTests": [
+        "a direct call answers only with one word of value 0 or 1"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-25",
+      "intendedTest": "a direct call answers only with one word of value 0 or 1",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a failed call of unknown cause read as a revert",
+      "failedTests": [
+        "a failed direct call is no verdict, a revert, or the harness failing: never a guess"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-26",
+      "intendedTest": "a failed direct call is no verdict, a revert, or the harness failing: never a guess",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a standard-size key the vendor refused read as a key refusal",
+      "failedTests": [
+        "a key preparation that refuses a key of the standard size is the harness failing, not a refusal"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-27",
+      "intendedTest": "a key preparation that refuses a key of the standard size is the harness failing, not a refusal",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a patch applied to a file it was not written for",
+      "failedTests": [
+        "a patch must match exactly once and change something; the result records both digests"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-28",
+      "intendedTest": "a patch must match exactly once and change something; the result records both digests",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the stipend just below the answer threshold not sampled",
+      "failedTests": [
+        "the sweep samples below, between and above the two thresholds, within (0, top]"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-29",
+      "intendedTest": "the sweep samples below, between and above the two thresholds, within (0, top]",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a previous candidate of another lineage or a later one accepted",
+      "failedTests": [
+        "the suite refuses an unknown context declaration and a previous that is not an earlier candidate of the lineage"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-30",
+      "intendedTest": "the suite refuses an unknown context declaration and a previous that is not an earlier candidate of the lineage",
+      "runner": "node",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an input a fixture names that no build ran left out",
+      "failedTests": [
+        "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-31",
+      "intendedTest": "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fixture whose input did not run not flagged",
+      "failedTests": [
+        "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-32",
+      "intendedTest": "test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a missing or empty gas sweep not flagged",
+      "failedTests": [
+        "test_a_missing_empty_or_unreadable_gas_sweep_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-33",
+      "intendedTest": "test_a_missing_empty_or_unreadable_gas_sweep_is_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a reference that was not observed compared as if it were",
+      "failedTests": [
+        "test_a_previous_candidate_that_did_not_run_is_a_harness_failure"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-34",
+      "intendedTest": "test_a_previous_candidate_that_did_not_run_is_a_harness_failure",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unknown outcome code classified",
+      "failedTests": [
+        "test_an_unknown_outcome_code_is_refused_at_every_layer"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-35",
+      "intendedTest": "test_an_unknown_outcome_code_is_refused_at_every_layer",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unknown outcome code of a binding row passed over",
+      "failedTests": [
+        "test_an_unknown_outcome_code_is_refused_at_every_layer"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-36",
+      "intendedTest": "test_an_unknown_outcome_code_is_refused_at_every_layer",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "two binding rows for one input accepted",
+      "failedTests": [
+        "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-37",
+      "intendedTest": "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a run made with another pin lock accepted",
+      "failedTests": [
+        "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-38",
+      "intendedTest": "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a build of another compiler accepted",
+      "failedTests": [
+        "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-39",
+      "intendedTest": "test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a control credited with a class its base build already showed",
+      "failedTests": [
+        "test_a_control_is_credited_only_with_what_its_defect_changed"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-40",
+      "intendedTest": "test_a_control_is_credited_only_with_what_its_defect_changed",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the binding inputs of the baseline not replayed",
+      "failedTests": [
+        "test_a_replay_that_differs_on_a_binding_input_the_baseline_holds_is_not_exact"
+      ],
+      "file": "python/walletwall_quantum/vreg/compare.py",
+      "id": "NC-41",
+      "intendedTest": "test_a_replay_that_differs_on_a_binding_input_the_baseline_holds_is_not_exact",
+      "runner": "py",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "return data alone read as a revert",
+      "failedTests": [
+        "a failed direct call is no verdict, a revert, or the harness failing: never a guess"
+      ],
+      "file": "evm/src/vreg_suite.mjs",
+      "id": "NC-42",
+      "intendedTest": "a failed direct call is no verdict, a revert, or the harness failing: never a guess",
+      "runner": "node",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

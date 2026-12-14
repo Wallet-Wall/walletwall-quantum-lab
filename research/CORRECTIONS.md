@@ -196,3 +196,17 @@ statement now lives.
   private key differently, and a seed has no malformed encoding of the right length) and the sealed package
   `evidence/crypto-validation-01` are unchanged.
 - **Now in:** research/CRYPTO-RESILIENCE-01.md (section 6, item 3).
+
+## C-015 (2026-12-13): EIP-8051 was revised before EVM ML-DSA conformance 01 was published
+
+- **Before:** `research/EVM-MLDSA-CONFORMANCE-01.md` (sections 2 and 6, and EMC-U3) describes EIP-8051 (Draft) as
+  specifying ML-DSA-44 only, with a public key that holds A_hat in expanded form, t1 in the NTT domain and a stored tr.
+- **Corrected:** that reading was of the text before its revision of 2026-12-10. EIP-8051 was revised that day (ethereum/EIPs
+  commit bdec619a): it now specifies ML-DSA-65 and ML-DSA-87 only, takes the public key and the signature in the FIPS
+  204 encodings, recomputes A_hat and tr at each verification, and uses the empty context. The draft therefore no
+  longer carries the binding property of section 4.5 into a precompile, which answers EMC-U3 for the current text
+  (still a draft).
+- **Why:** found by verifier regression 01's review of the sources against their current revisions.
+- **Affects:** the reading of one draft only. The measurements, the verifiers' properties and the sealed package
+  `evidence/evm-mldsa-conformance-01` are unchanged.
+- **Now in:** research/VERIFIER-REGRESSION-01.md (section 2).

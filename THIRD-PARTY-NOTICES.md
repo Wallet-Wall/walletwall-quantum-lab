@@ -72,6 +72,11 @@ the full per-package result (`evidence/ql-foundation-01/verification/lock-audit.
   No code of it is included here; `evm/probe/EmcSkaleLib.sol` imports its library by name.
 - **C2SP Wycheproof and NIST ACVP ML-DSA vectors:** the case index of EVM ML-DSA conformance 01 names each case and
   keeps its byte strings as SHA-512 only; the vectors are not redistributed.
+- **ZKNoxHQ/ETHDILITHIUM at newer revisions** (MIT; its Keccak-f[1600] helper credited by the vendor to pq-ratchets,
+  MIT, and its sponge glue to fireblocks-labs/evm-ml-dsa-verifier, MIT): compiled and run locally by verifier
+  regression 01 from checkouts pinned in `evm/vreg-upstream.lock.json`. No code of it is included here; the defective
+  controls in `experiments/vr01/controls.json` quote short fragments of its source as patch targets (single lines, and
+  for one control the hex digits of two constants).
 - **Standards and papers.** NIST FIPS 180-4, 204 and 205, IETF RFCs and the papers in
   `research/SOURCES.md` are cited, not reproduced. Parameter values taken from them (for example
   key and signature sizes) are attributed where they are used.

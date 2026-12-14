@@ -260,6 +260,18 @@ to compile if any differs. The ZKNOX builds, the batteries (ACVP and Wycheproof 
 and crypto resilience 01), the compilers (solc 0.8.30 and 0.8.37) and the harness's packages are those of earlier
 lanes, unchanged. No package was installed.
 
+## The inputs of verifier regression 01
+
+Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM
+(MIT) at `549030856caec615f56011a20d379b2e74842b44` and at `3c8a728c0fa795678397f1c81fbd8204ca49aae8` (both on the
+branch perf/dot-kernels), each with the InterfaceVerifier submodule commit it records
+(`5ec0596c7fad2fcdde8bdb2dd50565858c84007c`), beside the baseline revision
+`d46aa70004de4ef9cd39c37a14154189d258495a`. `evm/vreg-upstream.lock.json` holds the SHA-512 of every file the runner
+reads at the three revisions (each entry contract's import closure, the vendor's key-expansion modules, the
+Keccak-f[1600] helper runtime and the vendor's records), and the runner refuses to compile if any differs; the
+baseline revision's files equal the ones `evm/upstream.lock.json` pins. The batteries, the compilers (solc 0.8.30 and
+0.8.37) and the harness's packages are those of earlier lanes, unchanged. No package was installed.
+
 ## EVM harness (verifier economics 01)
 
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI

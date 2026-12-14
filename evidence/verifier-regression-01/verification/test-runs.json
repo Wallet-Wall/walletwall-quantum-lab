@@ -1,0 +1,20 @@
+{
+  "commit": "c2b832bb318c866a989257e63355d5ea86b19643",
+  "nodeSuite": "node --test evm/test/lock.test.mjs evm/test/slh_rules.test.mjs evm/test/hbf_rules.test.mjs evm/test/shf_rules.test.mjs evm/test/emc_upstream.test.mjs evm/test/vreg_rules.test.mjs",
+  "nodeSummary": "60 of 60 passed",
+  "passed": "936",
+  "skipped": [
+    {
+      "reason": "this openssl has no ML-DSA (3.5 or later needed)",
+      "test": "python/tests/test_cv.py",
+      "tests": "1"
+    },
+    {
+      "reason": "the pinned batteries are not on this machine (CR01_WYCHEPROOF, CR01_CRUCIBLE, CR01_CRUCIBLE_SOURCE)",
+      "test": "python/tests/test_resilience.py",
+      "tests": "2"
+    }
+  ],
+  "suite": "python -m pytest -rs (whole suite, WWQL_REQUIRED=1, without python/tests/test_vreg_sealed.py, the test of this package itself, which can only run once the package exists: CI runs it)",
+  "summary": "936 passed, 3 skipped in 42.72s"
+}

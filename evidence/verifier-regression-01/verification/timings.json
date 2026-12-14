@@ -1,0 +1,95 @@
+{
+  "statement": "Wall-clock time of each step of the evidence pipeline before the package was built, on the machine of the environment record (one run; times vary between runs and are not part of the run records; the clock of the Linux environment can step by about a second, so the time of a step and the time a tool reports for itself can differ by that much). cases-N, evm-N and compare-N are the two runs; independent is the Node.js recount; node-tests holds the runner rule tests.",
+  "steps": [
+    {
+      "exitStatus": "0",
+      "milliseconds": "351",
+      "step": "cargo-build"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "78",
+      "step": "ruff"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "30",
+      "step": "ruff-format"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "365",
+      "step": "mypy"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "523",
+      "step": "ascii"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "42266",
+      "step": "pytest"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "218",
+      "step": "node-tests"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "33755",
+      "step": "negative-controls"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "2314",
+      "step": "cases-1"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "107641",
+      "step": "evm-1"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "196",
+      "step": "compare-1"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "2246",
+      "step": "cases-2"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "108042",
+      "step": "evm-2"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "242",
+      "step": "compare-2"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "502",
+      "step": "environment"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "517",
+      "step": "assemble"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "46",
+      "step": "package-ascii"
+    },
+    {
+      "exitStatus": "0",
+      "milliseconds": "69",
+      "step": "independent"
+    }
+  ]
+}

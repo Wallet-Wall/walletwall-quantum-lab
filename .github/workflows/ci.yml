@@ -108,6 +108,14 @@ jobs:
       - name: EVM ML-DSA conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
 
+      - name: Verifier regression results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/vreg_report.py evidence/verifier-regression-01 research/verifier-regression-01-results.md --check
+
+      - name: Verifier regression independent recount, its positive controls and runner rules (Node.js built-ins, offline; nothing is installed)
+        run: |
+          node evm/tools/vreg_verify.mjs evidence/verifier-regression-01 evidence/evm-mldsa-conformance-01
+          node --test --test-reporter=spec evm/test/vreg_rules.test.mjs evm/test/vreg_verify.test.mjs
+
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 

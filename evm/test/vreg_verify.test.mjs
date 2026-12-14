@@ -55,6 +55,9 @@ const CHANGES = [
   ['a control count', (c) => (c.controls['DC-07'].counts.RESOURCE_COST_REGRESSION = '1')],
   ['a control detected against the sealed baseline', (c) => (c.controls['DC-07'].detectedAgainstBaseline = [])],
   ['a replay mismatch count', (c) => Object.values(c.replay)[0].keyMismatches.push('x')],
+  ['the count of keys the baseline holds', (c) => (Object.values(c.replay)[0].keysExpected = '1')],
+  ['a replay runtime flag', (c) => (Object.values(c.replay)[0].runtimeEqual = false)],
+  ['a replay forwarding-probe flag', (c) => (Object.values(c.replay)[0].forwarderEqual = false)],
   ['the summary', (c) => (c.summary.controlsDetected = '7 of 8')],
   ['a digest of a record the comparison read', (c) => (c.inputs.observationsSha512 = '0'.repeat(128))],
   ['the coverage', (c) => (c.coverage.cases = '480')],
@@ -129,6 +132,51 @@ test('a changed run record is a mismatch of the comparison it no longer gives', 
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr, /MISMATCH/);
 });
+
+// The replay gates on the sealed run's own records: the records are altered, the comparison record is left as sealed
+// (it claims an exact replay). The recount must conclude from the records, on its own, that the replay is not exact
+// and that no candidate of the lineage passes. (python/tests/test_vreg_sealed.py puts the same altered records through
+// the Python comparison as well.)
+const REPLAY = 'zknox-65-calldata@d46aa700';
+const editRecord = (name, change) => (dir) => {
+  const p = join(dir, 'records', 'evm', `${name}.json`);
+  const r = JSON.parse(readFileSync(p, 'utf8'));
+  change(r);
+  writeFileSync(p, JSON.stringify(r));
+};
+const suite = JSON.parse(readFileSync(join(PKG, 'inputs', 'suite.json'), 'utf8'));
+const replayBuild = suite.subjects.find((s) => s.id === REPLAY);
+const ownKeys = (k) => k.keys.filter((x) => x.commit === replayBuild.commit && x.js === replayBuild.js);
+const conclusions = (stdout) => JSON.parse(stdout.split('\n').find((l) => l.startsWith('recount ')).slice('recount '.length));
+const GATES = [
+  ['the runtime bytes of the replayed build are not the sealed ones', 'environment', (e) => (e.deployments.find((d) => d.id === REPLAY).runtimeSha512 = '0'.repeat(128)), false],
+  ['the runtime digest of the replayed build is absent', 'environment', (e) => delete e.deployments.find((d) => d.id === REPLAY).runtimeSha512, false],
+  ['the forwarding probe is not the sealed one', 'environment', (e) => (e.deployments.find((d) => d.id === 'harness-forward').runtimeSha512 = '0'.repeat(128)), true],
+  ['a key of the baseline is missing', 'keys', (k) => k.keys.splice(k.keys.indexOf(ownKeys(k)[0]), 1), false],
+  ['all but one key of the baseline are missing', 'keys', (k) => (k.keys = k.keys.filter((x) => !ownKeys(k).slice(1).includes(x))), false],
+  ['a key the baseline does not hold is recorded', 'keys', (k) => k.keys.push({ commit: replayBuild.commit, js: replayBuild.js, pkSha512: 'f'.repeat(128), prepared: false }), false],
+  ['a key is recorded twice', 'keys', (k) => k.keys.push({ ...ownKeys(k)[0] }), false],
+  ['a key has another preparation status', 'keys', (k) => Object.assign(ownKeys(k).find((x) => x.prepared), { prepared: false, blobSha512: undefined }), false],
+  ['a key has another key-argument digest', 'keys', (k) => (ownKeys(k).find((x) => x.prepared).blobSha512 = '0'.repeat(128)), false],
+];
+test('the recount concludes for itself that the sealed replay is exact', () => {
+  const own = conclusions(recount(PKG).stdout);
+  assert.deepEqual([...new Set(Object.values(own.replayExact))], [true]);
+  assert.deepEqual([...new Set(Object.values(own.verdicts))], ['NO_REGRESSION_DETECTED']);
+});
+for (const [what, name, change, everyLineage] of GATES) {
+  test(`altered records, not an altered comparison: ${what}`, () => {
+    const r = recount(changedCopy(editRecord(name, change)));
+    assert.equal(r.status, 1, `${what}: ${r.stdout}`);
+    assert.match(r.stderr, new RegExp(`MISMATCH ${REPLAY} exact:`));
+    const own = conclusions(r.stdout);
+    for (const s of suite.subjects) {
+      const hit = everyLineage || s.parameterSet === 'ML-DSA-65';
+      if (s.role === 'baseline-replay') assert.equal(own.replayExact[s.id], !hit, `${what}: ${s.id}`);
+      else assert.equal(own.verdicts[s.id], hit ? 'REGRESSION_DETECTED' : 'NO_REGRESSION_DETECTED', `${what}: ${s.id}`);
+    }
+  });
+}
 
 test('once sealed, a changed byte is caught by its digest', () => {
   const r = recount(

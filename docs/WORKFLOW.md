@@ -79,7 +79,9 @@ python -m walletwall_quantum.vreg compare --suite experiments/vr01/suite.json --
 python -m walletwall_quantum.vreg register-check experiments/vr01/fixtures-v1.json
 python -m walletwall_quantum.vreg detect --suite experiments/vr01/suite.json --observations evidence/verifier-regression-01/inputs/release-observation
 node evm/tools/vreg_verify.mjs evidence/verifier-regression-01 evidence/evm-mldsa-conformance-01
-node --test evm/test/vreg_rules.test.mjs evm/test/vreg_verify.test.mjs
+node --test evm/test/vreg_rules.test.mjs evm/test/vreg_gates.test.mjs evm/test/vreg_verify.test.mjs
+# the replay gates through both implementations on the same altered records (needs Node.js: WWQL_NODE, or node on PATH)
+python -m pytest -q python/tests/test_vreg.py python/tests/test_vreg_sealed.py -k both_implementations
 python -I tools/vreg_report.py evidence/verifier-regression-01 research/verifier-regression-01-results.md --check
 # the EIP-8355 vectors against the pinned Wycheproof files (both external inputs; section 2 of the record)
 python -I tools/eip8355_check.py EIP8355_VECTORS.json WYCHEPROOF_DIR/testvectors_v1

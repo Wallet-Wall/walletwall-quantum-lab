@@ -5,17 +5,21 @@ check; its inputs must be the committed suite, register, controls, classificatio
 be exactly what the committed code computes again from the sealed records and the sealed baseline; the harness must
 have reproduced the baseline; every defective control must have been detected against its own base build; the tables
 must be the rendering of the package; the record must quote the identity and the producing commit; a later run must be
-comparable with this package as its baseline; and a fixture added after the run must be evaluated against it without
+comparable with this package as its baseline; its records, altered, must fail the replay gates in the Python
+comparison and in the Node.js recount alike; and a fixture added after the run must be evaluated against it without
 changing it. Kept apart from test_vreg.py because the mutation controls copy the repository without this package.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib.util
 import json
 import os
 import shutil
+import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -23,6 +27,7 @@ from typing import Any
 import pytest
 
 from walletwall_quantum import evidence
+from walletwall_quantum.vreg import __main__ as vreg_cli
 from walletwall_quantum.vreg import baseline, compare, register
 from walletwall_quantum.vreg.records import record_text
 
@@ -85,7 +90,9 @@ def test_the_harness_reproduced_the_baseline_and_every_control_was_detected() ->
     assert cmp["harness"]["forwarderRuntimeEqual"] is True
     assert cmp["missingPhases"] == []
     for sid, r in cmp["replay"].items():
-        assert r["exact"] and r["runtimeEqual"] and not r["caseMismatches"] and not r["bindingMismatches"] and not r["keyMismatches"], sid
+        assert r["exact"] and r["runtimeEqual"] and r["forwarderEqual"] and not r["caseMismatches"] and not r["bindingMismatches"], sid
+        assert r["keysExpected"] == r["keys"] != "0", sid
+        assert not r["keysMissing"] and not r["keysUnexpected"] and not r["keysDuplicate"] and not r["keyMismatches"], sid
     assert cmp["controls"] and all(c["executed"] and c["ok"] for c in cmp["controls"].values())
     assert {c["targets"] for c in cmp["controls"].values()} == {
         "FALSE_ACCEPTANCE",
@@ -157,7 +164,11 @@ def test_a_later_run_is_compared_with_this_package_as_its_baseline() -> None:
     env = load("records", "evm", "environment.json")
     deps = {d["id"]: d for d in env["deployments"]}
     obs = load("records", "evm", "observations.json")["subjects"]
-    run_env = {**env, "suiteSha512": "chain", "deployments": [{**deps[old], "id": new} for old, news in rename.items() for new in news]}
+    run_env = {
+        **env,
+        "suiteSha512": "chain",
+        "deployments": [deps["harness-forward"], *({**deps[old], "id": new} for old, news in rename.items() for new in news)],
+    }
     run = {
         "environment": run_env,
         "observations": {"subjects": {new: obs[old] for old, news in rename.items() for new in news}},
@@ -214,12 +225,208 @@ def test_a_chained_baseline_whose_own_replay_was_not_exact_is_refused(tmp_path: 
     shutil.copytree(REPO / "evidence" / "evm-mldsa-conformance-01", tmp_path / "evidence" / "evm-mldsa-conformance-01")
     ident = (SEALED / "MANIFEST.wwip.identity.txt").read_text(encoding="ascii").split()[0]
     passed = evidence.check(str(SEALED))
-    # the file check would fail first; pretend it passed, to reach the rule under test
-    monkeypatch.setattr(
-        baseline.evidence, "check", lambda root: passed if root.endswith("verifier-regression-01") else evidence.check(root)
-    )
+    real_check = evidence.check
+    # the file check would fail first; pretend it passed for the altered copy, to reach the rule under test
+    monkeypatch.setattr(baseline.evidence, "check", lambda root: passed if root.endswith("verifier-regression-01") else real_check(root))
     with pytest.raises(baseline.BaselineError, match="did not reproduce its own baseline"):
         baseline.load(tmp_path, {"baseline": {"package": "evidence/verifier-regression-01", "identity": ident}})
+
+
+def test_a_chained_baseline_that_records_a_key_twice_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    chained = tmp_path / "evidence" / "verifier-regression-01"
+    shutil.copytree(SEALED, chained)
+    keys = json.loads((chained / "records" / "evm" / "keys.json").read_text(encoding="ascii"))
+    keys["keys"].append(dict(keys["keys"][0]))
+    (chained / "records" / "evm" / "keys.json").write_text(json.dumps(keys), encoding="ascii")
+    shutil.copytree(REPO / "evidence" / "evm-mldsa-conformance-01", tmp_path / "evidence" / "evm-mldsa-conformance-01")
+    ident = (SEALED / "MANIFEST.wwip.identity.txt").read_text(encoding="ascii").split()[0]
+    passed = evidence.check(str(SEALED))
+    real_check = evidence.check
+    # the file check would fail first; pretend it passed for the altered copy, to reach the rule under test
+    monkeypatch.setattr(baseline.evidence, "check", lambda root: passed if root.endswith("verifier-regression-01") else real_check(root))
+    with pytest.raises(baseline.BaselineError, match="two key records"):
+        baseline.load(tmp_path, {"baseline": {"package": "evidence/verifier-regression-01", "identity": ident}})
+
+
+def test_a_later_run_with_an_incomplete_inventory_of_this_package_is_not_exact() -> None:
+    """The replay gates through a chained baseline: this package as the baseline, its newest builds replayed with one key
+    record missing, another runtime, or another forwarding probe."""
+    ident = (SEALED / "MANIFEST.wwip.identity.txt").read_text(encoding="ascii").split()[0]
+    inner = load("inputs", "suite.json")
+    newest = [s for s in inner["subjects"] if s.get("previous")]
+    subjects = []
+    for s in newest:
+        plain = {k: v for k, v in s.items() if k != "previous"}
+        subjects += [
+            plain | {"id": s["id"] + "/replay", "role": "baseline-replay", "lineage": s["id"]},
+            plain | {"id": s["id"] + "/again", "role": "candidate", "lineage": s["id"]},
+        ]
+    suite = {
+        **{k: inner[k] for k in ("schema", "family", "comparison", "boundary")},
+        "id": "chain-test",
+        "baseline": {"package": "evidence/verifier-regression-01", "identity": ident, "lineages": [s["id"] for s in newest]},
+        "subjects": subjects,
+    }
+    env = load("records", "evm", "environment.json")
+    deps = {d["id"]: d for d in env["deployments"]}
+    names = {s["id"]: [s["id"] + "/replay", s["id"] + "/again"] for s in newest}
+    first = newest[0]
+
+    def run_with(change: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+        run = {
+            "environment": {
+                **env,
+                "suiteSha512": "chain",
+                "deployments": [dict(deps["harness-forward"]), *({**deps[o], "id": n} for o, ns in names.items() for n in ns)],
+            },
+            "observations": {
+                "subjects": {n: load("records", "evm", "observations.json")["subjects"][o] for o, ns in names.items() for n in ns}
+            },
+            "binding": {
+                "rows": [
+                    {**r, "subject": n}
+                    for r in load("records", "evm", "binding.json")["rows"]
+                    if r["subject"] in names
+                    for n in names[r["subject"]]
+                ]
+            },
+            "keys": copy.deepcopy(load("records", "evm", "keys.json")),
+            "boundary": {
+                "sweeps": [
+                    {**w, "subject": n}
+                    for w in load("records", "evm", "boundary.json")["sweeps"]
+                    if w["subject"] in names
+                    for n in names[w["subject"]]
+                ]
+            },
+            "controls": {"controls": []},
+        }
+        change(run)
+        return run
+
+    def missing_key(run: dict[str, Any]) -> None:
+        run["keys"]["keys"].remove(next(k for k in run["keys"]["keys"] if k["commit"] == first["commit"] and k["js"] == first["js"]))
+
+    def other_runtime(run: dict[str, Any]) -> None:
+        next(d for d in run["environment"]["deployments"] if d["id"] == first["id"] + "/replay")["runtimeSha512"] = "0" * 128
+
+    def other_forwarder(run: dict[str, Any]) -> None:
+        next(d for d in run["environment"]["deployments"] if d["id"] == "harness-forward")["runtimeSha512"] = "0" * 128
+
+    base = baseline.load(REPO, suite)
+    reg_path = SEALED / "inputs" / "fixtures-v1.json"
+    for change, all_lineages in ((missing_key, False), (other_runtime, False), (other_forwarder, True)):
+        out = compare.compare_run(
+            suite, base, run_with(change), register.load(reg_path), sha512(reg_path), {"suite": "chain", "casesSha512": env["casesSha512"]}
+        )
+        for s in newest:
+            hit = all_lineages or s["id"] == first["id"]
+            assert out["replay"][s["id"] + "/replay"]["exact"] is (not hit), (change.__name__, s["id"])
+            assert out["candidates"][s["id"] + "/again"]["verdict"] == ("REGRESSION_DETECTED" if hit else "NO_REGRESSION_DETECTED"), (
+                change.__name__,
+                s["id"],
+            )
+
+
+# ----- the sealed run's own records, altered, through both implementations
+
+
+@pytest.fixture(scope="module")
+def node() -> str:
+    exe = os.environ.get("WWQL_NODE") or shutil.which("node")
+    if exe is None:
+        if os.environ.get("WWQL_REQUIRED") == "1":
+            pytest.fail("Node.js not found (set WWQL_NODE): the independent recount cannot run")
+        pytest.skip("Node.js not found (set WWQL_NODE): the independent recount needs it")
+    return exe
+
+
+def _alter_record(pkg: Path, name: str, change: Callable[[dict[str, Any]], None]) -> None:
+    path = pkg / "records" / "evm" / f"{name}.json"
+    record = json.loads(path.read_text(encoding="ascii"))
+    change(record)
+    path.write_text(record_text(record), encoding="ascii", newline="\n")
+
+
+REPLAY_65 = "zknox-65-calldata@d46aa700"
+
+
+def _sealed_alterations() -> list[tuple[str, str, Callable[[dict[str, Any]], None], bool]]:
+    rep = next(s for s in load("inputs", "suite.json")["subjects"] if s["id"] == REPLAY_65)
+
+    def own(record: dict[str, Any]) -> list[dict[str, Any]]:
+        return [k for k in record["keys"] if k["commit"] == rep["commit"] and k["js"] == rep["js"]]
+
+    def deployment(record: dict[str, Any], sid: str) -> dict[str, Any]:
+        return next(d for d in record["deployments"] if d["id"] == sid)  # type: ignore[no-any-return]
+
+    return [
+        (
+            "the runtime bytes of the replayed build are not the sealed ones",
+            "environment",
+            lambda e: deployment(e, REPLAY_65).update(runtimeSha512="0" * 128),
+            False,
+        ),
+        (
+            "the forwarding probe is not the sealed one",
+            "environment",
+            lambda e: deployment(e, "harness-forward").update(runtimeSha512="0" * 128),
+            True,
+        ),
+        ("a key of the baseline is missing", "keys", lambda k: k["keys"].remove(own(k)[0]), False),
+        (
+            "a key the baseline does not hold is recorded",
+            "keys",
+            lambda k: k["keys"].append({"commit": rep["commit"], "js": rep["js"], "pkSha512": "f" * 128, "prepared": False}),
+            False,
+        ),
+        ("a key is recorded twice", "keys", lambda k: k["keys"].append(dict(own(k)[0])), False),
+    ]
+
+
+@pytest.mark.parametrize("index", range(5), ids=["runtime", "forwarding-probe", "key-missing", "key-unexpected", "key-twice"])
+def test_the_sealed_records_altered_fail_the_replay_gates_in_both_implementations(node: str, tmp_path: Path, index: int) -> None:
+    """The sealed run's records are altered in a copy; the Python comparison is computed again from the altered records
+    with the command the pipeline uses, and the Node.js recount reads the same altered records: each concludes that the
+    replay is not exact and that no candidate of the lineage passes, and they agree on every field."""
+    what, name, change, every_lineage = _sealed_alterations()[index]
+    pkg = tmp_path / "pkg"
+    shutil.copytree(SEALED, pkg)
+    (pkg / "SHA512SUMS").unlink()
+    _alter_record(pkg, name, change)
+    assert (
+        vreg_cli.main(
+            [
+                "compare",
+                "--suite",
+                str(VR / "suite.json"),
+                "--run",
+                str(pkg / "records" / "evm"),
+                "--out",
+                str(pkg / "records" / "comparison.json"),
+            ]
+        )
+        == 0
+    )
+    cmp = json.loads((pkg / "records" / "comparison.json").read_text(encoding="ascii"))
+    p = subprocess.run(
+        [node, str(REPO / "evm" / "tools" / "vreg_verify.mjs"), str(pkg), str(REPO / "evidence" / "evm-mldsa-conformance-01")],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    lines = p.stdout.strip().splitlines()
+    own = json.loads(next(line for line in lines if line.startswith("recount ")).removeprefix("recount "))
+    assert p.returncode == 0 and lines[-1].endswith(" checks, 0 mismatches"), (what, lines[-1], p.stderr[:2000])
+    suite = load("inputs", "suite.json")
+    for s in suite["subjects"]:
+        hit = every_lineage or s["parameterSet"] == "ML-DSA-65"
+        if s["role"] == "baseline-replay":
+            assert cmp["replay"][s["id"]]["exact"] is (not hit) and own["replayExact"][s["id"]] is (not hit), (what, s["id"])
+        else:
+            verdict = "REGRESSION_DETECTED" if hit else "NO_REGRESSION_DETECTED"
+            assert cmp["candidates"][s["id"]]["verdict"] == own["verdicts"][s["id"]] == verdict, (what, s["id"])
 
 
 def test_a_fixture_added_later_is_evaluated_against_the_sealed_run_without_changing_it(tmp_path: Path) -> None:
@@ -334,12 +541,24 @@ def test_the_record_states_each_package_figure_in_its_context() -> None:
     phrases: list[str] = []
 
     # 4.1 the replay
+    sealed_base = baseline.load(REPO, load("inputs", "suite.json"))
+    prepared: dict[str, int] = {}
+    refused: dict[str, int] = {}
     for r in (r65, r87):
-        assert r["exact"] and r["runtimeEqual"] and not r["caseMismatches"] and not r["bindingMismatches"] and not r["keyMismatches"]
+        assert r["exact"] and r["runtimeEqual"] and r["forwarderEqual"] and not r["caseMismatches"] and not r["bindingMismatches"]
+        assert not r["keysMissing"] and not r["keysUnexpected"] and not r["keysDuplicate"] and not r["keyMismatches"]
+        inventory = sealed_base.key_inventory(r["lineage"])
+        assert r["keysExpected"] == r["keys"] == str(len(inventory))
+        prepared[r["lineage"]] = sum(1 for is_prepared, _ in inventory.values() if is_prepared)
+        refused[r["lineage"]] = len(inventory) - prepared[r["lineage"]]
     assert cmp["harness"]["forwarderRuntimeEqual"] is True
+    assert refused[r65["lineage"]] == refused[r87["lineage"]]
     phrases += [
         f"the sealed outcome and gas on all {r65['cases']} ML-DSA-65 and {r87['cases']} ML-DSA-87 cases and on the eight binding inputs the baseline holds",
-        f"with the same key argument bytes for all {r65['keys']} and {r87['keys']} keys",
+        f"the baseline's complete key inventory, {r65['keysExpected']} and {r87['keysExpected']} keys ({prepared[r65['lineage']]} and "
+        f"{prepared[r87['lineage']]} prepared with the sealed key argument bytes, {refused[r65['lineage']]} each refused by the vendor's key "
+        "preparation as in the baseline), with none missing, unexpected or recorded twice",
+        "deployed the sealed runtime bytes; and were read through a forwarding probe whose runtime bytes are the sealed ones",
     ]
     assert len(compare.BINDING_IDS_SEALED) == 8
 

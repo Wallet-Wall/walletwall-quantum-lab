@@ -6,7 +6,7 @@
 | Question | Can the re-run of an on-chain verifier study on every new verifier or battery release (R-31) be a reusable, independently verifiable regression framework rather than another one-off measurement, and what does it find when newer builds of the measured ML-DSA verifiers are compared with the sealed EVM ML-DSA conformance 01 baseline? |
 | Done | A versioned framework (`python/walletwall_quantum/vreg`, `evm/src/vreg.mjs`, `experiments/vr01`): suites of pinned verifier builds, a sealed baseline read only after its check, a replay that must reproduce the sealed records, ten observation classes and eight regression classes applied alike to battery cases and binding inputs, a comparison of each candidate with its predecessor, an append-only fixture register, a gas-boundary sweep, a deliberately defective control for every regression class credited only with what it changed, an independent recount in a second language and a release-change detector that is not scheduled. Its first suite: the ZKNOX ML-DSA-65 and ML-DSA-87 verifiers at two newer revisions of the vendor's branch perf/dot-kernels, against the baseline's own builds, on the baseline's 481 cases and its binding inputs. A review of the primary sources for changes since the pinned revisions. |
 | Not done | No other verifier was run again or added (the baseline's second verifier is unchanged upstream; the runner reads one upstream repository per suite), and the vendor's stored-key entry, which its pull request 46 concerned, is not a subject; no ML-DSA-44, internal-interface, external-mu or HashML-DSA case (R-30); no fuzzing, formal analysis or source review of the candidates; no SLH-DSA or stateful hash-based suite (designed for, not built); the detector is not activated; no verification ran on a network (the detector only read public branch heads), and nothing in the Vault, the authorization message format, the convergence baseline or any sealed package is changed. |
-| Evidence | `evidence/verifier-regression-01`, identity `389ee4cf97149c3b1d18abcbc8723651cce19e64e3e196688574bbe46004daf4deeb826641d34583ad882d3ae34e391897f2d39e481abb905d006b66327d0246`, produced from commit `c2b832bb318c866a989257e63355d5ea86b19643`. Tables: `research/verifier-regression-01-results.md` (generated). |
+| Evidence | `evidence/verifier-regression-01`, identity `9908f4ff4861e0e1c224056239043688eaaafe27c122b4a4c05362443e7532fffe79730a59d997006d6832108a5e174d0101ce760081c9d46d59ec5bc83141ec`, produced from commit `1ddd359aa5ae8b660a3e13c88a9a2fb170c39a3f`. Tables: `research/verifier-regression-01-results.md` (generated). |
 
 Labels used throughout: **Measured** (read on the harness in this study), **Read** (stated by a cited source),
 **Derived** (arithmetic or a stated check on measured or read material, with its inputs), **Conditional** (holds only
@@ -66,17 +66,22 @@ needs a runner adapter of its own.
 **Two halves.** The runner (`evm/src/vreg.mjs`, minutes, by hand) reuses EVM ML-DSA conformance 01's case builder, its
 forwarding probe compiled exactly as that study compiled it, and the lab's compiler wrapper; it writes records of every
 observation, every number in them a decimal string. The comparison (`python -m walletwall_quantum.vreg compare`,
-196 and 242 ms in the two evidence runs) reads only sealed or committed records, so CI recomputes a sealed comparison byte for
+255 and 222 ms in the two evidence runs) reads only sealed or committed records, so CI recomputes a sealed comparison byte for
 byte without an EVM, and a second implementation of its rules in Node.js (`evm/tools/vreg_verify.mjs`) recounts it:
 it derives every field of the comparison record from the run's records, the package's inputs and the baseline's
 records, uses the record it checks only as the expected side of each check, and builds its summary from its own
 results. It shares no code with the Python comparison; it was written by the same authors from the same rules.
 
 **Reference rule.** The sealed baseline is used only if the lab's evidence check passes on it and its identity is the
-one the suite names. Every lineage is replayed first: the baseline's own build, compiled and deployed again, must give
-the sealed outcome and gas on every case and on every binding input the baseline holds for the lineage (eight here),
-and the same key argument bytes. A candidate is compared with the sealed records only if its lineage's replay was exact; otherwise every
-comparison of that lineage is a harness-induced failure. Inputs the baseline does not hold (two binding inputs here)
+one the suite names. Every lineage is replayed first, and a replay is exact only if all of these hold: the baseline's
+own build, compiled and deployed again, gives the sealed outcome and gas on every case and on every binding input the
+baseline holds for the lineage (eight here); it deploys the sealed runtime bytes; the forwarding probe every observation
+is read through has the sealed runtime bytes; and the run shows the complete key inventory the baseline holds for the
+lineage, with no key missing, unexpected or recorded twice, and each with the sealed preparation status and, where
+prepared, the sealed key-argument digest. A digest missing on either side is never equal, and a baseline that holds no
+key for a lineage establishes no inventory. A candidate is compared with the sealed records only if its lineage's
+replay was exact; otherwise every comparison of that lineage is a harness-induced failure and no candidate of it can
+receive a passing verdict. Inputs the baseline does not hold (two binding inputs here)
 are compared with the replay. A candidate that names a previous candidate is also compared with it in the same run,
 and a regression found there counts in its verdict. A run is refused if it is not a run of the suite (another suite
 file, other controls, another pin lock, a build of another commit or compiler, another case file, two rows for one
@@ -154,9 +159,10 @@ a case builder, a runner adapter, its binding inputs, and a baseline reader and 
 ### 4.1 The harness reproduces the sealed baseline exactly
 
 The two baseline builds, replayed, gave the sealed outcome and gas on all 225 ML-DSA-65 and 256 ML-DSA-87 cases and on
-the eight binding inputs the baseline holds, with the same key argument bytes for all 36 and 37 keys, and deployed the
-same runtime bytes as the sealed records; the forwarding probe's runtime bytes are the sealed ones too (results 1). Any
-difference a candidate shows is therefore the candidate's.
+the eight binding inputs the baseline holds; showed the baseline's complete key inventory, 36 and 37 keys (32 and 33
+prepared with the sealed key argument bytes, 4 each refused by the vendor's key preparation as in the baseline), with
+none missing, unexpected or recorded twice; deployed the sealed runtime bytes; and were read through a forwarding probe
+whose runtime bytes are the sealed ones (results 1). Any difference a candidate shows is therefore the candidate's.
 
 ### 4.2 No regression detected on the executed inputs
 
@@ -239,7 +245,7 @@ target class:
   resource-cost regression on 219 inputs).
 
 The controls show that each class is detected when it occurs on these inputs; they do not show that every defect of a
-class would be. The framework's code has 42 mutation controls (verification/negative-controls.json): each changed
+class would be. The framework's code has 65 mutation controls (verification/negative-controls.json): each changed
 fragment made the test written for it fail.
 
 ## 6. How a newly discovered defect becomes a permanent fixture
@@ -265,14 +271,21 @@ stays as sealed.
 - **Deterministic records.** Everything was produced twice in separate processes from a clean checkout of the producing
   commit, and the two runs are identical byte for byte (verification/reproduction.json).
 - **Independent verification.** The Node.js recount recomputed every figure and status of the comparison record from
-  the raw records and the baseline's, and agreed on all 215 of its checks
+  the raw records and the baseline's, and agreed on all 213 of its checks
   (verification/independent-verification.json). It runs before the package's own digests exist; CI runs it again on
   the sealed package, where it also checks them, and `evm/test/vreg_verify.test.mjs` shows in CI that it reports a
   changed figure. CI also recomputes the comparison in Python and checks that the tables are the package's rendering.
+- **The replay gates, through both implementations.** The gates are written twice (`compare.py`;
+  `evm/tools/vreg_gates.mjs`). Tests alter a run's records, not its comparison (other runtime bytes or none recorded,
+  another forwarding probe, a key missing, unexpected, recorded twice, or with another preparation status or
+  key-argument digest), compute the Python comparison again from the altered records and give the same records to the
+  Node.js recount: each concludes on its own that the replay is not exact and that no candidate of the lineage passes,
+  and they agree on every field (`python/tests/test_vreg.py` on a run built from the sealed baseline's answers;
+  `python/tests/test_vreg_sealed.py` and `evm/test/vreg_verify.test.mjs` on this package's records).
 - **Commitments.** SHA-512 throughout; the package is a WWIP 0.1 manifest. The lab's Rust and Python checkers, GNU
   sha512sum and the public WWIP 0.1 verifier were run on it before publication (a package cannot record checks of
   itself); CI repeats the Python check.
-- **Tests.** 936 Python tests passed and 3 were skipped, each with its reason, and 60 of 60 Node.js
+- **Tests.** 966 Python tests passed and 3 were skipped, each with its reason, and 66 of 66 Node.js
   tests passed (verification/test-runs.json). The tests of the package itself (`python/tests/test_vreg_sealed.py`,
   `evm/test/vreg_verify.test.mjs`) can only run once it exists; CI runs them.
 
@@ -291,11 +304,11 @@ cryptographic diversity (results 10).
 ## 9. Sustainable execution and cost (Measured and Derived)
 
 - **The expensive part stays manual.** Wall-clock times, from a clock that can step by about a second. The two
-  evidence runs of the runner took 107,641 and 108,042 ms on the
-  lab's machine, and the steps of the pipeline before the package was built 299,401 ms in all
+  evidence runs of the runner took 116,530 and 114,614 ms on the
+  lab's machine, and the steps of the pipeline before the package was built 607,813 ms in all
   (verification/timings.json; the machine is in the environment record); nothing is paid for.
 - **CI stays cheap.** Two steps are added to the existing job, with no new workflow or schedule: the results-table
-  check, and the Node.js recount with its positive controls and the runner's rule tests (the recount took 69 ms in
+  check, and the Node.js recount with its positive controls and the runner's rule tests (the recount took 85 ms in
   the evidence run); the new Python tests run in the existing test step.
 - **The release-change detector** makes one `git ls-remote` call per watched repository, four in all; the output of its
   first live run is 5,061 bytes (Derived: the four files of `inputs/release-observation/first`). That run, against the
@@ -333,7 +346,10 @@ cryptographic diversity (results 10).
   are what guard against one. The direct-call reading of a failed call ran only on control DC-05's inputs, which ran out
   of gas again.
 - A run's compiler settings are not recomputed from its records: the pin lock and the compiler version bind the build.
-- A run against a chained baseline is recomputed by the Python comparison only (section 3).
+- A run against a chained baseline is recomputed by the Python comparison only (section 3); the replay gates apply to
+  it there (tested with this package as the baseline).
+- The replay gates cover the replayed builds and the forwarding probe. The gas-sweep probe is not gated: a sweep is
+  judged on its own stipends, not against a sealed sweep, and the baseline holds none.
 
 ## 11. Open questions and proposals
 
@@ -349,7 +365,7 @@ standing check.
 
 ## 12. Evidence and reproduction
 
-`evidence/verifier-regression-01` (identity `389ee4cf97149c3b1d18abcbc8723651cce19e64e3e196688574bbe46004daf4deeb826641d34583ad882d3ae34e391897f2d39e481abb905d006b66327d0246`, produced from commit `c2b832bb318c866a989257e63355d5ea86b19643`)
+`evidence/verifier-regression-01` (identity `9908f4ff4861e0e1c224056239043688eaaafe27c122b4a4c05362443e7532fffe79730a59d997006d6832108a5e174d0101ce760081c9d46d59ec5bc83141ec`, produced from commit `1ddd359aa5ae8b660a3e13c88a9a2fb170c39a3f`)
 holds the suite, the register, the controls and the classifications as inputs, the pin lock, the compiler records, the
 cited sources with their SHA-512, the execution environment, both release observations, the six records of the run, the
 comparison record, the reproduction record (two identical runs), the independent verification, the negative controls,

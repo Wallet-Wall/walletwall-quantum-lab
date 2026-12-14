@@ -236,7 +236,9 @@
 - **Empty reverts read as refusals,** as the baseline read them; the exact replay and control DC-06 guard against a
   harness fault that would read the same way.
 - **Chained baselines are recounted in Python only.** The Node.js recount reads a conformance package as the baseline;
-  extending it is part of R-32.
+  extending it is part of R-32. The replay gates apply to a chained baseline in the Python comparison.
+- **The replay gates cover the replayed builds and the forwarding probe.** The gas-sweep probe is not gated: a sweep
+  is judged on its own stipends, not against a sealed sweep, and the baseline holds none.
 
 ## Platform
 

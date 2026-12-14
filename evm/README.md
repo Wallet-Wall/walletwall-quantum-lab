@@ -269,7 +269,9 @@ stipends below the first, 16 between them and 6 above the second; every stipend 
 included) and `controls` (`../experiments/vr01/controls.json`:
 each source patch is applied to the compiler input in memory and must match exactly once; an adapter control changes
 only the declared interface). `src/vreg_suite.mjs` holds the rules that need nothing installed and is tested by
-`test/vreg_rules.test.mjs`; `test/vreg_verify.test.mjs` runs the independent recount on the sealed package and on copies
+`test/vreg_rules.test.mjs`; `tools/vreg_gates.mjs` holds the recount's replay gates (the runtime bytes of the replayed
+build and of the forwarding probe, and the baseline's complete key inventory) and is tested by
+`test/vreg_gates.test.mjs`; `test/vreg_verify.test.mjs` runs the independent recount on the sealed package and on copies
 with one figure changed, each of which it must report. `vreg-upstream.lock.json` pins every file read; the runner refuses to compile if any
 differs.
 
@@ -280,7 +282,7 @@ HARDHAT_DISABLE_TELEMETRY=true node src/vreg.mjs --suite ../experiments/vr01/sui
      --out OUT/evm --phases main,boundary,controls
 python -m walletwall_quantum.vreg compare --suite experiments/vr01/suite.json --run OUT/evm --out OUT/comparison.json
 node tools/vreg_verify.mjs ../evidence/verifier-regression-01 ../evidence/evm-mldsa-conformance-01
-node --test test/vreg_rules.test.mjs test/vreg_verify.test.mjs
+node --test test/vreg_rules.test.mjs test/vreg_gates.test.mjs test/vreg_verify.test.mjs
 ```
 
 `UPSTREAM_DIR` holds one checkout per commit, named `z-` and the commit's first eight hex digits. The records are

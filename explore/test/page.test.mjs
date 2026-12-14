@@ -87,3 +87,6 @@ test('every element the page script looks up exists in the page or is created by
   assert.ok(ids.length > 20, 'the lookup pattern still matches (positive control)');
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), `#${id} is looked up but never defined`);
 });
+
+// The Living Exhibit's interaction tests. Imported here because the CI workflow names its test files one by one.
+import './ui.test.mjs';

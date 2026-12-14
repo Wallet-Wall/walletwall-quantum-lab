@@ -12,56 +12,47 @@
 </style>
 </head>
 <body>
-<header class="band top">
-  <a class="mark" href="#bench">WalletWall <span>Quantum Lab</span></a>
-  <nav aria-label="Rooms">
-    <a href="#bench">The bench</a>
-    <a href="#margin">The margin</a>
-    <a href="#verifier">The verifier</a>
-    <a href="#ledger">The ledger</a>
-  </nav>
+<header class="mast">
+  <div class="wrap mast-in">
+    <a class="mark" href="#top">WalletWall <span>Quantum Lab</span></a>
+    <nav class="rooms" aria-label="Rooms" id="rooms">
+      <a href="#bench" data-room="bench">The bench</a>
+      <a href="#margin" data-room="margin">The margin</a>
+      <a href="#verifier" data-room="verifier">The verifier</a>
+      <a href="#ledger" data-room="ledger">The ledger</a>
+    </nav>
+  </div>
 </header>
-<main>
+<main id="top">
 
-<section id="bench" class="band room-bench" aria-labelledby="bench-h">
-  <div class="wrap hero">
-    <div class="intro">
-      <p class="eyebrow">Quantum Lab exhibit</p>
-      <h1 id="bench-h">Inside WalletWall's Quantum Lab</h1>
-      <p class="lede">An independent research laboratory asks what quantum computing means for the signatures that authorize blockchain transactions. Three rooms show its published results: a quantum search you can run, the margins that decide how strong an authorization must be, and what checking a post-quantum signature costs in a simulated Ethereum virtual machine.</p>
-    </div>
-
-    <figure class="instrument plate dark" id="grover" aria-labelledby="g-cap">
-      <p class="plate-h"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-opacity=".45"/><line x1="5" y1="20" x2="35" y2="20" stroke="currentColor" stroke-opacity=".45"/><line x1="20" y1="35" x2="20" y2="5" stroke="currentColor" stroke-opacity=".45"/><line x1="20" y1="20" x2="29" y2="8" stroke="#d76745" stroke-width="3"/></svg>The bench: Grover's search, computed live</p>
-      <p class="invite">Press <strong>Next iteration</strong> and watch the marked answer rise; keep going past the best count and it falls again.</p>
-      <div class="controls">
-        <span class="lab" id="g-n-l">Qubits</span>
-        <div class="seg" role="group" aria-labelledby="g-n-l" id="g-n">
-          <!--n--><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="true">4</button><!--/n-->
-        </div>
-        <button type="button" class="btn" id="g-step">Next iteration</button>
-        <button type="button" class="btn ghost" id="g-oracle">Oracle</button>
-        <button type="button" class="btn ghost" id="g-diffuse">Diffusion</button>
-        <button type="button" class="btn ghost" id="g-reset">Reset</button>
-      </div>
-      <div class="gstage">
-        <div class="amps" id="g-amps" role="group" aria-label="Signed amplitude of each basis state. Choose a column to mark that item."></div>
-        <svg class="rot" id="g-rot" viewBox="0 0 240 240" role="img" aria-labelledby="g-rot-t"><title id="g-rot-t">The state as an arrow in the plane of the marked answer and all the others</title></svg>
-      </div>
-      <p class="what" id="g-what" aria-live="polite"></p>
-      <div class="gview">
-        <dl class="readout">
-          <div><dt>Iterations so far</dt><dd class="big" id="g-k"></dd></div>
-          <div><dt>Chance of reading the marked item</dt><dd class="big" id="g-p"></dd></div>
-          <div><dt>Best number of iterations</dt><dd id="g-best"></dd></div>
-          <div><dt>As many random guesses</dt><dd id="g-cl"></dd></div>
-        </dl>
-      </div>
-      <svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t"><title id="g-curve-t">Chance of reading the marked item after each number of iterations</title></svg>
-      <figcaption id="g-cap">Computed exactly in your browser {{tag:simulated}}. Bars: the signed amplitude of every possible answer, with their mean dashed; the terracotta bar is the marked item, and any column can be marked instead. Circle: the same state as one arrow between "others" and "marked". The oracle mirrors the arrow across "others"; diffusion mirrors it across "start". Two mirrors make one turn toward "marked", and past the best count the arrow turns beyond it.</figcaption>
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <p class="deck">An independent research laboratory asks what quantum computing means for the signatures that authorize blockchain transactions. Three rooms show its published results: a quantum search you can run, the margins that decide how strong an authorization must be, and what checking a post-quantum signature costs in a simulated Ethereum virtual machine.</p>
+    <h1 class="jobs" id="hero-h"><span class="vh">Inside WalletWall's Quantum Lab. </span>
+      <span class="job job--1">Run the search.<i class="mk" data-n="1" aria-hidden="true"></i></span>
+      <span class="job job--2"><span class="l1">Find the</span><span class="l2"><span class="wall wall--hero">floor</span>.<i class="mk" data-n="2" aria-hidden="true"></i></span></span>
+      <span class="job job--3">Count the gas.<i class="mk" data-n="3" aria-hidden="true"></i></span>
+    </h1>
+    <div class="gloss gloss--1"><p><i class="mk mk--s" data-n="1" aria-hidden="true"></i><a href="#bench">The bench.</a> Grover's search and a CHSH control, exact in your browser and sealed on the lab's simulator.</p><p class="cue">{{tag:simulated}} Not quantum hardware.</p></div>
+    <div class="gloss gloss--2"><p><i class="mk mk--s" data-n="2" aria-hidden="true"></i><a href="#margin">The margin.</a> Which part of an authorization sets the floor of each security goal.</p><p class="cue">{{tag:conditional}} Research models, none deployed.</p></div>
+    <div class="gloss gloss--3"><p><i class="mk mk--s" data-n="3" aria-hidden="true"></i><a href="#verifier">The verifier.</a> What checking a post-quantum signature costs in a simulated Ethereum virtual machine.</p><p class="cue">{{tag:measured}} On a local simulated EVM.</p></div>
+    <figure class="seal">
+      <pre class="seal-hex" id="seal" role="img" aria-label="The SHA-512 digest embedded in this page"></pre>
+      <figcaption><i class="mk mk--s" data-n="4" aria-hidden="true"></i><a href="#ledger">The ledger.</a> The SHA-512 digest embedded in this page for the data it carries. Your browser can compute that data's digest and compare the two.</figcaption>
     </figure>
+  </div>
+</section>
 
-    <div class="key">
+<section class="disclose" aria-label="What this exhibit is, and is not">
+  <div class="wrap disclose-grid">
+    <p class="notice"><b>Experimental research</b><span>Not audited, not used by any WalletWall production service, and no statement about any real wallet or key. Nothing here predicts when, or whether, any key can be computed.</span></p>
+    <ul class="bounds">
+      <li>Simulations are not hardware measurements.</li>
+      <li>Model outputs are not predictions.</li>
+      <li>No statement here concerns any real wallet, key or person.</li>
+    </ul>
+    <div class="kinds">
+      <p class="kinds-h">Six kinds of figure, never mixed</p>
       <ul class="legend" id="legend">
         <li>{{tag:measured}} on the lab's own setup</li>
         <li>{{tag:simulated}} classical simulation</li>
@@ -70,83 +61,116 @@
         <li>{{tag:conditional}} only under stated assumptions</li>
         <li>{{tag:unresolved}} an unanswered question</li>
       </ul>
-      <p class="note">Experimental research: not audited, not used by any WalletWall production service, and no statement about any real wallet or key. Nothing here predicts when, or whether, any key can be computed.</p>
       <details class="more"><summary>How to read the figures</summary>
-        <p>Every figure is a button: it opens its source, the file and line or the sealed artifact and pointer it was checked against when the page was built, with its raw value and its evidence package. Sentences set in quotation marks are the lab's own words, checked verbatim. The tags say what kind of figure each one is, because a measurement, a simulation and a model are not the same thing.</p>
+        <p>Every figure is a button: it opens its source, the file and line or the sealed artifact and pointer it was checked against when the page was built, with its raw value and its evidence package. Sentences set in quotation marks are the lab's own words, checked verbatim. The marks say what kind of figure each one is, because a measurement, a simulation and a model are not the same thing.</p>
       </details>
     </div>
   </div>
 </section>
 
-<section class="band s1 room-bench" aria-labelledby="sealed-h">
-  <div class="wrap cols">
-    <div>
-      <h2 id="sealed-h">The same search on the lab's simulator, with and without noise</h2>
-      <p class="lede">With noise, the answer erodes as the circuit grows: four qubits need {{f:ql01-g4-cx}} two-qubit gates against {{f:ql01-g2-cx}} for two, and the success rate falls from {{f:ql01-g2-noisy}} to {{f:ql01-g4-noisy}}.</p>
-      <p class="note">{{q:r1-nohw}} The cost of search at cryptographic sizes is not read from these small circuits; the margin room uses published analyses instead.</p>
-      <details class="more"><summary>The method, and all three sealed runs</summary>
-        <p>QL-01 ran these circuits on Qiskit Aer, a classical simulator, with {{f:ql01-shots}} shots each. The noisy runs add a synthetic model: {{f:ql01-p1}} error on each single-qubit gate, {{f:ql01-p2}} on each two-qubit gate and {{f:ql01-ro}} misread bits. {{q:r1-rates}}</p>
-        <div class="scroll">
-          <table class="tbl stack" aria-describedby="sealed-cap">
-            <thead><tr><th scope="col">Qubits</th><th scope="col">Exact</th><th scope="col">Noiseless, sampled</th><th scope="col">Synthetic noise</th><th scope="col">Two-qubit gates</th></tr></thead>
-            <tbody>
-              <tr><td class="num"><!--n-->2<!--/n--></td><td class="num">{{f:ql01-g2-exact}}</td><td class="num">{{f:ql01-g2-ideal}} <span class="ci note">[{{f:ql01-g2-ideal-lo}}, {{f:ql01-g2-ideal-hi}}]</span></td><td class="num">{{f:ql01-g2-noisy}} <span class="ci note">[{{f:ql01-g2-noisy-lo}}, {{f:ql01-g2-noisy-hi}}]</span></td><td class="num">{{f:ql01-g2-cx}}</td></tr>
-              <tr><td class="num"><!--n-->3<!--/n--></td><td class="num">{{f:ql01-g3-exact}}</td><td class="num">{{f:ql01-g3-ideal}} <span class="ci note">[{{f:ql01-g3-ideal-lo}}, {{f:ql01-g3-ideal-hi}}]</span></td><td class="num">{{f:ql01-g3-noisy}} <span class="ci note">[{{f:ql01-g3-noisy-lo}}, {{f:ql01-g3-noisy-hi}}]</span></td><td class="num">{{f:ql01-g3-cx}}</td></tr>
-              <tr><td class="num"><!--n-->4<!--/n--></td><td class="num">{{f:ql01-g4-exact}}</td><td class="num">{{f:ql01-g4-ideal}} <span class="ci note">[{{f:ql01-g4-ideal-lo}}, {{f:ql01-g4-ideal-hi}}]</span></td><td class="num">{{f:ql01-g4-noisy}} <span class="ci note">[{{f:ql01-g4-noisy-lo}}, {{f:ql01-g4-noisy-hi}}]</span></td><td class="num">{{f:ql01-g4-cx}}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note" id="sealed-cap">Probability of reading the marked item at the best iteration count, all {{tag:simulated}}. Brackets: {{f:ql01-interval}} intervals. As many random classical guesses would succeed with probability {{f:ql01-g2-classical}}, {{f:ql01-g3-classical}} and {{f:ql01-g4-classical}}.</p>
-      </details>
-    </div>
-    <div class="hist" id="g-hist" aria-label="Sampled counts of every answer, noiseless and with synthetic noise"></div>
-  </div>
-</section>
-
-<section class="band room-bench" aria-labelledby="chsh-h">
-  <div class="wrap cols">
-    <div>
-      <h2 id="chsh-h">First, a control: correlations no local hidden-variable model can produce</h2>
-      <p class="lede">Before trusting a simulator with search, the lab checks it against a prediction only quantum mechanics makes. Two parties measure one entangled pair each round, each along one of two directions; a combination of their four correlations, called S, never exceeds {{f:ql01-chsh-classical}} in any local hidden-variable model, while quantum mechanics allows up to {{f:ql01-chsh-exact}}.</p>
-      <dl class="readout">
-        <div><dt>The lab's noiseless runs</dt><dd class="big">{{f:ql01-chsh-ideal}}</dd></div>
-        <div><dt>With synthetic noise</dt><dd class="big">{{f:ql01-chsh-noisy}}</dd></div>
-      </dl>
-      <details class="more"><summary>Why the noiseless estimate sits above the quantum bound</summary>
-        <p>{{q:r1-tsirelson}} The noiseless value is a finite-shot estimate of that expectation: it lies {{f:ql01-chsh-above}} above the bound, with standard error {{f:ql01-chsh-ideal-se}} and an interval of [{{f:ql01-chsh-ideal-lo}}, {{f:ql01-chsh-ideal-hi}}] that contains it. With synthetic noise the estimate (standard error {{f:ql01-chsh-noisy-se}}) stays about {{f:ql01-chsh-sigma}} standard errors above the local limit, and a noisy Bell pair still reads matching bits in {{f:ql01-bell-noisy}} of shots.</p>
-      </details>
-    </div>
-    <figure class="instrument plate dark" id="chsh" aria-labelledby="c-cap">
-      <div class="controls"><label class="lab" for="c-phi">Second party's angle</label><input type="range" id="c-phi" min="0" max="90" step="1" value="45"><output id="c-phi-o" for="c-phi" class="mono"></output></div>
-      <svg class="chshfig" id="c-fig" role="img" aria-labelledby="c-fig-t"><title id="c-fig-t">Measurement directions and the value of S for every angle</title></svg>
-      <dl class="readout">
-        <div><dt>S at this angle</dt><dd class="big" id="c-s"></dd></div>
-        <div><dt>Four correlations</dt><dd class="mono" id="c-e"></dd></div>
-      </dl>
-      <figcaption id="c-cap">Exact arithmetic in your browser {{tag:simulated}}. Each party measures its qubit along a direction in the plane of the Z and X axes of the qubit's Bloch sphere ({{cite:ql01-axes}}): the first at <!--n-->0<!--/n--> and <!--n-->90<!--/n--> degrees, the second at plus and minus the chosen angle. At <!--n-->45<!--/n--> degrees these are the lab's settings ({{cite:ql01-settings}}). Right: S for every angle, with the local limit and the quantum bound.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="band dark" id="model" aria-labelledby="model-h">
+<section id="bench" class="room room-bench" aria-labelledby="bench-h">
   <div class="wrap">
     <div class="room-head">
-      <p class="eyebrow">QL-02, a conditional resource model</p>
-      <h2 id="model-h">What one resource model says the computation would need</h2>
-      <p class="lede">QL-02 does not ask whether any quantum computer could compute a {{f:ql02-bits}}-bit elliptic-curve key with Shor's algorithm. It asks a narrower, conditional question: under one published error-correction model and hypothetical hardware settings, how many physical qubits would the published circuits need? Change an assumption and the answer moves.</p>
+      <p class="room-k"><i class="mk" data-n="1" aria-hidden="true"></i>The bench</p>
+      <h2 id="bench-h">Grover's <span class="wall">search</span>, computed live</h2>
+      <p class="room-intro">Press <strong>Next iteration</strong> and watch the marked answer rise; keep going past the best count and it falls again.</p>
     </div>
-    <div class="patch-wrap">
-      <figure class="instrument" aria-labelledby="m-cap">
-        <svg class="patch" id="m-patch" viewBox="0 0 100 100" role="img" aria-labelledby="m-patch-t"><title id="m-patch-t">One logical qubit as a square surface-code patch of d by d data qubits</title></svg>
-        <figcaption id="m-cap">One logical qubit as a surface-code patch at the selected code distance d: d by d data qubits, with as many again for checks, so the model counts <!--n-->2 d<sup>2</sup><!--/n--> physical qubits per patch ({{cite:r1-patch}}).</figcaption>
-      </figure>
-      <div>
-        <div class="controls" style="margin-bottom:14px">
-          <label class="lab" for="m-p">Assumed gate error rate</label><select id="m-p"></select>
-          <label class="lab" for="m-b">Total error budget</label><select id="m-b"></select>
-          <label class="lab" for="m-a">Crossing prefactor</label><select id="m-a"></select>
+
+    <figure class="plate" id="grover" aria-labelledby="g-cap">
+      <div class="controls">
+        <div class="stops" role="group" aria-labelledby="g-n-l">
+          <span class="stops-l" id="g-n-l">Qubits</span>
+          <div class="stops-track" id="g-n"><!--n--><button type="button" class="stop" data-n="2" aria-pressed="false">2</button><button type="button" class="stop" data-n="3" aria-pressed="false">3</button><button type="button" class="stop" data-n="4" aria-pressed="true">4</button><!--/n--></div>
         </div>
-        <dl class="readout" id="m-read"></dl>
+        <div class="btns">
+          <button type="button" class="btn btn--primary" id="g-step">Next iteration</button>
+          <button type="button" class="btn" id="g-oracle">Oracle</button>
+          <button type="button" class="btn" id="g-diffuse">Diffusion</button>
+          <button type="button" class="btn btn--quiet" id="g-reset">Reset</button>
+        </div>
+      </div>
+      <div class="gstage">
+        <div class="amps" id="g-amps" role="group" aria-label="Signed amplitude of each basis state. Choose a column to mark that item."></div>
+        <svg class="rot" id="g-rot" viewBox="0 0 240 240" role="img" aria-labelledby="g-rot-t"><title id="g-rot-t">The state as an arrow in the plane of the marked answer and all the others</title></svg>
+      </div>
+      <p class="what" id="g-what" aria-live="polite"></p>
+      <dl class="readout readout--reg">
+        <div><dt>Iterations so far</dt><dd class="big" id="g-k"></dd></div>
+        <div><dt>Chance of reading the marked item</dt><dd class="big" id="g-p"></dd></div>
+        <div><dt>Best number of iterations</dt><dd id="g-best"></dd></div>
+        <div><dt>As many random guesses</dt><dd id="g-cl"></dd></div>
+      </dl>
+      <svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t"><title id="g-curve-t">Chance of reading the marked item after each number of iterations</title></svg>
+      <figcaption id="g-cap">Computed exactly in your browser {{tag:simulated}}. Columns: the signed amplitude of every possible answer, drawn to one scale from the zero line, with their mean dashed; the terracotta column is the marked item, and any column can be marked instead. Circle: the same state as one arrow between "others" and "marked". The oracle mirrors the arrow across "others"; diffusion mirrors it across "start". Two mirrors make one turn toward "marked", and past the best count the arrow turns beyond it.</figcaption>
+    </figure>
+
+    <div class="sect" aria-labelledby="sealed-h">
+      <div class="sect-main">
+        <h3 id="sealed-h">The same search on the lab's simulator, with and without noise</h3>
+        <p class="lede">With noise, the answer erodes as the circuit grows: four qubits need {{f:ql01-g4-cx}} two-qubit gates against {{f:ql01-g2-cx}} for two, and the success rate falls from {{f:ql01-g2-noisy}} to {{f:ql01-g4-noisy}}.</p>
+        <p class="note limit">{{q:r1-nohw}} The cost of search at cryptographic sizes is not read from these small circuits; the margin room uses published analyses instead.</p>
+        <details class="more"><summary>The method, and all three sealed runs</summary>
+          <p>QL-01 ran these circuits on Qiskit Aer, a classical simulator, with {{f:ql01-shots}} shots each. The noisy runs add a synthetic model: {{f:ql01-p1}} error on each single-qubit gate, {{f:ql01-p2}} on each two-qubit gate and {{f:ql01-ro}} misread bits. {{q:r1-rates}}</p>
+          <div class="scroll">
+            <table class="tbl stack" aria-describedby="sealed-cap">
+              <thead><tr><th scope="col">Qubits</th><th scope="col">Exact</th><th scope="col">Noiseless, sampled</th><th scope="col">Synthetic noise</th><th scope="col">Two-qubit gates</th></tr></thead>
+              <tbody>
+                <tr><td class="num"><!--n-->2<!--/n--></td><td class="num">{{f:ql01-g2-exact}}</td><td class="num">{{f:ql01-g2-ideal}} <span class="ci note">[{{f:ql01-g2-ideal-lo}}, {{f:ql01-g2-ideal-hi}}]</span></td><td class="num">{{f:ql01-g2-noisy}} <span class="ci note">[{{f:ql01-g2-noisy-lo}}, {{f:ql01-g2-noisy-hi}}]</span></td><td class="num">{{f:ql01-g2-cx}}</td></tr>
+                <tr><td class="num"><!--n-->3<!--/n--></td><td class="num">{{f:ql01-g3-exact}}</td><td class="num">{{f:ql01-g3-ideal}} <span class="ci note">[{{f:ql01-g3-ideal-lo}}, {{f:ql01-g3-ideal-hi}}]</span></td><td class="num">{{f:ql01-g3-noisy}} <span class="ci note">[{{f:ql01-g3-noisy-lo}}, {{f:ql01-g3-noisy-hi}}]</span></td><td class="num">{{f:ql01-g3-cx}}</td></tr>
+                <tr><td class="num"><!--n-->4<!--/n--></td><td class="num">{{f:ql01-g4-exact}}</td><td class="num">{{f:ql01-g4-ideal}} <span class="ci note">[{{f:ql01-g4-ideal-lo}}, {{f:ql01-g4-ideal-hi}}]</span></td><td class="num">{{f:ql01-g4-noisy}} <span class="ci note">[{{f:ql01-g4-noisy-lo}}, {{f:ql01-g4-noisy-hi}}]</span></td><td class="num">{{f:ql01-g4-cx}}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" id="sealed-cap">Probability of reading the marked item at the best iteration count, all {{tag:simulated}}. Brackets: {{f:ql01-interval}} intervals. As many random classical guesses would succeed with probability {{f:ql01-g2-classical}}, {{f:ql01-g3-classical}} and {{f:ql01-g4-classical}}.</p>
+        </details>
+      </div>
+      <div class="sect-side hist" id="g-hist" aria-label="Sampled counts of every answer, noiseless and with synthetic noise"></div>
+    </div>
+
+    <div class="sect sect--flip" aria-labelledby="chsh-h">
+      <div class="sect-main">
+        <h3 id="chsh-h">First, a control: correlations no local hidden-variable model can produce</h3>
+        <p class="lede">Before trusting a simulator with search, the lab checks it against a prediction only quantum mechanics makes. Two parties measure one entangled pair each round, each along one of two directions; a combination of their four correlations, called S, never exceeds {{f:ql01-chsh-classical}} in any local hidden-variable model, while quantum mechanics allows up to {{f:ql01-chsh-exact}}.</p>
+        <dl class="readout">
+          <div><dt>The lab's noiseless runs</dt><dd class="big">{{f:ql01-chsh-ideal}}</dd></div>
+          <div><dt>With synthetic noise</dt><dd class="big">{{f:ql01-chsh-noisy}}</dd></div>
+        </dl>
+        <details class="more"><summary>Why the noiseless estimate sits above the quantum bound</summary>
+          <p>{{q:r1-tsirelson}} The noiseless value is a finite-shot estimate of that expectation: it lies {{f:ql01-chsh-above}} above the bound, with standard error {{f:ql01-chsh-ideal-se}} and an interval of [{{f:ql01-chsh-ideal-lo}}, {{f:ql01-chsh-ideal-hi}}] that contains it. With synthetic noise the estimate (standard error {{f:ql01-chsh-noisy-se}}) stays about {{f:ql01-chsh-sigma}} standard errors above the local limit, and a noisy Bell pair still reads matching bits in {{f:ql01-bell-noisy}} of shots.</p>
+        </details>
+      </div>
+      <figure class="plate sect-side" id="chsh" aria-labelledby="c-cap">
+        <div class="controls"><label class="stops-l" for="c-phi">Second party's angle</label><input type="range" class="rule-range" id="c-phi" min="0" max="90" step="1" value="45"><output id="c-phi-o" for="c-phi" class="mono"></output></div>
+        <svg class="chshfig" id="c-fig" role="img" aria-labelledby="c-fig-t"><title id="c-fig-t">Measurement directions and the value of S for every angle</title></svg>
+        <dl class="readout readout--reg">
+          <div><dt>S at this angle</dt><dd class="big" id="c-s"></dd></div>
+          <div><dt>Four correlations</dt><dd class="mono" id="c-e"></dd></div>
+        </dl>
+        <figcaption id="c-cap">Exact arithmetic in your browser {{tag:simulated}}. Each party measures its qubit along a direction in the plane of the Z and X axes of the qubit's Bloch sphere ({{cite:ql01-axes}}): the first at <!--n-->0<!--/n--> and <!--n-->90<!--/n--> degrees, the second at plus and minus the chosen angle. At <!--n-->45<!--/n--> degrees these are the lab's settings ({{cite:ql01-settings}}). Right: S for every angle, with the local limit and the quantum bound.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="room room-model" id="model" aria-labelledby="model-h">
+  <div class="wrap">
+    <div class="room-head">
+      <p class="room-k">QL-02, a conditional resource model</p>
+      <h2 id="model-h">What one resource model says the computation would <span class="wall">need</span></h2>
+      <p class="room-intro">QL-02 does not ask whether any quantum computer could compute a {{f:ql02-bits}}-bit elliptic-curve key with Shor's algorithm. It asks a narrower, conditional question: under one published error-correction model and hypothetical hardware settings, how many physical qubits would the published circuits need? Change an assumption and the answer moves.</p>
+    </div>
+    <div class="model-grid">
+      <figure class="model-fig" aria-labelledby="m-cap">
+        <svg class="patch" id="m-patch" viewBox="0 0 100 100" role="img" aria-labelledby="m-patch-t"><title id="m-patch-t">One logical qubit as a square surface-code patch of d by d data qubits</title></svg>
+        <figcaption id="m-cap">One logical qubit as a surface-code patch at the selected code distance d: one cell for each of the d by d data qubits, with as many again for checks, so the model counts <!--n-->2 d<sup>2</sup><!--/n--> physical qubits per patch ({{cite:r1-patch}}).</figcaption>
+      </figure>
+      <div class="model-main">
+        <div class="controls controls--three">
+          <div class="stops" role="group" aria-labelledby="m-p-l"><span class="stops-l" id="m-p-l">Assumed gate error rate</span><div class="stops-track" id="m-p"></div></div>
+          <div class="stops" role="group" aria-labelledby="m-b-l"><span class="stops-l" id="m-b-l">Total error budget</span><div class="stops-track" id="m-b"></div></div>
+          <div class="stops" role="group" aria-labelledby="m-a-l"><span class="stops-l" id="m-a-l">Crossing prefactor</span><div class="stops-track" id="m-a"></div></div>
+        </div>
+        <dl class="readout readout--reg" id="m-read"></dl>
         <p class="what" id="m-what" aria-live="polite"></p>
         <p class="note" id="m-preset"></p>
         <p class="note">Fixed inputs: at most {{f:ql02-logical-qubits}} logical qubits and {{f:ql02-toffoli}} Toffoli gates for a curve over a {{v:ql02-bits}}-bit prime field ({{tag:published}} upper bounds from 2017), laid out as {{f:ql02-patches}} patches. {{q:r1-when}}</p>
@@ -163,96 +187,126 @@
   </div>
 </section>
 
-<section id="margin" class="band room-margin" aria-labelledby="margin-h">
+<section id="margin" class="room room-margin" aria-labelledby="margin-h">
   <div class="wrap">
     <div class="room-head">
-      <p class="eyebrow"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="6" width="22" height="8" fill="#b94a31"/><rect x="26" y="6" width="12" height="8" fill="#e9d3ad"/><rect x="2" y="16" width="10" height="8" fill="#e9d3ad"/><rect x="14" y="16" width="24" height="8" fill="#e9d3ad"/><rect x="2" y="26" width="18" height="8" fill="#e9d3ad"/><rect x="22" y="26" width="16" height="8" fill="#e9d3ad"/></svg>The margin</p>
-      <h2 id="margin-h">Where an authorization's security floor sits</h2>
+      <p class="room-k"><i class="mk" data-n="2" aria-hidden="true"></i>The margin</p>
+      <h2 id="margin-h">Where an authorization's security <span class="wall">floor</span> sits</h2>
+      <p class="room-intro">An authorization relies on more than its signature: hashes, a code identity, sometimes a second signature, or an older one still accepted. QL-04 gives each part a strength in classical bits and a NIST category, and finds which part sets the floor of each security goal. Choose one of the profiles the lab evaluated; all are research models, and none is deployed.</p>
     </div>
     {{room:margin}}
   </div>
 </section>
 
-<section id="verifier" class="band room-verifier" aria-labelledby="verifier-h">
+<section id="verifier" class="room room-verifier" aria-labelledby="verifier-h">
   <div class="wrap">
     <div class="room-head">
-      <p class="eyebrow"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="14" width="7" height="12" fill="currentColor"/><rect x="10" y="14" width="7" height="12" fill="currentColor"/><rect x="18" y="14" width="7" height="12" fill="currentColor"/><rect x="26" y="14" width="6" height="12" fill="none" stroke="#bf4e32" stroke-dasharray="2 1.5"/><line x1="33" y1="8" x2="33" y2="32" stroke="#bf4e32" stroke-width="2"/></svg>The verifier</p>
-      <h2 id="verifier-h">What checking a post-quantum signature costs on chain</h2>
+      <p class="room-k"><i class="mk" data-n="3" aria-hidden="true"></i>The verifier</p>
+      <h2 id="verifier-h">What checking a post-quantum signature <span class="wall">costs</span> on chain</h2>
+      <p class="room-intro">A post-quantum signature is large, and checking one inside Ethereum's virtual machine costs gas, the unit in which every transaction pays for computation and data. The lab measured published ML-DSA verifiers on a local simulated EVM: what one authorization carries, what one check costs, and how many checks fit in a single transaction. Nothing was deployed, and no public network was used.</p>
     </div>
     {{room:verifier}}
   </div>
 </section>
 
-<section id="ledger" class="band room-ledger" aria-labelledby="ledger-h">
+<section id="ledger" class="room room-ledger" aria-labelledby="ledger-h">
   <div class="wrap">
     <div class="room-head">
-      <p class="eyebrow"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true"><line x1="4" y1="9" x2="36" y2="9" stroke="currentColor" stroke-width="2"/><line x1="4" y1="17" x2="36" y2="17" stroke="currentColor"/><line x1="4" y1="24" x2="36" y2="24" stroke="currentColor"/><line x1="4" y1="31" x2="26" y2="31" stroke="currentColor"/><line x1="12" y1="5" x2="12" y2="35" stroke="#bf4e32"/></svg>The ledger</p>
-      <h2 id="ledger-h">Every figure, its source and its kind</h2>
-      <p class="lede">This page carries its own data: one canonical JSON document in the lab's format, with no JSON numbers. Every figure above is taken from it, and every entry names the research file and line, or the sealed artifact and pointer, that it was checked against when the page was built. Sources: {{research-repo-link}} at commit <code>{{research-short}}</code>.</p>
+      <p class="room-k"><i class="mk" data-n="4" aria-hidden="true"></i>The ledger</p>
+      <h2 id="ledger-h">Every figure, its <span class="wall">source</span> and its kind</h2>
+      <p class="room-intro">This page carries its own data: one canonical JSON document in the lab's format, with no JSON numbers. Every figure above is taken from it, and every entry names the research file and line, or the sealed artifact and pointer, that it was checked against when the page was built. Sources: {{research-repo-link}} at commit <code>{{research-short}}</code>.</p>
     </div>
-    <div class="cols">
-      <div>
-        <h3>Check the data yourself</h3>
-        <p>Your browser can recompute the SHA-512 of the data this page carries and compare it with the digest recorded when the page was built.</p>
-        <p><button type="button" class="btn" id="l-hash">Recompute the SHA-512</button></p>
-        <dl class="readout"><div><dt>Recorded when the page was built</dt><dd><code id="l-built">{{digest}}</code></dd></div><div><dt>Computed in your browser</dt><dd><code id="l-now">not yet computed</code></dd></div></dl>
-        <p class="note" id="l-verdict" aria-live="polite"></p>
+
+    <div class="check" aria-labelledby="check-h">
+      <div class="check-head">
+        <h3 id="check-h">Check the data yourself</h3>
+        <p>Your browser can compute the SHA-512 of the data this page carries and compare it, byte by byte, with the digest embedded in this page. The upper course is the embedded digest. The lower course is laid only once your browser has computed it; a computed byte that equals the embedded one registers against it, and one that differs stays out of register.</p>
+        <p><button type="button" class="btn btn--primary" id="l-hash">Recompute the SHA-512</button></p>
+        <ol class="spine" id="l-spine">
+          <li><b>The data</b><span id="l-len"></span></li>
+          <li><b>SHA-512, in your browser</b><span id="l-ms">Not yet computed.</span></li>
+          <li><b>Comparison</b><span id="l-count">The embedded digest waits for a computed one.</span></li>
+        </ol>
       </div>
-      <div>
-        {{room:evidence}}
+      <div class="cmp-col">
+        <div class="cmp" id="l-cmp" role="img" aria-label="The embedded digest above the computed digest, byte by byte"></div>
+        <div class="cmp-rule" id="l-rule"></div>
+        <p class="verdict" id="l-verdict" aria-live="polite"></p>
+        <details class="more more--dark"><summary>The two digests as text</summary>
+          <dl class="readout"><div><dt>Embedded in this page</dt><dd><code class="hash" id="l-built">{{digest}}</code></dd></div><div><dt>Computed in your browser</dt><dd><code class="hash" id="l-now">not yet computed</code></dd></div></dl>
+        </details>
       </div>
     </div>
-    <details class="more"><summary>Open research the lab has queued</summary>
-      <p class="note">From the lab's roadmap at the pinned commit, the items that bear most directly on the figures above. None was done at that commit; each would change or sharpen something shown here.</p>
-      {{table:roadmap-open:0,1,2}}
-    </details>
-    <details class="more"><summary>The sealed evidence packages behind this page</summary>
-      <p class="note">Each package in the lab's repository holds the research files of one study, a WWIP manifest and its SHA-512 identity. Every evidence file this page reads was checked, when the page was built, against its package's <code>SHA512SUMS</code>.</p>
-      <div class="scroll">
-        <table class="tbl stack">
-          <thead><tr><th scope="col">Package</th><th scope="col">Study</th><th scope="col">Manifest identity (SHA-512)</th></tr></thead>
-          <tbody>
+  </div>
+
+  <div class="ledger-paper">
+    <div class="wrap">
+      <div class="sect">
+        <div class="sect-main">
+          {{room:evidence}}
+        </div>
+        <div class="sect-side demo" aria-labelledby="demo-h">
+          <p class="demo-k">A demonstration, not a check</p>
+          <h3 id="demo-h">What one changed byte does to a digest</h3>
+          <p>This changes a single byte in a copy of the data, held in memory only, and hashes the copy. It shows why a digest is sensitive. It says nothing about this page: the check above is the only one that reads the page's own data, and this demonstration never alters it or its result.</p>
+          <p><button type="button" class="btn" id="t-run">Hash an altered copy</button></p>
+          <div class="demo-out" id="t-out"></div>
+          <p class="note" id="t-say" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="more"><summary>Open research the lab has queued</summary>
+        <p class="note">From the lab's roadmap at the pinned commit, the items that bear most directly on the figures above. None was done at that commit; each would change or sharpen something shown here.</p>
+        {{table:roadmap-open:0,1,2}}
+      </details>
+      <details class="more"><summary>The sealed evidence packages behind this page</summary>
+        <p class="note">Each package in the lab's repository holds the research files of one study, a WWIP manifest and its SHA-512 identity. Every evidence file this page reads was checked, when the page was built, against its package's <code>SHA512SUMS</code>.</p>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th scope="col">Package</th><th scope="col">Study</th><th scope="col">Manifest identity (SHA-512)</th></tr></thead>
+            <tbody>
 {{packages}}
-          </tbody>
-        </table>
-      </div>
-    </details>
-    <details class="more" id="all-figures"><summary>All {{count:figures}} figures with their sources</summary>
-      <p class="note">Values as shown on this page; each source opens on GitHub at the pinned commit.</p>
-      <div class="scroll">
-        <table class="tbl stack">
-          <thead><tr><th scope="col">Figure</th><th scope="col">What it is</th><th scope="col">Kind</th><th scope="col">Source</th></tr></thead>
-          <tbody>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="more" id="all-figures"><summary>All {{count:figures}} figures with their sources</summary>
+        <p class="note">Values as shown on this page; each source opens on GitHub at the pinned commit.</p>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th scope="col">Figure</th><th scope="col">What it is</th><th scope="col">Kind</th><th scope="col">Source</th></tr></thead>
+            <tbody>
 {{ledger}}
-          </tbody>
-        </table>
-      </div>
-    </details>
-    <details class="more"><summary>All {{count:quotes}} quoted statements</summary>
-      <p class="note">Every sentence on this page set in quotation marks is the lab's own wording, checked verbatim against the line it cites when the page was built.</p>
-      <div class="scroll">
-        <table class="tbl stack">
-          <thead><tr><th scope="col">Statement</th><th scope="col">Source</th></tr></thead>
-          <tbody>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="more"><summary>All {{count:quotes}} quoted statements</summary>
+        <p class="note">Every sentence on this page set in quotation marks is the lab's own wording, checked verbatim against the line it cites when the page was built.</p>
+        <div class="scroll">
+          <table class="tbl stack">
+            <thead><tr><th scope="col">Statement</th><th scope="col">Source</th></tr></thead>
+            <tbody>
 {{quotes}}
-          </tbody>
-        </table>
-      </div>
-    </details>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
   </div>
 </section>
 
 </main>
-<footer class="band dark foot">
-  <div class="wrap">
-    <p><strong>WalletWall Quantum Lab</strong> is experimental research: not audited, and not used by any WalletWall production service. It is not a security assessment of any real system, and no statement here concerns any real wallet, key or person. Simulations are not hardware measurements, and model outputs are not predictions.</p>
-    <p class="note">Typefaces: Sora, Manrope and IBM Plex Mono, under the SIL Open Font License <!--n-->1.1<!--/n-->. Exhibit source: the <code>explore/</code> directory of the lab's repository.</p>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-b"><strong>WalletWall Quantum Lab</strong> is experimental research: not audited, and not used by any WalletWall production service. It is not a security assessment of any real system, and no statement here concerns any real wallet, key or person. Simulations are not hardware measurements, and model outputs are not predictions.</p>
+    <p class="foot-n">Typefaces: Sora, Manrope and IBM Plex Mono, under the SIL Open Font License <!--n-->1.1<!--/n-->. Exhibit source: the <code>explore/</code> directory of the lab's repository.</p>
   </div>
 </footer>
 
 <dialog id="prov" aria-labelledby="prov-h">
   <div class="in">
-    <button type="button" class="btn ghost x" id="prov-x">Close</button>
+    <button type="button" class="prov-x" id="prov-x">Close</button>
     <h3 id="prov-h">Source</h3>
     <div class="val" id="prov-v"></div>
     <p id="prov-m"></p>

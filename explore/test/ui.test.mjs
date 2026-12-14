@@ -283,3 +283,34 @@ test('scrollbars follow the WalletWall site: narrow, a track the colour of its s
   assert.match(css, /::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active\{background:var\(--terra\)\}/);
   assert.ok(!/html\{[^}]*scrollbar-width:none/.test(css) && !/body\{[^}]*overflow(-y)?:hidden/.test(css), 'the page scrollbar is never hidden');
 });
+
+// ---- public exhibit defect: the classical comparison showed "17 of 16" once Grover ran past N iterations ----
+const QS = require('../src/qsim.js');
+const SIZES = [...(/id="g-n">([\s\S]*?)<\/div>/.exec(markup) || ['', ''])[1].matchAll(/class="stop" data-n="(\d+)"/g)].map((m) => 2 ** Number(m[1]));
+
+test('the classical comparison never shows more distinct guesses than items, for k = 0, N-1, N, N+1 at every size', () => {
+  assert.deepEqual(SIZES, [4, 8, 16], 'the bench offers 2, 3 and 4 qubits');
+  for (const N of SIZES) {
+    for (const k of [0, N - 1, N, N + 1]) {
+      const g = UI.classicalGuesses(N, k);
+      assert.equal(g.guesses, Math.min(k, N), `N=${N} k=${k}: guesses`);
+      assert.ok(g.guesses <= N, `N=${N} k=${k}: never more guesses than items`);
+      assert.equal(g.guesses / N, QS.grover.classical(N, k), `N=${N} k=${k}: the count and the simulator's chance agree`);
+      assert.equal(g.capped, k > N, `N=${N} k=${k}: capped only past N`);
+      const text = UI.classicalText(N, k, (QS.grover.classical(N, k)).toFixed(4));
+      assert.ok(text.startsWith(g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement,'), `N=${N} k=${k}: "${text}"`);
+      assert.ok(!new RegExp('\\b' + (N + 1) + ' of ' + N + '\\b').test(text), `N=${N} k=${k}: never "${N + 1} of ${N}"`);
+      assert.equal(/only \d+ items/.test(text), k > N, `N=${N} k=${k}: the cap is explained only when it applies`);
+    }
+  }
+  assert.equal(UI.classicalText(16, 1, '0.0625'), '1 distinct guess of 16, without replacement, finds it with chance 0.0625');
+  assert.equal(UI.classicalText(16, 17, '1.0000'), '16 distinct guesses of 16, without replacement, find it with chance 1.0000 (there are only 16 items to guess)');
+});
+
+test('the page shows the capped count and says the guesses are distinct; Grover iterations are not capped', () => {
+  assert.match(appSource, /\$\('g-cl'\)\.textContent = LXUI\.classicalText\(N, k, f4\(QSim\.grover\.classical\(N, k\)\)\);/);
+  assert.ok(!/\$\('g-cl'\)\.innerHTML = k \+ ' of ' \+ N/.test(appSource), 'the uncapped count is gone');
+  assert.match(markup, /<dt>As many distinct random guesses<\/dt><dd id="g-cl"><\/dd>/);
+  assert.ok(!/Math\.min\(\s*iterations\(\)/.test(appSource) && !/iterations\(\)\s*>\s*N/.test(appSource), 'the iteration count itself is never capped');
+  assert.equal(QS.grover.classical(16, 17), 1, 'the simulator is unchanged');
+});

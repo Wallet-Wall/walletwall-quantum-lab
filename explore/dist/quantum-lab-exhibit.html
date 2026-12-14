@@ -723,7 +723,7 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
         <div><dt>Iterations so far</dt><dd class="big" id="g-k"></dd></div>
         <div><dt>Chance of reading the marked item</dt><dd class="big" id="g-p"></dd></div>
         <div><dt>Best number of iterations</dt><dd id="g-best"></dd></div>
-        <div><dt>As many random guesses</dt><dd id="g-cl"></dd></div>
+        <div><dt>As many distinct random guesses</dt><dd id="g-cl"></dd></div>
       </dl>
       <svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t"><title id="g-curve-t">Chance of reading the marked item after each number of iterations</title></svg>
       <figcaption id="g-cap">Computed exactly in your browser <span class="tag simulated">simulated</span>. Columns: the signed amplitude of every possible answer, drawn to one scale from the zero line, with their mean dashed; the terracotta column is the marked item, and any column can be marked instead. Circle: the same state as one arrow between "others" and "marked". The oracle mirrors the arrow across "others"; diffusion mirrors it across "start". Two mirrors make one turn toward "marked", and past the best count the arrow turns beyond it.</figcaption>
@@ -1440,7 +1440,18 @@ var LXUI = (function () {
     return out;
   }
 
-  return { T: T, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
+  /* The classical comparison beside Grover's search: one distinct random guess per iteration, without replacement.
+     There are only N items, so after N iterations there are no more distinct guesses to make: the count stops at N
+     while the iterations go on (overshooting the best iteration count is part of the lesson). The chance itself is
+     the simulator's, QSim.grover.classical. */
+  function classicalGuesses(N, k) { return { guesses: Math.min(k, N), capped: k > N }; }
+  function classicalText(N, k, chance) {
+    var g = classicalGuesses(N, k);
+    return g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement, ' +
+      (g.guesses === 1 ? 'finds' : 'find') + ' it with chance ' + chance + (g.capped ? ' (there are only ' + N + ' items to guess)' : '');
+  }
+
+  return { T: T, classicalGuesses: classicalGuesses, classicalText: classicalText, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
     verdictText: verdictText, alterCopy: alterCopy, comboReduce: comboReduce, comboType: comboType };
 })();
 
@@ -1808,8 +1819,7 @@ function gDraw(silent) {
   put($('g-p'), f4(p), f4(p));
   const labN = 'ql01-g' + G.n;
   $('g-best').innerHTML = best + ' for ' + N + ' items' + (D.figures[labN + '-k'] ? '; the lab ran ' + fig(labN + '-k') : '');
-  const guess = QSim.grover.classical(N, k);
-  $('g-cl').innerHTML = k + ' of ' + N + ' find it with chance ' + f4(guess);
+  $('g-cl').textContent = LXUI.classicalText(N, k, f4(QSim.grover.classical(N, k)));
   gCurve();
   if (!silent) gRot(G.prev);
 }

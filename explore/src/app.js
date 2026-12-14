@@ -99,7 +99,18 @@ var LXUI = (function () {
     return out;
   }
 
-  return { T: T, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
+  /* The classical comparison beside Grover's search: one distinct random guess per iteration, without replacement.
+     There are only N items, so after N iterations there are no more distinct guesses to make: the count stops at N
+     while the iterations go on (overshooting the best iteration count is part of the lesson). The chance itself is
+     the simulator's, QSim.grover.classical. */
+  function classicalGuesses(N, k) { return { guesses: Math.min(k, N), capped: k > N }; }
+  function classicalText(N, k, chance) {
+    var g = classicalGuesses(N, k);
+    return g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement, ' +
+      (g.guesses === 1 ? 'finds' : 'find') + ' it with chance ' + chance + (g.capped ? ' (there are only ' + N + ' items to guess)' : '');
+  }
+
+  return { T: T, classicalGuesses: classicalGuesses, classicalText: classicalText, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
     verdictText: verdictText, alterCopy: alterCopy, comboReduce: comboReduce, comboType: comboType };
 })();
 
@@ -467,8 +478,7 @@ function gDraw(silent) {
   put($('g-p'), f4(p), f4(p));
   const labN = 'ql01-g' + G.n;
   $('g-best').innerHTML = best + ' for ' + N + ' items' + (D.figures[labN + '-k'] ? '; the lab ran ' + fig(labN + '-k') : '');
-  const guess = QSim.grover.classical(N, k);
-  $('g-cl').innerHTML = k + ' of ' + N + ' find it with chance ' + f4(guess);
+  $('g-cl').textContent = LXUI.classicalText(N, k, f4(QSim.grover.classical(N, k)));
   gCurve();
   if (!silent) gRot(G.prev);
 }

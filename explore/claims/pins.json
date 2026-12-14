@@ -1,5 +1,6 @@
 {
-  "note": "SHA-512 of every research file the exhibit cites, at the research commit in registry.mjs. Written by build.mjs --pin.",
+  "note": "SHA-512 of every research file the exhibit cites, read at research commit 0ddd37e30bbe609eda1f59e5ac3a36816166e247. Written by build.mjs --pin.",
+  "commit": "0ddd37e30bbe609eda1f59e5ac3a36816166e247",
   "files": {
     "docs/EVIDENCE.md": "2956c4f1fcc736aaf3617c2a8618b7c15a72115ff02e63f03e63b17b80f8d162596d227b63d4756cf72fc795784310073d98ace0715a86928eaf01181b9c4f17",
     "docs/ROADMAP.md": "947beaae7471ea89d9f2e715e6452fa8ba8cfbc80ea8bed0956387d43d60e1d57d0e353ee50cb6f5ec9b3a2cc0334a12bfdcf7f87e11319264aa71c643220a5e",

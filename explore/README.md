@@ -24,33 +24,38 @@ summaries, so each room opens on its instrument.
 
 ## Build and verify
 
-Node.js 24, no dependencies, from the repository root:
+Node.js 24 and git, no other dependencies, from the repository root:
 
 ```text
-node explore/tools/build.mjs                 verify every claim, then write explore/dist/ and explore/PROVENANCE.md
-node explore/tools/build.mjs --check         verify every claim and compare with the committed dist/ (no writes)
-node explore/tools/build.mjs --ci            what CI runs (see below)
+node explore/tools/build.mjs                    verify every claim, then write explore/dist/ and explore/PROVENANCE.md
+node explore/tools/build.mjs --check            verify every claim and compare with the committed files (no writes)
+node explore/tools/build.mjs --research-commit  print the pinned research commit
 node --test --test-reporter=tap explore/test/qsim.test.mjs explore/test/page.test.mjs explore/test/ci-mode.test.mjs
 ```
 
-The build fails if any figure no longer matches its source, if an evidence file differs from its package's
-`SHA512SUMS`, if the page contains a non-ASCII byte or loads anything from outside, or if the template shows a numeral
-that is not a registered figure or an identifier. Cited research files are pinned by SHA-512 in `claims/pins.json`;
-after a deliberate review of changed research, `--pin` records their new digests.
+**The exhibit presents one research commit, and is verified against exactly that commit.** The commit is named in
+`claims/registry.mjs`. The build reads every cited research file at that commit from the repository's git objects
+(`git cat-file`, offline), requires the bytes to equal their SHA-512 pins in `claims/pins.json` (which record the same
+commit), re-verifies every figure, quote and table row against them, and requires the committed `explore/dist/` and
+`PROVENANCE.md` to be exactly what those bytes produce. A committed bundle is never trusted on its own: a changed
+figure with regenerated checksums and page is refused. The build also refuses typed numerals, non-ASCII bytes and any
+external load.
 
-**Research moves on; the exhibit presents one commit.** The exhibit presents the research at the commit named in
-`claims/registry.mjs`. In CI, `--ci` verifies every claim while the cited files are unchanged. When another change
-later modifies a cited file, `--ci` lists the files that moved and checks that the committed page is exactly what the
-template builds from the committed data bundle, so no research change is ever blocked by this directory. Presenting
-newer research is a deliberate exhibit change: review, `--pin`, rebuild.
+**Research changes stay independent of exhibit changes.** Later changes to research files in the working tree never
+enter the check; the build only reports them. Presenting newer research is a deliberate exhibit change: name the new
+commit in `claims/registry.mjs`, run `--pin`, rebuild and review.
+
+**Shallow checkouts.** If the pinned commit or one of its files is not in the local objects, the build refuses with
+exit code 2. CI fetches the pinned commit at depth one when its shallow checkout lacks it
+(`git fetch --no-tags --depth=1 origin COMMIT`); the build itself never uses the network.
 
 ## Layout
 
 ```text
 explore/src/          page template, rooms, styles, the exact simulator (qsim.js) and the page script (app.js)
 explore/claims/       registry.mjs: every figure, quote, dataset and table with its source; pins.json
-explore/tools/        build.mjs: verification and the single-file build
-explore/test/         the simulator against the sealed QL-01 artifact; page and bundle invariants; CI mode
+explore/tools/        build.mjs: verification against the pinned research commit and the single-file build
+explore/test/         the simulator against the sealed QL-01 artifact; page and bundle invariants; provenance controls
 explore/fonts/        Sora, Manrope and IBM Plex Mono (Latin subsets) as base64 text, with their SIL OFL 1.1 licences
 explore/dist/         the built page, its data bundle and SHA512SUMS (committed, so the page never depends on Claude)
 explore/PROVENANCE.md generated provenance matrix

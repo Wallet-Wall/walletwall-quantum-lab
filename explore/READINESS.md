@@ -22,8 +22,12 @@ Legend: [x] done and verified; [ ] open, with the reason.
 
 - [x] Only merged public research at the pinned commit; no private research, credential or
   wallet record. A text scan of the built page finds none.
-- [x] Every figure checked against its source at build time: 106 figures, 33 verbatim quotes, 17 datasets (6 of them
-  table rows copied verbatim), 34 research files pinned by SHA-512. `node explore/tools/build.mjs --check`.
+- [x] Every figure checked at build time against its source at the exact pinned research commit, read from git
+  objects: 106 figures, 33 verbatim quotes, 17 datasets (6 of them table rows copied verbatim), 34 research files
+  whose bytes must equal their SHA-512 pins for that commit. `node explore/tools/build.mjs --check`.
+- [x] A committed bundle is never trusted on its own: the committed `explore/dist/` and `PROVENANCE.md` must be
+  exactly what the pinned research produces, so a changed figure with regenerated checksums, page and matrix is
+  refused (tested, also while research has moved on).
 - [x] Every evidence file the page reads matches its package's `SHA512SUMS`; the 13 packages' manifest identities are
   in the page and in `PROVENANCE.md`.
 - [x] No figure typed into the page: the build refuses any numeral in the template that is not a registered figure, a
@@ -54,15 +58,21 @@ Legend: [x] done and verified; [ ] open, with the reason.
 
 **Build, tests and CI**
 
-- [x] 13 of 13 tests: the simulator against the sealed QL-01 artifact; build reproducibility; canonical number-free
-  bundle; no external loads, storage, network or modal calls; unique ids; every element the script looks up exists;
-  labelled controls; no looping motion; avoid-list; and the CI mode on a copy of the repository (unchanged research
-  passes strictly; changed research is reported and still passes on the committed bundle; a tampered bundle fails).
+- [x] 21 of 21 tests. Provenance controls, run in temporary repositories built from the pinned commit's git objects
+  (never from the current checkout, so they mean the same after later research merges): unchanged research verifies
+  strictly; legitimate research changes (edited, removed and added files, or every cited file replaced) pass and are
+  reported; a consistently regenerated tamper is rejected, also with research changes present; a figure changed in
+  the registry is refused; a pinned commit that is not available, a cited file missing from it, an incorrect pin and
+  pins written for another commit are each refused. Also: the simulator against the sealed QL-01 artifact (read at the
+  pinned commit); build reproducibility; canonical number-free bundle; no external loads, storage, network or modal
+  calls; unique ids; every element the script looks up exists; labelled controls; no looping motion; avoid-list.
 - [x] One CI step, placed before the dependency-advisory step so that it keeps running if that step fails by design;
-  Node.js built-ins only, offline, nothing installed. No other shared file is changed.
-- [x] Research lanes are never blocked by `explore/`: `--ci` reports cited files that changed after the pinned commit
-  instead of failing. The concurrent verifier-regression research (R-31) adds its own CI steps elsewhere in the same
-  job and changes nothing this exhibit cites except `docs/ROADMAP.md`, which this mode tolerates.
+  Node.js built-ins and git, nothing installed. The build itself is offline; when the shallow checkout lacks the
+  pinned research commit, the step fetches that one commit at depth one (the workflow header says so). No other
+  shared file is changed.
+- [x] Research lanes are never blocked by `explore/`: later research changes are reported, never verified against.
+  Simulated by merging the verifier-regression research branch (R-31: new CI steps, a `docs/ROADMAP.md` change) into
+  this branch in a throwaway clone: the merge is clean and every exhibit check and test passes.
 - [x] Repository hygiene: ASCII only, no CR; fonts committed as base64 text (no binary files); the lab's secret scan
   finds nothing; no machine-specific paths, internal identifiers or session records.
 

@@ -1,7 +1,7 @@
 # Publication-readiness checklist: Quantum Lab exhibit (the Living Exhibit)
 
 Review date 2026-12-14. Code baseline: Wallet-Wall/walletwall-quantum-lab at public main
-`cf398ce354f258b39211b62e378148fd66003d71` (pull requests #1 to #17). Research presented: commit
+`f717f21daab5be79443040ac761e3a5c096c35d1` (pull requests #1 to #18). Research presented: commit
 `0ddd37e30bbe609eda1f59e5ac3a36816166e247` (pull requests #1 to #15), unchanged by this revision.
 
 This revision redraws the exhibit in WalletWall's Living Record language (see `DESIGN.md`). It changes how the
@@ -12,20 +12,30 @@ are untouched, and the bundle is byte-identical.
 
 | Use | Ready? | What stands in the way |
 | --- | --- | --- |
-| Source in this repository under `explore/` (draft pull request) | **For owner review** | Owner review and merge (an independent review of the whole branch was done first; its findings and their fixes are listed in the pull request) |
-| Private Claude artifact for the owner | **Not replaced** | The owner's word; the existing artifact and its versions are kept as they are |
-| Shared with the organization, listed on its Explore page | **Not yet** | The three public-release gates below, then owner decisions O-2 to O-4 |
+| Source in this repository under `explore/` | **Merged** (pull request #18, after an independent review of the whole branch) | This revision adds one thing found in release verification: the page scrollbar was still the browser's default, and now follows the WalletWall site |
+| Original private Claude artifact | **Kept as the rollback reference** | Not replaced, not written to |
+| Release artifact, "WalletWall \| Quantum Lab", private to the owner | **Staged** | The gates below that are still open; then the owner shares it. Its page is this build plus one line in the head naming its gallery thumbnail, which the platform requires for a thumbnail |
+| Shared with the organization, listed on its Explore page | **Not yet** | The open gates below, then owner decisions O-2 to O-4 |
 | Public link | **Not yet** | As above, plus O-5 |
 | Anthropic's public Explore gallery | Not applicable | Curated by Anthropic; there is no submission route, and none was attempted |
 | WalletWall website, OpenAI or Copilot distribution | **Not yet** | Separate work, each needing the owner's approval (section 5) |
 
-**Public-release gates (all open).** Nothing below was done, and each is required before any public release:
+**Public-release gates.** The owner decided on 2026-12-14 to proceed toward publication. What was actually checked:
 
-1. A pass in real Safari, on macOS and on iOS. A WebKit build on Windows was used here; it is not Safari, and it
-   draws the variable fonts at their lightest weight, as it also does for the previous exhibit.
-2. A pass with screen readers: NVDA on Windows, VoiceOver on macOS and iOS. Roles, names, live regions and focus
-   were checked in the page and by keyboard, which is not screen-reader testing.
-3. A check in the signed-in claude.ai artifact runtime.
+| Environment | Outcome | Notes |
+| --- | --- | --- |
+| Signed in to claude.ai, desktop (the Claude desktop app's browser, Chromium) | **Checked 2026-12-14** | Fonts and layout as in the local build; the SHA-512 check ran and reported 64 of 64, so the artifact frame provides `crypto.subtle`; room links scroll inside the frame; the source dialog opens, and Escape closes the dialog and not the artifact; the profile list works by mouse and by keyboard and closes on an outside click; the demonstration leaves the check untouched; a source link to GitHub asks the viewer for a new tab (seen asked, not followed). Not checked there: reduced motion, the console inside the frame |
+| Signed out | **Checked** | A private artifact answers "Sign in to view this page" |
+| What the page hands to assistive technology | **Checked, 28 of 28** | Chromium's accessibility tree, and computed ARIA in Firefox and a WebKit build: one level-1 heading and 25 headings with no level skipped, navigation "Rooms", every control and image named, kind marks as words, pressed states, a named combobox with a listbox, polite live regions, a named modal dialog. This is not a screen reader |
+| Claude mobile app | **Unverified** | Needs a phone |
+| Safari on iOS | **Unverified** | Needs a phone |
+| Safari on macOS | **Unverified** | Needs a Mac. A WebKit build on Windows was used; it is not Safari, and it draws the variable fonts at their lightest weight |
+| NVDA on Windows | **Unverified** | Not run |
+| VoiceOver on macOS and iOS | **Unverified** | Not run |
+
+Questions carried to the screen-reader passes: profile options are read as, for example, "01 digest-then-sign-hybrid 3
+128", without column names; the paragraph about the lab precedes the level-1 heading; and whether a reader, having
+announced the seal, the gas course or the comparator by its name, reads on into the bytes inside it.
 
 ## 1. Checklist
 
@@ -36,8 +46,8 @@ are untouched, and the bundle is byte-identical.
 | Every claim against the pinned research commit | `node explore/tools/build.mjs --check` | PASS: 106 figures, 33 quotes, 17 datasets, 34 pinned files |
 | Data bundle unchanged | SHA-512 of `dist/exhibit-data.json` | `f6a5bca7e426...8af434c6`, as before |
 | Existing tests | the three test files the workflow runs | 21 of 21, with one added line (an import) in `page.test.mjs` |
-| New interaction tests | `explore/test/ui.test.mjs`, run through that import by the same command | 27 of 27 |
-| The workflow's test command really runs the new tests | a temporary failing test added to `ui.test.mjs`, then removed | the command exited 1 and named it; without it, 48 of 48 |
+| New interaction tests | `explore/test/ui.test.mjs`, run through that import by the same command | 28 of 28 |
+| The workflow's test command really runs the new tests | a temporary failing test added to `ui.test.mjs`, then removed | the command exited 1 and named it; without it, 49 of 49 |
 | Browser behaviour | scripted runs in Chromium, Firefox and a WebKit build, at 390, 768 and 1280 px, with and without reduced motion, plus two runs per engine with the browser's digest replaced in the test browser | see the table below |
 
 ### Browser matrix
@@ -62,9 +72,9 @@ The page has no test hook. To reach the unavailable and differing states, the te
 | The ripple appears on empty paper and never on a control | pass |
 | Reduced motion, from the start and switched on mid-session: no animation, no ripple, results unchanged | pass |
 
-Run on 2026-12-13 with Playwright in Chromium 149.0.7827.55, Firefox 151.0 and a WebKit 26.5 build (not Safari): 21
-contexts, 21 pass. SHA-256 of the page tested, `dist/quantum-lab-exhibit.html`: `1f2dd9b1c77550dbbe2129ceb56dafd5851545e07f511a3a6915f127faf8db4f`.
-SHA-256 of the result file, which is kept outside the repository with the screen captures: `2904478402e84be614752dc1c458abd23ae950887834018074ad5376a34e1588`.
+Run again on 2026-12-14, on this revision, with Playwright in Chromium 149.0.7827.55, Firefox 151.0 and a WebKit 26.5 build (not Safari): 21
+contexts, 21 pass. SHA-256 of the page tested, `dist/quantum-lab-exhibit.html`: `d7bbf8e13eda7d2e01152a3c98560c3c93b29870520c9d232bfdc5ec3d0a08af`.
+SHA-256 of the result file, which is kept outside the repository with the screen captures: `773302c4e5b955db6f29d7f5c3d28480f9a88638f1d50ecf1fd46971ab0fccb7`.
 The test tool is not part of this repository and does not run in CI; the node tests above do.
 
 ### What the integrity check claims

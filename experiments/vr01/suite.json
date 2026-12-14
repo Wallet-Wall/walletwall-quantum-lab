@@ -22,8 +22,7 @@
   "license": "MIT",
   "remappings": ["sstore2/=lib/sstore2/contracts/", "InterfaceVerifier/=lib/InterfaceVerifier/src/"],
   "helperHex": "test/f1600_170.hex",
-  "jsClosure": ["js/ntt_mldsa.js", "js/utils_mldsa.js"],
-  "records": ["foundry.toml", "LICENSE", "README.md", "VERSION.md", "DECISIONS.md"]
+ "records": ["foundry.toml", "LICENSE", "README.md", "VERSION.md", "DECISIONS.md"]
  },
  "subjects": [
   {
@@ -89,6 +88,7 @@
   {
    "id": "zknox-dot-65@3c8a728c",
    "role": "candidate",
+   "previous": "zknox-dot-65@54903085",
    "lineage": "zknox-65-calldata",
    "vendor": "ZKNOX",
    "commit": "3c8a728c0fa795678397f1c81fbd8204ca49aae8",
@@ -104,6 +104,7 @@
   {
    "id": "zknox-dot-87@3c8a728c",
    "role": "candidate",
+   "previous": "zknox-dot-87@54903085",
    "lineage": "zknox-87-calldata",
    "vendor": "ZKNOX",
    "commit": "3c8a728c0fa795678397f1c81fbd8204ca49aae8",
@@ -119,12 +120,11 @@
  ],
  "comparison": {
   "costTolerance": "0.01",
-  "note": "A case is a resource-cost regression when the candidate's forwarded execution gas exceeds the baseline's on the same case by more than the tolerance (a fraction of the baseline's gas), with both answering. Gas on this harness is deterministic, so the tolerance only absorbs changes too small to matter; it is not a noise margin."
+  "note": "An input is a resource-cost regression when the candidate gave the same outcome as its reference, both measured (an answer or a revert), with forwarded execution gas above the reference's by more than the tolerance (a fraction of the reference's gas). Gas on this harness is deterministic, so the tolerance only absorbs changes too small to matter; it is not a noise margin. The reference is the sealed baseline; a candidate that names a previous candidate is also compared with it in the same run."
  },
  "boundary": {
-  "note": "Gas-boundary sweep: each case is given a decreasing stipend through a probe that calls the subject with exactly that gas. Below the least stipend that answers, every outcome must be no verdict or a refusal; a wrong verdict at any stipend is a false acceptance or a false rejection.",
-  "cases": {"ML-DSA-65": ["W65-1", "A65-3-43", "W65-8", "W65-84"], "ML-DSA-87": ["W87-1", "A87-5-73", "W87-8", "W87-77"]},
-  "grid": "24"
+  "note": "Gas-boundary sweep: each case is given exact gas stipends through a probe that calls the subject with exactly that gas. Two binary searches find the least stipend that gets any outcome other than no verdict (response) and the least that gets the full-gas outcome (answer); then 8 stipends from half the response threshold up to it, 16 between the thresholds and 6 above the answer threshold. Every stipend tried is recorded, the searches' probes included. A wrong verdict at any stipend is a false acceptance or a false rejection; outcomes out of the order no verdict, refusal, answer are reported.",
+  "cases": {"ML-DSA-65": ["W65-1", "A65-3-43", "W65-8", "W65-84"], "ML-DSA-87": ["W87-1", "A87-5-73", "W87-8", "W87-77"]}
  },
  "binding": {
   "note": "The binding inputs of EVM ML-DSA conformance 01 (same labels, so the same bytes), plus two length edits of the expanded key. Each is an edit of published output by one stated change.",

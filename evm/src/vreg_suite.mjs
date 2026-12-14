@@ -21,10 +21,17 @@ export function loadSuite(path) {
   const ids = new Set();
   for (const s of suite.subjects) {
     if (ids.has(s.id)) throw new Error(`duplicate subject ${s.id}`);
-    ids.add(s.id);
     if (!['baseline-replay', 'candidate'].includes(s.role)) throw new Error(`${s.id}: role ${s.role} is not allowed in a suite`);
     if (!/^[0-9a-f]{40}$/.test(s.commit)) throw new Error(`${s.id}: commit must be 40 hex digits`);
     if (!suite.baseline.lineages.includes(s.lineage)) throw new Error(`${s.id}: lineage ${s.lineage} is not a baseline lineage`);
+    if (!['true', 'false'].includes(s.interface?.context)) throw new Error(`${s.id}: interface.context must be "true" or "false"`);
+    if (s.previous !== undefined) {
+      const p = suite.subjects.find((x) => x.id === s.previous);
+      if (!p || !ids.has(p.id) || p.role !== 'candidate' || p.lineage !== s.lineage || s.role !== 'candidate') {
+        throw new Error(`${s.id}: previous must name an earlier candidate of the same lineage`);
+      }
+    }
+    ids.add(s.id);
   }
   for (const l of suite.baseline.lineages) {
     if (!suite.subjects.some((s) => s.role === 'baseline-replay' && s.lineage === l)) throw new Error(`lineage ${l} has no baseline replay`);
@@ -44,6 +51,9 @@ export function loadControls(path, suite) {
     if (!base || base.role !== 'candidate') throw new Error(`${c.id}: base ${c.base} is not a candidate subject`);
     if (!['source-patch', 'adapter'].includes(c.kind)) throw new Error(`${c.id}: unknown kind ${c.kind}`);
     if (c.kind === 'source-patch' && !(c.patches?.length > 0)) throw new Error(`${c.id}: a source patch needs patches`);
+    for (const p of c.patches ?? []) {
+      if (!/^[0-9a-f]{128}$/.test(p.fileSha512 ?? '')) throw new Error(`${c.id}: every patch names the SHA-512 of the file it changes`);
+    }
     if (c.kind === 'adapter' && !c.adapter) throw new Error(`${c.id}: an adapter control needs an adapter`);
     if (!(c.expect?.length > 0)) throw new Error(`${c.id}: no expected detection`);
   }
@@ -73,6 +83,9 @@ export function applyPatches(sources, patches) {
   for (const p of patches) {
     if (!(p.file in out)) throw new Error(`patch target ${p.file} is not in the compiled sources`);
     const before = out[p.file];
+    if (p.fileSha512 !== undefined && p.fileSha512 !== sha512Hex(before) && !applied.some((a) => a.file === p.file)) {
+      throw new Error(`patch target ${p.file} is not the file the patch was written for (SHA-512 differs)`);
+    }
     const n = before.split(p.find).length - 1;
     if (n !== 1) throw new Error(`patch for ${p.file} matches ${n} times, not once`);
     if (p.replace === p.find) throw new Error(`patch for ${p.file} changes nothing`);
@@ -115,22 +128,70 @@ export function readStipend([success, ret, gas], stipend) {
   return { outcome: BigInt(ret) === 1n ? 'ACCEPT' : 'REJECT', gas: g };
 }
 
+/** The return data of a direct call read with the shape rules of readForwarded: one 32-byte word, 0 or 1. */
+export function readDirect(ret) {
+  const body = String(ret).replace(/^0x/, '');
+  if (body.length !== 64) return { outcome: 'UNEXPECTED', detail: String(ret).slice(0, 18) };
+  const word = BigInt('0x' + body);
+  if (word > 1n) return { outcome: 'UNEXPECTED', detail: String(ret).slice(0, 18) };
+  return { outcome: word === 1n ? 'ACCEPT' : 'REJECT', detail: word === 1n ? 'true' : 'false' };
+}
+
+/** What an error thrown by a direct eth_call means: out of gas (no verdict), an EVM revert (a refusal), or anything
+ *  else (the harness cannot read an answer). */
+export function classifyCallError(e) {
+  const msg = String(e?.message ?? e);
+  if (/out of gas/i.test(msg)) return { outcome: 'NO_VERDICT', detail: 'out of gas' };
+  if (/revert/i.test(msg) || (typeof e?.data === 'string' && e.data.startsWith('0x'))) return { outcome: 'REVERT', detail: msg.split('\n')[0].slice(0, 120) };
+  return { outcome: 'HARNESS_ERROR', detail: msg.split('\n')[0].slice(0, 120) };
+}
+
+/** FIPS 204 public key sizes. A vendor key preparation may refuse a key only of another size; refusing a key of the
+ *  right size is the harness's or the vendor's failure, never a refusal of an invalid input. */
+export const PK_BYTES = { 'ML-DSA-65': 1952, 'ML-DSA-87': 2592 };
+export const keyRefusalOutcome = (parameterSet, pkBytes) => (pkBytes === PK_BYTES[parameterSet] ? 'HARNESS_ERROR' : 'KEY_REFUSED');
+
 /** The canonical signature a subject's interface names, as in a compiled ABI's method identifiers. */
 export const hasFunction = (methodIdentifiers, signature) => Object.prototype.hasOwnProperty.call(methodIdentifiers, signature);
 
-/** Stipends of the gas-boundary grid: `n` points spread evenly below `least` down to half of it, plus least - 1. */
-export function boundaryGrid(least, n) {
-  const pts = new Set([least - 1]);
-  const lo = Math.floor(least / 2);
-  for (let i = 0; i < n; i++) pts.add(lo + Math.floor(((least - 1 - lo) * i) / Math.max(1, n - 1)));
-  return [...pts].filter((x) => x > 0 && x < least).sort((a, b) => b - a);
+const JS_IMPORT_RE = /^\s*import\s+(?:[\s\S]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']\s*;?/gm;
+
+/** The relative import closure of a vendor JavaScript module (package imports are the harness's, pinned by its
+ *  lockfile), as repository paths in discovery order. */
+export function jsImportClosure(root, entry) {
+  const seen = [];
+  const queue = [entry];
+  while (queue.length) {
+    const rel = queue.shift();
+    if (seen.includes(rel)) continue;
+    seen.push(rel);
+    const text = readFileSync(`${root}/${rel}`, 'utf8');
+    for (const m of text.matchAll(JS_IMPORT_RE)) {
+      const parts = rel.split('/').slice(0, -1);
+      for (const seg of m[1].split('/')) {
+        if (seg === '..') parts.pop();
+        else if (seg !== '.') parts.push(seg);
+      }
+      queue.push(parts.join('/'));
+    }
+  }
+  return seen;
 }
 
-/** Stipends above the answer threshold: `n` points spread evenly from `least` + 1 to `top`. */
-export function upperGrid(least, top, n) {
+/** The stipends of a gas-boundary sweep around its two thresholds: `below` points from half the response threshold up
+ *  to it, `between` points from the response threshold up to the answer threshold (where a build may refuse), and
+ *  `above` points from the answer threshold up to `top`. */
+export function sweepPlan(response, answer, top, below = 8, between = 16, above = 6) {
   const pts = new Set();
-  for (let i = 1; i <= n; i++) pts.add(least + Math.max(1, Math.floor(((top - least) * i) / n)));
-  return [...pts].filter((x) => x > least && x <= top).sort((a, b) => a - b);
+  const spread = (lo, hi, n) => {
+    for (let i = 0; i < n; i++) pts.add(lo + Math.floor(((hi - lo) * i) / Math.max(1, n)));
+  };
+  spread(Math.floor(response / 2), response, below);
+  spread(response, answer, between);
+  for (let i = 1; i <= above; i++) pts.add(answer + Math.max(1, Math.floor(((top - answer) * i) / above)));
+  pts.add(response - 1);
+  pts.add(answer - 1);
+  return [...pts].filter((x) => x > 0 && x <= top).sort((a, b) => a - b);
 }
 
 /** The least x in (lo, hi] with pred(x) true, given pred(hi) true and pred monotone (false then true). */

@@ -22,17 +22,20 @@ import { EMC_REMAPPINGS, EMC_VENDOR_COMPILER, EMC_VENDOR_SETTINGS } from './emc_
 import {
   CALL_GAS,
   applyPatches,
-  boundaryGrid,
   checkoutOf,
+  classifyCallError,
   controlSubject,
   hasFunction,
+  jsImportClosure,
+  keyRefusalOutcome,
   leastSuch,
   loadControls,
   loadSuite,
+  readDirect,
   readForwarded,
   readStipend,
   sha512Hex,
-  upperGrid,
+  sweepPlan,
 } from './vreg_suite.mjs';
 
 const has = (name) => process.argv.includes(name);
@@ -59,13 +62,15 @@ function suiteFiles(suite) {
   const out = {};
   for (const s of suite.subjects) {
     const rels = out[s.commit] ?? new Set();
-    rels.add(s.js);
-    for (const r of [...suite.upstream.jsClosure, suite.upstream.helperHex, ...suite.upstream.records]) rels.add(r);
+    rels.add(`js:${s.js}`);
+    for (const r of [suite.upstream.helperHex, ...suite.upstream.records]) rels.add(r);
     rels.add(`entry:${s.entry}`);
     out[s.commit] = rels;
   }
   return out;
 }
+
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 function pinnedFiles(root, suite) {
   const out = {};
@@ -76,11 +81,12 @@ function pinnedFiles(root, suite) {
     const files = new Set();
     for (const r of rels) {
       if (r.startsWith('entry:')) for (const u of Object.keys(importClosure(wt, r.slice(6), suite.upstream.remappings))) files.add(u);
+      else if (r.startsWith('js:')) for (const u of jsImportClosure(wt, r.slice(3))) files.add(u);
       else files.add(r);
     }
     for (const rel of files) out[`${commit}/${rel}`] = sha512Hex(readFileSync(posix.join(wt, rel)));
   }
-  return Object.fromEntries(Object.keys(out).sort().map((k) => [k, out[k]]));
+  return Object.fromEntries(Object.keys(out).sort(byCodePoint).map((k) => [k, out[k]]));
 }
 
 function checkPins(root, suite, lockPath) {
@@ -97,6 +103,8 @@ function solcPathIn(dir, version) {
   const rec = JSON.parse(readFileSync(join(dir, 'solc-record.json'), 'utf8'));
   const b = rec.builds.find((x) => x.version === version);
   if (!b) throw new Error(`no verified solc ${version} in ${dir}`);
+  // the binary must still be the one verified against the official release list when it was fetched
+  if (sha512Hex(readFileSync(join(dir, b.path))) !== b.sha512) throw new Error(`solc ${version} in ${dir} is not the verified binary`);
   return { path: join(dir, b.path), record: b };
 }
 
@@ -197,6 +205,7 @@ async function writePins() {
 async function main() {
   const A = { suite: arg('--suite'), zknox: arg('--zknox'), solc: arg('--solc'), solcProbe: arg('--solc-probe'), pins: arg('--pins'), cases: arg('--cases'), out: arg('--out') };
   const phases = new Set(arg('--phases', 'main,boundary,controls').split(','));
+  for (const ph of phases) if (!['main', 'boundary', 'controls'].includes(ph)) throw new Error(`unknown phase ${ph} (main, boundary, controls)`);
   mkdirSync(A.out, { recursive: true });
   const suite = loadSuite(A.suite);
   const controlsDoc = loadControls(join(REPO, suite.controls), suite);
@@ -270,18 +279,22 @@ async function main() {
     }
     return keyCache.get(k);
   };
+  // A forwarded call that ran out of gas is asked again as a direct call carrying the whole cap, as a transaction to
+  // the verifier would be. Its return data is read with the forwarded call's shape rules; an EVM revert is a refusal,
+  // out of gas again is no verdict, and any other error is the harness's (never a verdict).
   const settle = async (to, data, r) => {
     if (r.outcome !== 'NO_VERDICT') return r;
+    let ret;
     try {
-      const ret = await world.call(to, data, CALL_GAS);
-      const est = await world.estimate(to, data);
-      return { outcome: BigInt(ret) === 1n ? 'ACCEPT' : 'REJECT', detail: 'answered as a direct call with the whole cap; the forwarded call ran out of gas', gas: r.gas, forwardedNoVerdict: true, txGasEstimate: est.ok ? est.gas : null };
+      ret = await world.call(to, data, CALL_GAS);
     } catch (e) {
-      if (!/out of gas/i.test(String(e.message ?? e))) {
-        return { outcome: 'REVERT', detail: 'reverted as a direct call with the whole cap; the forwarded call ran out of gas', gas: r.gas, forwardedNoVerdict: true };
-      }
+      const c = classifyCallError(e);
+      if (c.outcome === 'NO_VERDICT') return { ...r, detail: 'out of gas under the EIP-7825 cap, also as a direct call' };
+      return { outcome: c.outcome, detail: `as a direct call with the whole cap: ${c.detail}`, gas: r.gas, forwardedNoVerdict: true };
     }
-    return { ...r, detail: 'out of gas under the EIP-7825 cap, also as a direct call' };
+    const est = await world.estimate(to, data);
+    const d = readDirect(ret);
+    return { outcome: d.outcome, detail: `answered as a direct call with the whole cap (${d.detail}); the forwarded call ran out of gas`, gas: r.gas, forwardedNoVerdict: true, txGasEstimate: est.ok ? est.gas : null };
   };
   const observe = async (b, c) => {
     const s = b.subject;
@@ -294,7 +307,11 @@ async function main() {
     }
     if (c.ctx.length !== 0 && s.interface.context !== 'true') return { outcome: 'NOT_EXPRESSIBLE', detail: 'this entry takes the empty context only', gas: 0 };
     const key = await keyOf(s, c.pk);
-    if (!key.prepared) return { outcome: 'KEY_REFUSED', detail: 'the vendor key preparation refused this key', gas: 0 };
+    if (!key.prepared) {
+      // a key of the FIPS 204 size must be prepared: a refusal of one is a failure to read, not a refusal of an input
+      const outcome = keyRefusalOutcome(s.parameterSet, c.pk.length / 2);
+      return { outcome, detail: `the vendor key preparation refused this key: ${key.refusal}`, gas: 0 };
+    }
     const data = b.I.encodeFunctionData(fn, [with0x(hex(key.blob)), with0x(c.msg), with0x(c.sig), with0x(c.ctx)]);
     return settle(b.address, data, readForwarded(await fwdCall(b.address, data), (ret) => b.I.parseError(ret)?.name));
   };
@@ -313,7 +330,10 @@ async function main() {
       let r;
       if (!hasFunction(b.methodIdentifiers, fn)) r = { outcome: 'HARNESS_ERROR', detail: `the build has no ${fn}`, gas: 0 };
       else if (s.interface.context !== 'true') r = { outcome: 'NOT_EXPRESSIBLE', detail: 'this entry takes the empty context only', gas: 0 };
-      else r = readForwarded(await fwdCall(b.address, b.I.encodeFunctionData(fn, [with0x(hex(blob)), message, sig, ctx])), (ret) => b.I.parseError(ret)?.name);
+      else {
+        const data = b.I.encodeFunctionData(fn, [with0x(hex(blob)), message, sig, ctx]);
+        r = await settle(b.address, data, readForwarded(await fwdCall(b.address, data), (ret) => b.I.parseError(ret)?.name));
+      }
       rows.push({ id, parameterSet: s.parameterSet, subject: s.id, what, keyBytes: blob.length, keySha512: sha512Hex(blob), signatureSha512: sha512Hex(sig), ...r });
     }
     rows.push({ id: 'NOBLE', parameterSet: s.parameterSet, subject: s.id, what: 'the off-chain verdicts of the two signatures under the true public keys', ...noble, outcome: 'RECORD', detail: '', gas: 0 });
@@ -350,7 +370,7 @@ async function main() {
       const [commit, js, pkHex] = k.split(':');
       keys.push({ commit, js, pkSha512: sha512Hex(unhex(pkHex)), ...(v.prepared ? { prepared: true, blobBytes: v.blob.length, blobSha512: sha512Hex(v.blob) } : { prepared: false, refusal: v.refusal }) });
     }
-    keys.sort((a, b) => (a.commit + a.js + a.pkSha512).localeCompare(b.commit + b.js + b.pkSha512));
+    keys.sort((a, b) => byCodePoint(a.commit + a.js + a.pkSha512, b.commit + b.js + b.pkSha512));
     const binding = [];
     for (const b of Object.values(builds)) binding.push(...(await bindingRows(b)));
     records.observations = { schema: `${SUITE_SCHEMA}/observations.v1`, subjects: observations };
@@ -361,7 +381,6 @@ async function main() {
 
   if (phases.has('boundary')) {
     const sweeps = [];
-    const grid = Number(suite.boundary.grid);
     for (const b of Object.values(builds)) {
       const s = b.subject;
       for (const id of suite.boundary.cases[s.parameterSet]) {
@@ -370,28 +389,28 @@ async function main() {
         const key = await keyOf(s, c.pk);
         const data = b.I.encodeFunctionData(s.interface.function, [with0x(hex(key.blob)), with0x(c.msg), with0x(c.sig), with0x(c.ctx)]);
         const full = await readForwarded(await fwdCall(b.address, data), (ret) => b.I.parseError(ret)?.name);
-        const at = async (stipend) => ({ stipend, ...readStipend(await stipendCall(b.address, data, stipend), stipend) });
+        // every stipend tried is kept, the binary searches' probes included, and the comparison reads all of them
+        const probes = new Map();
+        const at = async (stipend) => {
+          if (!probes.has(stipend)) probes.set(stipend, { stipend, ...readStipend(await stipendCall(b.address, data, stipend), stipend) });
+          return probes.get(stipend);
+        };
         // two thresholds by binary search: the least stipend that gets any outcome but no verdict (response), and
-        // the least that gets the full-gas outcome (answer); the grid then samples below the answer threshold down
-        // to half of it, and a few stipends above it. Every outcome is kept; a wrong verdict anywhere is reported.
+        // the least that gets the full-gas outcome (answer); then stipends below, between and above them
         const top = full.gas * 2;
         const topAt = await at(top);
         if (topAt.outcome !== full.outcome) throw new Error(`${s.id} ${id}: twice the forwarded gas gives ${topAt.outcome}, not ${full.outcome}`);
         const response = await leastSuch(0, top, async (x) => (await at(x)).outcome !== 'NO_VERDICT');
         const answer = await leastSuch(0, top, async (x) => (await at(x)).outcome === full.outcome);
-        const responseAt = await at(response);
-        const answerAt = await at(answer);
-        const samples = [];
-        for (const st of boundaryGrid(answer, grid)) samples.push(await at(st));
-        for (const st of upperGrid(answer, top, 6)) samples.push(await at(st));
+        for (const st of sweepPlan(response, answer, top)) await at(st);
         sweeps.push({
           subject: s.id,
           id,
           expected: c.expected,
           full: { outcome: full.outcome, gas: full.gas },
-          least: { stipend: answer, outcome: answerAt.outcome, gas: answerAt.gas },
-          response: { stipend: response, outcome: responseAt.outcome, gas: responseAt.gas },
-          samples,
+          least: { stipend: answer, outcome: probes.get(answer).outcome, gas: probes.get(answer).gas },
+          response: { stipend: response, outcome: probes.get(response).outcome, gas: probes.get(response).gas },
+          probes: [...probes.values()].sort((p, q) => p.stipend - q.stipend),
         });
       }
       log('boundary', s.id);

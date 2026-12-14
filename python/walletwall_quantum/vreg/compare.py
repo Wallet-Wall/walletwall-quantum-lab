@@ -6,24 +6,38 @@ Reference rule: a candidate is compared with the sealed baseline's observation o
 comparison counts only if the harness reproduced the sealed baseline exactly (the baseline's own builds, run again in
 this harness, give the sealed outcome and gas on every input); otherwise every comparison of that lineage is a
 harness-induced failure. Inputs the sealed baseline does not hold (binding inputs added after it) are compared with
-the replay in the same run.
+the replay in the same run. A candidate that names a previous candidate of its lineage is also compared with it in
+the same run, and a defective control is compared with the unpatched build it was made from: a control counts as
+detected only if its target class appears, against that build, on an input whose observation the defect changed (so
+a defect the base build already had is never credited to a control).
+
+One rule set for every input: a battery case and a binding input are classified alike, against the expectation the
+battery or the fixture register gives (a binding input whose fixture records a property rather than an expectation
+is held to the reference's outcome). Cost is compared only where the candidate and its reference gave the same
+outcome.
 """
 
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from fractions import Fraction
 from typing import Any
 
 from .baseline import Baseline
 from .register import battery_class_check, evaluate, select_cases
-from .taxonomy import ANSWERS, OBSERVATION_CLASSES, REGRESSION_CLASSES, classify, level
+from .taxonomy import ANSWERS, OBSERVATION_CLASSES, REFUSALS, REGRESSION_CLASSES, classify, level
 
 SCHEMA = "walletwall.quantum-lab/verifier-regression/comparison.v1"
-NOT_AN_OBSERVATION = ("NOT_EXPRESSIBLE", "NO_VERDICT", "UNEXPECTED", "HARNESS_ERROR", "NOT_EXECUTED")
 #: Outcomes of a call the harness measured; a key refused off chain has no gas and never enters cost figures.
 MEASURED = ("ACCEPT", "REJECT", "REVERT")
 BINDING_IDS_SEALED = ("BX-VALID", "BX-A-PLUS-1", "BX-T1-PLUS-1", "BX-TR-BIT", "BX-A-PLUS-Q", "BX-T1-PLUS-Q", "BX-TR-SUBST", "BX-TR-SUBST-B")
+REQUIRED_PHASES = ("boundary", "controls", "main")
+NOT_EXECUTED = {"outcome": "NOT_EXECUTED", "gas": "0"}
+
+
+class RunError(Exception):
+    """The run's records are not a run of this suite (another suite, other controls, other builds, other cases)."""
 
 
 def decimal(x: Fraction, digits: int = 4) -> str:
@@ -43,44 +57,87 @@ def tolerance(text: str) -> Fraction:
     return t
 
 
-def case_regressions(expected: str, ref: dict[str, Any], cand: dict[str, Any], tol: Fraction) -> list[str]:
-    """The regression classes one candidate observation shows against its reference on the same input."""
-    rc = classify(expected, ref["outcome"])
-    cc = classify(expected, cand["outcome"])
+def cost_regressed(ref: dict[str, Any], cand: dict[str, Any], tol: Fraction) -> bool:
+    """The same outcome, measured both times, at more than the reference's gas times (1 + tolerance)."""
+    if cand["outcome"] != ref["outcome"] or cand["outcome"] not in MEASURED:
+        return False
+    rg, cg = int(ref["gas"]), int(cand["gas"])
+    return rg > 0 and Fraction(cg) > Fraction(rg) * (1 + tol)
+
+
+def input_regressions(expected: str | None, ref: dict[str, Any], cand: dict[str, Any], tol: Fraction) -> list[str]:
+    """The regression classes one observation shows against its reference on the same input.
+
+    expected is "valid" or "invalid" (from the battery, or from the fixture that names a binding input), or None for
+    an input whose fixture records a property: it is then held to the reference's outcome by the key-binding rule
+    and only the classes that need no expectation apply here.
+    """
     out: list[str] = []
-    if cc == "false-accept":
-        out.append("FALSE_ACCEPTANCE")
-    if cc == "false-reject":
-        out.append("FALSE_REJECTION")
-    if cc == "refused-valid" or (level(cand["outcome"]) == "refusal" and level(ref["outcome"]) == "answer"):
-        out.append("INTERFACE_REFUSAL")
+    co, ro = cand["outcome"], ref["outcome"]
+    if expected is not None:
+        cc = classify(expected, co)
+        rc = classify(expected, ro)
+        if cc == "false-accept":
+            out.append("FALSE_ACCEPTANCE")
+        if cc == "false-reject":
+            out.append("FALSE_REJECTION")
+        if cc == "refused-valid" or (level(co) == "refusal" and level(ro) == "answer"):
+            out.append("INTERFACE_REFUSAL")
+    else:
+        cc = {"NOT_EXPRESSIBLE": "unsupported", "NO_VERDICT": "no-verdict"}.get(co, "")
+        if co in ("UNEXPECTED", "HARNESS_ERROR"):
+            cc = "harness-failure"
+        elif co == "NOT_EXECUTED":
+            cc = "not-executed"
+        rc = "unsupported" if ro == "NOT_EXPRESSIBLE" else ""
     if cc == "unsupported" and rc != "unsupported":
         out.append("UNSUPPORTED_INPUT")
     if cc == "no-verdict":
         out.append("NO_VERDICT")
     if cc in ("harness-failure", "not-executed"):
         out.append("HARNESS_INDUCED_FAILURE")
-    if cand["outcome"] in MEASURED and ref["outcome"] in MEASURED:
-        rg, cg = int(ref["gas"]), int(cand["gas"])
-        if rg > 0 and Fraction(cg) > Fraction(rg) * (1 + tol):
-            out.append("RESOURCE_COST_REGRESSION")
+    if cost_regressed(ref, cand, tol):
+        out.append("RESOURCE_COST_REGRESSION")
     return out
+
+
+def case_regressions(expected: str, ref: dict[str, Any], cand: dict[str, Any], tol: Fraction) -> list[str]:
+    """A battery case: input_regressions with the battery's expectation."""
+    return input_regressions(expected, ref, cand, tol)
 
 
 def _gas_stats(xs: list[int]) -> dict[str, str]:
     if not xs:
         return {"n": "0"}
     s = sorted(xs)
-    return {"n": str(len(s)), "min": str(s[0]), "max": str(s[-1]), "mean": str((2 * sum(s) + len(s)) // (2 * len(s)))}
+    mid2 = s[len(s) // 2] * 2 if len(s) % 2 else s[len(s) // 2 - 1] + s[len(s) // 2]
+    return {
+        "n": str(len(s)),
+        "min": str(s[0]),
+        "max": str(s[-1]),
+        "mean": str((2 * sum(s) + len(s)) // (2 * len(s))),
+        "median": decimal(Fraction(mid2, 2), 1),
+    }
 
 
 def _ratio_stats(pairs: list[tuple[int, int]]) -> dict[str, str]:
-    """Candidate gas over reference gas, per case: min, median and max as 4-digit decimals."""
+    """Candidate gas over reference gas, per input: min, median and max as 4-digit decimals."""
     rs = sorted(Fraction(c, r) for r, c in pairs if r > 0)
     if not rs:
         return {"n": "0"}
     mid = rs[len(rs) // 2] if len(rs) % 2 else (rs[len(rs) // 2 - 1] + rs[len(rs) // 2]) / 2
     return {"n": str(len(rs)), "min": decimal(rs[0]), "median": decimal(mid), "max": decimal(rs[-1])}
+
+
+def _cost_block(pairs: list[tuple[int, int]]) -> dict[str, Any]:
+    return {
+        "candidateGas": _gas_stats([c for _, c in pairs]),
+        "referenceGas": _gas_stats([r for r, _ in pairs]),
+        "ratio": _ratio_stats(pairs),
+        "increased": str(sum(1 for r, c in pairs if c > r)),
+        "unchanged": str(sum(1 for r, c in pairs if c == r)),
+        "largestIncrease": str(max((c - r for r, c in pairs if c > r), default=0)),
+    }
 
 
 def _obs_map(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -100,93 +157,117 @@ def compare_cases(
     tol: Fraction,
     reference_ok: bool,
 ) -> dict[str, Any]:
-    """Every case of a parameter set: observation classes, regression classes, level changes and cost."""
+    """Every case of a parameter set: observation classes, regression classes, level changes and cost (the same
+    outcome, measured both times)."""
     classes: Counter[str] = Counter()
     regressions: dict[str, list[str]] = {k: [] for k in REGRESSION_CLASSES}
     level_changes: list[dict[str, str]] = []
     cost: dict[str, list[tuple[int, int]]] = {"valid": [], "invalid": []}
-    gas: dict[str, list[int]] = {"valid": [], "invalid": []}
     for cid in sorted(c for c in cases if cases[c]["parameterSet"] == parameter_set):
         exp = cases[cid]["expected"]
-        cand = candidate.get(cid, {"outcome": "NOT_EXECUTED", "gas": "0"})
-        ref = reference.get(cid, {"outcome": "NOT_EXECUTED", "gas": "0"})
+        cand = candidate.get(cid, NOT_EXECUTED)
+        ref = reference.get(cid, NOT_EXECUTED)
         classes[classify(exp, cand["outcome"])] += 1
-        found = case_regressions(exp, ref, cand, tol)
+        found = input_regressions(exp, ref, cand, tol)
         if not reference_ok:
             found = sorted(set(found) | {"HARNESS_INDUCED_FAILURE"})
         for k in found:
             regressions[k].append(cid)
         if level(cand["outcome"]) != level(ref["outcome"]) and "none" not in (level(cand["outcome"]), level(ref["outcome"])):
             level_changes.append({"id": cid, "reference": ref["outcome"], "candidate": cand["outcome"]})
-        if cand["outcome"] in MEASURED and ref["outcome"] in MEASURED:
+        if cand["outcome"] == ref["outcome"] and cand["outcome"] in MEASURED:
             cost[exp].append((int(ref["gas"]), int(cand["gas"])))
-            gas[exp].append(int(cand["gas"]))
     return {
         "classes": {k: str(classes[k]) for k in OBSERVATION_CLASSES if classes[k]},
         "regressions": regressions,
         "levelChanges": level_changes,
-        "cost": {
-            pop: {
-                "candidateGas": _gas_stats(gas[pop]),
-                "referenceGas": _gas_stats([r for r, _ in cost[pop]]),
-                "ratio": _ratio_stats(cost[pop]),
-                "increased": str(sum(1 for r, c in cost[pop] if c > r)),
-                "largestIncrease": str(max((c - r for r, c in cost[pop] if c > r), default=0)),
-            }
-            for pop in ("valid", "invalid")
-        },
+        "cost": {pop: _cost_block(cost[pop]) for pop in ("valid", "invalid")},
     }
 
 
-def _binding_reference(
-    baseline: Baseline, replay_rows: dict[str, dict[str, Any]], ps: str, lineage: str, iid: str
-) -> tuple[str, dict[str, Any] | None]:
-    sealed = baseline.derived_row(iid, ps, lineage)
-    if sealed is not None:
-        return "sealed", sealed
-    return "replay", replay_rows.get(iid)
+BindingRef = Callable[[str], tuple[str, dict[str, Any] | None]]
+
+
+def binding_expectations(fixtures: list[dict[str, Any]]) -> dict[str, str | None]:
+    """A binding input's expectation from the fixtures that name it: valid (accepted), invalid (not-accepted) or
+    None (as-reference: a recorded property). Refuses an input two fixtures disagree on."""
+    out: dict[str, str | None] = {}
+    for f in fixtures:
+        for iid in f["select"].get("binding", []):
+            e = {"accepted": "valid", "not-accepted": "invalid"}.get(f["expect"])
+            if iid in out and out[iid] != e:
+                raise ValueError(f"{iid}: fixtures disagree on its expectation")
+            out[iid] = e
+    return out
 
 
 def compare_binding(
-    baseline: Baseline, ps: str, lineage: str, replay: dict[str, dict[str, Any]], cand: dict[str, dict[str, Any]], reference_ok: bool
+    reference: BindingRef,
+    ref_ids: set[str],
+    cand: dict[str, dict[str, Any]],
+    expectations: dict[str, str | None],
+    tol: Fraction,
+    reference_ok: bool,
 ) -> dict[str, Any]:
-    """Binding inputs: the candidate's outcome against the reference's, input by input; a change is reported with its
-    direction (stricter: an acceptance became a rejection or refusal; looser: the reverse; level: rejection and
-    refusal swapped)."""
+    """Binding inputs, input by input, by the rules of the battery cases, then the key-binding rule: a change of
+    outcome on the same input bytes is a key-binding change with its direction (stricter: an acceptance became a
+    rejection or a refusal; looser: the reverse; level: rejection and refusal swapped); the same signature under key
+    data of other bytes (the vendor's key preparation changed) is a key-binding change of direction key-argument;
+    any other difference of input bytes is a harness-induced failure."""
     rows = []
-    changes: list[str] = []
-    harness: list[str] = []
-    unsupported: list[str] = []
-    # every input the candidate or the replay ran: an input the replay ran and the candidate did not is not executed
-    for iid in sorted((set(cand) | set(replay)) - {"NOBLE"}):
-        c = cand.get(iid, {"outcome": "NOT_EXECUTED", "gas": "0"})
-        source, r = _binding_reference(baseline, replay, ps, lineage, iid)
-        row: dict[str, Any] = {"id": iid, "candidate": c["outcome"], "referenceSource": source}
+    regressions: dict[str, list[str]] = {k: [] for k in REGRESSION_CLASSES}
+    for iid in sorted((set(cand) | ref_ids) - {"NOBLE"}):
+        c = cand.get(iid, NOT_EXECUTED)
+        source, r = reference(iid)
+        row: dict[str, Any] = {"id": iid, "candidate": c["outcome"], "referenceSource": source, "direction": ""}
         if r is None:
-            row.update({"reference": "NOT_EXECUTED", "direction": "", "sameInputs": False})
-            harness.append(iid)
+            row.update({"reference": "NOT_EXECUTED", "sameInputs": False})
+            regressions["HARNESS_INDUCED_FAILURE"].append(iid)
             rows.append(row)
             continue
-        same = r.get("keySha512") == c.get("keySha512") and r.get("signatureSha512") == c.get("signatureSha512")
+        same_sig = r.get("signatureSha512") == c.get("signatureSha512")
+        same = same_sig and r.get("keySha512") == c.get("keySha512")
         row.update({"reference": r["outcome"], "sameInputs": same})
-        direction = ""
-        if not same or not reference_ok:
-            harness.append(iid)
-        elif c["outcome"] == "NOT_EXPRESSIBLE":
-            unsupported.append(iid)
-        elif c["outcome"] in NOT_AN_OBSERVATION:
-            harness.append(iid)
-        elif c["outcome"] != r["outcome"]:
-            if r["outcome"] == "ACCEPT":
-                direction = "stricter"
-            elif c["outcome"] == "ACCEPT":
-                direction = "looser"
+        if not reference_ok:
+            regressions["HARNESS_INDUCED_FAILURE"].append(iid)
+        elif c["outcome"] == "NOT_EXECUTED":
+            regressions["HARNESS_INDUCED_FAILURE"].append(iid)
+        elif not same:
+            if same_sig and c.get("keySha512"):
+                row["direction"] = "key-argument"
+                regressions["KEY_BINDING_CHANGE"].append(iid)
             else:
-                direction = "level"
-            changes.append(iid)
-        row["direction"] = direction
+                regressions["HARNESS_INDUCED_FAILURE"].append(iid)
+        else:
+            for k in input_regressions(expectations.get(iid), r, c, tol):
+                regressions[k].append(iid)
+            observed = (*ANSWERS, *REFUSALS)
+            if c["outcome"] != r["outcome"] and c["outcome"] in observed and r["outcome"] in observed:
+                if r["outcome"] == "ACCEPT":
+                    row["direction"] = "stricter"
+                elif c["outcome"] == "ACCEPT":
+                    row["direction"] = "looser"
+                else:
+                    row["direction"] = "level"
+                regressions["KEY_BINDING_CHANGE"].append(iid)
         rows.append(row)
-    return {"rows": rows, "changes": changes, "harness": harness, "unsupported": unsupported}
+    return {"rows": rows, "regressions": regressions, "changes": regressions["KEY_BINDING_CHANGE"]}
+
+
+def key_argument_changes(keys: list[dict[str, Any]], subject: dict[str, Any], reference: dict[str, Any]) -> list[str]:
+    """Public keys whose key argument (the vendor's preparation) differs between a subject and its reference build:
+    other bytes, or prepared by one and refused by the other."""
+    mine = {
+        k["pkSha512"]: (k.get("prepared"), k.get("blobSha512"))
+        for k in keys
+        if k["commit"] == subject["commit"] and k["js"] == subject["js"]
+    }
+    theirs = {
+        k["pkSha512"]: (k.get("prepared"), k.get("blobSha512"))
+        for k in keys
+        if k["commit"] == reference["commit"] and k["js"] == reference["js"]
+    }
+    return sorted(f"key-argument:{pk[:16]}" for pk in set(mine) | set(theirs) if mine.get(pk) != theirs.get(pk))
 
 
 def replay_check(
@@ -287,41 +368,100 @@ def differential(
     return out
 
 
+def _rank(outcome: str, full: str) -> int | None:
+    """Where an outcome sits on the expected order as the stipend grows: no verdict, then a refusal, then the full-gas
+    outcome. None for anything else (a different answer, or an unreadable result)."""
+    return {"NO_VERDICT": 0, "REVERT": 1}.get(outcome, 2 if outcome == full else None)
+
+
 def boundary_summary(sweeps: list[dict[str, Any]], subject_id: str) -> dict[str, Any]:
-    """Gas-boundary sweep of one subject: wrong verdicts at any stipend, and the least stipend that answers."""
+    """Gas-boundary sweep of one subject, over every stipend the runner tried (the binary searches' probes included):
+    wrong verdicts, unreadable results, the thresholds, and whether the outcomes follow the expected order."""
     out = []
     wrong: list[str] = []
     unreadable: list[str] = []
+    non_monotone: list[str] = []
     for s in sweeps:
         if s["subject"] != subject_id:
             continue
-        exp = s["expected"]
+        exp, full = s["expected"], s["full"]["outcome"]
+        probes = sorted(s["probes"], key=lambda p: int(p["stipend"]))
         bad = []
-        for smp in [s["least"], s["response"], *s["samples"]]:
-            if smp["outcome"] == "UNEXPECTED":
+        order_breaks = 0
+        prev: int | None = None
+        for p in probes:
+            if p["outcome"] == "UNEXPECTED":
                 if s["id"] not in unreadable:
                     unreadable.append(s["id"])
-            elif smp["outcome"] in ANSWERS and classify(exp, smp["outcome"]) in ("false-accept", "false-reject"):
-                bad.append(f"{smp['stipend']}:{smp['outcome']}")
-        counts = Counter(smp["outcome"] for smp in s["samples"])
+                continue
+            if p["outcome"] in ANSWERS and classify(exp, p["outcome"]) in ("false-accept", "false-reject"):
+                bad.append(f"{p['stipend']}:{p['outcome']}")
+            r = _rank(p["outcome"], full)
+            if r is None or (prev is not None and r < prev):
+                order_breaks += 1
+            if r is not None:
+                prev = r
+        counts = Counter(p["outcome"] for p in probes)
         out.append(
             {
                 "id": s["id"],
                 "expected": exp,
-                "fullOutcome": s["full"]["outcome"],
+                "fullOutcome": full,
                 "fullGas": str(s["full"]["gas"]),
-                "leastStipend": str(s["least"]["stipend"]),
-                "leastOutcome": s["least"]["outcome"],
                 "responseStipend": str(s["response"]["stipend"]),
                 "responseOutcome": s["response"]["outcome"],
-                "samples": str(len(s["samples"])),
-                "sampleOutcomes": {k: str(v) for k, v in sorted(counts.items())},
+                "leastStipend": str(s["least"]["stipend"]),
+                "leastOutcome": s["least"]["outcome"],
+                "stipends": str(len(probes)),
+                "outcomes": {k: str(v) for k, v in sorted(counts.items())},
+                "orderBreaks": str(order_breaks),
                 "wrong": bad,
             }
         )
         if bad:
             wrong.append(s["id"])
-    return {"cases": out, "wrong": wrong, "unreadable": unreadable}
+        if order_breaks:
+            non_monotone.append(s["id"])
+    return {"cases": out, "wrong": wrong, "unreadable": unreadable, "nonMonotone": non_monotone}
+
+
+def _changed_inputs(
+    rows: dict[str, dict[str, Any]],
+    base_rows: dict[str, dict[str, Any]],
+    brows: dict[str, dict[str, Any]],
+    base_brows: dict[str, dict[str, Any]],
+) -> set[str]:
+    """The inputs on which a control's observation differs from its base build's: the outcome or the gas, and for a
+    binding input also the key or signature bytes. An input only one of them ran is changed."""
+
+    def case_key(r: dict[str, Any] | None) -> tuple[str, ...] | None:
+        return None if r is None else (r["outcome"], str(r["gas"]))
+
+    def bind_key(r: dict[str, Any] | None) -> tuple[str, ...] | None:
+        return None if r is None else (r["outcome"], str(r["gas"]), str(r.get("keySha512")), str(r.get("signatureSha512")))
+
+    out = {i for i in set(rows) | set(base_rows) if case_key(rows.get(i)) != case_key(base_rows.get(i))}
+    out |= {i for i in (set(brows) | set(base_brows)) - {"NOBLE"} if bind_key(brows.get(i)) != bind_key(base_brows.get(i))}
+    return out
+
+
+def _check_run(suite: dict[str, Any], env: dict[str, Any], input_digests: dict[str, str], controls_doc: dict[str, Any] | None) -> list[str]:
+    """Refuse records that are not a run of this suite; return the phases the run did not execute."""
+    if env.get("suiteSha512") != input_digests["suite"]:
+        raise RunError("the run was made with another suite file")
+    if "controls" in input_digests and env.get("controlsSha512") != input_digests["controls"]:
+        raise RunError("the run was made with another controls file")
+    builds = {d["id"]: d for d in env["deployments"]}
+    for s in suite["subjects"]:
+        b = builds.get(s["id"])
+        if b is None or b.get("commit") != s["commit"]:
+            raise RunError(f"{s['id']}: the run's build is not of commit {s['commit']}")
+    for c in (controls_doc or {}).get("controls", []):
+        b = builds.get(c["id"])
+        base = next(s for s in suite["subjects"] if s["id"] == c["base"])
+        if b is not None and b.get("commit") != base["commit"]:
+            raise RunError(f"{c['id']}: the control's build is not of commit {base['commit']}")
+    return [p for p in REQUIRED_PHASES if p not in env.get("phases", [])]
 
 
 def compare_run(
@@ -331,12 +471,14 @@ def compare_run(
     register: dict[str, Any],
     register_sha512: str,
     input_digests: dict[str, str],
+    controls_doc: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The whole comparison record of one run."""
     tol = tolerance(suite["comparison"]["costTolerance"])
     env = run["environment"]
     if env["casesSha512"] != baseline.cases_sha512:
-        raise ValueError("the run's case file is not the sealed baseline's (fullCasesSha512 differs)")
+        raise RunError("the run's case file is not the sealed baseline's (fullCasesSha512 differs)")
+    missing_phases = _check_run(suite, env, input_digests, controls_doc)
     obs = {sid: _obs_map(rows) for sid, rows in run["observations"]["subjects"].items()}
     bind_by: dict[str, dict[str, dict[str, Any]]] = {}
     for r in run["binding"]["rows"]:
@@ -344,6 +486,9 @@ def compare_run(
     builds = {d["id"]: d for d in env["deployments"]}
     subjects = {s["id"]: s for s in suite["subjects"]}
     keys = run["keys"]["keys"]
+    sweeps = run.get("boundary", {}).get("sweeps", [])
+    fixtures = [f for f in register["fixtures"] if f["family"] == suite["family"]]
+    expectations = binding_expectations(fixtures)
 
     replay: dict[str, Any] = {}
     replay_of: dict[str, str] = {}
@@ -353,85 +498,93 @@ def compare_run(
         replay[s["id"]] = replay_check(baseline, s, obs.get(s["id"], {}), bind_by.get(s["id"], {}), keys, builds.get(s["id"]))
         replay_of[s["lineage"]] = s["id"]
 
-    reference_rows: dict[str, dict[str, dict[str, Any]]] = {}
+    sealed_rows: dict[str, dict[str, dict[str, Any]]] = {}
     for lineage in suite["baseline"]["lineages"]:
-        reference_rows[lineage] = {}
+        sealed_rows[lineage] = {}
         for cid in baseline.cases:
             o = baseline.outcome(cid, lineage)
             if o is not None:
-                reference_rows[lineage][cid] = o
+                sealed_rows[lineage][cid] = o
 
-    fixtures = register["fixtures"]
-    sealed_entries = sorted({e for v in baseline.verdicts.values() for e in v["entries"]})
+    def sealed_binding(lineage: str, ps: str) -> BindingRef:
+        replay_rows = bind_by.get(replay_of[lineage], {})
 
-    def assess(subject: dict[str, Any], rows: dict[str, dict[str, Any]], brows: dict[str, dict[str, Any]]) -> dict[str, Any]:
-        lineage, ps = subject["lineage"], subject["parameterSet"]
-        ref_ok = bool(replay[replay_of[lineage]]["exact"])
-        res = compare_cases(baseline.cases, ps, reference_rows[lineage], rows, tol, ref_ok)
-        b = compare_binding(baseline, ps, lineage, bind_by.get(replay_of[lineage], {}), brows, ref_ok)
-        for iid in b["changes"]:
-            res["regressions"]["KEY_BINDING_CHANGE"].append(iid)
-        for iid in b["harness"]:
-            res["regressions"]["HARNESS_INDUCED_FAILURE"].append(iid)
-        for iid in b["unsupported"]:
-            res["regressions"]["UNSUPPORTED_INPUT"].append(iid)
-        for k in ("FALSE_ACCEPTANCE", "FALSE_REJECTION"):
-            for iid in sorted(brows):
-                if iid == "NOBLE":
-                    continue
-                # a binding input's own expectation comes from the fixtures that name it
-                for f in fixtures:
-                    if iid in f["select"].get("binding", []):
-                        out_ = brows[iid]["outcome"]
-                        if k == "FALSE_ACCEPTANCE" and f["expect"] == "not-accepted" and out_ == "ACCEPT":
-                            res["regressions"][k].append(iid)
-                        if k == "FALSE_REJECTION" and f["expect"] == "accepted" and out_ == "REJECT":
-                            res["regressions"][k].append(iid)
+        def ref(iid: str) -> tuple[str, dict[str, Any] | None]:
+            row = baseline.derived_row(iid, ps, lineage)
+            return ("sealed", row) if row is not None else ("replay", replay_rows.get(iid))
+
+        return ref
+
+    def in_run_binding(other: str) -> BindingRef:
+        rows = bind_by.get(other, {})
+        return lambda iid: (f"run:{other}", rows.get(iid))
+
+    def assess(
+        subject: dict[str, Any],
+        rows: dict[str, dict[str, Any]],
+        brows: dict[str, dict[str, Any]],
+        ref_rows: dict[str, dict[str, Any]],
+        ref_binding: BindingRef,
+        ref_binding_ids: set[str],
+        ref_ok: bool,
+        ref_subject: dict[str, Any],
+    ) -> dict[str, Any]:
+        ps = subject["parameterSet"]
+        res = compare_cases(baseline.cases, ps, ref_rows, rows, tol, ref_ok)
+        b = compare_binding(ref_binding, ref_binding_ids, brows, expectations, tol, ref_ok)
+        for k, ids in b["regressions"].items():
+            res["regressions"][k].extend(ids)
+        res["regressions"]["KEY_BINDING_CHANGE"].extend(key_argument_changes(keys, subject, ref_subject))
         for k in res["regressions"]:
             res["regressions"][k] = sorted(set(res["regressions"][k]))
-        res["binding"] = b
-        res["referenceReproduced"] = ref_ok
-        # fixtures
+        res["binding"] = {"rows": b["rows"], "changes": b["changes"]}
+        res["detected"] = [k for k in REGRESSION_CLASSES if res["regressions"][k]]
+        return res
+
+    def fixture_statuses(
+        subject: dict[str, Any], rows: dict[str, dict[str, Any]], brows: dict[str, dict[str, Any]], ref: BindingRef
+    ) -> dict[str, Any]:
+        ps, lineage = subject["parameterSet"], subject["lineage"]
         fx: dict[str, Any] = {}
-        ref_bind = {
-            r["id"]: (_binding_reference(baseline, bind_by.get(replay_of[lineage], {}), ps, lineage, r["id"])[1] or {}).get(
-                "outcome", "NOT_EXECUTED"
-            )
-            for r in brows.values()
-            if r["id"] != "NOBLE"
-        }
         for f in fixtures:
-            if f["family"] != suite["family"]:
-                continue
             if "binding" in f["select"]:
                 ids = f["select"]["binding"]
                 expected = {i: ("valid" if f["expect"] == "accepted" else "invalid") for i in ids}
                 observed = {i: brows[i]["outcome"] for i in ids if i in brows}
-                fx[f["id"]] = evaluate(f, observed, expected, ref_bind)
+                reference = {i: (ref(i)[1] or NOT_EXECUTED)["outcome"] for i in ids}
+                fx[f["id"]] = evaluate(f, observed, expected, reference)
             else:
-                ids = [c for c in select_cases(f, baseline.cases) if baseline.cases[c]["parameterSet"] == ps]
+                ids = [c for c in select_cases(f, baseline.cases, strict=False) if baseline.cases[c]["parameterSet"] == ps]
                 battery_class_check(f, ids, baseline.cases)
                 expected = {i: baseline.cases[i]["expected"] for i in ids}
                 observed = {i: rows[i]["outcome"] for i in ids if i in rows}
-                fx[f["id"]] = evaluate(
-                    f, observed, expected, {i: reference_rows[lineage].get(i, {}).get("outcome", "NOT_EXECUTED") for i in ids}
-                )
-        res["fixtures"] = fx
-        found = [k for k in REGRESSION_CLASSES if res["regressions"][k]]
-        res["detected"] = found
-        return res
+                fx[f["id"]] = evaluate(f, observed, expected, {i: sealed_rows[lineage].get(i, NOT_EXECUTED)["outcome"] for i in ids})
+        return fx
 
     candidates: dict[str, Any] = {}
     for s in suite["subjects"]:
         if s["role"] != "candidate":
             continue
-        res = assess(s, obs.get(s["id"], {}), bind_by.get(s["id"], {}))
-        others = {f"replay:{replay_of[s['lineage']]}": obs.get(replay_of[s["lineage"]], {})}
+        lineage, ps = s["lineage"], s["parameterSet"]
+        rows, brows = obs.get(s["id"], {}), bind_by.get(s["id"], {})
+        ref_ok = bool(replay[replay_of[lineage]]["exact"])
+        sref = sealed_binding(lineage, ps)
+        rep = subjects[replay_of[lineage]]
+        res = assess(s, rows, brows, sealed_rows[lineage], sref, set(bind_by.get(replay_of[lineage], {})), ref_ok, rep)
+        res["referenceReproduced"] = ref_ok
+        res["fixtures"] = fixture_statuses(s, rows, brows, sref)
+        others = {f"replay:{replay_of[lineage]}": obs.get(replay_of[lineage], {})}
         for o in suite["subjects"]:
-            if o["role"] == "candidate" and o["id"] != s["id"] and o["parameterSet"] == s["parameterSet"]:
+            if o["role"] == "candidate" and o["id"] != s["id"] and o["parameterSet"] == ps:
                 others[f"run:{o['id']}"] = obs.get(o["id"], {})
-        res["differential"] = differential(baseline, s["parameterSet"], obs.get(s["id"], {}), others)
-        res["boundary"] = boundary_summary(run.get("boundary", {}).get("sweeps", []), s["id"])
+        res["differential"] = differential(baseline, ps, rows, others)
+        if "boundary" in missing_phases:
+            res["boundary"] = {"cases": [], "wrong": [], "unreadable": [], "nonMonotone": [], "notExecuted": True}
+            res["regressions"]["HARNESS_INDUCED_FAILURE"].append("boundary:not-executed")
+        else:
+            res["boundary"] = boundary_summary(sweeps, s["id"])
+            if not res["boundary"]["cases"]:
+                res["regressions"]["HARNESS_INDUCED_FAILURE"].append("boundary:not-executed")
         for iid in res["boundary"]["wrong"]:
             sweep_exp = next(x["expected"] for x in res["boundary"]["cases"] if x["id"] == iid)
             res["regressions"]["FALSE_ACCEPTANCE" if sweep_exp == "invalid" else "FALSE_REJECTION"].append(f"boundary:{iid}")
@@ -440,37 +593,82 @@ def compare_run(
         for k in res["regressions"]:
             res["regressions"][k] = sorted(set(res["regressions"][k]))
         res["detected"] = [k for k in REGRESSION_CLASSES if res["regressions"][k]]
+        if s.get("previous"):
+            p = subjects[s["previous"]]
+            prev = assess(s, rows, brows, obs.get(p["id"], {}), in_run_binding(p["id"]), set(bind_by.get(p["id"], {})), True, p)
+            res["againstPrevious"] = {
+                "previous": p["id"],
+                "regressions": prev["regressions"],
+                "detected": prev["detected"],
+                "cost": prev["cost"],
+                "levelChanges": prev["levelChanges"],
+                "bindingChanges": prev["binding"]["changes"],
+            }
         mine = {k["pkSha512"]: k.get("blobSha512") for k in keys if k["commit"] == s["commit"] and k["js"] == s["js"]}
-        rep = subjects[replay_of[s["lineage"]]]
         theirs = {k["pkSha512"]: k.get("blobSha512") for k in keys if k["commit"] == rep["commit"] and k["js"] == rep["js"]}
         res["keyArgument"] = {"keys": str(len(mine)), "equalToReplay": bool(mine) and mine == theirs}
-        res["build"] = (
-            {k: builds[s["id"]][k] for k in ("commit", "compiler", "runtimeBytes", "deployGas", "runtimeSha512")}
-            if s["id"] in builds
-            else {}
-        )
-        res["lineage"] = s["lineage"]
-        res["verdict"] = "REGRESSION_DETECTED" if res["detected"] else "NO_REGRESSION_DETECTED"
+        res["build"] = {k: builds[s["id"]][k] for k in ("commit", "compiler", "runtimeBytes", "deployGas", "runtimeSha512")}
+        res["lineage"] = lineage
+        flagged = res["detected"] or res.get("againstPrevious", {}).get("detected")
+        res["verdict"] = "REGRESSION_DETECTED" if flagged else "NO_REGRESSION_DETECTED"
         candidates[s["id"]] = res
 
-    replay_boundary = {sid: boundary_summary(run.get("boundary", {}).get("sweeps", []), sid) for sid in replay}
+    replay_boundary = {sid: boundary_summary(sweeps, sid) for sid in replay}
 
     controls: dict[str, Any] = {}
-    for c in run.get("controls", {}).get("controls", []):
+    run_controls = {c["id"]: c for c in run.get("controls", {}).get("controls", [])}
+    declared = [c["id"] for c in (controls_doc or {}).get("controls", [])] or sorted(run_controls)
+    for cid in declared:
+        c = run_controls.get(cid)
+        spec: dict[str, Any] | None = next((x for x in (controls_doc or {}).get("controls", []) if x["id"] == cid), c)
+        if spec is None:
+            raise RunError(f"{cid}: a control the run records is not declared")
+        if c is None or "controls" in missing_phases:
+            controls[cid] = {
+                "targets": spec["targets"],
+                "expect": spec["expect"],
+                "executed": False,
+                "ok": False,
+                "detected": [],
+                "detectedAgainstBaseline": [],
+            }
+            continue
         base = subjects[c["base"]]
         subj = {**base, "id": c["id"], "role": "control", "interface": c["interface"]}
-        res = assess(subj, _obs_map(c["observations"]), {r["id"]: r for r in c["binding"]})
-        detected = res["detected"]
-        controls[c["id"]] = {
+        rows, brows = _obs_map(c["observations"]), {r["id"]: r for r in c["binding"]}
+        # against the unpatched build it was made from, in the same run: what the defect itself changed
+        vs_base = assess(
+            subj, rows, brows, obs.get(base["id"], {}), in_run_binding(base["id"]), set(bind_by.get(base["id"], {})), True, base
+        )
+        # against the sealed baseline, as a candidate would be judged
+        lineage = base["lineage"]
+        vs_sealed = assess(
+            subj,
+            rows,
+            brows,
+            sealed_rows[lineage],
+            sealed_binding(lineage, base["parameterSet"]),
+            set(bind_by.get(replay_of[lineage], {})),
+            bool(replay[replay_of[lineage]]["exact"]),
+            subjects[replay_of[lineage]],
+        )
+        changed = _changed_inputs(rows, obs.get(base["id"], {}), brows, bind_by.get(base["id"], {}))
+        by_change = {k: [i for i in vs_base["regressions"][k] if i in changed] for k in REGRESSION_CLASSES}
+        detected = [k for k in REGRESSION_CLASSES if by_change[k]]
+        controls[cid] = {
             "targets": c["targets"],
             "expect": c["expect"],
+            "executed": True,
+            "changedInputs": str(len(changed)),
             "detected": detected,
-            "counts": {k: str(len(res["regressions"][k])) for k in REGRESSION_CLASSES if res["regressions"][k]},
+            "counts": {k: str(len(by_change[k])) for k in detected},
+            "detectedAgainstBaseline": vs_sealed["detected"],
+            "countsAgainstBaseline": {k: str(len(vs_sealed["regressions"][k])) for k in REGRESSION_CLASSES if vs_sealed["regressions"][k]},
             "functionPresent": c["functionPresent"],
             "patches": c["build"].get("patches", []),
             "ok": set(c["expect"]) <= set(detected),
             "collateral": [k for k in detected if k not in c["expect"]],
-            "examples": {k: res["regressions"][k][:3] for k in c["expect"] if res["regressions"].get(k)},
+            "examples": {k: by_change[k][:3] for k in c["expect"] if by_change.get(k)},
         }
 
     sealed_fwd: dict[str, Any] = next((d for d in baseline.environment.get("deployments", []) if d["id"] == "harness-forward"), {})
@@ -478,9 +676,15 @@ def compare_run(
         "schema": SCHEMA,
         "frameworkVersion": "1",
         "suite": {"id": suite["id"], "sha512": input_digests["suite"]},
-        "register": {"version": register["version"], "sha512": register_sha512, "fixtures": str(len(fixtures))},
-        "baseline": {"package": suite["baseline"]["package"], "identity": baseline.identity, "sealedEntries": sealed_entries},
+        "register": {"version": register["version"], "sha512": register_sha512, "fixtures": str(len(register["fixtures"]))},
+        "baseline": {
+            "package": suite["baseline"]["package"],
+            "identity": baseline.identity,
+            "sealedEntries": sorted({e for v in baseline.verdicts.values() for e in v["entries"]}),
+        },
         "inputs": input_digests,
+        "costTolerance": suite["comparison"]["costTolerance"],
+        "missingPhases": missing_phases,
         "coverage": {
             "cases": str(len(baseline.cases)),
             "byParameterSet": {

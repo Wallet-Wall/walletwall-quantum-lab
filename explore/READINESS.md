@@ -1,7 +1,7 @@
 # Publication-readiness checklist: Quantum Lab exhibit (the Living Exhibit)
 
 Review date 2026-12-14. Code baseline: Wallet-Wall/walletwall-quantum-lab at public main
-`43e17bd8331714d3f9e94a3c2d054d6373883504`. Research presented: commit
+`cf398ce354f258b39211b62e378148fd66003d71` (pull requests #1 to #17). Research presented: commit
 `0ddd37e30bbe609eda1f59e5ac3a36816166e247` (pull requests #1 to #15), unchanged by this revision.
 
 This revision redraws the exhibit in WalletWall's Living Record language (see `DESIGN.md`). It changes how the
@@ -12,7 +12,7 @@ are untouched, and the bundle is byte-identical.
 
 | Use | Ready? | What stands in the way |
 | --- | --- | --- |
-| Source in this repository under `explore/` (draft pull request) | **For owner review** | Independent review; owner merge |
+| Source in this repository under `explore/` (draft pull request) | **For owner review** | Owner review and merge (an independent review of the whole branch was done first; its findings and their fixes are listed in the pull request) |
 | Private Claude artifact for the owner | **Not replaced** | The owner's word; the existing artifact and its versions are kept as they are |
 | Shared with the organization, listed on its Explore page | **Not yet** | The three public-release gates below, then owner decisions O-2 to O-4 |
 | Public link | **Not yet** | As above, plus O-5 |
@@ -36,7 +36,8 @@ are untouched, and the bundle is byte-identical.
 | Every claim against the pinned research commit | `node explore/tools/build.mjs --check` | PASS: 106 figures, 33 quotes, 17 datasets, 34 pinned files |
 | Data bundle unchanged | SHA-512 of `dist/exhibit-data.json` | `f6a5bca7e426...8af434c6`, as before |
 | Existing tests | the three test files the workflow runs | 21 of 21, with one added line (an import) in `page.test.mjs` |
-| New interaction tests | `explore/test/ui.test.mjs`, run through that import by the same command | 18 of 18 |
+| New interaction tests | `explore/test/ui.test.mjs`, run through that import by the same command | 27 of 27 |
+| The workflow's test command really runs the new tests | a temporary failing test added to `ui.test.mjs`, then removed | the command exited 1 and named it; without it, 48 of 48 |
 | Browser behaviour | scripted runs in Chromium, Firefox and a WebKit build, at 390, 768 and 1280 px, with and without reduced motion, plus two runs per engine with the browser's digest replaced in the test browser | see the table below |
 
 ### Browser matrix
@@ -46,22 +47,25 @@ The page has no test hook. To reach the unavailable and differing states, the te
 
 | Behaviour | Result |
 | --- | --- |
-| No console or page error; nothing wider than the screen | pass |
-| Board of options by keyboard: open, Home, End, type-ahead, Enter, Escape; focus stays on the field | pass |
+| No console or page error; no element and no stop label wider than its place; the document never wider than the screen, in every verifier design (the page hides no sideways overflow) | pass |
+| Board of options by keyboard: open, Home, End, type-ahead, Enter, Escape; focus stays on the field; a press elsewhere closes it even without a change of focus | pass |
 | Source dialog: opened from a figure with Enter; closed with Escape and with its button; focus returns both times | pass |
 | Stops by keyboard, then seven rapid alternations and nine rapid board keys: the floor shown equals the data's value for the final choice; no animation or overlay left behind | pass |
 | Grover pressed five times at once: the count and the chance agree with the arithmetic | pass |
 | SHA-512 pressed three times at once, then again during registration: one result, 64 of 64, no animation left | pass |
-| Registration: each brick runs 420 ms (140 held, 280 settling); the brick at the edge starts first; the next row follows 112 ms later | pass |
-| Agreement, difference and unavailable states, each with its exact words | pass |
+| Registration: each brick runs 420 ms (140 held, 280 settling); the brick at the edge starts first; the next row follows 112 ms later (55 ms later on a phone, where there are eight rows) | pass |
+| Agreement (the whole sentence compared), difference and unavailable states (their opening words and counts compared) | pass |
 | The demonstration leaves the check's state and count untouched, in the agreement and the difference state | pass |
-| The cap: the measured bricks end before it; the unfitted brick crosses it and its number is visible, for all three verifier designs | pass |
+| The cap, for all three verifier designs: the measured bricks end before it; the unfitted brick crosses it, ends on screen inside the course, and its number is visible | pass |
 | A table that scrolls sideways is a focusable named region and scrolls with the arrow keys (390 px) | pass |
 | On a phone the paragraph about the lab precedes the first claim, the disclosure precedes the first instrument, and the room rule stays on screen | pass |
 | The ripple appears on empty paper and never on a control | pass |
 | Reduced motion, from the start and switched on mid-session: no animation, no ripple, results unchanged | pass |
 
-Engine versions and the full result file are recorded with the pull request that carries this revision.
+Run on 2026-12-13 with Playwright in Chromium 149.0.7827.55, Firefox 151.0 and a WebKit 26.5 build (not Safari): 21
+contexts, 21 pass. SHA-256 of the page tested, `dist/quantum-lab-exhibit.html`: `1f2dd9b1c77550dbbe2129ceb56dafd5851545e07f511a3a6915f127faf8db4f`.
+SHA-256 of the result file, which is kept outside the repository with the screen captures: `2904478402e84be614752dc1c458abd23ae950887834018074ad5376a34e1588`.
+The test tool is not part of this repository and does not run in CI; the node tests above do.
 
 ### What the integrity check claims
 
@@ -70,6 +74,19 @@ the two correspond, and nothing more: not who built the page, not that nothing w
 that it is the latest version, not that the research is correct. The page says this in its result, and points to
 `explore/dist/SHA512SUMS` in a trusted copy of the repository for an independent check. The previous wording said a
 match showed the data "was not changed after the build"; that overstated it and was corrected.
+
+### Research that has moved since the pinned commit
+
+Pull request #17 (verifier regression 01) merged after the pinned commit. Of the 34 files the exhibit cites it changes
+one, `docs/ROADMAP.md`: the row R-31 now records a first increment as done, and rows R-32 to R-34 are new. The build
+reports this and still verifies every claim against the pinned commit.
+
+Assessed effect on the exhibit: no figure, quotation, calculation or dataset value shown in the three rooms comes from
+that file or from the new study, so none changes. One folded table in the ledger, "Open research the lab has queued",
+lists R-31 among items of which the page says "None was done at that commit". That sentence is true of the pinned
+commit, as it says, but R-31 is no longer wholly open on main. The pin was not advanced here: presenting newer
+research is a deliberate exhibit change with its own review (`README.md`, "Research changes stay independent of
+exhibit changes"), and it would also have to decide whether the new study is presented at all.
 
 ### Not checked
 
@@ -91,7 +108,9 @@ frame rate.
 ## 3. Explore presentation
 
 Featured Explore artifacts open on one working object with one sentence of what is simulated and one instruction. This
-page does the same: its first screen is the title and the live Grover plate with its instruction line.
+page no longer does: its first screen is the paragraph that says what the lab is, three claims that name the rooms,
+and the embedded digest; the live Grover plate follows the disclosures. Whether that suits an Explore listing is part
+of O-2.
 
 Suggested listing text (O-2): **Quantum Lab exhibit**. "Run a quantum search, find the weakest link of an
 authorization and see what post-quantum signature checks cost in a simulated EVM, using WalletWall Quantum Lab's

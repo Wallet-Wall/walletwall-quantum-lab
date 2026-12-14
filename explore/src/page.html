@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Lab exhibit</title>
-<meta name="claude:search" content="An interactive science exhibit of WalletWall's public Quantum Lab research, in three rooms and a ledger: run Grover's search on a simulated register and watch the state rotate, find the weakest link of a post-quantum authorization drawn as courses of brick, and see what checking post-quantum signatures costs in a simulated Ethereum virtual machine. Every figure opens its source and says what kind of figure it is, and the page's data can be hashed again in the browser. Mortar paper, charcoal registers, terracotta brick marks and split-flap figures.">
+<meta name="claude:search" content="An interactive science exhibit of WalletWall's public Quantum Lab research, in three rooms: run Grover's search on a simulated register and watch the state rotate, find the weakest link of a post-quantum authorization against classical and quantum attack costs, and see what checking post-quantum signatures costs in a simulated Ethereum virtual machine. Every figure opens its source and says what kind of figure it is. A cream, terracotta and charcoal research catalogue.">
 <link rel="icon" href="data:,">
 <style>
 {{fonts}}
@@ -37,7 +37,7 @@
     <div class="gloss gloss--2"><p><i class="mk mk--s" data-n="2" aria-hidden="true"></i><a href="#margin">The margin.</a> Which part of an authorization sets the floor of each security goal.</p><p class="cue">{{tag:conditional}} Research models, none deployed.</p></div>
     <div class="gloss gloss--3"><p><i class="mk mk--s" data-n="3" aria-hidden="true"></i><a href="#verifier">The verifier.</a> What checking a post-quantum signature costs in a simulated Ethereum virtual machine.</p><p class="cue">{{tag:measured}} On a local simulated EVM.</p></div>
     <figure class="seal">
-      <pre class="seal-hex" id="seal" aria-label="The SHA-512 digest embedded in this page"></pre>
+      <pre class="seal-hex" id="seal" role="img" aria-label="The SHA-512 digest embedded in this page"></pre>
       <figcaption><i class="mk mk--s" data-n="4" aria-hidden="true"></i><a href="#ledger">The ledger.</a> The SHA-512 digest embedded in this page for the data it carries. Your browser can compute that data's digest and compare the two.</figcaption>
     </figure>
   </div>
@@ -155,7 +155,7 @@
 <section class="room room-model" id="model" aria-labelledby="model-h">
   <div class="wrap">
     <div class="room-head">
-      <p class="room-k">{{tag:conditional}} QL-02, a conditional resource model</p>
+      <p class="room-k">QL-02, a conditional resource model</p>
       <h2 id="model-h">What one resource model says the computation would <span class="wall">need</span></h2>
       <p class="room-intro">QL-02 does not ask whether any quantum computer could compute a {{f:ql02-bits}}-bit elliptic-curve key with Shor's algorithm. It asks a narrower, conditional question: under one published error-correction model and hypothetical hardware settings, how many physical qubits would the published circuits need? Change an assumption and the answer moves.</p>
     </div>
@@ -250,7 +250,8 @@
           <h3 id="demo-h">What one changed byte does to a digest</h3>
           <p>This changes a single byte in a copy of the data, held in memory only, and hashes the copy. It shows why a digest is sensitive. It says nothing about this page: the check above is the only one that reads the page's own data, and this demonstration never alters it or its result.</p>
           <p><button type="button" class="btn" id="t-run">Hash an altered copy</button></p>
-          <div class="demo-out" id="t-out" aria-live="polite"></div>
+          <div class="demo-out" id="t-out"></div>
+          <p class="note" id="t-say" aria-live="polite"></p>
         </div>
       </div>
 

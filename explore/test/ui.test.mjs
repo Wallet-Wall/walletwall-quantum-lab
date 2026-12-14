@@ -179,7 +179,6 @@ test('on a narrow screen the purpose comes before the claims, and the disclosure
   assert.equal(row('.deck'), 1, 'the deck is the first row of the opening');
   assert.ok(row('.jobs') > row('.deck'), 'the claims are laid after the deck');
   assert.ok(markup.indexOf('class="deck"') > 0 && markup.indexOf('class="notice"') < markup.indexOf('id="grover"'), 'the disclosure precedes the first instrument');
-  assert.ok(markup.indexOf('class="notice"') < markup.indexOf('class="lb"') || !markup.includes('class="lb"'));
 });
 
 test('brickwork stands behind heading words only, never behind an instrument', () => {
@@ -187,4 +186,88 @@ test('brickwork stands behind heading words only, never behind an instrument', (
   assert.ok(users.length >= 1, 'the wall is still drawn somewhere (positive control)');
   for (const sel of users) assert.match(sel, /\.wall(--hero)?::before/, `${sel} draws the wall`);
   for (const sel of ['.elev', '.gascourse', '.cmp', '.plate', '.bytes', '.dcourses']) assert.ok(!css.includes(sel + '::before{'), `${sel} has a ground layer`);
+});
+
+// ---- added after the independent review: each of these was seen failing before its fix ----
+const BUNDLE = JSON.parse(readFileSync(path.join(EX, 'dist', 'exhibit-data.json'), 'utf8'));
+
+test('the gas course is scaled so that the brick that did not fit ends inside it, for every design', () => {
+  const cap = Number(BUNDLE.figures['ve01-cap'].display.replace(/,/g, ''));
+  const edges = ['65-code', '65-calldata', '87-calldata'].map((k) => {
+    const b = BUNDLE.datasets['ve01-' + k].data, kmax = Number(b.batchAtCap.accepted), est = [0];
+    b.batch.forEach((x) => { if (x.estimateGas) est[Number(x.k)] = Number(x.estimateGas); });
+    return est[kmax] + (est[kmax] - est[kmax - 1]);
+  });
+  assert.ok(edges.some((e) => e > cap), 'at least one unfitted brick ends past the cap (positive control)');
+  const span = UI.courseSpan(cap, edges);
+  assert.equal(span, Math.max(cap, ...edges));
+  assert.equal(UI.courseSpan(100, [40, 90]), 100, 'never shorter than the cap');
+  assert.ok(!/\/ CAP\)\.toFixed\(3\) \+ '%;width/.test(appSource), 'bricks are no longer placed on a course that ends at the cap');
+  assert.match(appSource, /const SPAN = LXUI\.courseSpan\(CAP, /);
+  assert.match(appSource, /setProperty\('--cap', \(100 \* CAP \/ SPAN\)\.toFixed\(3\) \+ '%'\)/);
+  assert.ok(!/body\{[^}]*overflow-x:hidden/.test(css), 'the page does not hide sideways overflow');
+});
+
+test('equal bytes register row by row, and in each row from the edge inward', () => {
+  const all = Array(64).fill(true);
+  const wide = UI.comparatorPlan(all, 16);
+  assert.equal(wide.length, 64);
+  const at = (plan, cell) => plan.find((p) => p.cell === cell).delay;
+  assert.deepEqual([at(wide, 15), at(wide, 14), at(wide, 0), at(wide, 31), at(wide, 63)], [0, 6, 90, 112, 336]);
+  const narrow = UI.comparatorPlan(all, 8);
+  const rowStarts = [0, 1, 2, 3, 4, 5, 6, 7].map((r) => at(narrow, r * 8 + 7));
+  assert.deepEqual(rowStarts, [0, 55, 110, 165, 220, 275, 330, 385], 'with eight rows every row still starts after the one above');
+  const some = all.map((v, i) => i !== 15 && i !== 20);
+  const plan = UI.comparatorPlan(some, 16);
+  assert.equal(plan.length, 62);
+  assert.ok(!plan.some((p) => p.cell === 15 || p.cell === 20), 'a byte that differs never registers');
+  assert.deepEqual(plan.map((p) => p.index), plan.map((p, i) => i));
+});
+
+test('a split-flap card turns with the site\'s own values, and a late frame cannot replay a cancelled run', () => {
+  assert.match(appSource, /const half = FLIP \/ 2;/);
+  assert.match(appSource, /\{ duration: half, easing: 'cubic-bezier\(\.55,0,\.9,\.55\)', fill: 'forwards' \}/);
+  assert.match(appSource, /\{ duration: half \* 1\.2, easing: EASE_OUT, fill: 'forwards' \}/);
+  const durations = [...appSource.matchAll(/duration: ([^,}]+)/g)].map((m) => m[1].trim());
+  for (const d of durations) assert.match(d, /^(T\.\w+|total|half|half \* 1\.2|480|380|760)$/, `duration ${d}`);
+  const curves = new Set([...appSource.matchAll(/cubic-bezier\([^)]*\)/g)].map((m) => m[0]));
+  assert.deepEqual([...curves].sort(), ['cubic-bezier(.22,1,.36,1)', 'cubic-bezier(.45,0,.25,1)', 'cubic-bezier(.55,0,.9,.55)']);
+  assert.match(appSource, /if \(a\.playState === 'idle'\) return;/, 'a run cancelled before its frame is not started again');
+});
+
+test('the board closes when the reader presses anywhere else, focused or not', () => {
+  assert.match(appSource, /document\.addEventListener\('pointerdown', \(e\) => \{ if \(open && !host\.contains\(e\.target\)\) setOpen\(false\); \}\);/);
+});
+
+test('listing text and kind marks are as approved: nothing reworded or added in passing', () => {
+  assert.ok(html.includes('<meta name="claude:search" content="An interactive science exhibit of WalletWall\'s public Quantum Lab research, in three rooms: run Grover\'s search on a simulated register and watch the state rotate, find the weakest link of a post-quantum authorization against classical and quantum attack costs, and see what checking post-quantum signatures costs in a simulated Ethereum virtual machine. Every figure opens its source and says what kind of figure it is. A cream, terracotta and charcoal research catalogue.">'), 'the listing description is the merged one');
+  const eyebrow = /<p class="room-k">([^\n]*?)QL-02, a conditional resource model<\/p>/.exec(markup);
+  assert.ok(eyebrow && !eyebrow[1].includes('class="tag'), 'no kind mark was added to the model\'s eyebrow');
+});
+
+test('the demonstration announces its sentence, not 128 hex pairs', () => {
+  assert.match(markup, /<div class="demo-out" id="t-out"><\/div>/);
+  assert.match(markup, /<p class="note" id="t-say" aria-live="polite"><\/p>/);
+  const body = /async function demoRun\(\) \{([\s\S]*?)\n\}/.exec(appSource)[1];
+  assert.match(body, /\$\('t-say'\)\.textContent = /);
+});
+
+test('small labels keep their contrast, and the model\'s stops stack before they can collide', () => {
+  const small = /\.stop small\{([^}]*)\}/.exec(css)[1];
+  assert.ok(!small.includes('opacity'), 'the stop\'s small label is not dimmed');
+  const narrow = /@media \(max-width:1100px\)\{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(narrow, /\.controls--three\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
+
+test('the ripple keeps off the seal, the figures and the registers', () => {
+  const busy = /const BUSY = '([^']*)';/.exec(appSource)[1].split(',');
+  for (const sel of ['.seal', '.hist', '.floor', '.readout', '.model-grid', '.fields', '.spine', '.plate', '.cmp', '.elev', '.gaswall', 'button', 'a'])
+    assert.ok(busy.includes(sel), `the ripple may appear over ${sel}`);
+});
+
+test('the disclosure comes before every instrument plate in the page', () => {
+  const notice = markup.indexOf('class="notice"');
+  const firstPlate = markup.search(/class="plate\b/);
+  assert.ok(notice > 0 && firstPlate > notice, 'the notice precedes the first plate');
+  assert.ok(markup.indexOf('id="p-pick"') > notice && markup.indexOf('id="l-cmp"') > notice);
 });

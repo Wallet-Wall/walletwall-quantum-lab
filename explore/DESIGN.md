@@ -72,8 +72,10 @@ exact. The binding course is brick red. A dashed datum through the courses marks
 dimension above. Nothing is filled or proportioned by eye.
 
 **The gas course.** One transaction is one course from no gas to the cap. Each brick is as long as the gas the
-simulated node estimated for that verification. The cap is a charcoal boundary. The brick that did not fit is drawn
-dashed and over the boundary, so both the measured bricks and the overflow stay visible.
+simulated node estimated for that verification. The course is drawn long enough for the longest unfitted brick to end
+inside it, to one scale for every design, so the cap sits at one place and nothing runs off the page; charcoal fills
+the course beyond the cap. The brick that did not fit is drawn dashed and over the charcoal, so both the measured
+bricks and the whole of the overflow stay visible.
 
 **Brickwork behind words.** The wall's own tile appears behind one word of the opening and one word of each room
 heading, and nowhere else. It is never laid behind an instrument, a label or a figure; a test forbids it.
@@ -95,7 +97,8 @@ Escape and Tab all work; each option announces its selected state.
 
 Motion follows the WalletWall site's registration language. A piece is shown one whole unit out of register, held
 140 ms, then travels the whole unit in 280 ms and stops, 112 ms after its neighbour, the outer piece first. A set of
-data-keyed pieces follows at 55 ms, capped at 500 ms. A split-flap card turns in 170 ms. Nothing overshoots, loops or
+data-keyed pieces follows at 55 ms, capped at 500 ms. A split-flap card falls in 85 ms and lands in 102 ms, as on the
+WalletWall site; its fall keeps the site's curve and its landing uses the ease-out curve. Nothing overshoots, loops or
 plays on load. A run starts on a painted frame, and a new run ends the one before it.
 
 | What the reader does | What moves | Unit |
@@ -115,11 +118,14 @@ the page first: motion is an overlay or a transform on a piece already in place,
 page correct. Under `prefers-reduced-motion` nothing plays and every state is simply there.
 
 The ripple is decoration and is kept that way: a pointer click on empty paper only, never a key press, never over a
-control or an instrument, one at a time. It encodes nothing and verifies nothing, and it is kept off the instruments
-so that its fragments cannot be read as data.
+control, an instrument, a figure, a register or the embedded digest, one at a time. It encodes nothing and verifies
+nothing, and it is kept off those places so that its fragments cannot be read as data.
 
-No motion implies signing, custody, verification, security or readiness: there is no seal, lock, tick or progress
-figure anywhere.
+In the comparator the bricks of one row follow each other 6 ms apart (96 ms at most) and the rows follow 112 ms apart;
+on a phone, where there are eight rows, the rows follow 55 ms apart, so every row still starts after the one above.
+
+No motion implies signing, custody, verification, security or readiness: there is no lock, tick, shield or progress
+figure anywhere. What the opening calls the seal is the embedded digest printed as text, not a picture of a seal.
 
 ## The integrity check
 
@@ -152,8 +158,11 @@ reads the source to require that.
 Keyboard operation throughout: figures are buttons, stops are buttons with `aria-pressed`, the board is a combobox,
 amplitude columns keep a roving tab stop, and the source dialog is a native `<dialog>` that returns focus when it
 closes. A table too wide for the screen scrolls inside its own frame, and while it does that frame is a named,
-focusable region, so the keyboard can scroll it. Every result is stated in words in a live region; bricks and courses
-are decorative or carry a text equivalent; the two digests are available as text.
+focusable region, so the keyboard can scroll it. The results of Grover's search, the margin, the message fields, the
+gas course, the integrity check and the demonstration are stated in words in live regions; the depth figure, and a
+model choice that leaves the code distance unchanged, update without an announcement, as before. Bricks and courses
+are decorative or carry a text equivalent; the two digests are available as text, and the demonstration announces its
+sentence, not its digests.
 
 There are three layouts, each composed for its width. On a phone the opening stacks claim by claim after the
 paragraph that says what the lab is, plates run edge to edge, courses take a smaller brick with labels above, and the

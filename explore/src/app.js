@@ -2,7 +2,8 @@
    Pure functions only: no DOM, no clock, no network; randomness is passed in. Loaded by the page and by
    explore/test/ui.test.mjs, as qsim.js is. The timings are WalletWall's motion tokens: a piece is held 140 ms out
    of register and settles in 280 ms, 112 ms after its neighbour, the outer piece first; a set of data-keyed
-   pieces follows at 55 ms, capped at 500 ms; a split-flap card turns in 170 ms. */
+   pieces follows at 55 ms, capped at 500 ms; a split-flap card falls in 85 ms and lands in 102 ms (170 ms halved,
+   the landing a fifth longer), as on the WalletWall site. */
 var LXUI = (function () {
   'use strict';
   var T = { hold: 140, settle: 280, fast: 140, brick: 112, set: 55, setCap: 500, flip: 170 };
@@ -84,7 +85,21 @@ var LXUI = (function () {
     return -1;
   }
 
-  return { T: T, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
+  /* The length a course must show so that every piece laid on it ends inside it: the cap, or the far end of the
+     longest piece, whichever is greater. */
+  function courseSpan(cap, edges) { return Math.max.apply(null, [cap].concat(edges)); }
+
+  /* When each equal byte of the comparator registers. Rows start one after another (at the brick stagger, or at
+     the set stagger when there are more than five rows, so that every row still starts after the one above), and
+     in each row the brick nearest the edge goes first. A byte that differs is not in the plan. */
+  function comparatorPlan(equal, perRow) {
+    var rows = Math.ceil(equal.length / perRow), rowPer = rows > 5 ? T.set : T.brick;
+    var inRow = registrationPlan(perRow, { per: 6, cap: 96, outerFirst: true }), out = [];
+    for (var i = 0; i < equal.length; i++) if (equal[i]) out.push({ index: out.length, cell: i, delay: Math.floor(i / perRow) * rowPer + inRow[i % perRow].delay });
+    return out;
+  }
+
+  return { T: T, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
     verdictText: verdictText, alterCopy: alterCopy, comboReduce: comboReduce, comboType: comboType };
 })();
 
@@ -270,7 +285,11 @@ function register(els, dy, plan) {
   requestAnimationFrame(() => {
     started = true;
     const now = document.timeline.currentTime;
-    runs.forEach((a) => { a.play(); if (now !== null) a.startTime = now; });
+    runs.forEach((a) => {
+      if (a.playState === 'idle') return;   // cancelled before its frame came: it stays at rest
+      a.play();
+      if (now !== null) a.startTime = now;
+    });
   });
   setTimeout(() => { if (!started) runs.forEach((a) => a.cancel()); }, 250);
 }
@@ -365,6 +384,8 @@ function board(host, label, items, start, onPick) {
     btn.setAttribute('aria-activedescendant', li.id);
   });
   btn.addEventListener('blur', () => { if (open) setOpen(false); });
+  /* A press anywhere else closes the list, also where a click does not focus a button (Safari). */
+  document.addEventListener('pointerdown', (e) => { if (open && !host.contains(e.target)) setOpen(false); });
   paint();
   return { refresh: paint };
 }
@@ -673,12 +694,12 @@ function profile(byReader) {
   const b = '/' + i + '/summary/' + si + '/';
   const floor = $('p-floor');
   const chars = String(sm.classicalBits).split('');
-  if (floor.querySelectorAll('.dg').length !== chars.length) floor.innerHTML = chars.map(() => '<span class="dg"></span>').join('') + '<button type="button" class="fig floor-src" data-ds="ql04-profiles" aria-label="Source of the floor">source</button>';
+  if (floor.querySelectorAll('.dg').length !== chars.length) floor.innerHTML = chars.map(() => '<span class="dg" aria-hidden="true"></span>').join('') + '<span class="vh" id="p-floor-t"></span><button type="button" class="fig floor-src" data-ds="ql04-profiles" aria-label="Source of the floor">source</button>';
   floor.querySelectorAll('.dg').forEach((dg, k) => put(dg, esc(chars[k]), chars[k], { delay: k * STAGGER }));
   const src = floor.querySelector('.floor-src');
   src.dataset.ptr = b + 'classicalBits';
   src.dataset.v = sm.classicalBits;
-  floor.setAttribute('aria-label', sm.classicalBits + ' classical bits');
+  $('p-floor-t').textContent = sm.classicalBits + ' classical bits';
   $('p-sum').innerHTML =
     '<div><dt>Category floor</dt><dd>' + pd(b + 'categoryFloor', sm.categoryFloor) + '</dd></div>' +
     '<div><dt>Nominal category</dt><dd>' + pd(b + 'nominalCategory', sm.nominalCategory) + '</dd></div>' +
@@ -778,6 +799,16 @@ field(LAY.findIndex((f) => f.name === 'policyCommitment'));
 /* ------------------------------------------------------------ the verifier: verifications in one transaction
    One course from no gas to the cap. Each brick is as long as the gas the simulated node estimated for it. */
 const CAP = Number(D.figures['ve01-cap'].display.replace(/,/g, ''));
+/* The course is as long as it must be for the longest unfitted brick to end inside it, and the same for every
+   design, so the cap stays in one place and nothing runs off the page. This is the drawing's scale only; every
+   gas figure is what it was. */
+const gasEdge = (key) => {
+  const b = D.datasets['ve01-' + key].data, kmax = Number(b.batchAtCap.accepted), est = [0];
+  b.batch.forEach((x) => { if (x.estimateGas) est[Number(x.k)] = Number(x.estimateGas); });
+  return est[kmax] + (est[kmax] - est[kmax - 1]);
+};
+const SPAN = LXUI.courseSpan(CAP, ['65-code', '65-calldata', '87-calldata'].map(gasEdge));
+$('w-wall').parentNode.style.setProperty('--cap', (100 * CAP / SPAN).toFixed(3) + '%');
 let wSel = '65-code';
 function gas(byReader) {
   const b = D.datasets['ve01-' + wSel].data;
@@ -788,10 +819,10 @@ function gas(byReader) {
   let bricks = '';
   for (let k = 1; k <= kmax; k++) {
     const a = est[k - 1] || 0, z = est[k] || Number(at.gasUsed);
-    bricks += '<i class="vb" style="left:' + (100 * a / CAP).toFixed(3) + '%;width:' + (100 * (z - a) / CAP).toFixed(3) + '%"><b>' + k + '</b></i>';
+    bricks += '<i class="vb" style="left:' + (100 * a / SPAN).toFixed(3) + '%;width:' + (100 * (z - a) / SPAN).toFixed(3) + '%"><b>' + k + '</b></i>';
   }
   const last = est[kmax] - est[kmax - 1];
-  bricks += '<i class="vb over" style="left:' + (100 * est[kmax] / CAP).toFixed(3) + '%;width:' + (100 * last / CAP).toFixed(3) + '%"><b>' + esc(String(over.k)) + '</b></i><b class="capline"></b>';
+  bricks += '<i class="vb over" style="left:' + (100 * est[kmax] / SPAN).toFixed(3) + '%;width:' + (100 * last / SPAN).toFixed(3) + '%"><b>' + esc(String(over.k)) + '</b></i><b class="capline"></b>';
   $('w-wall').innerHTML = '<span class="vh" id="w-wall-t">' + kmax + ' verifications fit under the cap; verification ' + over.k + ' ran out of gas.</span>' + bricks;
   const p = 've01-' + wSel;
   const label = { '65-code': 'ML-DSA-65 with a stored key', '65-calldata': 'ML-DSA-65 with its key in calldata', '87-calldata': 'ML-DSA-87 with its key in calldata' }[wSel];
@@ -862,14 +893,8 @@ async function checkRunNow() {
   /* Only now, with every byte compared, do the equal bricks go to their place: the upper row first, and in each
      row the brick nearest the edge first. One whole course, 14 px. */
   const per = getComputedStyle(cmp).gridTemplateColumns.split(' ').length;
-  const inRow = LXUI.registrationPlan(per, { per: 6, cap: 96, outerFirst: true });
-  const els = [], plan = [];
-  cmpCells.forEach((c, i) => {
-    if (!res.bytes[i].equal) return;
-    plan.push({ index: els.length, delay: Math.min(Math.floor(i / per) * T.brick, 448) + inRow[i % per].delay });
-    els.push(c.lastChild);
-  });
-  register(els, 14, plan);
+  const plan = LXUI.comparatorPlan(res.bytes.map((b) => b.equal), per);
+  register(plan.map((p) => cmpCells[p.cell].lastChild), 14, plan);
   if (motion()) $('l-rule').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T.settle, easing: EASE_OUT, pseudoElement: '::after' });
 }
 $('l-hash').addEventListener('click', checkRunNow);
@@ -881,13 +906,13 @@ async function demoRun() {
   const box = $('t-out');
   let hex = null;
   try { hex = await sha(copy.text); } catch (err) { hex = null; }
-  if (hex === null || !/^[0-9a-f]{128}$/.test(hex)) { box.innerHTML = '<p class="note">Your browser did not compute a digest here, so there is nothing to show.</p>'; return; }
+  if (hex === null || !/^[0-9a-f]{128}$/.test(hex)) { box.innerHTML = ''; $('t-say').textContent = 'Your browser did not compute a digest here, so there is nothing to show.'; return; }
   const got = hex.match(/../g);
   const line = (arr, other) => arr.map((b, i) => '<span' + (b !== other[i] ? ' class="ne"' : '') + '>' + b + '</span>').join(' ');
   const diff = got.filter((b, i) => b !== REC[i]).length;
   box.innerHTML = '<p class="demo-l">The embedded digest</p><pre class="demo-hex">' + line(REC, got) + '</pre>' +
-    '<p class="demo-l">The copy with byte ' + group(String(copy.at)) + ' changed</p><pre class="demo-hex">' + line(got, REC) + '</pre>' +
-    '<p class="note">One byte in ' + group(String(DATA_TEXT.length)) + ' was changed, and ' + diff + ' of the 64 digest bytes differ. This is a property of SHA-512, shown on a copy. It is not a result about this page.</p>';
+    '<p class="demo-l">The copy with byte ' + group(String(copy.at)) + ' changed</p><pre class="demo-hex">' + line(got, REC) + '</pre>';
+  $('t-say').textContent = 'One byte in ' + group(String(DATA_TEXT.length)) + ' was changed, and ' + diff + ' of the 64 digest bytes differ. This is a property of SHA-512, shown on a copy. It is not a result about this page.';
 }
 $('t-run').addEventListener('click', demoRun);
 
@@ -948,7 +973,7 @@ roomNow();
    out a short ripple of fragments. Decorative: it encodes nothing and verifies nothing. One at a time, never over
    a control or an instrument, never from a key press, never under reduced motion. */
 const GLYPHS = ['0', '1', '0', '1', '00', '11', '01', '10', 'A', 'F', '3', '7', 'C', 'E', '9', 'D', '0x', '4F', 'B1', '2E'];
-const BUSY = 'button,a,input,select,textarea,label,summary,dialog,[role="option"],[role="listbox"],.plate,.cmp,.elev,.gaswall,.bytes,.dcourses,table';
+const BUSY = 'button,a,input,select,textarea,label,summary,dialog,[role="option"],[role="listbox"],.plate,.cmp,.elev,.gaswall,.bytes,.dcourses,table,.seal,.hist,.floor,.readout,.model-grid,.fields,.spine,.demo';
 let rippleLive = false;
 document.addEventListener('click', (e) => {
   if (e.detail === 0 || !Number.isFinite(e.clientX) || !motion() || rippleLive) return;

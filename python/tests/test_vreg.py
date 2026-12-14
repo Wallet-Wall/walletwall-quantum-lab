@@ -107,8 +107,15 @@ def test_a_key_refused_off_chain_never_enters_cost() -> None:
     ref = {"K-1": obs("KEY_REFUSED", 0), "K-2": obs("REJECT", 50_000)}
     cand = {"K-1": obs("KEY_REFUSED", 0), "K-2": obs("REJECT", 40_000)}
     cost = compare.compare_cases(cases, "ML-DSA-65", ref, cand, TOL, reference_ok=True)["cost"]["invalid"]
-    assert cost["candidateGas"] == {"n": "1", "min": "40000", "max": "40000", "mean": "40000"}
-    assert cost["ratio"]["n"] == "1" and cost["increased"] == "0" and cost["largestIncrease"] == "0"
+    assert cost["candidateGas"] == {"n": "1", "min": "40000", "max": "40000", "mean": "40000", "median": "40000.0"}
+    assert cost["ratio"]["n"] == "1" and cost["increased"] == "0" and cost["unchanged"] == "0" and cost["largestIncrease"] == "0"
+
+
+def test_cost_is_compared_only_where_the_outcome_is_the_same() -> None:
+    # a false acceptance that is dearer is a false acceptance, not also a cost regression
+    assert compare.case_regressions("invalid", obs("REJECT", 50_000), obs("ACCEPT", 900_000), TOL) == ["FALSE_ACCEPTANCE"]
+    assert compare.case_regressions("invalid", obs("REJECT", 50_000), obs("REVERT", 900_000), TOL) == ["INTERFACE_REFUSAL"]
+    assert compare.case_regressions("invalid", obs("REVERT", 50_000), obs("REVERT", 900_000), TOL) == ["RESOURCE_COST_REGRESSION"]
 
 
 def test_a_persisting_failure_is_still_reported() -> None:
@@ -132,18 +139,55 @@ def test_a_missing_candidate_observation_is_not_executed_never_passed() -> None:
     assert res["regressions"]["HARNESS_INDUCED_FAILURE"] == ["X-1"]
 
 
-def test_a_binding_input_the_candidate_did_not_run_is_a_harness_failure() -> None:
-    base = baseline.load(REPO, suite())
-    row = {"outcome": "REVERT", "gas": "5000", "keySha512": "k", "signatureSha512": "s"}
-    replay = {"BX-NEW": dict(row), "NOBLE": {"outcome": "RECORD"}}
-    res = compare.compare_binding(base, "ML-DSA-65", "zknox-65-calldata", replay, {}, reference_ok=True)
-    assert res["harness"] == ["BX-NEW"] and res["rows"][0]["candidate"] == "NOT_EXECUTED"
-    same = compare.compare_binding(base, "ML-DSA-65", "zknox-65-calldata", replay, {"BX-NEW": dict(row)}, reference_ok=True)
-    assert same["harness"] == [] and same["changes"] == []
-    looser = compare.compare_binding(
-        base, "ML-DSA-65", "zknox-65-calldata", replay, {"BX-NEW": {**row, "outcome": "ACCEPT"}}, reference_ok=True
+def _binding(ref_rows: dict, cand: dict, expectations: dict | None = None) -> dict:  # type: ignore[type-arg]
+    return compare.compare_binding(
+        lambda iid: ("replay", ref_rows.get(iid)), set(ref_rows), cand, expectations or {}, TOL, reference_ok=True
     )
+
+
+ROW = {"outcome": "REVERT", "gas": "5000", "keySha512": "k", "signatureSha512": "s"}
+
+
+def test_a_binding_input_the_candidate_did_not_run_is_a_harness_failure() -> None:
+    replay = {"BX-NEW": dict(ROW), "NOBLE": {"outcome": "RECORD"}}
+    res = _binding(replay, {})
+    assert res["regressions"]["HARNESS_INDUCED_FAILURE"] == ["BX-NEW"] and res["rows"][0]["candidate"] == "NOT_EXECUTED"
+    same = _binding(replay, {"BX-NEW": dict(ROW)})
+    assert not any(same["regressions"].values())
+    looser = _binding(replay, {"BX-NEW": {**ROW, "outcome": "ACCEPT"}})
     assert looser["changes"] == ["BX-NEW"] and looser["rows"][0]["direction"] == "looser"
+
+
+def test_binding_inputs_follow_the_rules_of_the_battery_cases() -> None:
+    valid_row = {**ROW, "outcome": "ACCEPT"}
+    # no verdict is no verdict, not a harness failure
+    assert _binding({"BX-X": dict(ROW)}, {"BX-X": {**ROW, "outcome": "NO_VERDICT"}})["regressions"]["NO_VERDICT"] == ["BX-X"]
+    # the honest key and signature refused: an interface refusal, and a stricter key-binding change
+    refused = _binding({"BX-VALID": valid_row}, {"BX-VALID": {**valid_row, "outcome": "REVERT"}}, {"BX-VALID": "valid"})
+    assert refused["regressions"]["INTERFACE_REFUSAL"] == ["BX-VALID"] and refused["regressions"]["KEY_BINDING_CHANGE"] == ["BX-VALID"]
+    assert refused["rows"][0]["direction"] == "stricter"
+    # rejected where it should be: no class; accepted where it should not: a false acceptance
+    bad = _binding({"BX-A": dict(ROW)}, {"BX-A": {**ROW, "outcome": "ACCEPT"}}, {"BX-A": "invalid"})
+    assert bad["regressions"]["FALSE_ACCEPTANCE"] == ["BX-A"]
+    # an input the reference could not take either is not reported again as unsupported
+    ne = {**ROW, "outcome": "NOT_EXPRESSIBLE"}
+    assert not any(_binding({"BX-N": ne}, {"BX-N": dict(ne)})["regressions"].values())
+    assert _binding({"BX-N": dict(ROW)}, {"BX-N": dict(ne)})["regressions"]["UNSUPPORTED_INPUT"] == ["BX-N"]
+
+
+def test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure() -> None:
+    key_only = _binding({"BX-X": dict(ROW)}, {"BX-X": {**ROW, "keySha512": "other"}})
+    assert key_only["regressions"]["KEY_BINDING_CHANGE"] == ["BX-X"] and key_only["rows"][0]["direction"] == "key-argument"
+    sig_too = _binding({"BX-X": dict(ROW)}, {"BX-X": {**ROW, "keySha512": "other", "signatureSha512": "other"}})
+    assert sig_too["regressions"]["HARNESS_INDUCED_FAILURE"] == ["BX-X"] and not sig_too["regressions"]["KEY_BINDING_CHANGE"]
+    keys = [
+        {"commit": "a", "js": "j", "pkSha512": "p1" * 8, "prepared": True, "blobSha512": "x"},
+        {"commit": "b", "js": "j", "pkSha512": "p1" * 8, "prepared": True, "blobSha512": "y"},
+        {"commit": "a", "js": "j", "pkSha512": "p2" * 8, "prepared": False},
+        {"commit": "b", "js": "j", "pkSha512": "p2" * 8, "prepared": False},
+    ]
+    assert compare.key_argument_changes(keys, {"commit": "b", "js": "j"}, {"commit": "a", "js": "j"}) == ["key-argument:" + ("p1" * 8)[:16]]
+    assert compare.key_argument_changes(keys, {"commit": "a", "js": "j"}, {"commit": "a", "js": "j"}) == []
 
 
 def test_decimal_rounds_half_up_and_tolerance_is_bounded() -> None:
@@ -156,30 +200,201 @@ def test_decimal_rounds_half_up_and_tolerance_is_bounded() -> None:
         compare.tolerance("-0.1")
 
 
+def _sweep(sid: str, expected: str, full: str, probes: list[tuple[int, str]]) -> dict:  # type: ignore[type-arg]
+    return {
+        "subject": "s",
+        "id": sid,
+        "expected": expected,
+        "full": {"outcome": full, "gas": "100"},
+        "least": {"stipend": "90", "outcome": full, "gas": "88"},
+        "response": {"stipend": "85", "outcome": "REVERT", "gas": "84"},
+        "probes": [{"stipend": str(st), "outcome": o, "gas": str(st)} for st, o in probes],
+    }
+
+
 def test_boundary_wrong_verdicts_and_unreadable_results_are_told_apart() -> None:
     sweeps = [
-        {
-            "subject": "s",
-            "id": "C-1",
-            "expected": "invalid",
-            "full": {"outcome": "REJECT", "gas": "100"},
-            "least": {"stipend": "90", "outcome": "REJECT", "gas": "88"},
-            "response": {"stipend": "85", "outcome": "REVERT", "gas": "84"},
-            "samples": [{"stipend": "80", "outcome": "ACCEPT", "gas": "80"}, {"stipend": "70", "outcome": "NO_VERDICT", "gas": "70"}],
-        },
-        {
-            "subject": "s",
-            "id": "C-2",
-            "expected": "valid",
-            "full": {"outcome": "ACCEPT", "gas": "100"},
-            "least": {"stipend": "90", "outcome": "ACCEPT", "gas": "88"},
-            "response": {"stipend": "90", "outcome": "ACCEPT", "gas": "88"},
-            "samples": [{"stipend": "80", "outcome": "UNEXPECTED", "gas": "80"}],
-        },
+        _sweep("C-1", "invalid", "REJECT", [(70, "NO_VERDICT"), (80, "ACCEPT"), (85, "REVERT"), (90, "REJECT")]),
+        _sweep("C-2", "valid", "ACCEPT", [(80, "UNEXPECTED"), (85, "REVERT"), (90, "ACCEPT")]),
     ]
     b = compare.boundary_summary(sweeps, "s")
     assert b["wrong"] == ["C-1"]
     assert b["unreadable"] == ["C-2"]
+
+
+def test_boundary_outcomes_out_of_the_expected_order_are_reported() -> None:
+    ordered = compare.boundary_summary(
+        [_sweep("C-1", "valid", "ACCEPT", [(10, "NO_VERDICT"), (50, "REVERT"), (90, "ACCEPT"), (95, "ACCEPT")])], "s"
+    )
+    assert ordered["nonMonotone"] == [] and ordered["cases"][0]["orderBreaks"] == "0" and ordered["cases"][0]["stipends"] == "4"
+    broken = compare.boundary_summary(
+        [_sweep("C-1", "valid", "ACCEPT", [(10, "NO_VERDICT"), (50, "ACCEPT"), (60, "REVERT"), (90, "ACCEPT")])], "s"
+    )
+    assert broken["nonMonotone"] == ["C-1"] and broken["wrong"] == []
+
+
+# ------------------------------------------------------------------------------------------------ a whole run
+
+
+def _sealed_run(base: baseline.Baseline, st: dict) -> dict:  # type: ignore[type-arg]
+    """A run of the suite in which every build gives exactly the sealed baseline's answers (records only, no EVM)."""
+    obs: dict[str, list] = {}  # type: ignore[type-arg]
+    binding: list = []  # type: ignore[type-arg]
+    keys: list = []  # type: ignore[type-arg]
+    deployments: list = []  # type: ignore[type-arg]
+    sweeps: list = []  # type: ignore[type-arg]
+    done: set[tuple[str, str]] = set()
+    for s in st["subjects"]:
+        lineage, ps = s["lineage"], s["parameterSet"]
+        obs[s["id"]] = [
+            {"id": c, **o} for c in sorted(base.cases) if base.cases[c]["parameterSet"] == ps and (o := base.outcome(c, lineage))
+        ]
+        binding += [{**base.derived_row(i, ps, lineage), "subject": s["id"]} for i in compare.BINDING_IDS_SEALED]  # type: ignore[dict-item]
+        if (s["commit"], s["js"]) not in done:
+            done.add((s["commit"], s["js"]))
+            for k in base.keys:
+                z = k.get("zknox", {}).get(lineage)
+                if z is not None:
+                    keys.append(
+                        {"commit": s["commit"], "js": s["js"], "pkSha512": k["pkSha512"], "prepared": z["prepared"]}
+                        | ({"blobSha512": z["blobSha512"]} if z["prepared"] else {})
+                    )
+        sealed_dep = next(d for d in base.environment["deployments"] if d["id"] == lineage)
+        deployments.append({"compiler": "", "runtimeBytes": "0", "deployGas": "0", **sealed_dep, "id": s["id"], "commit": s["commit"]})
+        probe = [{"stipend": "8", "outcome": "REVERT", "gas": "8"}, {"stipend": "9", "outcome": "ACCEPT", "gas": "9"}]
+        sweeps.append(
+            {
+                "subject": s["id"],
+                "id": "X",
+                "expected": "valid",
+                "full": {"outcome": "ACCEPT", "gas": "10"},
+                "least": probe[1],
+                "response": probe[0],
+                "probes": probe,
+            }
+        )
+    env = {
+        "casesSha512": base.cases_sha512,
+        "suiteSha512": "S",
+        "controlsSha512": "C",
+        "deployments": deployments,
+        "phases": ["boundary", "controls", "main"],
+    }
+    return {
+        "environment": env,
+        "observations": {"subjects": obs},
+        "binding": {"rows": binding},
+        "keys": {"keys": keys},
+        "boundary": {"sweeps": sweeps},
+        "controls": {"controls": []},
+    }
+
+
+def _compare(base: baseline.Baseline, st: dict, run: dict, digests: dict | None = None) -> dict:  # type: ignore[type-arg]
+    reg = register.load(REGISTER_PATH)
+    return compare.compare_run(st, base, run, reg, "R", digests or {"suite": "S", "casesSha512": base.cases_sha512})
+
+
+def _set(run: dict, sid: str, cid: str, **change: str) -> None:  # type: ignore[type-arg]
+    rows = run["observations"]["subjects"][sid]
+    i = next(i for i, r in enumerate(rows) if r["id"] == cid)
+    rows[i] = {**rows[i], **change}
+
+
+def test_a_run_that_repeats_the_sealed_answers_flags_nothing() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    out = _compare(base, st, _sealed_run(base, st))
+    assert out["summary"]["replayExact"] is True and out["missingPhases"] == []
+    for sid, c in out["candidates"].items():
+        assert c["verdict"] == "NO_REGRESSION_DETECTED", (sid, c["detected"])
+        assert c["cost"]["valid"]["ratio"]["median"] == "1.0000"
+        # the binding fixtures name inputs this run did not execute: not-executed, never held
+        assert c["fixtures"]["VRF-0009"]["status"] == "not-executed" and c["fixtures"]["VRF-0013"]["status"] == "held"
+
+
+def test_a_run_of_another_suite_controls_or_build_is_refused_and_missing_phases_are_reported() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    with pytest.raises(compare.RunError, match="another suite"):
+        _compare(base, st, _sealed_run(base, st), {"suite": "other", "casesSha512": base.cases_sha512})
+    with pytest.raises(compare.RunError, match="another controls"):
+        _compare(base, st, _sealed_run(base, st), {"suite": "S", "controls": "C2", "casesSha512": base.cases_sha512})
+    run = _sealed_run(base, st)
+    run["environment"]["deployments"][2]["commit"] = "0" * 40
+    with pytest.raises(compare.RunError, match="not of commit"):
+        _compare(base, st, run)
+    run = _sealed_run(base, st)
+    run["environment"]["casesSha512"] = "0" * 128
+    with pytest.raises(compare.RunError, match="case file"):
+        _compare(base, st, run)
+    run = _sealed_run(base, st)
+    run["environment"]["phases"] = ["main"]
+    out = _compare(base, st, run)
+    assert out["missingPhases"] == ["boundary", "controls"]
+    for c in out["candidates"].values():
+        assert c["verdict"] == "REGRESSION_DETECTED" and "boundary:not-executed" in c["regressions"]["HARNESS_INDUCED_FAILURE"]
+
+
+def test_a_candidate_is_also_compared_with_its_previous_candidate() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    newer = next(s for s in st["subjects"] if s.get("previous"))
+    older, cid = newer["previous"], "W65-1" if newer["parameterSet"] == "ML-DSA-65" else "W87-1"
+    run = _sealed_run(base, st)
+    sealed_gas = int(base.outcome(cid, newer["lineage"])["gas"])  # type: ignore[index]
+    _set(run, older, cid, gas=str(sealed_gas // 2))  # the older candidate was cheaper on this case
+    out = _compare(base, st, run)
+    c = out["candidates"][newer["id"]]
+    assert c["detected"] == []  # against the sealed baseline nothing changed
+    assert c["againstPrevious"]["previous"] == older
+    assert c["againstPrevious"]["regressions"]["RESOURCE_COST_REGRESSION"] == [cid]
+    assert c["verdict"] == "REGRESSION_DETECTED"
+    assert out["candidates"][older]["verdict"] == "NO_REGRESSION_DETECTED"
+
+
+def test_a_control_is_credited_only_with_what_its_defect_changed() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    cand = next(s for s in st["subjects"] if s["role"] == "candidate" and s["parameterSet"] == "ML-DSA-65")
+    run = _sealed_run(base, st)
+    invalid = [
+        c
+        for c in sorted(base.cases)
+        if base.cases[c]["parameterSet"] == "ML-DSA-65" and base.cases[c]["expected"] == "invalid" and base.outcome(c, cand["lineage"])
+    ]
+    x, y = invalid[0], invalid[1]
+    _set(run, cand["id"], x, outcome="ACCEPT")  # the base build itself accepts x
+    rows = {r["id"]: dict(r) for r in run["observations"]["subjects"][cand["id"]]}
+    brows = [dict(r, subject="DC") for r in run["binding"]["rows"] if r["subject"] == cand["id"]]
+
+    def control(cid: str, changes: dict[str, str]) -> dict:  # type: ignore[type-arg]
+        obs = [dict(r, **({"outcome": changes[r["id"]]} if r["id"] in changes else {})) for r in rows.values()]
+        run["environment"]["deployments"].append({"id": cid, "commit": cand["commit"]})
+        return {
+            "id": cid,
+            "base": cand["id"],
+            "targets": "FALSE_ACCEPTANCE",
+            "expect": ["FALSE_ACCEPTANCE"],
+            "interface": cand["interface"],
+            "observations": obs,
+            "binding": brows,
+            "functionPresent": True,
+            "build": {"patches": []},
+        }
+
+    run["controls"]["controls"] = [control("DC-SAME", {}), control("DC-NEW", {y: "ACCEPT"})]
+    out = _compare(base, st, run)
+    same, new = out["controls"]["DC-SAME"], out["controls"]["DC-NEW"]
+    assert same["changedInputs"] == "0" and same["detected"] == [] and same["ok"] is False
+    assert "FALSE_ACCEPTANCE" in same["detectedAgainstBaseline"]  # as a candidate it shows its base's defect
+    assert (
+        new["changedInputs"] == "1"
+        and new["detected"] == ["FALSE_ACCEPTANCE"]
+        and new["counts"] == {"FALSE_ACCEPTANCE": "1"}
+        and new["ok"] is True
+    )
+    assert out["summary"]["controlsDetected"] == "1 of 2"
 
 
 # ------------------------------------------------------------------------------------------------ the register
@@ -190,6 +405,12 @@ def test_the_committed_register_is_a_valid_version_1() -> None:
     assert doc["version"] == "1" and doc["previous"] is None
     digests = register.verify_chain([REGISTER_PATH])
     assert digests == [hashlib.sha512(REGISTER_PATH.read_bytes()).hexdigest()]
+
+
+def test_every_committed_register_version_extends_the_one_before() -> None:
+    versions = sorted(REGISTER_PATH.parent.glob("fixtures-v*.json"))
+    assert REGISTER_PATH in versions
+    assert len(register.verify_chain(versions)) == len(versions)
 
 
 def _v2(tmp: Path, v1: Path, mutate=None, previous_sha=None, added_in="2") -> Path:  # type: ignore[no-untyped-def]
@@ -252,8 +473,13 @@ def test_fixture_statuses_never_count_an_unexecuted_input_as_held() -> None:
     exp = {"a": "invalid", "b": "invalid"}
     assert register.evaluate(f, {"a": "REJECT", "b": "REVERT"}, exp)["status"] == "held"
     assert register.evaluate(f, {"a": "REJECT"}, exp)["status"] == "not-executed"
-    assert register.evaluate(f, {"a": "REJECT", "b": "NOT_EXPRESSIBLE"}, exp)["status"] == "not-executed"
+    assert register.evaluate(f, {"a": "REJECT", "b": "NOT_EXPRESSIBLE"}, exp)["status"] == "unsupported"
+    assert register.evaluate(f, {"a": "REJECT", "b": "NO_VERDICT"}, exp)["status"] == "no-verdict"
+    worst = register.evaluate(f, {"a": "UNEXPECTED", "b": "NO_VERDICT"}, exp)
+    assert worst["status"] == "harness-failure" and worst["harnessFailure"] == ["a"] and worst["noVerdict"] == ["b"]
     assert register.evaluate(f, {"a": "ACCEPT", "b": "NO_VERDICT"}, exp)["status"] == "violated"
+    assert register.evaluate(f, {}, {})["status"] == "not-applicable"
+    assert register.evaluate(f, {"a": "REJECT", "b": "REVERT"}, exp)["inputs"] == 2
     g = {"id": "VRF-9998", "expect": "as-reference"}
     assert register.evaluate(g, {"a": "ACCEPT"}, {"a": "invalid"}, {"a": "ACCEPT"})["status"] == "held"
     assert register.evaluate(g, {"a": "REVERT"}, {"a": "invalid"}, {"a": "ACCEPT"})["status"] == "violated"

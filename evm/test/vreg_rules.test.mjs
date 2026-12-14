@@ -1,27 +1,37 @@
 // Verifier regression: the runner's rules that need nothing installed (Node.js built-ins only; CI runs this offline).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   OUT_OF_GAS_MARGIN,
   applyPatches,
-  boundaryGrid,
   checkoutOf,
+  classifyCallError,
   controlSubject,
   hasFunction,
+  jsImportClosure,
+  keyRefusalOutcome,
   leastSuch,
   loadControls,
   loadSuite,
+  readDirect,
   readForwarded,
   readStipend,
   sha512Hex,
-  upperGrid,
+  sweepPlan,
 } from '../src/vreg_suite.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SUITE = join(REPO, 'experiments', 'vr01', 'suite.json');
+const scratch = () => mkdtempSync(join(tmpdir(), 'vreg-'));
+const writeJson = (dir, name, obj) => {
+  const p = join(dir, name);
+  writeFileSync(p, JSON.stringify(obj));
+  return p;
+};
 
 test('the committed suite and controls load, and every control targets a candidate', () => {
   const suite = loadSuite(SUITE);
@@ -53,6 +63,16 @@ test('a patch must match exactly once and change something; the result records b
   assert.throws(() => applyPatches({ 'a.sol': 'z;' }, [{ file: 'a.sol', find: 'z;', replace: 'z;' }]), /changes nothing/);
   // a replacement containing $ patterns is inserted literally
   assert.equal(applyPatches({ 'a.sol': 'k' }, [{ file: 'a.sol', find: 'k', replace: '$&$&' }]).sources['a.sol'], '$&$&');
+  // a patch names the file it was written for: another file of the same name is refused, before any match
+  const right = sha512Hex('z;');
+  assert.equal(applyPatches({ 'a.sol': 'z;' }, [{ file: 'a.sol', fileSha512: right, find: 'z;', replace: 'w;' }]).sources['a.sol'], 'w;');
+  assert.throws(() => applyPatches({ 'a.sol': 'z; ' }, [{ file: 'a.sol', fileSha512: right, find: 'z;', replace: 'w;' }]), /not the file the patch was written for/);
+  // a second patch of the same file names the original file, which the first patch has already changed
+  const two = applyPatches({ 'a.sol': 'p q' }, [
+    { file: 'a.sol', fileSha512: sha512Hex('p q'), find: 'p', replace: 'P' },
+    { file: 'a.sol', fileSha512: sha512Hex('p q'), find: 'q', replace: 'Q' },
+  ]);
+  assert.equal(two.sources['a.sol'], 'P Q');
 });
 
 test('the committed control patches each match their compiler input exactly once (read from the pin lock digests)', () => {
@@ -61,7 +81,10 @@ test('the committed control patches each match their compiler input exactly once
   const lock = JSON.parse(readFileSync(join(REPO, 'evm', 'vreg-upstream.lock.json'), 'utf8'));
   for (const c of doc.controls.filter((x) => x.kind === 'source-patch')) {
     const base = suite.subjects.find((s) => s.id === c.base);
-    for (const p of c.patches) assert.ok(lock.files[`${base.commit}/${p.file}`], `${c.id}: ${p.file} is pinned`);
+    for (const p of c.patches) {
+      assert.ok(lock.files[`${base.commit}/${p.file}`], `${c.id}: ${p.file} is pinned`);
+      assert.equal(p.fileSha512, lock.files[`${base.commit}/${p.file}`], `${c.id}: the patch names the pinned file`);
+    }
   }
 });
 
@@ -86,18 +109,77 @@ test('a stipend call that used all its gas without an answer has no verdict', ()
   assert.equal(readStipend([true, '0x' + 'f'.repeat(64), 90000n], 100000).outcome, 'UNEXPECTED');
 });
 
-test('the boundary grid lies strictly below the least stipend and includes least - 1', () => {
-  const g = boundaryGrid(1000, 24);
-  assert.ok(g.every((x) => x > 0 && x < 1000));
-  assert.ok(g.includes(999));
-  assert.ok(g.includes(500));
-  assert.deepEqual(g, [...g].sort((a, b) => b - a));
+test('a direct call answers only with one word of value 0 or 1', () => {
+  assert.deepEqual(readDirect('0x' + '0'.repeat(63) + '1'), { outcome: 'ACCEPT', detail: 'true' });
+  assert.deepEqual(readDirect('0x' + '0'.repeat(64)), { outcome: 'REJECT', detail: 'false' });
+  assert.equal(readDirect('0x' + '0'.repeat(63) + '2').outcome, 'UNEXPECTED');
+  assert.equal(readDirect('0x01').outcome, 'UNEXPECTED');
+  assert.equal(readDirect('0x' + '0'.repeat(128)).outcome, 'UNEXPECTED');
+  assert.equal(readDirect('0x').outcome, 'UNEXPECTED');
 });
 
-test('the upper grid lies above the answer threshold, up to the top', () => {
-  const g = upperGrid(1000, 2000, 6);
-  assert.deepEqual(g, [1166, 1333, 1500, 1666, 1833, 2000]);
-  assert.deepEqual(upperGrid(1000, 1001, 6), [1001]);
+test('a failed direct call is no verdict, a revert, or the harness failing: never a guess', () => {
+  assert.equal(classifyCallError(new Error('Transaction ran out of gas')).outcome, 'NO_VERDICT');
+  assert.equal(classifyCallError(new Error('execution reverted (unknown custom error)')).outcome, 'REVERT');
+  assert.equal(classifyCallError(Object.assign(new Error('call exception'), { data: '0x914d75c0' })).outcome, 'REVERT');
+  assert.equal(classifyCallError(new Error('ECONNRESET')).outcome, 'HARNESS_ERROR');
+  assert.equal(classifyCallError(new TypeError('x is not a function')).outcome, 'HARNESS_ERROR');
+});
+
+test('a key preparation that refuses a key of the standard size is the harness failing, not a refusal', () => {
+  assert.equal(keyRefusalOutcome('ML-DSA-65', 1952), 'HARNESS_ERROR');
+  assert.equal(keyRefusalOutcome('ML-DSA-65', 1951), 'KEY_REFUSED');
+  assert.equal(keyRefusalOutcome('ML-DSA-87', 2592), 'HARNESS_ERROR');
+  assert.equal(keyRefusalOutcome('ML-DSA-87', 1952), 'KEY_REFUSED');
+});
+
+test('the sweep samples below, between and above the two thresholds, within (0, top]', () => {
+  const g = sweepPlan(1000, 2000, 4000);
+  assert.deepEqual(g, [...new Set(g)].sort((a, b) => a - b));
+  assert.ok(g.every((x) => x > 0 && x <= 4000));
+  // 8 spread points below the response threshold and 16 between the thresholds, each region also holding threshold - 1
+  assert.equal(g.filter((x) => x >= 500 && x < 1000).length, 9);
+  assert.equal(g.filter((x) => x >= 1000 && x < 2000).length, 17);
+  assert.deepEqual(
+    g.filter((x) => x > 2000),
+    [2333, 2666, 3000, 3333, 3666, 4000],
+  );
+  assert.ok(g.includes(999) && g.includes(1999) && g.includes(1000));
+  // equal thresholds: nothing between them but the threshold itself
+  const h = sweepPlan(1000, 1000, 1001);
+  assert.deepEqual(h.filter((x) => x >= 1000), [1000, 1001]);
+});
+
+test('the pinned JS closure follows relative imports only', () => {
+  const root = scratch();
+  mkdirSync(join(root, 'js', 'sub'), { recursive: true });
+  writeFileSync(join(root, 'js', 'a.js'), "import { b } from './sub/b.js';\nimport x from 'node:fs';\n");
+  writeFileSync(join(root, 'js', 'sub', 'b.js'), "import {\n  c,\n} from '../c.js';\n");
+  writeFileSync(join(root, 'js', 'c.js'), "export const c = 1; // import './not-an-import.js'\n");
+  assert.deepEqual(jsImportClosure(root, 'js/a.js'), ['js/a.js', 'js/sub/b.js', 'js/c.js']);
+});
+
+test('the suite refuses an unknown context declaration and a previous that is not an earlier candidate of the lineage', () => {
+  const suite = JSON.parse(readFileSync(SUITE, 'utf8'));
+  const dir = scratch();
+  const bad = structuredClone(suite);
+  bad.subjects[2].interface.context = 'yes';
+  assert.throws(() => loadSuite(writeJson(dir, 's1.json', bad)), /interface.context/);
+  const later = structuredClone(suite);
+  const i = later.subjects.findIndex((s) => s.previous);
+  later.subjects[i - 2].previous = later.subjects[i].id;
+  assert.throws(() => loadSuite(writeJson(dir, 's2.json', later)), /previous must name an earlier candidate/);
+  const cross = structuredClone(suite);
+  cross.subjects[i].previous = cross.subjects.find((s) => s.role === 'candidate' && s.lineage !== cross.subjects[i].lineage).id;
+  assert.throws(() => loadSuite(writeJson(dir, 's3.json', cross)), /previous must name an earlier candidate/);
+});
+
+test('every control patch names the SHA-512 of the file it changes', () => {
+  const suite = loadSuite(SUITE);
+  const doc = JSON.parse(readFileSync(join(REPO, suite.controls), 'utf8'));
+  const p = doc.controls.find((c) => c.kind === 'source-patch').patches[0];
+  delete p.fileSha512;
+  assert.throws(() => loadControls(writeJson(scratch(), 'c.json', doc), suite), /names the SHA-512/);
 });
 
 test('leastSuch finds the threshold of a monotone predicate', async () => {

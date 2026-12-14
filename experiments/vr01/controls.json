@@ -9,10 +9,10 @@
    "kind": "source-patch",
    "what": "the strict bound on the infinity norm of z relaxed by one at both ends, the off-by-one class that pull request 40 of the vendor's repository fixed in its ML-DSA-44 code (the patch targets the hex digits of the two lane-bound constants _ZLO65 and _ZHI65)",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65_core_packed.sol",
+    {"file": "src/ZKNOX_dilithium65_core_packed.sol", "fileSha512": "e901e75801354ea32b59b07c66692c9c3a1f3a72b4b15f2b640aae47a97fd310354f374f9f0a4d705eb5d6c5645d6a028026816f8e6f37bdeefc9200a7e07156",
      "find": "0000000000ffff3b0000000000ffff3b0000000000ffff3b0000000000ffff3b;",
      "replace": "0000000000ffff3c0000000000ffff3c0000000000ffff3c0000000000ffff3c;"},
-    {"file": "src/ZKNOX_dilithium65_core_packed.sol",
+    {"file": "src/ZKNOX_dilithium65_core_packed.sol", "fileSha512": "e901e75801354ea32b59b07c66692c9c3a1f3a72b4b15f2b640aae47a97fd310354f374f9f0a4d705eb5d6c5645d6a028026816f8e6f37bdeefc9200a7e07156",
      "find": "00000000010fff3b00000000010fff3b00000000010fff3b00000000010fff3b;",
      "replace": "00000000010fff3c00000000010fff3c00000000010fff3c00000000010fff3c;"}
    ],
@@ -25,7 +25,7 @@
    "kind": "source-patch",
    "what": "the domain separator byte of M' set to 1 instead of 0 in the context entry",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65.sol",
+    {"file": "src/ZKNOX_dilithium65.sol", "fileSha512": "7d531e12b385c53c992b7c1b0b24294bb5b811524da6217b0cc40262b11ea15272a0e553247d6cf42665384c9679e285ea3c05055409e983f06891cbc6f42768",
      "find": "bytes memory mPrime = abi.encodePacked(bytes1(0), bytes1(uint8(ctx.length)), ctx, m);",
      "replace": "bytes memory mPrime = abi.encodePacked(bytes1(uint8(1)), bytes1(uint8(ctx.length)), ctx, m);"}
    ],
@@ -38,7 +38,7 @@
    "kind": "source-patch",
    "what": "contexts longer than 127 bytes refused (FIPS 204 allows 255)",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65.sol",
+    {"file": "src/ZKNOX_dilithium65.sol", "fileSha512": "7d531e12b385c53c992b7c1b0b24294bb5b811524da6217b0cc40262b11ea15272a0e553247d6cf42665384c9679e285ea3c05055409e983f06891cbc6f42768",
      "find": "        if (ctx.length > 255) revert ContextTooLong();",
      "replace": "        if (ctx.length > 127) revert ContextTooLong();"}
    ],
@@ -49,7 +49,7 @@
    "targets": "UNSUPPORTED_INPUT",
    "base": "zknox-dot-65@54903085",
    "kind": "adapter",
-   "what": "the entry declared as taking the empty context only, as an interface revision that drops the context entry would be",
+   "what": "declaration-level: the harness declares the entry empty-context only (as for a build without a context entry); it tests the classification of what a declared interface cannot take, not the detection of a code change",
    "adapter": {"interface": {"context": "false"}},
    "expect": ["UNSUPPORTED_INPUT"]
   },
@@ -60,7 +60,7 @@
    "kind": "source-patch",
    "what": "a message of 2,048 bytes or more consumes every unit of gas before verification",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65.sol",
+    {"file": "src/ZKNOX_dilithium65.sol", "fileSha512": "7d531e12b385c53c992b7c1b0b24294bb5b811524da6217b0cc40262b11ea15272a0e553247d6cf42665384c9679e285ea3c05055409e983f06891cbc6f42768",
      "find": "        if (ctx.length > 255) revert ContextTooLong();",
      "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        if (m.length >= 2048) {\n            assembly (\"memory-safe\") {\n                for {} gt(gas(), 0) {} { mstore(0x00, gas()) }\n            }\n            revert ContextTooLong();\n        }"}
    ],
@@ -71,7 +71,7 @@
    "targets": "HARNESS_INDUCED_FAILURE",
    "base": "zknox-dot-65@54903085",
    "kind": "adapter",
-   "what": "the harness wired to verify(bytes,bytes,bytes), a function the build does not have",
+   "what": "declaration-level: the harness wired to verify(bytes,bytes,bytes), a function the build does not have; it tests that a wiring fault is read as the harness's failure, not as refusals",
    "adapter": {"interface": {"function": "verify(bytes,bytes,bytes)"}},
    "expect": ["HARNESS_INDUCED_FAILURE"]
   },
@@ -80,9 +80,9 @@
    "targets": "RESOURCE_COST_REGRESSION",
    "base": "zknox-dot-65@54903085",
    "kind": "source-patch",
-   "what": "1,500 extra Keccak-256 computations in scratch memory at the start of every context verification (about 100,000 gas)",
+   "what": "1,500 extra Keccak-256 computations in scratch memory at the start of every context verification (the gas this adds is in the tables)",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65.sol",
+    {"file": "src/ZKNOX_dilithium65.sol", "fileSha512": "7d531e12b385c53c992b7c1b0b24294bb5b811524da6217b0cc40262b11ea15272a0e553247d6cf42665384c9679e285ea3c05055409e983f06891cbc6f42768",
      "find": "        if (ctx.length > 255) revert ContextTooLong();",
      "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        uint256 burn;\n        assembly (\"memory-safe\") {\n            for { let i := 0 } lt(i, 1500) { i := add(i, 1) } {\n                mstore(0x00, burn)\n                mstore(0x20, i)\n                burn := keccak256(0x00, 0x40)\n            }\n        }\n        if (burn == 0) revert ContextTooLong();"}
    ],
@@ -95,7 +95,7 @@
    "kind": "source-patch",
    "what": "every coefficient of the expanded key's A_hat and t1_hat required to lie in [0, q), so the c + q edits are refused",
    "patches": [
-    {"file": "src/ZKNOX_dilithium65.sol",
+    {"file": "src/ZKNOX_dilithium65.sol", "fileSha512": "7d531e12b385c53c992b7c1b0b24294bb5b811524da6217b0cc40262b11ea15272a0e553247d6cf42665384c9679e285ea3c05055409e983f06891cbc6f42768",
      "find": "        if (ctx.length > 255) revert ContextTooLong();",
      "replace": "        if (ctx.length > 255) revert ContextTooLong();\n        bool nonCanonical;\n        assembly (\"memory-safe\") {\n            for { let p := 0 } lt(p, 36) { p := add(p, 1) } {\n                let row := add(pk.offset, add(mul(p, 1056), 32))\n                for { let w := 0 } lt(w, 32) { w := add(w, 1) } {\n                    let word := calldataload(add(row, mul(w, 32)))\n                    for { let s := 0 } lt(s, 256) { s := add(s, 32) } {\n                        if iszero(lt(and(shr(s, word), 0xffffffff), 8380417)) { nonCanonical := 1 }\n                    }\n                }\n            }\n        }\n        if (nonCanonical) revert BadPubKeyBlob();"}
    ],

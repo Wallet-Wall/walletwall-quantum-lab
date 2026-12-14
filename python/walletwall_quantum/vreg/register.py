@@ -2,8 +2,12 @@
 
 Version N is a file whose `previous` names version N-1 by path and SHA-512 and which holds every fixture of N-1 byte
 for byte (compared as canonical JSON). New fixtures carry addedIn = N. A sealed run records the SHA-512 of the
-version it used, so adding a fixture never changes historical evidence; evaluated against a run that did not execute
-it, a fixture is not-executed, never held.
+version it used, so adding a fixture never changes historical evidence.
+
+A fixture's status for one subject is held only if every input it names for that subject was executed and met the
+expectation. Otherwise it is violated (an input contradicts the expectation), harness-failure, no-verdict,
+unsupported or not-executed (the worst kind present, in that order), or not-applicable when it names no input for
+that subject (for example a case of another parameter set, or cases a later battery adds that the run did not hold).
 """
 
 from __future__ import annotations
@@ -17,7 +21,16 @@ from typing import Any
 SCHEMA = "walletwall.quantum-lab/verifier-regression/fixtures.v1"
 EXPECTATIONS = ("not-accepted", "accepted", "as-reference")
 ID_RE = re.compile(r"^VRF-[0-9]{4}$")
-STATUSES = ("held", "violated", "not-executed")
+STATUSES = ("held", "violated", "harness-failure", "no-verdict", "unsupported", "not-executed", "not-applicable")
+#: Outcome codes that are not an observation of the expectation, with the status each gives, worst first.
+_NON_OBSERVATIONS = {
+    "UNEXPECTED": "harness-failure",
+    "HARNESS_ERROR": "harness-failure",
+    "NO_VERDICT": "no-verdict",
+    "NOT_EXPRESSIBLE": "unsupported",
+    "NOT_EXECUTED": "not-executed",
+}
+_ORDER = ("harness-failure", "no-verdict", "unsupported", "not-executed")
 
 
 class RegisterError(Exception):
@@ -87,8 +100,10 @@ def verify_chain(paths: list[Path]) -> list[str]:
     return digests
 
 
-def select_cases(fixture: dict[str, Any], cases: dict[str, dict[str, Any]]) -> list[str]:
-    """The battery case ids a fixture names (empty for a binding fixture). Refuses a selector that names nothing."""
+def select_cases(fixture: dict[str, Any], cases: dict[str, dict[str, Any]], strict: bool = True) -> list[str]:
+    """The battery case ids a fixture names (empty for a binding fixture). With strict (the register's consistency check
+    against the battery it was written for), a selector that names nothing is refused; without it (evaluating a later
+    fixture against a run whose battery does not hold its cases), it names nothing and the fixture is not-applicable."""
     sel = fixture["select"]
     if "binding" in sel:
         return []
@@ -101,7 +116,7 @@ def select_cases(fixture: dict[str, Any], cases: dict[str, dict[str, Any]]) -> l
             out.append(cid)
         elif "flag" in sel and sel["flag"] in c.get("flags", []):
             out.append(cid)
-    if not out:
+    if not out and strict:
         raise RegisterError(f"{fixture['id']}: the selector names no case")
     return out
 
@@ -120,11 +135,11 @@ def evaluate(
     """
     mode = fixture["expect"]
     violated: list[str] = []
-    missing: list[str] = []
+    kinds: dict[str, list[str]] = {k: [] for k in _ORDER}
     for iid in sorted(expected):
         out = observed.get(iid, "NOT_EXECUTED")
-        if out in ("NOT_EXPRESSIBLE", "NO_VERDICT", "UNEXPECTED", "HARNESS_ERROR", "NOT_EXECUTED"):
-            missing.append(iid)
+        if out in _NON_OBSERVATIONS:
+            kinds[_NON_OBSERVATIONS[out]].append(iid)
             continue
         if mode == "not-accepted":
             if expected[iid] == "valid":
@@ -135,13 +150,26 @@ def evaluate(
             if out != "ACCEPT":
                 violated.append(iid)
         else:
-            ref = (reference or {}).get(iid)
-            if ref is None or ref in ("NOT_EXPRESSIBLE", "NO_VERDICT", "UNEXPECTED", "HARNESS_ERROR", "NOT_EXECUTED"):
-                missing.append(iid)
+            ref = (reference or {}).get(iid, "NOT_EXECUTED")
+            if ref in _NON_OBSERVATIONS:
+                kinds["not-executed"].append(iid)
             elif ref != out:
                 violated.append(iid)
-    status = "violated" if violated else ("not-executed" if missing else "held")
-    return {"status": status, "violated": violated, "notExecuted": missing, "inputs": len(expected)}
+    if violated:
+        status = "violated"
+    elif not expected:
+        status = "not-applicable"
+    else:
+        status = next((k for k in _ORDER if kinds[k]), "held")
+    return {
+        "status": status,
+        "violated": violated,
+        "harnessFailure": kinds["harness-failure"],
+        "noVerdict": kinds["no-verdict"],
+        "unsupported": kinds["unsupported"],
+        "notExecuted": kinds["not-executed"],
+        "inputs": len(expected),
+    }
 
 
 def battery_class_check(fixture: dict[str, Any], case_ids: list[str], cases: dict[str, dict[str, Any]]) -> None:

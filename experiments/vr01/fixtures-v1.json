@@ -2,7 +2,7 @@
  "schema": "walletwall.quantum-lab/verifier-regression/fixtures.v1",
  "version": "1",
  "previous": null,
- "note": "Permanent regression fixtures. The register is append-only: a later version is a new file (fixtures-v2.json, ...) whose previous names this file by path and SHA-512, holds every earlier fixture byte for byte, and adds new ones with addedIn set to its own version. A sealed package records the SHA-512 of the register version it used, so a new fixture never changes historical evidence; evaluated against an older run, a fixture that run did not execute is not-executed, never held. expect is not-accepted (every selected observation is a rejection or a refusal), accepted (every selected observation accepts) or as-reference (every selected observation equals the reference's outcome on the same input: a recorded binding property whose change is reported as a key-binding change). A selector names battery cases by file and comment or by flag, or binding inputs by id; its cases must all have the expectation the fixture assumes.",
+ "note": "Permanent regression fixtures. The register is append-only: a later version is a new file (fixtures-v2.json, ...) whose previous names this file by path and SHA-512, holds every earlier fixture byte for byte, and adds new ones with addedIn set to its own version. A sealed package records the SHA-512 of the register version it used, so a new fixture never changes historical evidence. A fixture's status for one subject is held only if every input it names for that subject ran and met the expectation; otherwise violated, harness-failure, no-verdict, unsupported or not-executed, or not-applicable when it names no input for that subject (a later fixture whose cases an older run's battery does not hold is not-applicable to that run, never held). expect is not-accepted (every selected observation is a rejection or a refusal), accepted (every selected observation accepts) or as-reference (every selected observation equals the reference's outcome on the same input: a recorded binding property whose change is reported as a key-binding change). A selector names battery cases by file and comment or by flag, or binding inputs by id; its cases must all have the expectation the fixture assumes.",
  "fixtures": [
   {
    "id": "VRF-0001",
@@ -68,7 +68,7 @@
    "id": "VRF-0007",
    "addedIn": "1",
    "family": "ML-DSA",
-   "class": "a public key of the wrong length",
+   "class": "a public key of the wrong length (for the calldata builds, refused by the vendor's key preparation before any call)",
    "basis": "normative: FIPS 204 Algorithm 23 decodes a key of exactly the parameter set's length",
    "source": {"kind": "battery", "ref": "Wycheproof at the lab's pin", "url": "https://github.com/C2SP/wycheproof"},
    "select": {"battery": "wycheproof", "flag": "IncorrectPublicKeyLength"},
@@ -90,7 +90,7 @@
    "family": "ML-DSA",
    "class": "an expanded key argument with one byte appended",
    "basis": "published-finding: a key argument whose length is not checked has many encodings that verify alike",
-   "source": {"kind": "disclosure", "ref": "ZKNoxHQ/ETHDILITHIUM pull request 46 (open on 2026-12-13; the vendor's stored-key verifiers ignore bytes after their 20-byte key handle)", "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM/pull/46"},
+   "source": {"kind": "disclosure", "ref": "the class of ZKNoxHQ/ETHDILITHIUM pull request 46 (proposed 2026-12-12 and applied by the vendor on main as f04d3ed5 on 2026-12-13: there, the stored-key entry ignored bytes after its 20-byte key handle; here, the calldata entry's expanded key; the stored-key entry is not a subject of this suite)", "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM/pull/46"},
    "select": {"binding": ["BX-KEY-TRAILING"]},
    "expect": "not-accepted"
   },
@@ -100,7 +100,7 @@
    "family": "ML-DSA",
    "class": "an expanded key argument one byte short",
    "basis": "published-finding: the same class as VRF-0009",
-   "source": {"kind": "disclosure", "ref": "ZKNoxHQ/ETHDILITHIUM pull request 46", "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM/pull/46"},
+   "source": {"kind": "disclosure", "ref": "the class of ZKNoxHQ/ETHDILITHIUM pull request 46 (see VRF-0009)", "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM/pull/46"},
    "select": {"binding": ["BX-KEY-SHORT"]},
    "expect": "not-accepted"
   },

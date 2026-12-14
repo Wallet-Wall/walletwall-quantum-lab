@@ -89,18 +89,24 @@ def load(repo_root: Path, suite: dict[str, Any]) -> Baseline:
 
 
 def _load_regression_package(repo_root: Path, root: Path, identity: str) -> Baseline:
-    """A sealed verifier regression package as a baseline: every subject's observations become entries."""
+    """A sealed verifier regression package as a baseline. Its subjects' observations become entries beside the
+    entries (and the off-chain opinions) of its own baseline, so a later run is compared with every earlier sealed
+    answer, not only the newest."""
     inner_suite = _load(root / "inputs" / "suite.json")
     inner = load(repo_root, inner_suite)
-    verdicts: dict[str, dict[str, Any]] = {cid: {"id": cid, "entries": {}} for cid in inner.cases}
+    verdicts: dict[str, dict[str, Any]] = {cid: {**row, "entries": dict(row["entries"])} for cid, row in inner.verdicts.items()}
+    for cid in inner.cases:
+        verdicts.setdefault(cid, {"id": cid, "entries": {}})
     for sid, rows in _load(root / "records" / "evm" / "observations.json")["subjects"].items():
         for r in rows:
             if r["id"] not in verdicts:
                 raise BaselineError(f"{root}: observation of {r['id']} is not a case of its own baseline")
             verdicts[r["id"]]["entries"][sid] = {"outcome": r["outcome"], "gas": r["gas"], "detail": r.get("detail", "")}
-    derived = [{**r, "entry": r["subject"]} for r in _load(root / "records" / "evm" / "binding.json")["rows"] if r["id"] != "NOBLE"]
+    derived = list(inner.derived) + [
+        {**r, "entry": r["subject"]} for r in _load(root / "records" / "evm" / "binding.json")["rows"] if r["id"] != "NOBLE"
+    ]
     subjects = {s["id"]: s for s in inner_suite["subjects"]}
-    by_pk: dict[str, dict[str, Any]] = {}
+    by_pk: dict[str, dict[str, Any]] = {k["pkSha512"]: {**k, "zknox": dict(k.get("zknox", {}))} for k in inner.keys}
     for k in _load(root / "records" / "evm" / "keys.json")["keys"]:
         for sid, s in subjects.items():
             if s["commit"] == k["commit"] and s["js"] == k["js"]:

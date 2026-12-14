@@ -79,8 +79,12 @@ def render(root: Path) -> str:
     w(f"| Framework version | {cmp['frameworkVersion']} |")
     w("")
     w("Gas is execution gas read by the forwarding probe of EVM ML-DSA conformance 01 (the callee's consumption plus the")
-    w("STATICCALL), on a local simulated EVM (Hardhat EDR, Osaka rules). Nothing here ran on a network.")
+    w("STATICCALL), on a local simulated EVM (Hardhat EDR, Osaka rules). Every verification ran on that local EVM; nothing")
+    w("was sent to a network (the release-change detector of section 11 only read public branch heads).")
     w("")
+    if cmp["missingPhases"]:
+        w(f"Phases the run did not execute: {', '.join(cmp['missingPhases'])}.")
+        w("")
 
     w("## 1. Harness equivalence: the baseline's own builds, run again")
     w("")
@@ -126,27 +130,50 @@ def render(root: Path) -> str:
             + "."
         )
     w("")
+    prev = {sid: c["againstPrevious"] for sid, c in sorted(cmp["candidates"].items()) if "againstPrevious" in c}
+    if prev:
+        w("A candidate that names a previous candidate of its lineage is also compared with it, in the same run:")
+        w("")
+        w("| Candidate | Previous | " + " | ".join(REGRESSION_CLASSES) + " | Level changes | Binding changes |")
+        w("|---|---|" + "---|" * len(REGRESSION_CLASSES) + "---|---|")
+        for sid, a in prev.items():
+            cells = " | ".join(
+                f"{len(a['regressions'][k])}: {ids(a['regressions'][k], 3)}" if a["regressions"][k] else "0" for k in REGRESSION_CLASSES
+            )
+            w(f"| `{sid}` | `{a['previous']}` | {cells} | {len(a['levelChanges'])} | {len(a['bindingChanges'])} |")
+        w("")
 
     w("## 3. Verification cost (Measured)")
     w("")
-    w("Per-case ratio = the candidate's gas over the sealed baseline's gas on the same case, both answering. Valid: accepted")
-    w("signatures; invalid: rejected or refused inputs.")
+    w("Per-case ratio = the candidate's gas over the reference's gas on the same case, where both gave the same outcome")
+    w("and both calls were measured (an answer or a revert; a key refused off chain has no gas). Valid: accepted signatures;")
+    w("invalid: rejected or reverted inputs. Means are rounded half up; a median of an even count is the mean of the two")
+    w(f"middle values. Cost tolerance (a fraction of the reference's gas): {cmp['costTolerance']}.")
     w("")
-    w(
-        "| Candidate | Inputs | Cases | Baseline gas mean (min to max) | Candidate gas mean (min to max) | Ratio min / median / max | Cases dearer (largest increase, gas) |"
-    )
-    w("|---|---|---|---|---|---|---|")
-    for sid, c in sorted(cmp["candidates"].items()):
-        for pop in ("valid", "invalid"):
-            k = c["cost"][pop]
-            if k["ratio"]["n"] == "0":
-                continue
-            rg, cg, r = k["referenceGas"], k["candidateGas"], k["ratio"]
-            w(
-                f"| `{sid}` | {pop} | {r['n']} | {n(rg['mean'])} ({n(rg['min'])} to {n(rg['max'])}) | {n(cg['mean'])} ({n(cg['min'])} to {n(cg['max'])}) | "
-                f"{r['min']} / {r['median']} / {r['max']} | {k['increased']} ({n(k['largestIncrease'])}) |"
-            )
-    w("")
+
+    def cost_rows(rows: list[tuple[str, str, dict[str, Any]]]) -> None:
+        w(
+            "| Candidate | Reference | Inputs | Cases | Reference gas mean / median (min to max) | Candidate gas mean / median (min to max) | Ratio min / median / max | Dearer (largest increase, gas) | Equal |"
+        )
+        w("|---|---|---|---|---|---|---|---|---|")
+        for sid, ref, cost in rows:
+            for pop in ("valid", "invalid"):
+                k = cost[pop]
+                if k["ratio"]["n"] == "0":
+                    continue
+                rg, cg, r = k["referenceGas"], k["candidateGas"], k["ratio"]
+                w(
+                    f"| `{sid}` | {ref} | {pop} | {r['n']} | {n(rg['mean'])} / {rg['median']} ({n(rg['min'])} to {n(rg['max'])}) | "
+                    f"{n(cg['mean'])} / {cg['median']} ({n(cg['min'])} to {n(cg['max'])}) | {r['min']} / {r['median']} / {r['max']} | "
+                    f"{k['increased']} ({n(k['largestIncrease'])}) | {k['unchanged']} |"
+                )
+        w("")
+
+    cost_rows([(sid, "sealed baseline", c["cost"]) for sid, c in sorted(cmp["candidates"].items())])
+    if prev:
+        w("Against the previous candidate, in the same run:")
+        w("")
+        cost_rows([(sid, f"`{a['previous']}`", a["cost"]) for sid, a in prev.items()])
     w("| Candidate | Commit | Compiler | Runtime bytes | Deployment gas | Key argument equal to the baseline's (keys) |")
     w("|---|---|---|---|---|---|")
     for sid, c in sorted(cmp["candidates"].items()):
@@ -168,6 +195,9 @@ def render(root: Path) -> str:
     w("")
 
     w("## 5. Permanent fixtures (register version " + cmp["register"]["version"] + ")")
+    w("")
+    w("Status (inputs named): held only if every input the fixture names for that build ran and met the expectation;")
+    w("otherwise violated, harness-failure, no-verdict, unsupported, not-executed, or not-applicable when it names none.")
     w("")
     w("| Fixture | Class | Expect | " + " | ".join(f"`{sid}`" for sid in sorted(cmp["candidates"])) + " |")
     w("|---|---|---|" + "---|" * len(cmp["candidates"]))
@@ -191,33 +221,53 @@ def render(root: Path) -> str:
 
     w("## 7. Gas boundary (resource exhaustion)")
     w("")
-    w("Each case is given an exact gas stipend. Response threshold: the least stipend that gets any outcome other than no")
-    w("verdict; answer threshold: the least that gets the full-gas outcome (both by binary search). The samples lie below")
-    w("the answer threshold down to half of it, and six above it. A wrong verdict at any stipend would be a false acceptance")
-    w("or a false rejection.")
+    w("Each case is given exact gas stipends. Response threshold: the least stipend that gets any outcome other than no")
+    w("verdict; answer threshold: the least that gets the full-gas outcome (both by binary search). Then 8 stipends from half")
+    w("the response threshold up to it, 16 between the thresholds and 6 above the answer threshold, each threshold less one,")
+    w("and every stipend the searches tried: all are counted below. A wrong verdict at any stipend would be a false")
+    w("acceptance or a false rejection; an order break is an outcome out of the order no verdict, revert, full-gas outcome as")
+    w("the stipend grows. These are sampled stipends, not every stipend.")
     w("")
     w(
-        "| Build | Case | Expected | Gas used at full stipend | Response threshold (outcome) | Answer threshold (outcome) | Samples (outcomes) | Wrong verdicts |"
+        "| Build | Case | Expected | Gas used at full stipend | Response threshold (outcome) | Answer threshold (outcome) | Stipends (outcomes) | Order breaks | Wrong verdicts |"
     )
-    w("|---|---|---|---|---|---|---|---|")
+    w("|---|---|---|---|---|---|---|---|---|")
     allb = {**cmp["replayBoundary"], **{k: v["boundary"] for k, v in cmp["candidates"].items()}}
     for sid in sorted(allb):
         for x in allb[sid]["cases"]:
-            so = ", ".join(f"{k} {v}" for k, v in x["sampleOutcomes"].items())
+            so = ", ".join(f"{k} {v}" for k, v in x["outcomes"].items())
             w(
                 f"| `{sid}` | {x['id']} | {x['expected']} | {n(x['fullGas'])} | {n(x['responseStipend'])} ({x['responseOutcome']}) | "
-                f"{n(x['leastStipend'])} ({x['leastOutcome']}) | {x['samples']} ({so}) | {len(x['wrong'])} |"
+                f"{n(x['leastStipend'])} ({x['leastOutcome']}) | {x['stipends']} ({so}) | {x['orderBreaks']} | {len(x['wrong'])} |"
             )
+    w("")
+    tot = [x for sid in allb for x in allb[sid]["cases"]]
+    w(
+        f"In all: {len(tot)} sweeps, {sum(int(x['stipends']) for x in tot):,} stipends, "
+        f"{sum(len(x['wrong']) for x in tot)} wrong verdicts, {sum(int(x['orderBreaks']) for x in tot)} order breaks, "
+        f"{sum(len(allb[sid]['unreadable']) for sid in allb)} unreadable results."
+    )
     w("")
 
     w("## 8. Deliberately defective controls")
     w("")
-    w("| Control | Target class | What was changed | Detected (count) | Target detected | Collateral classes |")
-    w("|---|---|---|---|---|---|")
+    w("A control is detected only if its target class appears against the unpatched build it was made from, in the same")
+    w("run, on an input whose observation the defect changed (outcome, gas or input bytes). The last column judges it as a")
+    w("candidate would be judged, against the sealed baseline.")
+    w("")
+    w(
+        "| Control | Base build | Target class | What was changed | Inputs changed | Against the base build: classes (inputs) | Target detected | Collateral classes | Against the sealed baseline |"
+    )
+    w("|---|---|---|---|---|---|---|---|---|")
     for cid, c in sorted(cmp["controls"].items()):
+        if not c["executed"]:
+            w(f"| {cid} | `{controls_in[cid]['base']}` | {c['targets']} | {controls_in[cid]['what']} | - | not executed | NO | - | - |")
+            continue
         det = ", ".join(f"{k} ({c['counts'][k]})" for k in c["detected"]) or "none"
+        vs = ", ".join(f"{k} ({c['countsAgainstBaseline'][k]})" for k in c["detectedAgainstBaseline"]) or "none"
         w(
-            f"| {cid} | {c['targets']} | {controls_in[cid]['what']} | {det} | {'yes' if c['ok'] else 'NO'} | {', '.join(c['collateral']) or '-'} |"
+            f"| {cid} | `{controls_in[cid]['base']}` | {c['targets']} | {controls_in[cid]['what']} | {n(c['changedInputs'])} | {det} | {'yes' if c['ok'] else 'NO'} | "
+            f"{', '.join(c['collateral']) or '-'} | {vs} |"
         )
     w("")
     w(f"Controls whose target class was detected: {cmp['summary']['controlsDetected']}.")

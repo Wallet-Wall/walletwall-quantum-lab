@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ..emc.analysis import record_text
 from . import baseline as baseline_mod
 from . import compare, detect, register
+from .records import record_text
 
 RECORDS = ("environment", "observations", "keys", "binding", "boundary", "controls")
 
@@ -86,7 +86,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"the run has no {need}.json", file=sys.stderr)
             return 2
     digests["casesSha512"] = str(run["environment"]["casesSha512"])
-    out = compare.compare_run(suite, base, run, reg, _sha512(reg_path), digests)
+    controls_path = root / suite["controls"]
+    digests["controls"] = _sha512(controls_path)
+    controls_doc = json.loads(controls_path.read_text(encoding="ascii"))
+    try:
+        out = compare.compare_run(suite, base, run, reg, _sha512(reg_path), digests, controls_doc)
+    except compare.RunError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(record_text(out), encoding="ascii", newline="\n")
     print(

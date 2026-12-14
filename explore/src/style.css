@@ -266,7 +266,7 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 /* ---------- 1. the bench: instruments. Charcoal plates set into the paper, drawn like bench drawings ---------- */
 .plate{margin-top:56px;padding:30px 34px 28px;background:var(--char);color:var(--cream);--accent:var(--terra-lt);--mark:var(--terra-lt);--flap-bg:var(--char);--flap-fg:var(--cream);--flap-card-bg:var(--cream);--flap-card-fg:var(--char)}
 .room-bench>.wrap>.plate{margin-right:calc(-1 * var(--m))}
-.plate .stops-l,.plate .readout dt,.plate figcaption,.room-model .stops-l,.room-model .readout dt,.room-model figcaption,.room-model .note{color:var(--cream-3)}
+.plate .stops-l,.plate .readout dt,.plate figcaption,.plate .note,.room-model .stops-l,.room-model .readout dt,.room-model figcaption,.room-model .note{color:var(--cream-3)}
 .plate .stops-track,.room-model .stops-track{border-top-color:var(--cream-2)}
 .plate .stop,.room-model .stop{color:var(--cream-3)}
 .plate .stop::before,.room-model .stop::before{background:var(--cream-2)}
@@ -305,6 +305,7 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 .plate .what{margin-top:22px}
 .plate .readout{margin-top:22px;padding-top:20px;border-top:1px solid var(--cream-hair)}
 .curve{width:100%;height:150px;display:block;margin-top:22px}
+.curve+.note{margin-top:8px}
 .curve text,.chshfig text{font:500 12px var(--mono);fill:currentColor}
 .plate figcaption{margin-top:18px}
 .hist{display:grid;gap:18px;padding-top:6px}

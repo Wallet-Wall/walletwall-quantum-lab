@@ -288,29 +288,136 @@ test('scrollbars follow the WalletWall site: narrow, a track the colour of its s
 const QS = require('../src/qsim.js');
 const SIZES = [...(/id="g-n">([\s\S]*?)<\/div>/.exec(markup) || ['', ''])[1].matchAll(/class="stop" data-n="(\d+)"/g)].map((m) => 2 ** Number(m[1]));
 
-test('the classical comparison never shows more distinct guesses than items, for k = 0, N-1, N, N+1 at every size', () => {
+// The classical side of the comparison is search with the same oracle-query budget: one distinct random guess per
+// oracle query actually spent, without replacement, so never more guesses than items.
+const seqOf = (str) => str.split('').filter((c) => c === 'O' || c === 'D');
+const repeat = (s, k) => Array(k).fill(s).join('');
+const replay = (N, ops) => { let s = QS.grover.start(Math.log2(N), 1); for (const op of ops) s = op === 'O' ? QS.grover.oracle(s) : QS.grover.diffuse(s); return s; };
+const close = (x, y) => Math.abs(x - y) < 1e-12;
+
+test('the classical comparison is search at the same oracle-query budget, never more guesses than items, for q = 0, N-1, N, N+1 at every size', () => {
   assert.deepEqual(SIZES, [4, 8, 16], 'the bench offers 2, 3 and 4 qubits');
   for (const N of SIZES) {
-    for (const k of [0, N - 1, N, N + 1]) {
-      const g = UI.classicalGuesses(N, k);
-      assert.equal(g.guesses, Math.min(k, N), `N=${N} k=${k}: guesses`);
-      assert.ok(g.guesses <= N, `N=${N} k=${k}: never more guesses than items`);
-      assert.equal(g.guesses / N, QS.grover.classical(N, k), `N=${N} k=${k}: the count and the simulator's chance agree`);
-      assert.equal(g.capped, k > N, `N=${N} k=${k}: capped only past N`);
-      const text = UI.classicalText(N, k, (QS.grover.classical(N, k)).toFixed(4));
-      assert.ok(text.startsWith(g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement,'), `N=${N} k=${k}: "${text}"`);
-      assert.ok(!new RegExp('\\b' + (N + 1) + ' of ' + N + '\\b').test(text), `N=${N} k=${k}: never "${N + 1} of ${N}"`);
-      assert.equal(/only \d+ items/.test(text), k > N, `N=${N} k=${k}: the cap is explained only when it applies`);
+    for (const q of [0, N - 1, N, N + 1]) {
+      const g = UI.classicalGuesses(N, q);
+      assert.equal(g.guesses, Math.min(q, N), `N=${N} q=${q}: guesses`);
+      assert.equal(g.guesses / N, QS.grover.classical(N, q), `N=${N} q=${q}: the count and the simulator's chance agree`);
+      assert.equal(g.capped, q > N, `N=${N} q=${q}: capped only past N`);
+      const text = UI.classicalText(N, q, QS.grover.classical(N, q).toFixed(4));
+      assert.ok(text.startsWith(q + (q === 1 ? ' query: ' : ' queries: ') + g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement,'), `N=${N} q=${q}: "${text}"`);
+      assert.ok(!new RegExp('\\b' + (N + 1) + ' (distinct guesses )?of ' + N + '\\b').test(text), `N=${N} q=${q}: never more guesses than items`);
+      assert.equal(/only \d+ items/.test(text), q > N, `N=${N} q=${q}: the cap is explained only when it applies`);
     }
   }
-  assert.equal(UI.classicalText(16, 1, '0.0625'), '1 distinct guess of 16, without replacement, finds it with chance 0.0625');
-  assert.equal(UI.classicalText(16, 17, '1.0000'), '16 distinct guesses of 16, without replacement, find it with chance 1.0000 (there are only 16 items to guess)');
+  assert.equal(UI.classicalText(16, 1, '0.0625'), '1 query: 1 distinct guess of 16, without replacement, finds it with chance 0.0625');
+  assert.equal(UI.classicalText(16, 18, '1.0000'), '18 queries: 16 distinct guesses of 16, without replacement, find it with chance 1.0000 (there are only 16 items to guess)');
 });
 
-test('the page shows the capped count and says the guesses are distinct; Grover iterations are not capped', () => {
-  assert.match(appSource, /\$\('g-cl'\)\.textContent = LXUI\.classicalText\(N, k, f4\(QSim\.grover\.classical\(N, k\)\)\);/);
-  assert.ok(!/\$\('g-cl'\)\.innerHTML = k \+ ' of ' \+ N/.test(appSource), 'the uncapped count is gone');
-  assert.match(markup, /<dt>As many distinct random guesses<\/dt><dd id="g-cl"><\/dd>/);
-  assert.ok(!/Math\.min\(\s*iterations\(\)/.test(appSource) && !/iterations\(\)\s*>\s*N/.test(appSource), 'the iteration count itself is never capped');
+test('the account of a run: ordinary iterations, an iteration under way, and reset, at every size', () => {
+  for (const N of SIZES) {
+    const best = QS.grover.optimal(N);
+    for (let k = 0; k <= N + 1; k++) {
+      const ops = seqOf(repeat('OD', k)), a = UI.groverAccount(ops);
+      assert.deepEqual(a, { oracle: k, diffusion: k, standard: true, iterations: k, underway: false }, `N=${N} (OD)^${k}`);
+      assert.ok(close(QS.grover.success(replay(N, ops)), QS.grover.theory(N, k)), `N=${N} k=${k}: a standard run lies on the theoretical curve`);
+      assert.equal(UI.iterationFigure(a), String(k));
+      assert.equal(UI.operationsText(a), 'Operations: ' + k + ' oracle, ' + k + ' diffusion, in the standard order.');
+    }
+    for (const k of [0, 1, best, N + 1]) {
+      const ops = seqOf(repeat('OD', k) + 'O'), a = UI.groverAccount(ops);
+      assert.deepEqual(a, { oracle: k + 1, diffusion: k, standard: true, iterations: k, underway: true }, `N=${N} (OD)^${k} O`);
+      assert.ok(close(QS.grover.success(replay(N, ops)), QS.grover.theory(N, k)), `N=${N}: an oracle leaves every chance where iteration ${k} left it`);
+      assert.equal(UI.iterationFigure(a), String(k), 'the figure counts completed iterations only');
+      assert.equal(UI.operationsText(a), 'Operations: ' + (k + 1) + ' oracle, ' + k + ' diffusion. Iteration ' + (k + 1) + ' is under way: its oracle has been applied, its diffusion not yet.');
+    }
+  }
+  assert.deepEqual(UI.groverAccount([]), { oracle: 0, diffusion: 0, standard: true, iterations: 0, underway: false }, 'reset: an empty run');
+});
+
+test('repeated oracles, repeated diffusions and mixed orders are nonstandard: an em dash with its explanation, operations and queries counted', () => {
+  for (const N of SIZES) {
+    const cases = { OO: [2, 0], OOO: [3, 0], D: [0, 1], DD: [0, 2], OOD: [2, 1], ODD: [1, 2], DOD: [1, 2], ODOOD: [3, 2], OOOOD: [4, 1], ODODOO: [4, 2], ODODDD: [2, 4] };
+    cases['O' + repeat('OD', N + 1)] = [N + 2, N + 1];
+    for (const [str, [o, d]] of Object.entries(cases)) {
+      const a = UI.groverAccount(seqOf(str));
+      assert.deepEqual(a, { oracle: o, diffusion: d, standard: false, iterations: null, underway: false }, `N=${N} ${str}`);
+      assert.equal(UI.iterationFigure(a), '\u2014', `${str}: an em dash, not a number`);
+      assert.equal(UI.operationsText(a), 'Not a standard Grover run: these operations were not applied in the standard order (oracle, then diffusion), so they have no iteration count. Operations: ' + o + ' oracle, ' + d + ' diffusion.');
+      assert.ok(UI.classicalText(N, a.oracle, '0').startsWith(o + (o === 1 ? ' query: ' : ' queries: ') + Math.min(o, N) + ' distinct'), `${str}: the classical budget is the ${o} queries spent`);
+    }
+    for (const pair of ['OO', 'DD']) {
+      const s0 = replay(N, seqOf('ODOD')), s1 = replay(N, seqOf('ODOD' + pair));
+      assert.ok(s0.a.every((x, i) => close(x, s1.a[i])), `N=${N}: ${pair} leaves the state exactly as it was, and the chance is the state's`);
+    }
+    const shot = seqOf('O' + repeat('OD', N + 1));   // one Oracle press, then Next iteration N+1 times
+    assert.ok(close(QS.grover.success(replay(N, shot)), QS.grover.theory(N, N)), `N=${N}: that state is N standard iterations, not N+1`);
+    assert.equal(UI.groverAccount(shot).iterations, null, 'and it is reported as no number of iterations');
+  }
+});
+
+test('the curve marks a standard run at its last completed iteration and says so, and explains a run past its range or not standard', () => {
+  for (const N of SIZES) {
+    const K = 2 * QS.grover.optimal(N) + 2;
+    const acc = (str) => UI.groverAccount(seqOf(str));
+    assert.equal(UI.curveText(acc('OD'), K), 'The dashed line marks this run: 1 standard iteration completed.');
+    assert.equal(UI.curveText(acc('ODOD'), K), 'The dashed line marks this run: 2 standard iterations completed.');
+    assert.equal(UI.curveText(acc('ODODO'), K), 'The dashed line marks iteration 2, the last completed standard iteration. Iteration 3 is under way, so the line does not show the current state.');
+    assert.equal(UI.curveText(acc(repeat('OD', K + 1)), K), 'This run has completed ' + (K + 1) + ' standard iterations, past the plotted range of 0 to ' + K + ', so it has no line here.');
+    assert.equal(UI.curveText(acc(repeat('OD', K + 1) + 'O'), K), 'This run has completed ' + (K + 1) + ' standard iterations, past the plotted range of 0 to ' + K + ', so it has no line here. Iteration ' + (K + 2) + ' is under way.');
+    assert.equal(UI.curveText(acc('OOD'), K), 'This run is not a standard sequence, so it has no place on this curve, which shows standard iterations only.');
+    assert.equal(UI.curveMark(acc('ODODO'), K), 2, 'under way: the line stays at the last completed iteration');
+    assert.equal(UI.curveMark(acc(repeat('OD', K)), K), K);
+    assert.equal(UI.curveMark(acc(repeat('OD', K + 1)), K), null, 'past the range: no line');
+    assert.equal(UI.curveMark(acc('OOD'), K), null, 'not standard: no line');
+  }
+});
+
+test('the narration says what each turn did to the chance, and never assumes it moved toward "marked"', () => {
+  assert.equal(UI.turnText(0.25, 0.9), ' Two mirrors make one turn, which raised the chance.');
+  assert.equal(UI.turnText(0.9, 0.25), ' Two mirrors make one turn, which lowered the chance.');
+  assert.equal(UI.turnText(0.0625, 0.0625), ' Two mirrors make one turn, which left the chance unchanged.');
+  for (const N of SIZES) {
+    const best = QS.grover.optimal(N);
+    let lowered = false, raisedPastBest = false;
+    for (let k = 1; k <= N + 1; k++) {
+      const before = QS.grover.theory(N, k - 1), after = QS.grover.theory(N, k), t = UI.turnText(before, after);
+      assert.equal(/raised/.test(t), after > before + 5e-5, `N=${N} k=${k}: "${t}"`);
+      if (k > best && /lowered/.test(t)) lowered = true;
+      if (k > best && /raised/.test(t)) raisedPastBest = true;
+    }
+    assert.ok(lowered, `N=${N}: overshoot lowers the chance, and the narration says so`);
+    assert.ok(raisedPastBest, `N=${N}: past the best count the chance also rises again, so it cannot be said always to fall`);
+  }
+  const fromOOOO = QS.grover.success(replay(16, seqOf('OOOO'))), fromOOOOD = QS.grover.success(replay(16, seqOf('OOOOD')));
+  assert.equal(UI.turnText(fromOOOO, fromOOOOD), ' Two mirrors make one turn, which left the chance unchanged.', 'a nonstandard pair is described by what it did');
+  assert.ok(!/Two mirrors make one turn toward/.test(appSource) && !/so the chance falls/.test(appSource), 'no unconditional claims in the narration');
+  assert.ok(!/Two mirrors make one turn toward/.test(markup), 'nor in the caption');
+  assert.match(markup, /always by the same angle and in the same direction/);
+});
+
+test('the bench shows the account: figure, operations line, query budget, curve note, and the chance from the simulated state', () => {
+  assert.match(markup, /<div><dt>Standard iterations completed<\/dt><dd class="big" id="g-k"><\/dd><dd class="note" id="g-ops"><\/dd><\/div>/);
+  assert.match(markup, /<div><dt>Classical search at the same oracle-query budget<\/dt><dd id="g-cl"><\/dd><\/div>/);
+  assert.match(markup, /<svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t" aria-describedby="g-cnote">/);
+  assert.match(markup, /<\/svg>\s*<p class="note" id="g-cnote"><\/p>/);
+  assert.match(css, /\.plate \.note[,{]/, 'notes on the charcoal plate are set in the plate\'s light text colour');
+  assert.match(appSource, /const a = LXUI\.groverAccount\(G\.ops\);/);
+  assert.match(appSource, /put\(\$\('g-k'\), LXUI\.iterationFigure\(a\), LXUI\.iterationFigure\(a\)\);/);
+  assert.match(appSource, /\$\('g-ops'\)\.textContent = LXUI\.operationsText\(a\);/);
+  assert.match(appSource, /\$\('g-cl'\)\.textContent = LXUI\.classicalText\(N, a\.oracle, f4\(QSim\.grover\.classical\(N, a\.oracle\)\)\);/);
+  assert.match(appSource, /const p = QSim\.grover\.success\(s\);/, 'the chance shown is the simulated state\'s');
+  assert.match(appSource, /const mark = LXUI\.curveMark\(a, K\);/);
+  assert.match(appSource, /\$\('g-cnote'\)\.textContent = LXUI\.curveText\(a, K\);/);
+  assert.ok(!/function iterations\(\)|function clean\(\)/.test(appSource), 'the pair count is gone');
+  // the explanation belongs to the press as a whole: a Next iteration can leave the order at its oracle half, and the
+  // message of that half is replaced by its diffusion half at once, so the sentence goes in the press's last message
+  assert.match(appSource, /const was = LXUI\.groverAccount\(G\.ops\);/);
+  assert.match(appSource, /if \(last && was\.standard && !a\.standard\) msg \+= /);
+  assert.match(appSource, /apply\('O', false\);\n    later\(T\.settle \+ T\.hold, \(\) => \{ apply\('D', true\); G\.busy = false; \}\);/);
+  assert.match(appSource, /\} else apply\(kind, true\);/);
+  assert.match(appSource, /if \(a\.standard && !a\.underway && a\.iterations > best\) msg \+= /);
+  assert.match(appSource, /\$\('g-oracle'\)\.addEventListener\('click', \(\) => gAct\('O'\)\);/, 'Oracle stays unrestricted');
+  assert.match(appSource, /\$\('g-diffuse'\)\.addEventListener\('click', \(\) => gAct\('D'\)\);/, 'Diffusion stays unrestricted');
+  assert.match(appSource, /\$\('g-reset'\)\.addEventListener\('click', \(\) => \{ if \(!G\.busy\) gStart\(G\.n, G\.s\.marked, \[\]\); \}\);/, 'Reset starts an empty, standard run');
   assert.equal(QS.grover.classical(16, 17), 1, 'the simulator is unchanged');
 });

@@ -207,6 +207,37 @@
 - **Both verifiers are unaudited research code** by their authors' own statements; agreement on these inputs is not a
   correctness claim.
 
+## Verifier regression (verifier regression 01)
+
+- **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA
+  conformance 01, finite and unchanged; no fuzzing, formal analysis or source review of the candidates was done.
+- **One vendor's lineage, through one entry.** The candidates are newer builds of the ZKNOX calldata verifiers the
+  baseline measured; the second verifier of the baseline is unchanged upstream and was not run again, no other
+  verifier was added (the runner reads one upstream repository per suite, so each needs an adapter), and the vendor's
+  stored-key entry, which its pull request 46 concerned, is not a subject.
+- **Cost is relative to a reference.** Each candidate is compared with the sealed baseline and, when the suite names
+  one, with its predecessor in the same run. Against the sealed baseline alone, a defect cheaper than a candidate's own
+  saving would not show (control DC-07: 221 inputs dearer than its base build, 65 dearer than the baseline).
+- **The controls are defects of one build.** They show that each regression class is detected when it occurs on these
+  inputs; they do not show that every defect of a class would be. DC-04 and DC-06 are declaration-level. One relaxed
+  norm bound was accepted on one of the two boundary cases.
+- **The gas sweep tries stipends; it proves no minimum.** 31 to 74 stipends on each of four cases per build (eight
+  cases in all), and nothing is said of the others; its thresholds are where the binary searches located a change, not
+  proven least stipends, and on two ML-DSA-65 cases the outcome is not monotone in the stipend (a no verdict between
+  reverts), which the searches assume.
+- **The release-change detector reads branch heads.** It cannot tell a documentation commit from a code change, it
+  trusts what the remote reports, and nothing schedules it.
+- **Simulated EVM.** Hardhat EDR under Osaka rules, as in the baseline; no verification ran on a network.
+- **The EIP-8355 comparison is outside the package.** `tools/eip8355_check.py` gives it from two external inputs.
+- **The measured builds only.** The named upstream commits, compiled from their pinned bytes; the results do not carry
+  over to another revision, a local patch or another build of these verifiers.
+- **Run identity.** A run is bound to its suite, controls, pin lock, compiler version and case file; its compiler
+  settings are not recomputed from its records.
+- **Empty reverts read as refusals,** as the baseline read them; the exact replay and control DC-06 guard against a
+  harness fault that would read the same way.
+- **Chained baselines are recounted in Python only.** The Node.js recount reads a conformance package as the baseline;
+  extending it is part of R-32.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

@@ -27,3 +27,15 @@ Azure account, no new cloud subscription, no warehouse and no hosting.
 
 Heavy profiles (`--profile full --allow-expensive`, `--allow-large`) are opt-in, local only, and
 never part of CI.
+
+## Verifier regression (measured 2026-12-14 UTC; `evidence/verifier-regression-01/verification/timings.json`)
+
+| Step | Where | Wall time | Recurring |
+| --- | --- | --- | --- |
+| One run of the first suite (six builds, three per parameter set, each on every case of its set; binding inputs; gas sweep; eight controls) | lab host, by hand | 107,641 and 108,042 ms (the two evidence runs) | no: run when a release is chosen for regression |
+| The sealing pipeline's steps before the package is built (lint, types, the whole Python suite, the Node.js tests, 42 mutation controls, two case builds, two runs, two comparisons, assembly, the recount) | lab host, by hand | 299,401 ms in all | no |
+| The comparison, from the run's records | lab host; CI recomputes it in the existing test step | 196 and 242 ms | per push, within the existing job |
+| The independent recount | lab host; CI (one of two steps added to the existing job, with its positive controls, the runner's rule tests and the results-table check) | 69 ms | per push, within the existing job |
+| The release-change detector (one `git ls-remote` per watched repository, four repositories) | by hand | not timed | not scheduled |
+
+No paid service, subscription, network transaction or new CI workflow is involved.

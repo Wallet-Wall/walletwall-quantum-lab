@@ -255,6 +255,39 @@ python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --
 | `verdicts.json` | every case on every entry: outcome, detail and gas; noble's opinion |
 | `derived.json` | the derived inputs on synthetic keys and their outcomes |
 
+## Verifier regression (verifier regression 01)
+
+`src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream
+commit, compiled with the vendor's profile and called through the interface the suite declares. It deploys the
+baseline's Keccak-f[1600] helper first, as EVM ML-DSA conformance 01 did, so that the baseline's own builds, replayed,
+deploy the same runtime bytes; it compiles `probe/EmcForward.sol` exactly as that study did, so gas is read the same
+way. The phases are `main` (every case of the case file through every subject, keys prepared by each subject's own
+vendor JavaScript, and the binding inputs of EVM ML-DSA conformance 01 plus two length edits of the key), `boundary`
+(each listed case given exact gas stipends through `probe/VregGas.sol`: two binary searches locate where the outcome
+leaves no verdict and where it reaches the full-gas outcome, located changes rather than proven least stipends, then 8
+stipends below the first, 16 between them and 6 above the second; every stipend tried is recorded, the searches'
+included) and `controls` (`../experiments/vr01/controls.json`:
+each source patch is applied to the compiler input in memory and must match exactly once; an adapter control changes
+only the declared interface). `src/vreg_suite.mjs` holds the rules that need nothing installed and is tested by
+`test/vreg_rules.test.mjs`; `test/vreg_verify.test.mjs` runs the independent recount on the sealed package and on copies
+with one figure changed, each of which it must report. `vreg-upstream.lock.json` pins every file read; the runner refuses to compile if any
+differs.
+
+```text
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
+HARDHAT_DISABLE_TELEMETRY=true node src/vreg.mjs --suite ../experiments/vr01/suite.json --zknox UPSTREAM_DIR \
+     --solc SOLC_DIR_0830 --solc-probe SOLC_DIR_0837 --pins vreg-upstream.lock.json --cases OUT/cases.json \
+     --out OUT/evm --phases main,boundary,controls
+python -m walletwall_quantum.vreg compare --suite experiments/vr01/suite.json --run OUT/evm --out OUT/comparison.json
+node tools/vreg_verify.mjs ../evidence/verifier-regression-01 ../evidence/evm-mldsa-conformance-01
+node --test test/vreg_rules.test.mjs test/vreg_verify.test.mjs
+```
+
+`UPSTREAM_DIR` holds one checkout per commit, named `z-` and the commit's first eight hex digits. The records are
+`environment.json`, `observations.json` (every case on every subject: outcome, detail, gas), `keys.json` (the digest of
+every key argument), `binding.json`, `boundary.json` and `controls.json`. One run of the first suite takes about two
+minutes on the lab's machine.
+
 ## What these figures are not
 
 They are gas on a local simulated EVM under Ethereum's current rules: not fees on any network, not a benchmark of the

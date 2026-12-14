@@ -72,7 +72,26 @@ python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/sta
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
 python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --blobs BLOBS --native evidence/crypto-resilience-01/records/wycheproof.json --out OUT
 python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
+# verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
+# comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
+python -m walletwall_quantum.vreg compare --suite experiments/vr01/suite.json --run OUT/evm --out OUT/comparison.json
+python -m walletwall_quantum.vreg register-check experiments/vr01/fixtures-v1.json
+python -m walletwall_quantum.vreg detect --suite experiments/vr01/suite.json --observations evidence/verifier-regression-01/inputs/release-observation
+node evm/tools/vreg_verify.mjs evidence/verifier-regression-01 evidence/evm-mldsa-conformance-01
+node --test evm/test/vreg_rules.test.mjs evm/test/vreg_verify.test.mjs
+python -I tools/vreg_report.py evidence/verifier-regression-01 research/verifier-regression-01-results.md --check
+# the EIP-8355 vectors against the pinned Wycheproof files (both external inputs; section 2 of the record)
+python -I tools/eip8355_check.py EIP8355_VECTORS.json WYCHEPROOF_DIR/testvectors_v1
 ```
+
+Verifier regression, step by step. A new verifier build is regressed by adding it to a suite as a candidate of a
+baseline lineage (its commit, compiler, settings and interface, and the previous candidate it is also compared with), fetching its commit, writing the pin lock
+(`node src/vreg.mjs --write-pins ...`), running the runner twice and the comparison, and sealing the package. A newly
+found defect becomes a permanent fixture by a new register version (`experiments/vr01/fixtures-v2.json`, naming
+`fixtures-v1.json` by its SHA-512 and holding its fixtures unchanged) that a later suite names; sealed packages keep
+the register version they used. A sealed regression package can itself be the next run's baseline. The detector
+(`detect --live DIR`) is opt-in network use and is not scheduled.
 
 Run benchmarks on an otherwise idle machine and record the conditions; the artifacts record the
 platform, compiler, binary digest and dependency versions automatically.

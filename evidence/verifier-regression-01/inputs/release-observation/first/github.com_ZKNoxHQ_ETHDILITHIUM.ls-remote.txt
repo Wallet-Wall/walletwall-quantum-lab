@@ -1,0 +1,17 @@
+f627e9665ab078b12bdab26dd462f9dcf2f3a55f refs/heads/JeanClaudeOptimization
+9ada5c1e9eea57b61ddb5a629b5c1100eb893876 refs/heads/PKContractasm
+2f66ebaadeda546438cd908fa652774a210fe0b3 refs/heads/docs/readme-dot-kernels
+6942e4ac4b7c62fa5e27e46db6d61c8cd2ae1568 refs/heads/docs/readme-ethpq-dot
+03f7bc900a69ca780004723b76329f3569682db4 refs/heads/docs/readme-keccak-helper
+f85ca80c446c2d59fcd68b5efe565275599bb1f9 refs/heads/exp/packed-verifier
+a77d552fb08bfdef343a15965dbf231e68739dd2 refs/heads/feature/JeanClaude-gasoptim
+72ab7438351e4157c0037ba7a983f102540c13c0 refs/heads/for-audit
+f04d3ed5d9271a3bd4d62fd5e25e38116abc07c3 refs/heads/main
+a27e119874619b397a0135df9deb34b418aa63d7 refs/heads/mldsa-65
+ccdc874beed00253e5ed7818c0c4d40fb3989ccc refs/heads/mldsa65-calldata
+d46aa70004de4ef9cd39c37a14154189d258495a refs/heads/mldsa87
+4b2fd43c5e3e7b4fbea52b4f9c1234511324d391 refs/heads/origin/shake4x
+3c8a728c0fa795678397f1c81fbd8204ca49aae8 refs/heads/perf/dot-kernels
+0ec43949f82820bf168cfdddaf9625bcf20618d2 refs/heads/simon/DilithiumM31
+766612431c7b93d78226d2b764a74e66d3c3ef26 refs/heads/simon/dilithium-zk
+c46a59abf7ca23082c5bca2198831650f9ffdfe2 refs/heads/simon/pk-without-ntt

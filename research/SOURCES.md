@@ -352,3 +352,26 @@ Retrieved or reused on 2026-12-13 (UTC); their SHA-512 is in the package
 | Fireblocks, ML-DSA-44 verifier post | vendor blog | 2026 | a third verifier, ML-DSA-44 only, not measured | read |
 | RFC 9881 | standard (IETF) | 2025 | the public key carried as the FIPS 204 encoding | read-in-part |
 | NSA CNSA 2.0 FAQ and advisory | official | 2026 | nothing depends on it | not read (scripted retrieval refused in earlier lanes) |
+
+## Verifier regression 01
+
+Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package
+(`evidence/verifier-regression-01/inputs/sources.json`). Prose that cites them is in
+`research/VERIFIER-REGRESSION-01.md`. Class: standardized requirement, proposed standard, implementation claim,
+independently measured, disclosure, battery or research claim.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204; its potential updates sheet; its CSRC page | standardized requirement; proposed standard | 2024-08; 2026-07-31 | the checks the fixtures name (Algorithms 3, 8, 21 and 22 read in the earlier lanes' copy; Algorithms 23 and 27, pkDecode and sigDecode, cited by number); no planned change after 2026-07-31 | read-in-part; file metadata read; read |
+| NIST IR 8547 (final); NIST SP 800-230 (initial public draft) | standardized requirement; proposed standard | 2026-10-27; 2026-04-13 | context; no final SP 800-230 yet | read-in-part; read |
+| NSA CNSA 2.0 FAQ | standardized requirement | unknown | nothing depends on it | not read (HTTP 403 to a scripted request) |
+| RFC 10073; RFC 10082; RFC 9881 errata | standardized requirement | 2026-11; 2026-12-13 | published composite signatures whose ML-DSA component carries a context; no erratum in the window | read-in-part; read |
+| ACVP-Server v1.1.0.43 to v1.1.0.44; Wycheproof commit 20b25694 | battery | 2026-12-01; 2026-10-12 | the lab's pins are the latest releases and include the regenerated edge cases | read-in-part |
+| EIP-8051 at bdec619a; EIP-8355 vectors at 542e62eb; pull requests 12857 (EIP-8052) and 12902 (draft ML-DSA-44 verifier); EIP-7825 | proposed standard; standardized requirement | 2026-12-10; 2026-11-07; 2026-12; 2024 | the revised draft precompile; a vector set drawn from Wycheproof; a norm boundary in another scheme; the gas cap | read; read; read-in-part; read |
+| ZKNoxHQ/ETHDILITHIUM pull requests 40 and 46, issue 41, main f04d3ed5 | disclosure | 2026-12-03 to 2026-12-13 | fixture VRF-0001 and control DC-01 (pull request 40); the class of fixtures VRF-0009 and VRF-0010 (pull request 46, which concerned the stored-key entry) | read |
+| ZKNoxHQ/ETHDILITHIUM comparisons of the pinned commits and of main ebee09cd...f04d3ed5; README at ebee09cd and at f04d3ed5; branch for-audit | implementation claim | 2026-12-13 | what changed by the vendor's own messages; the vendor's figures and statements; the README's revision from 5490308 to 5b9a6b4 | read |
+| RUSTSEC-2026-0586; GHSA-5x2r-hc65-25f9; Symbolic Software, libcrux ML-DSA findings; GHSA-8865-3wcp-2j25 | disclosure | 2026-02 to 2026-11 | the published defect classes fixtures VRF-0002 to VRF-0004 name; context (a Linux kernel rule for ML-DSA in PKCS#7, not an EVM verifier) | read |
+| RatioLabsEU pqc-field-notes, ML-DSA AVX2 verifier note | independently measured | 2026-11-25 | why each build relied on is run, not inferred from another | read-in-part |
+| On-chain verifiers published in the window (mldsa-evm, clavys-contracts, vantyx-contracts, pq-verify); SKALE and Fireblocks repositories | implementation claim | 2026-12 | candidates for later suites; the baseline's second verifier is unchanged | read-in-part |
+| anthropics/formal-math lattices README; Cryptography Incident Review Group, statement 1 | research claim | 2026-11-30 | the result EIP-8051's revised rationale mentions; an expert group's first assessment | read-in-part; read |
+| Open Quantum Safe liboqs GHSA-4v62-6gqr-8xw7 and GHSA-xv6c-h66p-6mfq; RatioLabsEU SLH-DSA interoperability note | disclosure; independently measured | 2026-10 to 2026-12 | fixture classes for later SLH-DSA and LMS suites | read; read-in-part |

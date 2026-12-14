@@ -175,6 +175,30 @@ def test_binding_inputs_follow_the_rules_of_the_battery_cases() -> None:
     assert _binding({"BX-N": dict(ROW)}, {"BX-N": dict(ne)})["regressions"]["UNSUPPORTED_INPUT"] == ["BX-N"]
 
 
+def test_an_unknown_outcome_code_is_refused_at_every_layer() -> None:
+    with pytest.raises(ValueError, match="unknown outcome code"):
+        compare.case_regressions("invalid", obs("MAYBE"), obs("REJECT"), TOL)
+    with pytest.raises(ValueError, match="unknown outcome code"):
+        compare.input_regressions(None, obs("REVERT"), obs("MAYBE"), TOL)
+    # a binding row that never reaches the classification (other input bytes) is checked as well
+    with pytest.raises(ValueError, match="unknown outcome code"):
+        _binding({"BX-X": dict(ROW)}, {"BX-X": {**ROW, "outcome": "MAYBE", "signatureSha512": "other"}})
+
+
+def test_a_replay_that_differs_on_a_binding_input_the_baseline_holds_is_not_exact() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    run = _sealed_run(base, st)
+    replay = next(s for s in st["subjects"] if s["role"] == "baseline-replay")
+    row = next(r for r in run["binding"]["rows"] if r["subject"] == replay["id"] and r["id"] == "BX-TR-BIT")
+    row["gas"] = str(int(row["gas"]) + 1)
+    out = _compare(base, st, run)
+    assert out["replay"][replay["id"]]["bindingMismatches"] == ["BX-TR-BIT"] and out["replay"][replay["id"]]["exact"] is False
+    for c in out["candidates"].values():
+        if c["lineage"] == replay["lineage"]:
+            assert c["referenceReproduced"] is False and c["verdict"] == "REGRESSION_DETECTED"
+
+
 def test_a_changed_key_argument_is_a_key_binding_change_and_other_bytes_a_harness_failure() -> None:
     key_only = _binding({"BX-X": dict(ROW)}, {"BX-X": {**ROW, "keySha512": "other"}})
     assert key_only["regressions"]["KEY_BINDING_CHANGE"] == ["BX-X"] and key_only["rows"][0]["direction"] == "key-argument"
@@ -206,7 +230,7 @@ def _sweep(sid: str, expected: str, full: str, probes: list[tuple[int, str]]) ->
         "id": sid,
         "expected": expected,
         "full": {"outcome": full, "gas": "100"},
-        "least": {"stipend": "90", "outcome": full, "gas": "88"},
+        "answer": {"stipend": "90", "outcome": full, "gas": "88"},
         "response": {"stipend": "85", "outcome": "REVERT", "gas": "84"},
         "probes": [{"stipend": str(st), "outcome": o, "gas": str(st)} for st, o in probes],
     }
@@ -250,6 +274,11 @@ def _sealed_run(base: baseline.Baseline, st: dict) -> dict:  # type: ignore[type
             {"id": c, **o} for c in sorted(base.cases) if base.cases[c]["parameterSet"] == ps and (o := base.outcome(c, lineage))
         ]
         binding += [{**base.derived_row(i, ps, lineage), "subject": s["id"]} for i in compare.BINDING_IDS_SEALED]  # type: ignore[dict-item]
+        # the two key-length inputs the baseline does not hold: the same refusal on every build of a parameter set
+        binding += [
+            {"id": i, "subject": s["id"], "outcome": "REVERT", "gas": "5000", "keySha512": f"{i}-{ps}", "signatureSha512": f"sig-{ps}"}
+            for i in ("BX-KEY-SHORT", "BX-KEY-TRAILING")
+        ]
         if (s["commit"], s["js"]) not in done:
             done.add((s["commit"], s["js"]))
             for k in base.keys:
@@ -262,17 +291,18 @@ def _sealed_run(base: baseline.Baseline, st: dict) -> dict:  # type: ignore[type
         sealed_dep = next(d for d in base.environment["deployments"] if d["id"] == lineage)
         deployments.append({"compiler": "", "runtimeBytes": "0", "deployGas": "0", **sealed_dep, "id": s["id"], "commit": s["commit"]})
         probe = [{"stipend": "8", "outcome": "REVERT", "gas": "8"}, {"stipend": "9", "outcome": "ACCEPT", "gas": "9"}]
-        sweeps.append(
-            {
-                "subject": s["id"],
-                "id": "X",
-                "expected": "valid",
-                "full": {"outcome": "ACCEPT", "gas": "10"},
-                "least": probe[1],
-                "response": probe[0],
-                "probes": probe,
-            }
-        )
+        for sid in st["boundary"]["cases"][ps]:
+            sweeps.append(
+                {
+                    "subject": s["id"],
+                    "id": sid,
+                    "expected": "valid",
+                    "full": {"outcome": "ACCEPT", "gas": "10"},
+                    "answer": probe[1],
+                    "response": probe[0],
+                    "probes": list(probe),
+                }
+            )
     env = {
         "casesSha512": base.cases_sha512,
         "suiteSha512": "S",
@@ -309,8 +339,75 @@ def test_a_run_that_repeats_the_sealed_answers_flags_nothing() -> None:
     for sid, c in out["candidates"].items():
         assert c["verdict"] == "NO_REGRESSION_DETECTED", (sid, c["detected"])
         assert c["cost"]["valid"]["ratio"]["median"] == "1.0000"
-        # the binding fixtures name inputs this run did not execute: not-executed, never held
-        assert c["fixtures"]["VRF-0009"]["status"] == "not-executed" and c["fixtures"]["VRF-0013"]["status"] == "held"
+        assert {f["status"] for f in c["fixtures"].values()} == {"held"}, sid
+
+
+def test_an_input_a_fixture_names_that_no_build_ran_is_a_harness_failure() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    run = _sealed_run(base, st)
+    run["binding"]["rows"] = [r for r in run["binding"]["rows"] if r["id"] != "BX-KEY-TRAILING"]
+    out = _compare(base, st, run)
+    for sid, c in out["candidates"].items():
+        harness = c["regressions"]["HARNESS_INDUCED_FAILURE"]
+        assert "BX-KEY-TRAILING" in harness and "fixture:VRF-0009" in harness, sid
+        assert c["fixtures"]["VRF-0009"]["status"] == "not-executed" and c["verdict"] == "REGRESSION_DETECTED", sid
+
+
+def test_a_missing_empty_or_unreadable_gas_sweep_is_a_harness_failure() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    cand = next(s for s in st["subjects"] if s["role"] == "candidate")
+    first, second, third = st["boundary"]["cases"][cand["parameterSet"]][:3]
+    run = _sealed_run(base, st)
+    sweeps = run["boundary"]["sweeps"]
+    run["boundary"]["sweeps"] = [w for w in sweeps if not (w["subject"] == cand["id"] and w["id"] == first)]
+    for w in run["boundary"]["sweeps"]:
+        if w["subject"] == cand["id"] and w["id"] == second:
+            w["probes"] = []
+        if w["subject"] == cand["id"] and w["id"] == third:
+            w["probes"] = [*w["probes"], {"stipend": "7", "outcome": "HARNESS_ERROR", "gas": "0"}]
+    out = _compare(base, st, run)
+    harness = out["candidates"][cand["id"]]["regressions"]["HARNESS_INDUCED_FAILURE"]
+    assert f"boundary:{first}:not-executed" in harness and f"boundary:{second}:not-executed" in harness
+    assert f"boundary:{third}" in harness and out["candidates"][cand["id"]]["boundary"]["unreadable"] == [third]
+    twice = _sealed_run(base, st)
+    twice["boundary"]["sweeps"].append(dict(next(w for w in twice["boundary"]["sweeps"] if w["subject"] == cand["id"])))
+    with pytest.raises(compare.RunError, match="swept twice"):
+        _compare(base, st, twice)
+
+
+def test_a_previous_candidate_that_did_not_run_is_a_harness_failure() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    newer = next(s for s in st["subjects"] if s.get("previous"))
+    run = _sealed_run(base, st)
+    run["observations"]["subjects"][newer["previous"]] = []
+    out = _compare(base, st, run)
+    prev = out["candidates"][newer["id"]]["againstPrevious"]
+    assert "HARNESS_INDUCED_FAILURE" in prev["detected"] and out["candidates"][newer["id"]]["verdict"] == "REGRESSION_DETECTED"
+
+
+def test_unknown_outcome_codes_duplicate_rows_another_lock_or_compiler_are_refused() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    run = _sealed_run(base, st)
+    row = next(r for r in run["binding"]["rows"] if r["id"] == "BX-VALID" and r["subject"].startswith("zknox-dot"))
+    row["outcome"] = "MAYBE"
+    with pytest.raises(ValueError, match="unknown outcome code"):
+        _compare(base, st, run)
+    run = _sealed_run(base, st)
+    run["binding"]["rows"].append(dict(run["binding"]["rows"][0]))
+    with pytest.raises(compare.RunError, match="two binding rows"):
+        _compare(base, st, run)
+    run = _sealed_run(base, st)
+    run["environment"]["pins"] = {"lockSha512": "a" * 128}
+    with pytest.raises(compare.RunError, match="another pin lock"):
+        _compare(base, st, run, {"suite": "S", "casesSha512": base.cases_sha512, "lock": "b" * 128})
+    run = _sealed_run(base, st)
+    run["environment"]["deployments"][3]["compiler"] = "0.8.29+commit.ab55807c"
+    with pytest.raises(compare.RunError, match="not of solc"):
+        _compare(base, st, run)
 
 
 def test_a_run_of_another_suite_controls_or_build_is_refused_and_missing_phases_are_reported() -> None:
@@ -368,8 +465,15 @@ def test_a_control_is_credited_only_with_what_its_defect_changed() -> None:
     rows = {r["id"]: dict(r) for r in run["observations"]["subjects"][cand["id"]]}
     brows = [dict(r, subject="DC") for r in run["binding"]["rows"] if r["subject"] == cand["id"]]
 
-    def control(cid: str, changes: dict[str, str]) -> dict:  # type: ignore[type-arg]
-        obs = [dict(r, **({"outcome": changes[r["id"]]} if r["id"] in changes else {})) for r in rows.values()]
+    def control(cid: str, changes: dict[str, str], dearer: frozenset[str] = frozenset()) -> dict:  # type: ignore[type-arg]
+        obs = [
+            dict(
+                r,
+                **({"outcome": changes[r["id"]]} if r["id"] in changes else {}),
+                **({"gas": str(int(r["gas"]) + 1)} if r["id"] in dearer else {}),
+            )
+            for r in rows.values()
+        ]
         run["environment"]["deployments"].append({"id": cid, "commit": cand["commit"]})
         return {
             "id": cid,
@@ -383,9 +487,12 @@ def test_a_control_is_credited_only_with_what_its_defect_changed() -> None:
             "build": {"patches": []},
         }
 
-    run["controls"]["controls"] = [control("DC-SAME", {}), control("DC-NEW", {y: "ACCEPT"})]
+    # DC-GAS changes only the gas of x, which its base build already accepts: the observation changed, but the false
+    # acceptance is the base build's, not the defect's
+    run["controls"]["controls"] = [control("DC-SAME", {}), control("DC-NEW", {y: "ACCEPT"}), control("DC-GAS", {}, frozenset({x}))]
     out = _compare(base, st, run)
-    same, new = out["controls"]["DC-SAME"], out["controls"]["DC-NEW"]
+    same, new, gas = out["controls"]["DC-SAME"], out["controls"]["DC-NEW"], out["controls"]["DC-GAS"]
+    assert gas["changedInputs"] == "1" and gas["detected"] == [] and gas["ok"] is False
     assert same["changedInputs"] == "0" and same["detected"] == [] and same["ok"] is False
     assert "FALSE_ACCEPTANCE" in same["detectedAgainstBaseline"]  # as a candidate it shows its base's defect
     assert (
@@ -394,7 +501,7 @@ def test_a_control_is_credited_only_with_what_its_defect_changed() -> None:
         and new["counts"] == {"FALSE_ACCEPTANCE": "1"}
         and new["ok"] is True
     )
-    assert out["summary"]["controlsDetected"] == "1 of 2"
+    assert out["summary"]["controlsDetected"] == "1 of 3"
 
 
 # ------------------------------------------------------------------------------------------------ the register

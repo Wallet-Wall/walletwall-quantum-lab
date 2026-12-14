@@ -1,7 +1,7 @@
 // Verifier regression: the runner's rules that need nothing installed (Node.js built-ins only; CI runs this offline).
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -26,7 +26,15 @@ import {
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SUITE = join(REPO, 'experiments', 'vr01', 'suite.json');
-const scratch = () => mkdtempSync(join(tmpdir(), 'vreg-'));
+const scratchDirs = [];
+const scratch = () => {
+  const d = mkdtempSync(join(tmpdir(), 'vreg-'));
+  scratchDirs.push(d);
+  return d;
+};
+after(() => {
+  for (const d of scratchDirs) rmSync(d, { recursive: true, force: true });
+});
 const writeJson = (dir, name, obj) => {
   const p = join(dir, name);
   writeFileSync(p, JSON.stringify(obj));
@@ -73,9 +81,18 @@ test('a patch must match exactly once and change something; the result records b
     { file: 'a.sol', fileSha512: sha512Hex('p q'), find: 'q', replace: 'Q' },
   ]);
   assert.equal(two.sources['a.sol'], 'P Q');
+  // ... and a second patch that names the file as the first patch left it is refused
+  assert.throws(
+    () =>
+      applyPatches({ 'a.sol': 'p q' }, [
+        { file: 'a.sol', fileSha512: sha512Hex('p q'), find: 'p', replace: 'P' },
+        { file: 'a.sol', fileSha512: sha512Hex('P q'), find: 'q', replace: 'Q' },
+      ]),
+    /not the file the patch was written for/,
+  );
 });
 
-test('the committed control patches each match their compiler input exactly once (read from the pin lock digests)', () => {
+test('the committed control patches name pinned files by their pinned digests', () => {
   const suite = loadSuite(SUITE);
   const doc = loadControls(join(REPO, suite.controls), suite);
   const lock = JSON.parse(readFileSync(join(REPO, 'evm', 'vreg-upstream.lock.json'), 'utf8'));
@@ -121,7 +138,10 @@ test('a direct call answers only with one word of value 0 or 1', () => {
 test('a failed direct call is no verdict, a revert, or the harness failing: never a guess', () => {
   assert.equal(classifyCallError(new Error('Transaction ran out of gas')).outcome, 'NO_VERDICT');
   assert.equal(classifyCallError(new Error('execution reverted (unknown custom error)')).outcome, 'REVERT');
-  assert.equal(classifyCallError(Object.assign(new Error('call exception'), { data: '0x914d75c0' })).outcome, 'REVERT');
+  assert.equal(classifyCallError(Object.assign(new Error('call exception'), { code: 'CALL_EXCEPTION', data: '0x914d75c0' })).outcome, 'REVERT');
+  // return data alone, or the word in another message, is not the node saying the call reverted
+  assert.equal(classifyCallError(Object.assign(new Error('decode failed'), { data: '0x914d75c0' })).outcome, 'HARNESS_ERROR');
+  assert.equal(classifyCallError(new Error('cannot revert to snapshot 3')).outcome, 'HARNESS_ERROR');
   assert.equal(classifyCallError(new Error('ECONNRESET')).outcome, 'HARNESS_ERROR');
   assert.equal(classifyCallError(new TypeError('x is not a function')).outcome, 'HARNESS_ERROR');
 });

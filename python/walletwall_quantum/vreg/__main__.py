@@ -88,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     digests["casesSha512"] = str(run["environment"]["casesSha512"])
     controls_path = root / suite["controls"]
     digests["controls"] = _sha512(controls_path)
+    digests["lock"] = _sha512(root / "evm" / "vreg-upstream.lock.json")
     controls_doc = json.loads(controls_path.read_text(encoding="ascii"))
     try:
         out = compare.compare_run(suite, base, run, reg, _sha512(reg_path), digests, controls_doc)

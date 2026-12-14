@@ -1,8 +1,8 @@
 # Lightweight verification only: formatting, lints, type checks, unit/vector/fixture tests,
 # cross-language checks (Rust, Python and TypeScript against shared vectors) and a dependency
 # advisory query. No heavy simulation, no benchmark
-# campaign, no network beyond package installation and one OSV query. Expected runtime: about
-# 5-8 minutes on one Linux runner.
+# campaign, no network beyond package installation, one OSV query and, when the shallow checkout lacks
+# it, one fetch of the exhibit's pinned research commit. Expected runtime: about 5-8 minutes on one Linux runner.
 name: ci
 
 on:
@@ -122,6 +122,13 @@ jobs:
 
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
+
+      - name: Quantum Lab exhibit claims against its pinned research commit, build and tests (Node.js built-ins, git; nothing is installed)
+        run: |
+          pinned="$(node explore/tools/build.mjs --research-commit)"
+          git cat-file -e "${pinned}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "${pinned}"
+          node explore/tools/build.mjs --check
+          node --test --test-reporter=spec explore/test/qsim.test.mjs explore/test/page.test.mjs explore/test/ci-mode.test.mjs
 
       - name: Dependency advisories (OSV, every locked version, the EVM harness's npm lockfile included)
         run: python -I tools/lock_audit.py --osv-only lock-audit.json

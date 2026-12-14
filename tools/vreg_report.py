@@ -88,14 +88,22 @@ def render(root: Path) -> str:
 
     w("## 1. Harness equivalence: the baseline's own builds, run again")
     w("")
+    w("A replay is exact only if every column agrees with the sealed baseline: outcome and gas on every case and on every")
+    w("binding input the baseline holds; the baseline's complete key inventory for the lineage (no key missing, unexpected")
+    w("or recorded twice, each with the sealed preparation status and key-argument digest); the runtime bytes of the build;")
+    w("and the runtime bytes of the forwarding probe every observation is read through. A digest missing on either side is")
+    w("not equal.")
+    w("")
     w(
-        "| Build (replay) | Lineage | Cases | Case mismatches (outcome or gas) | Binding mismatches | Key argument mismatches | Runtime bytes equal to the sealed deployment | Exact |"
+        "| Build (replay) | Lineage | Cases | Case mismatches (outcome or gas) | Binding mismatches | Keys the baseline holds | Keys recorded | Keys missing / unexpected / recorded twice / differing | Runtime bytes equal to the sealed deployment | Forwarding probe equal to the sealed one | Exact |"
     )
-    w("|---|---|---|---|---|---|---|---|")
+    w("|---|---|---|---|---|---|---|---|---|---|---|")
     for sid, r in sorted(cmp["replay"].items()):
+        inventory = " / ".join(str(len(r[k])) for k in ("keysMissing", "keysUnexpected", "keysDuplicate", "keyMismatches"))
         w(
             f"| `{sid}` | `{r['lineage']}` | {r['cases']} | {len(r['caseMismatches'])} | {len(r['bindingMismatches'])} | "
-            f"{len(r['keyMismatches'])} of {r['keys']} | {'yes' if r['runtimeEqual'] else 'no'} | {'yes' if r['exact'] else 'no'} |"
+            f"{r['keysExpected']} | {r['keys']} | {inventory} | {'yes' if r['runtimeEqual'] else 'no'} | "
+            f"{'yes' if r['forwarderEqual'] else 'no'} | {'yes' if r['exact'] else 'no'} |"
         )
     w("")
     w(f"Forwarding probe runtime equal to the sealed one: {'yes' if cmp['harness']['forwarderRuntimeEqual'] else 'no'}.")

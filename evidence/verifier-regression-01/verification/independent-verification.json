@@ -1,6 +1,0 @@
-{
-  "command": "node evm/tools/vreg_verify.mjs evidence/verifier-regression-01 evidence/evm-mldsa-conformance-01",
-  "exitStatus": "0",
-  "result": "215 checks, 0 mismatches",
-  "verifier": "evm/tools/vreg_verify.mjs (Node.js built-ins; a second implementation of the comparison rules, sharing no code with the Python comparison)"
-}

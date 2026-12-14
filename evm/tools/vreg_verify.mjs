@@ -4,7 +4,8 @@
 // (section 3) and python/walletwall_quantum/vreg. It shares no code with the Python comparison. It checks the SHA512SUMS of
 // the package and of its baseline, that the run's records were made with the package's own suite and controls and with
 // the pinned builds, and recomputes from the raw records every field of records/comparison.json: the replay
-// check (cases, binding inputs and key bytes, from both packages' key records), and for every candidate the observation
+// check (cases, binding inputs, the complete key inventory the baseline holds, the runtime bytes of the replayed build
+// and of the forwarding probe: evm/tools/vreg_gates.mjs), and for every candidate the observation
 // classes, the regression lists (cases, binding inputs, key arguments, gas sweep), the level changes, the cost blocks of
 // both populations, the binding rows, the fixture statuses, the differential agreement, the key-argument check, the gas
 // sweep summaries, the comparison with a previous candidate and the verdict; for every control both assessments; and
@@ -17,6 +18,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { baselineInventory, inventoryCheck, inventoryComplete, keyRecords, sameDigest } from './vreg_gates.mjs';
 
 const [pkgDir, baseDir] = process.argv.slice(2);
 if (!pkgDir || !baseDir) {
@@ -118,7 +120,9 @@ expectEq(
   { byParameterSet: perSet, cases: String(baseIndex.cases.length), notExecuted: baseIndex.notExpressible.map((x) => ({ cases: String(x.cases), what: x.what, why: x.why })) },
   cmp.coverage,
 );
-expectEq('forwarding probe runtime equal to the sealed one', baseDeps['harness-forward']?.runtimeSha512 === builds['harness-forward']?.runtimeSha512, cmp.harness.forwarderRuntimeEqual);
+// the forwarding probe is the instrument every observation is read through: it gates every replay below
+const forwarderEqual = sameDigest(baseDeps['harness-forward']?.runtimeSha512, builds['harness-forward']?.runtimeSha512);
+expectEq('forwarding probe runtime equal to the sealed one', forwarderEqual, cmp.harness.forwarderRuntimeEqual);
 
 // ---- the rules, restated
 const REGRESSION_CLASSES = ['FALSE_ACCEPTANCE', 'FALSE_REJECTION', 'INTERFACE_REFUSAL', 'UNSUPPORTED_INPUT', 'NO_VERDICT', 'HARNESS_INDUCED_FAILURE', 'RESOURCE_COST_REGRESSION', 'KEY_BINDING_CHANGE'];
@@ -270,7 +274,7 @@ for (const r of bindRec.rows) {
 }
 const sealedRow = (id, lineage) => sealed[id]?.entries?.[lineage];
 const sealedDerived = (id, ps, lineage) => derived.find((d) => d.id === id && d.parameterSet === ps && d.entry === lineage);
-const keyMap = (s) => Object.fromEntries(keyRec.filter((k) => k.commit === s.commit && k.js === s.js).map((k) => [k.pkSha512, [k.prepared, k.blobSha512 ?? null]]));
+const keyMap = (s) => keyRecords(keyRec, s.commit, s.js).records;
 
 // ---- replay
 const replayExact = {};
@@ -290,23 +294,32 @@ for (const s of suite.subjects.filter((x) => x.role === 'baseline-replay')) {
     const got = bindingBy[s.id]?.[id];
     if (!want || !got || ['outcome', 'gas', 'keySha512', 'signatureSha512'].some((k) => String(want[k]) !== String(got[k]))) bmism.push(id);
   }
-  const kmism = [];
-  const mine = keyMap(s);
-  for (const [pk, [prepared, blob]] of Object.entries(mine).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {
-    const b = baseKeys.find((k) => k.pkSha512 === pk)?.zknox?.[s.lineage];
-    const sealedBlob = b && b.prepared ? b.blobSha512 : null;
-    if (sealedBlob !== (prepared ? blob : null)) kmism.push(pk.slice(0, 32));
-  }
-  replayExact[s.lineage] = mism.length === 0 && bmism.length === 0 && kmism.length === 0 && Object.keys(mine).length > 0;
+  // the complete key inventory the baseline holds for the lineage: nothing missing, unexpected, repeated or different
+  const expectedKeys = baselineInventory(baseKeys, s.lineage);
+  const observedKeys = keyRecords(keyRec, s.commit, s.js);
+  const inventory = inventoryCheck(expectedKeys, observedKeys.records, observedKeys.repeated);
+  // the sealed runtime bytes of the build; a digest missing on either side is not equal
+  const runtimeEqual = sameDigest(baseDeps[s.lineage]?.runtimeSha512, builds[s.id]?.runtimeSha512);
+  replayExact[s.lineage] = mism.length === 0 && bmism.length === 0 && inventoryComplete(expectedKeys, inventory) && runtimeEqual && forwarderEqual;
   const got = cmp.replay[s.id];
+  const short = (pks) => pks.map((pk) => pk.slice(0, 32));
   expectEq(`${s.id} case mismatches`, mism, got.caseMismatches.map((x) => x.id));
   expectEq(`${s.id} binding mismatches`, bmism, got.bindingMismatches);
-  expectEq(`${s.id} key mismatches`, kmism, got.keyMismatches);
-  expectEq(`${s.id} keys`, String(Object.keys(mine).length), got.keys);
+  expectEq(
+    `${s.id} key inventory`,
+    {
+      keysExpected: String(Object.keys(expectedKeys).length),
+      keys: String(Object.keys(observedKeys.records).length),
+      keysMissing: short(inventory.missing),
+      keysUnexpected: short(inventory.unexpected),
+      keysDuplicate: short(inventory.duplicate),
+      keyMismatches: short(inventory.differing),
+    },
+    { keysExpected: got.keysExpected, keys: got.keys, keysMissing: got.keysMissing, keysUnexpected: got.keysUnexpected, keysDuplicate: got.keysDuplicate, keyMismatches: got.keyMismatches },
+  );
   expectEq(`${s.id} exact`, replayExact[s.lineage], got.exact);
   const nCases = Object.keys(cases).filter((i) => cases[i].parameterSet === s.parameterSet).length;
-  const runtimeEqual = Boolean(builds[s.id]) && baseDeps[s.lineage]?.runtimeSha512 === builds[s.id]?.runtimeSha512;
-  expectEq(`${s.id} lineage, cases and runtime`, [s.lineage, String(nCases), runtimeEqual], [got.lineage, got.cases, got.runtimeEqual]);
+  expectEq(`${s.id} lineage, cases, runtime and forwarding probe`, [s.lineage, String(nCases), runtimeEqual, forwarderEqual], [got.lineage, got.cases, got.runtimeEqual, got.forwarderEqual]);
 }
 
 // ---- one subject against one reference (the gas sweep summaries of the replays are checked after boundarySummary)
@@ -365,6 +378,8 @@ function assess(subject, rows, brows, refRows, refBinding, refBindingIds, refOk,
   for (const pk of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
     if (JSON.stringify(mine[pk] ?? null) !== JSON.stringify(theirs[pk] ?? null)) regs.KEY_BINDING_CHANGE.add(`key-argument:${pk.slice(0, 16)}`);
   }
+  // a key the run records twice for this build is a fault of the harness's record
+  for (const pk of keyRecords(keyRec, subject.commit, subject.js).repeated) regs.HARNESS_INDUCED_FAILURE.add(`key-record:${pk.slice(0, 16)}:duplicate`);
   return { bindingRows, classes, cost, levelChanges, regs };
 }
 const asLists = (regs) => Object.fromEntries(REGRESSION_CLASSES.map((k) => [k, [...regs[k]].sort()]));
@@ -590,5 +605,8 @@ const okCount = controlsDoc.controls.filter((c) => myOk[c.id]).length;
 expectEq('summary: controls detected', `${okCount} of ${controlsDoc.controls.length}`, cmp.summary.controlsDetected);
 expectEq('candidates and controls covered', [Object.keys(myVerdicts).sort(), Object.keys(myOk).sort()], [Object.keys(cmp.candidates).sort(), Object.keys(cmp.controls).sort()]);
 
+// what this recount itself concluded from the records, whatever the comparison record says
+const replayBySubject = Object.fromEntries(suite.subjects.filter((x) => x.role === 'baseline-replay').map((s) => [s.id, replayExact[s.lineage]]));
+console.log(`recount ${JSON.stringify({ replayExact: replayBySubject, verdicts: myVerdicts, controlsDetected: `${okCount} of ${controlsDoc.controls.length}` })}`);
 console.log(`${checks} checks, ${failures} mismatches`);
 process.exit(failures === 0 && checks > 0 ? 0 : 1);

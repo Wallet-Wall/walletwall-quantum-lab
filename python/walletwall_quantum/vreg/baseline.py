@@ -44,13 +44,20 @@ class Baseline:
                 return d
         return None
 
-    def key_blob_sha512(self, pk_sha512: str, entry: str) -> str | None:
+    def key_inventory(self, entry: str) -> dict[str, tuple[bool, str | None]]:
+        """Every key record the baseline holds for one entry: the public key's SHA-512 -> (prepared, the key argument's
+        SHA-512, or None when the vendor's preparation refused the key or the record gives no digest). A replay must
+        show exactly this inventory. Refuses a baseline that holds one key twice for the entry."""
+        out: dict[str, tuple[bool, str | None]] = {}
         for k in self.keys:
-            if k["pkSha512"] == pk_sha512:
-                z = k.get("zknox", {}).get(entry)
-                if z and z.get("prepared"):
-                    return str(z["blobSha512"])
-        return None
+            z = k.get("zknox", {}).get(entry)
+            if z is None:
+                continue
+            if k["pkSha512"] in out:
+                raise BaselineError(f"the baseline holds two key records for {k['pkSha512'][:16]} under {entry}")
+            prepared = z.get("prepared") is True
+            out[k["pkSha512"]] = (prepared, str(z["blobSha512"]) if prepared and z.get("blobSha512") else None)
+        return out
 
 
 def _load(path: Path) -> Any:
@@ -110,10 +117,14 @@ def _load_regression_package(repo_root: Path, root: Path, identity: str) -> Base
     ]
     subjects = {s["id"]: s for s in inner_suite["subjects"]}
     by_pk: dict[str, dict[str, Any]] = {k["pkSha512"]: {**k, "zknox": dict(k.get("zknox", {}))} for k in inner.keys}
+    if len(by_pk) != len(inner.keys):
+        raise BaselineError(f"{root}: its own baseline holds a key twice")
     for k in _load(root / "records" / "evm" / "keys.json")["keys"]:
         for sid, s in subjects.items():
             if s["commit"] == k["commit"] and s["js"] == k["js"]:
                 entry = by_pk.setdefault(k["pkSha512"], {"pkSha512": k["pkSha512"], "zknox": {}})
+                if sid in entry["zknox"]:
+                    raise BaselineError(f"{root}: two key records for one key of {sid}: it cannot be a baseline")
                 entry["zknox"][sid] = {"prepared": k["prepared"], "blobSha512": k.get("blobSha512")}
     return Baseline(
         identity=identity,

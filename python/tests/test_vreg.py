@@ -3,16 +3,24 @@ and the suite's inputs. Everything here runs without an EVM; test_vreg_sealed.py
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from walletwall_quantum.vreg import __main__ as vreg_cli
 from walletwall_quantum.vreg import baseline, compare, detect, register, taxonomy
+from walletwall_quantum.vreg.records import record_text
 
 REPO = Path(__file__).resolve().parents[2]
 SUITE_PATH = REPO / "experiments" / "vr01" / "suite.json"
@@ -265,7 +273,8 @@ def _sealed_run(base: baseline.Baseline, st: dict) -> dict:  # type: ignore[type
     obs: dict[str, list] = {}  # type: ignore[type-arg]
     binding: list = []  # type: ignore[type-arg]
     keys: list = []  # type: ignore[type-arg]
-    deployments: list = []  # type: ignore[type-arg]
+    # the forwarding probe every observation is read through: the sealed one
+    deployments: list = [dict(next(d for d in base.environment["deployments"] if d["id"] == "harness-forward"))]  # type: ignore[type-arg]
     sweeps: list = []  # type: ignore[type-arg]
     done: set[tuple[str, str]] = set()
     for s in st["subjects"]:
@@ -502,6 +511,333 @@ def test_a_control_is_credited_only_with_what_its_defect_changed() -> None:
         and new["ok"] is True
     )
     assert out["summary"]["controlsDetected"] == "1 of 3"
+
+
+# ------------------------------------------------------------------------------------------------ the replay gates
+
+H128 = "0" * 128
+
+
+def _replays(st: dict) -> dict[str, dict]:  # type: ignore[type-arg]
+    return {s["parameterSet"]: s for s in st["subjects"] if s["role"] == "baseline-replay"}
+
+
+def _deployment(run: dict, sid: str) -> dict:  # type: ignore[type-arg]
+    return next(d for d in run["environment"]["deployments"] if d["id"] == sid)  # type: ignore[no-any-return]
+
+
+def _own_keys(run: dict, subject: dict) -> list[dict]:  # type: ignore[type-arg]
+    return [k for k in run["keys"]["keys"] if k["commit"] == subject["commit"] and k["js"] == subject["js"]]
+
+
+def _all_cases_are_harness_failures(base: baseline.Baseline, cand: dict, result: dict) -> bool:  # type: ignore[type-arg]
+    cases = {c for c in base.cases if base.cases[c]["parameterSet"] == cand["parameterSet"]}
+    return cases <= set(result["regressions"]["HARNESS_INDUCED_FAILURE"])
+
+
+def test_a_digest_equals_another_only_if_both_are_present_well_formed_and_equal() -> None:
+    h = "a" * 128
+    assert compare.same_digest(h, h) is True
+    assert compare.same_digest(h, "b" * 128) is False
+    for missing in (None, "", "abc", h.upper(), 7):
+        assert compare.same_digest(missing, missing) is False, missing
+        assert compare.same_digest(h, missing) is False and compare.same_digest(missing, h) is False, missing
+
+
+# what is changed in the run's records, and the parameter sets whose replay can then no longer be exact
+def _alter_runtime(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    _deployment(run, _replays(st)["ML-DSA-65"]["id"])["runtimeSha512"] = H128
+
+
+def _drop_runtime(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    _deployment(run, _replays(st)["ML-DSA-65"]["id"]).pop("runtimeSha512")
+
+
+def _alter_forwarder(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    _deployment(run, "harness-forward")["runtimeSha512"] = H128
+
+
+def _drop_forwarder(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    run["environment"]["deployments"] = [d for d in run["environment"]["deployments"] if d["id"] != "harness-forward"]
+
+
+def _key_missing(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    run["keys"]["keys"].remove(_own_keys(run, _replays(st)["ML-DSA-65"])[0])
+
+
+def _only_one_key(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    for k in _own_keys(run, _replays(st)["ML-DSA-65"])[1:]:
+        run["keys"]["keys"].remove(k)
+
+
+def _key_unexpected(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    rep = _replays(st)["ML-DSA-65"]
+    run["keys"]["keys"].append({"commit": rep["commit"], "js": rep["js"], "pkSha512": "f" * 128, "prepared": False})
+
+
+def _key_repeated(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    run["keys"]["keys"].append(dict(_own_keys(run, _replays(st)["ML-DSA-65"])[0]))
+
+
+def _key_repeated_conflicting_first(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    k = next(k for k in _own_keys(run, _replays(st)["ML-DSA-65"]) if k["prepared"])
+    run["keys"]["keys"].insert(0, {**k, "blobSha512": H128})
+
+
+def _key_status(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    k = next(k for k in _own_keys(run, _replays(st)["ML-DSA-65"]) if k["prepared"])
+    k["prepared"] = False
+    k.pop("blobSha512")
+
+
+def _key_argument(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    next(k for k in _own_keys(run, _replays(st)["ML-DSA-65"]) if k["prepared"])["blobSha512"] = H128
+
+
+def _key_no_digest(run: dict, st: dict) -> None:  # type: ignore[type-arg]
+    next(k for k in _own_keys(run, _replays(st)["ML-DSA-65"]) if k["prepared"]).pop("blobSha512")
+
+
+ONE, BOTH = frozenset({"ML-DSA-65"}), frozenset({"ML-DSA-65", "ML-DSA-87"})
+ALTERATIONS: list[tuple[str, Callable[[dict, dict], None], frozenset[str], str]] = [  # type: ignore[type-arg]
+    ("the runtime bytes of a replayed build are not the sealed ones", _alter_runtime, ONE, "runtimeEqual"),
+    ("the runtime digest of a replayed build is absent", _drop_runtime, ONE, "runtimeEqual"),
+    ("the forwarding probe is not the sealed one", _alter_forwarder, BOTH, "forwarderEqual"),
+    ("the forwarding probe has no record", _drop_forwarder, BOTH, "forwarderEqual"),
+    ("a key of the baseline is missing", _key_missing, ONE, "keysMissing"),
+    ("all but one key of the baseline are missing", _only_one_key, ONE, "keysMissing"),
+    ("a key the baseline does not hold is recorded", _key_unexpected, ONE, "keysUnexpected"),
+    ("a key is recorded twice", _key_repeated, ONE, "keysDuplicate"),
+    ("a key is recorded twice, the conflicting record first", _key_repeated_conflicting_first, ONE, "keysDuplicate"),
+    ("a key has another preparation status", _key_status, ONE, "keyMismatches"),
+    ("a key has another key-argument digest", _key_argument, ONE, "keyMismatches"),
+    ("a prepared key has no key-argument digest", _key_no_digest, ONE, "keyMismatches"),
+]
+
+
+@pytest.mark.parametrize(("what", "alter", "affected", "field"), ALTERATIONS, ids=[a[0] for a in ALTERATIONS])
+def test_a_replay_that_fails_a_gate_is_not_exact_and_no_candidate_of_its_lineage_passes(
+    what: str,
+    alter: Callable[[dict, dict], None],
+    affected: frozenset[str],
+    field: str,  # type: ignore[type-arg]
+) -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    run = _sealed_run(base, st)
+    alter(run, st)
+    out = _compare(base, st, run)
+    for ps, rep in _replays(st).items():
+        r = out["replay"][rep["id"]]
+        assert r["exact"] is (ps not in affected), (what, ps)
+        if ps in affected:
+            assert r[field] is False or len(r[field]) > 0, (what, field, r[field])
+    assert out["summary"]["replayExact"] is False
+    for s in st["subjects"]:
+        if s["role"] != "candidate":
+            continue
+        c = out["candidates"][s["id"]]
+        if s["parameterSet"] in affected:
+            assert c["referenceReproduced"] is False and c["verdict"] == "REGRESSION_DETECTED", (what, s["id"])
+            assert _all_cases_are_harness_failures(base, s, c), (what, s["id"])
+        else:
+            assert c["referenceReproduced"] is True and c["verdict"] == "NO_REGRESSION_DETECTED", (what, s["id"], c["detected"])
+
+
+def test_a_runtime_digest_missing_on_both_sides_is_not_equality() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    rep = _replays(st)["ML-DSA-65"]
+    run = _sealed_run(base, st)
+    _deployment(run, rep["id"]).pop("runtimeSha512")
+    env = copy.deepcopy(base.environment)
+    next(d for d in env["deployments"] if d["id"] == rep["lineage"]).pop("runtimeSha512")
+    out = _compare(dataclasses.replace(base, environment=env), st, run)
+    assert out["replay"][rep["id"]]["runtimeEqual"] is False and out["replay"][rep["id"]]["exact"] is False
+    # and the same for the forwarding probe
+    run = _sealed_run(base, st)
+    _deployment(run, "harness-forward").pop("runtimeSha512")
+    env = copy.deepcopy(base.environment)
+    next(d for d in env["deployments"] if d["id"] == "harness-forward").pop("runtimeSha512")
+    out = _compare(dataclasses.replace(base, environment=env), st, run)
+    assert out["harness"]["forwarderRuntimeEqual"] is False and out["summary"]["replayExact"] is False
+    assert all(r["forwarderEqual"] is False and r["exact"] is False for r in out["replay"].values())
+
+
+def test_the_complete_inventory_is_the_baselines_and_an_empty_or_repeated_one_is_refused() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    out = _compare(base, st, _sealed_run(base, st))
+    for ps, rep in _replays(st).items():
+        r = out["replay"][rep["id"]]
+        expected = base.key_inventory(rep["lineage"])
+        assert r["exact"] is True and r["keysExpected"] == r["keys"] == str(len(expected)) and len(expected) > 0, ps
+        assert r["keysMissing"] == r["keysUnexpected"] == r["keysDuplicate"] == r["keyMismatches"] == [], ps
+        assert r["runtimeEqual"] is True and r["forwarderEqual"] is True, ps
+        assert any(prepared is False for prepared, _ in expected.values()), "the inventory holds the refused keys too"
+    # a baseline that holds no key for the lineage establishes no inventory: never exact
+    empty = dataclasses.replace(base, keys=[])
+    run = _sealed_run(base, st)
+    run["keys"]["keys"] = []
+    assert all(r["exact"] is False and r["keysExpected"] == "0" for r in _compare(empty, st, run)["replay"].values())
+    # a prepared key without a well-formed digest differs, also when the digest is missing on both sides
+    assert compare.key_inventory_check({"p": (True, None)}, {"p": (True, None)}, [])["differing"] == ["p"]
+    assert compare.key_inventory_check({"p": (False, None)}, {"p": (False, None)}, []) == {
+        "missing": [],
+        "unexpected": [],
+        "duplicate": [],
+        "differing": [],
+    }
+    # a baseline that holds a key twice is refused
+    twice = dataclasses.replace(base, keys=[*base.keys, dict(base.keys[0])])
+    with pytest.raises(baseline.BaselineError, match="two key records"):
+        twice.key_inventory(next(iter(base.keys[0]["zknox"])))
+
+
+def test_a_key_a_candidate_records_twice_is_a_harness_failure() -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    cand = next(s for s in st["subjects"] if s["role"] == "candidate")
+    run = _sealed_run(base, st)
+    k = _own_keys(run, cand)[0]
+    run["keys"]["keys"].append(dict(k))
+    c = _compare(base, st, run)["candidates"][cand["id"]]
+    assert f"key-record:{k['pkSha512'][:16]}:duplicate" in c["regressions"]["HARNESS_INDUCED_FAILURE"]
+    assert c["verdict"] == "REGRESSION_DETECTED"
+
+
+# ----- the same altered records through both implementations: the Python comparison and the Node.js recount
+
+
+@pytest.fixture(scope="module")
+def node() -> str:
+    exe = os.environ.get("WWQL_NODE") or shutil.which("node")
+    if exe is None:
+        if os.environ.get("WWQL_REQUIRED") == "1":
+            pytest.fail("Node.js not found (set WWQL_NODE): the independent recount cannot run")
+        pytest.skip("Node.js not found (set WWQL_NODE): the independent recount needs it")
+    return exe
+
+
+def _sha512(path: Path) -> str:
+    return hashlib.sha512(path.read_bytes()).hexdigest()
+
+
+def _package(root: Path, run: dict, st: dict) -> Path:  # type: ignore[type-arg]
+    """Write a run's records as an unsealed package and compute its comparison with the command CI and the pipeline use."""
+    pkg = root / "pkg"
+    (pkg / "records" / "evm").mkdir(parents=True)
+    (pkg / "inputs").mkdir()
+    for name in ("suite.json", "controls.json", "fixtures-v1.json"):
+        shutil.copyfile(SUITE_PATH.parent / name, pkg / "inputs" / name)
+    shutil.copyfile(REPO / "evm" / "vreg-upstream.lock.json", pkg / "inputs" / "vreg-upstream.lock.json")
+    for name, record in run.items():
+        (pkg / "records" / "evm" / f"{name}.json").write_text(record_text(record), encoding="ascii", newline="\n")
+    assert (
+        vreg_cli.main(
+            [
+                "compare",
+                "--suite",
+                str(SUITE_PATH),
+                "--run",
+                str(pkg / "records" / "evm"),
+                "--out",
+                str(pkg / "records" / "comparison.json"),
+            ]
+        )
+        == 0
+    )
+    return pkg
+
+
+def _recount(node_exe: str, pkg: Path) -> tuple[int, dict[str, Any], str, str]:
+    """Run the independent recount: its exit status, what it concluded itself, its last line and its mismatches."""
+    p = subprocess.run(
+        [node_exe, str(REPO / "evm" / "tools" / "vreg_verify.mjs"), str(pkg), str(REPO / "evidence" / "evm-mldsa-conformance-01")],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    lines = p.stdout.strip().splitlines()
+    own = next((json.loads(line.removeprefix("recount ")) for line in lines if line.startswith("recount ")), {})
+    return p.returncode, own, (lines[-1] if lines else ""), p.stderr
+
+
+def _real_run(base: baseline.Baseline, st: dict) -> dict:  # type: ignore[type-arg]
+    """The synthetic run with the digests a real run records, so that both implementations accept it as a run of the suite."""
+    run = _sealed_run(base, st)
+    run["environment"]["suiteSha512"] = _sha512(SUITE_PATH)
+    run["environment"]["controlsSha512"] = _sha512(SUITE_PATH.parent / "controls.json")
+    run["environment"]["pins"] = {"lockSha512": _sha512(REPO / "evm" / "vreg-upstream.lock.json")}
+    return run
+
+
+def test_both_implementations_find_the_unaltered_records_exact(node: str, tmp_path: Path) -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    pkg = _package(tmp_path, _real_run(base, st), st)
+    cmp = json.loads((pkg / "records" / "comparison.json").read_text(encoding="ascii"))
+    assert cmp["summary"]["replayExact"] is True and set(cmp["summary"]["candidates"].values()) == {"NO_REGRESSION_DETECTED"}
+    status, own, last, err = _recount(node, pkg)
+    assert status == 0 and last.endswith(" checks, 0 mismatches"), (last, err[:2000])
+    assert set(own["replayExact"].values()) == {True} and own["verdicts"] == cmp["summary"]["candidates"]
+
+
+def test_both_implementations_report_a_key_a_candidate_records_twice(node: str, tmp_path: Path) -> None:
+    st = suite()
+    base = baseline.load(REPO, st)
+    cand = next(s for s in st["subjects"] if s["role"] == "candidate")
+    run = _real_run(base, st)
+    k = _own_keys(run, cand)[0]
+    run["keys"]["keys"].append(dict(k))
+    pkg = _package(tmp_path, run, st)
+    cmp = json.loads((pkg / "records" / "comparison.json").read_text(encoding="ascii"))
+    status, own, last, err = _recount(node, pkg)
+    assert status == 0 and last.endswith(" checks, 0 mismatches"), (last, err[:2000])
+    assert f"key-record:{k['pkSha512'][:16]}:duplicate" in cmp["candidates"][cand["id"]]["regressions"]["HARNESS_INDUCED_FAILURE"]
+    assert cmp["candidates"][cand["id"]]["verdict"] == own["verdicts"][cand["id"]] == "REGRESSION_DETECTED"
+    assert set(own["replayExact"].values()) == {True}
+
+
+@pytest.mark.parametrize(("what", "alter", "affected", "field"), ALTERATIONS, ids=[a[0] for a in ALTERATIONS])
+def test_both_implementations_refuse_an_exact_replay_on_the_same_altered_records(
+    node: str,
+    tmp_path: Path,
+    what: str,
+    alter: Callable[[dict, dict], None],
+    affected: frozenset[str],
+    field: str,  # type: ignore[type-arg]
+) -> None:
+    """The run's records are altered, not the comparison: the Python comparison and the Node.js recount each read the
+    same altered records and each conclude, on their own, that the replay is not exact and that no candidate of the
+    lineage passes; they agree on every field; and a comparison record that still claims an exact replay is rejected."""
+    st = suite()
+    base = baseline.load(REPO, st)
+    honest = _package(tmp_path / "honest", _real_run(base, st), st)
+    run = _real_run(base, st)
+    alter(run, st)
+    pkg = _package(tmp_path / "altered", run, st)
+    cmp = json.loads((pkg / "records" / "comparison.json").read_text(encoding="ascii"))
+    status, own, last, err = _recount(node, pkg)
+    # the two implementations agree on every field of the comparison of the altered records
+    assert status == 0 and last.endswith(" checks, 0 mismatches"), (what, last, err[:2000])
+    for ps, rep in _replays(st).items():
+        exact = ps not in affected
+        assert cmp["replay"][rep["id"]]["exact"] is exact, (what, "python", ps)
+        assert own["replayExact"][rep["id"]] is exact, (what, "node", ps)
+    for s in st["subjects"]:
+        if s["role"] == "candidate":
+            verdict = "REGRESSION_DETECTED" if s["parameterSet"] in affected else "NO_REGRESSION_DETECTED"
+            assert cmp["candidates"][s["id"]]["verdict"] == verdict, (what, "python", s["id"])
+            assert own["verdicts"][s["id"]] == verdict, (what, "node", s["id"])
+    # the altered records under the honest run's comparison record, which claims an exact replay: rejected at the gate
+    shutil.copyfile(honest / "records" / "comparison.json", pkg / "records" / "comparison.json")
+    status, own, last, err = _recount(node, pkg)
+    assert status == 1 and not last.endswith(" 0 mismatches"), (what, last)
+    for ps, rep in _replays(st).items():
+        assert (f"MISMATCH {rep['id']} exact:" in err) is (ps in affected), (what, ps, err[:1500])
+        assert own["replayExact"][rep["id"]] is (ps not in affected), (what, ps)
 
 
 # ------------------------------------------------------------------------------------------------ the register

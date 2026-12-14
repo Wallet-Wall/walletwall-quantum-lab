@@ -3,8 +3,10 @@ defective controls. Pure and deterministic: everything it reads is a committed o
 can be recomputed from the evidence package without an EVM.
 
 Reference rule: a candidate is compared with the sealed baseline's observation of its lineage on the same input. The
-comparison counts only if the harness reproduced the sealed baseline exactly (the baseline's own builds, run again in
-this harness, give the sealed outcome and gas on every input); otherwise every comparison of that lineage is a
+comparison counts only if the harness reproduced the sealed baseline exactly: the baseline's own builds, run again in
+this harness, give the sealed outcome and gas on every input, deploy the sealed runtime bytes, are read through the
+sealed forwarding probe, and show the baseline's complete key inventory (no key missing, unexpected or recorded twice;
+the sealed preparation status and key-argument digest for each). Otherwise every comparison of that lineage is a
 harness-induced failure. Inputs the sealed baseline does not hold (binding inputs added after it) are compared with
 the replay in the same run. A candidate that names a previous candidate of its lineage is also compared with it in
 the same run, and a defective control is compared with the unpatched build it was made from: a control counts as
@@ -21,6 +23,7 @@ missing or empty, an unreadable result and a reference that was not observed are
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Callable
 from fractions import Fraction
@@ -36,6 +39,7 @@ MEASURED = ("ACCEPT", "REJECT", "REVERT")
 BINDING_IDS_SEALED = ("BX-VALID", "BX-A-PLUS-1", "BX-T1-PLUS-1", "BX-TR-BIT", "BX-A-PLUS-Q", "BX-T1-PLUS-Q", "BX-TR-SUBST", "BX-TR-SUBST-B")
 REQUIRED_PHASES = ("boundary", "controls", "main")
 NOT_EXECUTED = {"outcome": "NOT_EXECUTED", "gas": "0"}
+_DIGEST_RE = re.compile(r"^[0-9a-f]{128}$")
 #: A reference outcome nothing can be compared with.
 UNREADABLE_REFERENCE = ("NOT_EXECUTED", "UNEXPECTED", "HARNESS_ERROR")
 #: The outcomes a stipend call can be read as; anything else in a sweep is unreadable.
@@ -45,6 +49,12 @@ READABLE_PROBE = ("ACCEPT", "REJECT", "REVERT", "NO_VERDICT")
 class RunError(Exception):
     """The run's records are not a run of this suite (another suite, other controls, another pin lock, other builds or
     compilers, other cases), or they hold an input twice."""
+
+
+def same_digest(a: Any, b: Any) -> bool:
+    """Two SHA-512 digests that are both present, well formed (128 lower-case hex digits) and equal. A missing or
+    malformed digest equals nothing, another missing digest included."""
+    return isinstance(a, str) and isinstance(b, str) and _DIGEST_RE.match(a) is not None and a == b
 
 
 def decimal(x: Fraction, digits: int = 4) -> str:
@@ -272,17 +282,47 @@ def compare_binding(
 def key_argument_changes(keys: list[dict[str, Any]], subject: dict[str, Any], reference: dict[str, Any]) -> list[str]:
     """Public keys whose key argument (the vendor's preparation) differs between a subject and its reference build:
     other bytes, or prepared by one and refused by the other."""
-    mine = {
-        k["pkSha512"]: (k.get("prepared"), k.get("blobSha512"))
-        for k in keys
-        if k["commit"] == subject["commit"] and k["js"] == subject["js"]
-    }
-    theirs = {
-        k["pkSha512"]: (k.get("prepared"), k.get("blobSha512"))
-        for k in keys
-        if k["commit"] == reference["commit"] and k["js"] == reference["js"]
-    }
+    mine, _ = key_records(keys, subject)
+    theirs, _ = key_records(keys, reference)
     return sorted(f"key-argument:{pk[:16]}" for pk in set(mine) | set(theirs) if mine.get(pk) != theirs.get(pk))
+
+
+def key_records(keys: list[dict[str, Any]], subject: dict[str, Any]) -> tuple[dict[str, tuple[bool, str | None]], list[str]]:
+    """The run's key records of one build (its commit and key-preparation module): the public key's SHA-512 ->
+    (prepared, the key argument's SHA-512 or None), and the public keys recorded more than once. The first record of
+    a key is the one read; a repeated record is reported, never silently preferred."""
+    out: dict[str, tuple[bool, str | None]] = {}
+    repeated: set[str] = set()
+    for k in keys:
+        if k["commit"] != subject["commit"] or k["js"] != subject["js"]:
+            continue
+        pk = k["pkSha512"]
+        if pk in out:
+            repeated.add(pk)
+            continue
+        prepared = k.get("prepared") is True
+        out[pk] = (prepared, str(k["blobSha512"]) if prepared and k.get("blobSha512") else None)
+    return out, sorted(repeated)
+
+
+def key_inventory_check(
+    expected: dict[str, tuple[bool, str | None]], observed: dict[str, tuple[bool, str | None]], repeated: list[str]
+) -> dict[str, list[str]]:
+    """A replay's key records against the inventory the baseline holds for its lineage: keys the run does not record
+    (missing), keys the baseline does not hold (unexpected), keys recorded more than once (duplicate), and keys whose
+    preparation status or key-argument digest differs (differing; a prepared key without a well-formed digest on
+    either side differs)."""
+    differing = []
+    for pk in sorted(set(expected) & set(observed)):
+        (e_prepared, e_blob), (o_prepared, o_blob) = expected[pk], observed[pk]
+        if e_prepared != o_prepared or (e_prepared and not same_digest(e_blob, o_blob)):
+            differing.append(pk)
+    return {
+        "missing": sorted(set(expected) - set(observed)),
+        "unexpected": sorted(set(observed) - set(expected)),
+        "duplicate": sorted(repeated),
+        "differing": differing,
+    }
 
 
 def replay_check(
@@ -292,9 +332,14 @@ def replay_check(
     binding: dict[str, dict[str, Any]],
     keys: list[dict[str, Any]],
     build: dict[str, Any] | None,
+    forwarder_equal: bool,
 ) -> dict[str, Any]:
-    """Does this harness reproduce the sealed baseline? Outcome and gas on every case and on every binding input the
-    baseline holds for the lineage, and the same key argument bytes, for the baseline's own build."""
+    """Does this harness reproduce the sealed baseline, for the baseline's own build? Exact only if all of these hold:
+    the sealed outcome and gas on every case and on every binding input the baseline holds for the lineage; the
+    complete key inventory the baseline holds for the lineage (no key missing, unexpected or recorded twice, each
+    with the sealed preparation status and key-argument digest); the sealed runtime bytes of the build; and the sealed
+    runtime bytes of the forwarding probe every observation is read through. A digest missing on either side is never
+    equal."""
     lineage, ps = subject["lineage"], subject["parameterSet"]
     mismatches: list[dict[str, str]] = []
     n = 0
@@ -324,24 +369,26 @@ def replay_check(
             if str(sealed_row[k]) != str(got_row[k]):
                 bind_mismatch.append(iid)
                 break
-    key_mismatch: list[str] = []
-    mine: dict[str, dict[str, Any]] = {k["pkSha512"]: k for k in keys if k["commit"] == subject["commit"] and k["js"] == subject["js"]}
-    for pk_sha, rec in sorted(mine.items()):
-        sealed_blob = baseline.key_blob_sha512(pk_sha, lineage)
-        got_blob = rec.get("blobSha512") if rec.get("prepared") else None
-        if sealed_blob != got_blob:
-            key_mismatch.append(pk_sha[:32])
+    expected_keys = baseline.key_inventory(lineage)
+    observed_keys, repeated = key_records(keys, subject)
+    inventory = key_inventory_check(expected_keys, observed_keys, repeated)
+    inventory_complete = len(expected_keys) > 0 and not any(inventory.values())
     sealed_deps = {d["id"]: d for d in baseline.environment.get("deployments", [])}
-    runtime_equal = bool(build) and sealed_deps.get(lineage, {}).get("runtimeSha512") == (build or {}).get("runtimeSha512")
+    runtime_equal = same_digest(sealed_deps.get(lineage, {}).get("runtimeSha512"), (build or {}).get("runtimeSha512"))
     return {
         "lineage": lineage,
         "cases": str(n),
         "caseMismatches": mismatches,
         "bindingMismatches": bind_mismatch,
-        "keyMismatches": key_mismatch,
-        "keys": str(len(mine)),
+        "keysExpected": str(len(expected_keys)),
+        "keys": str(len(observed_keys)),
+        "keysMissing": [pk[:32] for pk in inventory["missing"]],
+        "keysUnexpected": [pk[:32] for pk in inventory["unexpected"]],
+        "keysDuplicate": [pk[:32] for pk in inventory["duplicate"]],
+        "keyMismatches": [pk[:32] for pk in inventory["differing"]],
         "runtimeEqual": runtime_equal,
-        "exact": not mismatches and not bind_mismatch and not key_mismatch and len(mine) > 0,
+        "forwarderEqual": forwarder_equal,
+        "exact": not mismatches and not bind_mismatch and inventory_complete and runtime_equal and forwarder_equal,
     }
 
 
@@ -531,12 +578,19 @@ def compare_run(
     # every binding input a fixture names must be observed by every build compared, and by its reference
     required_binding = frozenset(expectations)
 
+    # the forwarding probe is the instrument every outcome and gas figure is read through: a run read through another
+    # probe than the baseline's has not reproduced the baseline's harness, whatever its figures
+    sealed_fwd: dict[str, Any] = next((d for d in baseline.environment.get("deployments", []) if d["id"] == "harness-forward"), {})
+    forwarder_equal = same_digest(sealed_fwd.get("runtimeSha512"), builds.get("harness-forward", {}).get("runtimeSha512"))
+
     replay: dict[str, Any] = {}
     replay_of: dict[str, str] = {}
     for s in suite["subjects"]:
         if s["role"] != "baseline-replay":
             continue
-        replay[s["id"]] = replay_check(baseline, s, obs.get(s["id"], {}), bind_by.get(s["id"], {}), keys, builds.get(s["id"]))
+        replay[s["id"]] = replay_check(
+            baseline, s, obs.get(s["id"], {}), bind_by.get(s["id"], {}), keys, builds.get(s["id"]), forwarder_equal
+        )
         replay_of[s["lineage"]] = s["id"]
 
     sealed_rows: dict[str, dict[str, dict[str, Any]]] = {}
@@ -576,6 +630,8 @@ def compare_run(
         for k, ids in b["regressions"].items():
             res["regressions"][k].extend(ids)
         res["regressions"]["KEY_BINDING_CHANGE"].extend(key_argument_changes(keys, subject, ref_subject))
+        # a key the run records twice for this build is a fault of the harness's record, never silently resolved
+        res["regressions"]["HARNESS_INDUCED_FAILURE"].extend(f"key-record:{pk[:16]}:duplicate" for pk in key_records(keys, subject)[1])
         for k in res["regressions"]:
             res["regressions"][k] = sorted(set(res["regressions"][k]))
         res["binding"] = {"rows": b["rows"], "changes": b["changes"]}
@@ -648,8 +704,8 @@ def compare_run(
                 "levelChanges": prev["levelChanges"],
                 "bindingChanges": prev["binding"]["changes"],
             }
-        mine = {k["pkSha512"]: k.get("blobSha512") for k in keys if k["commit"] == s["commit"] and k["js"] == s["js"]}
-        theirs = {k["pkSha512"]: k.get("blobSha512") for k in keys if k["commit"] == rep["commit"] and k["js"] == rep["js"]}
+        mine, _ = key_records(keys, s)
+        theirs, _ = key_records(keys, rep)
         res["keyArgument"] = {"keys": str(len(mine)), "equalToReplay": bool(mine) and mine == theirs}
         res["build"] = {k: builds[s["id"]][k] for k in ("commit", "compiler", "runtimeBytes", "deployGas", "runtimeSha512")}
         res["lineage"] = lineage
@@ -728,7 +784,6 @@ def compare_run(
             "examples": {k: by_change[k][:3] for k in c["expect"] if by_change.get(k)},
         }
 
-    sealed_fwd: dict[str, Any] = next((d for d in baseline.environment.get("deployments", []) if d["id"] == "harness-forward"), {})
     return {
         "schema": SCHEMA,
         "frameworkVersion": "1",
@@ -750,7 +805,7 @@ def compare_run(
             },
             "notExecuted": [{"what": x["what"], "why": x["why"], "cases": str(x["cases"])} for x in baseline.not_expressible],
         },
-        "harness": {"forwarderRuntimeEqual": sealed_fwd.get("runtimeSha512") == builds.get("harness-forward", {}).get("runtimeSha512")},
+        "harness": {"forwarderRuntimeEqual": forwarder_equal},
         "replay": replay,
         "replayBoundary": replay_boundary,
         "candidates": candidates,

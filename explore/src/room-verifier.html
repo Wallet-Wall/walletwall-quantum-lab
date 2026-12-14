@@ -1,15 +1,21 @@
-<p class="lede">A post-quantum signature is large, and checking one inside Ethereum's virtual machine costs gas, the unit in which every transaction pays for computation and data. The lab measured published ML-DSA verifiers on a local simulated EVM: what one authorization carries, what one check costs, and how many checks fit in a single transaction. Nothing was deployed, and no public network was used.</p>
-
-<div class="cols">
-  <figure class="instrument ruled" id="am1" aria-labelledby="a-cap">
+<div class="sect">
+  <figure class="sect-main msgfig" id="am1" aria-labelledby="a-cap">
     <div id="a-wall" class="bytes" aria-hidden="true"></div>
-    <div class="fields" id="a-fields" role="group" aria-label="Fields of the message"></div>
     <p class="what" id="a-what" aria-live="polite"></p>
     <figcaption id="a-cap">Authorization message format <!--n-->1<!--/n-->, the lab's proposed research format, which no Vault has adopted: one square per byte, {{f:am1-len}} in all, a {{f:am1-header}}-byte header and a {{f:am1-body}}-byte TRANSFER body. Choose a field to see its bytes and what it binds ({{cite:am1-cite}}).</figcaption>
   </figure>
-  <div>
+  <div class="sect-side">
+    <p class="stops-l" id="a-fields-l">Fields of the message, with their length in bytes</p>
+    <div class="fields" id="a-fields" role="group" aria-labelledby="a-fields-l"></div>
+  </div>
+</div>
+
+<div class="sect sect--text">
+  <div class="sect-main">
     <h3>One message, signed whole</h3>
     <p>The proposed message has one fixed length and no optional parts, so a byte string has at most one reading. It names the chain, the vault, a SHA-512 commitment to the policy the signer approved, an ordering number and an expiry, then what to move and to whom. The whole message is signed with ML-DSA-65, with no digest in between.</p>
+  </div>
+  <div class="sect-side">
     <p>What travels with it is far larger than the message: an ML-DSA-65 signature is {{f:ql03-mldsa65-sig}} bytes and its public key {{f:ql03-mldsa65-pk}} bytes.</p>
     <details class="more"><summary>Hash-based signatures and expanded keys</summary>
       <p>A hash-based SLH-DSA-SHA2-192s signature is {{f:ql03-slh192s-sig}} bytes, with a key of {{f:ql03-slh192s-pk}} bytes. The measured verifiers read the key in an expanded, precomputed form: {{f:ve01-blob-65}} bytes for ML-DSA-65 and {{f:ve01-blob-87}} for ML-DSA-87.</p>
@@ -17,24 +23,27 @@
   </div>
 </div>
 
-<figure class="instrument ruled" id="gas" aria-labelledby="w-cap">
-  <div class="controls">
-    <span class="lab" id="w-l">Verifier design</span>
-    <div class="seg" role="group" aria-labelledby="w-l" id="w-pick">
-      <button type="button" data-b="65-code" aria-pressed="true">ML-DSA-65, stored key</button><button type="button" data-b="65-calldata" aria-pressed="false">ML-DSA-65, key in calldata</button><button type="button" data-b="87-calldata" aria-pressed="false">ML-DSA-87, key in calldata</button>
+<figure class="gasfig" id="gas" aria-labelledby="w-cap">
+  <div class="gas-head">
+    <div class="stops" role="group" aria-labelledby="w-l">
+      <span class="stops-l" id="w-l">Verifier design</span>
+      <div class="stops-track" id="w-pick"><button type="button" class="stop" data-b="65-code" aria-pressed="true">ML-DSA-65, stored key</button><button type="button" class="stop" data-b="65-calldata" aria-pressed="false">ML-DSA-65, key in calldata</button><button type="button" class="stop" data-b="87-calldata" aria-pressed="false">ML-DSA-87, key in calldata</button></div>
     </div>
+    <dl class="readout readout--reg" id="w-read"></dl>
   </div>
-  <dl class="readout" id="w-read"></dl>
-  <div class="gaswall" id="w-wall" role="img" aria-labelledby="w-wall-t"><span class="sr" id="w-wall-t"></span></div>
-  <div class="gasaxis" aria-hidden="true"><span>no gas</span><span>the cap</span></div>
+  <div class="gascourse">
+    <div class="gasdim" aria-hidden="true"><span>one transaction, {{v:ve01-cap}} gas</span></div>
+    <div class="gaswall" id="w-wall" role="img" aria-labelledby="w-wall-t"><span class="vh" id="w-wall-t"></span></div>
+    <div class="gasaxis" aria-hidden="true"><span>no gas</span><span>the cap</span></div>
+  </div>
   <p class="what" id="w-what" aria-live="polite"></p>
-  <figcaption id="w-cap">One transaction may use at most {{f:ve01-cap}} gas (EIP-7825), drawn as the full width. Each brick is one more verification of the proposed message added to the same transaction, at the gas the simulated node estimated {{tag:measured}}; the outlined brick is the one that did not fit, and a transaction asking for it ran out of gas at the cap. Simulated chain: hard fork osaka, block gas limit {{f:ve01-block}}.</figcaption>
+  <figcaption id="w-cap">One transaction may use at most {{f:ve01-cap}} gas (EIP-7825), drawn as the full course up to the charcoal boundary. Each brick is one more verification of the proposed message added to the same transaction, as long as the gas the simulated node estimated for it {{tag:measured}}; the outlined brick is the one that did not fit, and a transaction asking for it ran out of gas at the cap. Simulated chain: hard fork osaka, block gas limit {{f:ve01-block}}.</figcaption>
 </figure>
 
-<div class="cols3 lessons">
-  <div><h3>A stored key costs once; a carried key costs every time</h3><p>A key kept in contract code makes each verification transaction small ({{f:ve01-65-code-cd}} bytes of calldata) but cost {{f:ve01-setkey-now}} gas to store. A key sent with every call needs no storage, but each transaction then carries {{f:ve01-65-calldata-cd}} bytes, or {{f:ve01-87-calldata-cd}} for ML-DSA-87.</p></div>
-  <div><h3>Scheduled rules change the arithmetic</h3><p>Under the calldata floor scheduled for Glamsterdam (EIP-7976), the carried-key designs would cost an estimated {{f:ve01-7976-65}} and {{f:ve01-7976-87}} more. Under EIP-8037, storing the ML-DSA-65 key would cost an estimated {{f:ve01-8037-setkey}} gas, more than one block holds today. Both are {{tag:conditional}}: scheduled, with no mainnet date.</p></div>
-  <div><h3>Gas is not security</h3><p>These are costs of published verifier code that its authors call unaudited, on one simulated setup. A cheaper verifier is not a safer one, and none of these figures describes a deployed contract or a real authorization.</p></div>
+<div class="lessons">
+  <div><h3><i class="mk mk--s" data-n="1" aria-hidden="true"></i>A stored key costs once; a carried key costs every time</h3><p>A key kept in contract code makes each verification transaction small ({{f:ve01-65-code-cd}} bytes of calldata) but cost {{f:ve01-setkey-now}} gas to store. A key sent with every call needs no storage, but each transaction then carries {{f:ve01-65-calldata-cd}} bytes, or {{f:ve01-87-calldata-cd}} for ML-DSA-87.</p></div>
+  <div><h3><i class="mk mk--s" data-n="2" aria-hidden="true"></i>Scheduled rules change the arithmetic</h3><p>Under the calldata floor scheduled for Glamsterdam (EIP-7976), the carried-key designs would cost an estimated {{f:ve01-7976-65}} and {{f:ve01-7976-87}} more. Under EIP-8037, storing the ML-DSA-65 key would cost an estimated {{f:ve01-8037-setkey}} gas, more than one block holds today. Both are {{tag:conditional}}: scheduled, with no mainnet date.</p></div>
+  <div><h3><i class="mk mk--s" data-n="3" aria-hidden="true"></i>Gas is not security</h3><p>These are costs of published verifier code that its authors call unaudited, on one simulated setup. A cheaper verifier is not a safer one, and none of these figures describes a deployed contract or a real authorization.</p></div>
 </div>
 
 {{room:agreement}}

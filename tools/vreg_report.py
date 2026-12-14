@@ -221,12 +221,13 @@ def render(root: Path) -> str:
 
     w("## 7. Gas boundary (resource exhaustion)")
     w("")
-    w("Each case is given exact gas stipends. Response threshold: the least stipend that gets any outcome other than no")
-    w("verdict; answer threshold: the least that gets the full-gas outcome (both by binary search). Then 8 stipends from half")
-    w("the response threshold up to it, 16 between the thresholds and 6 above the answer threshold, each threshold less one,")
-    w("and every stipend the searches tried: all are counted below. A wrong verdict at any stipend would be a false")
-    w("acceptance or a false rejection; an order break is an outcome out of the order no verdict, revert, full-gas outcome as")
-    w("the stipend grows. These are sampled stipends, not every stipend.")
+    w("Each case is given exact gas stipends. Two binary searches locate a response threshold (a stipend whose outcome is")
+    w("not no verdict, while one gas below gives no verdict) and an answer threshold (a stipend that gives the full-gas")
+    w("outcome, while one gas below does not). Each is where its search found a change, not a proven least stipend: the")
+    w("outcome need not change only once as the stipend grows. Then 8 stipends from half the response threshold up to it,")
+    w("16 between the thresholds and 6 above the answer threshold, and every stipend the searches tried: all are counted")
+    w("below, and only they were observed. A wrong verdict at any stipend would be a false acceptance or a false rejection;")
+    w("an order break is an outcome out of the order no verdict, revert, full-gas outcome as the stipend grows.")
     w("")
     w(
         "| Build | Case | Expected | Gas used at full stipend | Response threshold (outcome) | Answer threshold (outcome) | Stipends (outcomes) | Order breaks | Wrong verdicts |"
@@ -238,7 +239,7 @@ def render(root: Path) -> str:
             so = ", ".join(f"{k} {v}" for k, v in x["outcomes"].items())
             w(
                 f"| `{sid}` | {x['id']} | {x['expected']} | {n(x['fullGas'])} | {n(x['responseStipend'])} ({x['responseOutcome']}) | "
-                f"{n(x['leastStipend'])} ({x['leastOutcome']}) | {x['stipends']} ({so}) | {x['orderBreaks']} | {len(x['wrong'])} |"
+                f"{n(x['answerStipend'])} ({x['answerOutcome']}) | {x['stipends']} ({so}) | {x['orderBreaks']} | {len(x['wrong'])} |"
             )
     w("")
     tot = [x for sid in allb for x in allb[sid]["cases"]]

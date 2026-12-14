@@ -8,13 +8,15 @@ this harness, give the sealed outcome and gas on every input); otherwise every c
 harness-induced failure. Inputs the sealed baseline does not hold (binding inputs added after it) are compared with
 the replay in the same run. A candidate that names a previous candidate of its lineage is also compared with it in
 the same run, and a defective control is compared with the unpatched build it was made from: a control counts as
-detected only if its target class appears, against that build, on an input whose observation the defect changed (so
-a defect the base build already had is never credited to a control).
+detected only if its target class appears, against that build, on an input whose observation the defect changed and
+whose observation by the base build does not already show that class (so a defect the base build already had is never
+credited to a control).
 
 One rule set for every input: a battery case and a binding input are classified alike, against the expectation the
 battery or the fixture register gives (a binding input whose fixture records a property rather than an expectation
 is held to the reference's outcome). Cost is compared only where the candidate and its reference gave the same
-outcome.
+outcome. Nothing missing passes: an input a fixture names that no build ran, a gas sweep the suite lists that is
+missing or empty, an unreadable result and a reference that was not observed are all harness-induced failures.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from typing import Any
 
 from .baseline import Baseline
 from .register import battery_class_check, evaluate, select_cases
-from .taxonomy import ANSWERS, OBSERVATION_CLASSES, REFUSALS, REGRESSION_CLASSES, classify, level
+from .taxonomy import ANSWERS, OBSERVATION_CLASSES, OUTCOMES, REFUSALS, REGRESSION_CLASSES, classify, level
 
 SCHEMA = "walletwall.quantum-lab/verifier-regression/comparison.v1"
 #: Outcomes of a call the harness measured; a key refused off chain has no gas and never enters cost figures.
@@ -34,10 +36,15 @@ MEASURED = ("ACCEPT", "REJECT", "REVERT")
 BINDING_IDS_SEALED = ("BX-VALID", "BX-A-PLUS-1", "BX-T1-PLUS-1", "BX-TR-BIT", "BX-A-PLUS-Q", "BX-T1-PLUS-Q", "BX-TR-SUBST", "BX-TR-SUBST-B")
 REQUIRED_PHASES = ("boundary", "controls", "main")
 NOT_EXECUTED = {"outcome": "NOT_EXECUTED", "gas": "0"}
+#: A reference outcome nothing can be compared with.
+UNREADABLE_REFERENCE = ("NOT_EXECUTED", "UNEXPECTED", "HARNESS_ERROR")
+#: The outcomes a stipend call can be read as; anything else in a sweep is unreadable.
+READABLE_PROBE = ("ACCEPT", "REJECT", "REVERT", "NO_VERDICT")
 
 
 class RunError(Exception):
-    """The run's records are not a run of this suite (another suite, other controls, other builds, other cases)."""
+    """The run's records are not a run of this suite (another suite, other controls, another pin lock, other builds or
+    compilers, other cases), or they hold an input twice."""
 
 
 def decimal(x: Fraction, digits: int = 4) -> str:
@@ -74,6 +81,8 @@ def input_regressions(expected: str | None, ref: dict[str, Any], cand: dict[str,
     """
     out: list[str] = []
     co, ro = cand["outcome"], ref["outcome"]
+    if co not in OUTCOMES or ro not in OUTCOMES:
+        raise ValueError(f"unknown outcome code {co!r} or {ro!r}")
     if expected is not None:
         cc = classify(expected, co)
         rc = classify(expected, ro)
@@ -94,7 +103,7 @@ def input_regressions(expected: str | None, ref: dict[str, Any], cand: dict[str,
         out.append("UNSUPPORTED_INPUT")
     if cc == "no-verdict":
         out.append("NO_VERDICT")
-    if cc in ("harness-failure", "not-executed"):
+    if cc in ("harness-failure", "not-executed") or ro in UNREADABLE_REFERENCE:
         out.append("HARNESS_INDUCED_FAILURE")
     if cost_regressed(ref, cand, tol):
         out.append("RESOURCE_COST_REGRESSION")
@@ -208,17 +217,23 @@ def compare_binding(
     expectations: dict[str, str | None],
     tol: Fraction,
     reference_ok: bool,
+    required: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Binding inputs, input by input, by the rules of the battery cases, then the key-binding rule: a change of
     outcome on the same input bytes is a key-binding change with its direction (stricter: an acceptance became a
     rejection or a refusal; looser: the reverse; level: rejection and refusal swapped); the same signature under key
     data of other bytes (the vendor's key preparation changed) is a key-binding change of direction key-argument;
-    any other difference of input bytes is a harness-induced failure."""
+    any other difference of input bytes is a harness-induced failure. Every input the candidate or its reference ran,
+    and every input in `required` (those the fixture register names), is compared: one nobody ran is a harness-induced
+    failure, never left out."""
     rows = []
     regressions: dict[str, list[str]] = {k: [] for k in REGRESSION_CLASSES}
-    for iid in sorted((set(cand) | ref_ids) - {"NOBLE"}):
+    for iid in sorted((set(cand) | ref_ids | set(required)) - {"NOBLE"}):
         c = cand.get(iid, NOT_EXECUTED)
         source, r = reference(iid)
+        for code in (c["outcome"], None if r is None else r["outcome"]):
+            if code is not None and code not in OUTCOMES:
+                raise ValueError(f"{iid}: unknown outcome code {code!r}")
         row: dict[str, Any] = {"id": iid, "candidate": c["outcome"], "referenceSource": source, "direction": ""}
         if r is None:
             row.update({"reference": "NOT_EXECUTED", "sameInputs": False})
@@ -278,8 +293,8 @@ def replay_check(
     keys: list[dict[str, Any]],
     build: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """Does this harness reproduce the sealed baseline? Outcome and gas on every case and binding input, and the same
-    key argument bytes, for the baseline's own build."""
+    """Does this harness reproduce the sealed baseline? Outcome and gas on every case and on every binding input the
+    baseline holds for the lineage, and the same key argument bytes, for the baseline's own build."""
     lineage, ps = subject["lineage"], subject["parameterSet"]
     mismatches: list[dict[str, str]] = []
     n = 0
@@ -296,7 +311,10 @@ def replay_check(
                 }
             )
     bind_mismatch: list[str] = []
-    for iid in BINDING_IDS_SEALED:
+    # every binding input the baseline holds for this lineage (eight for EVM ML-DSA conformance 01; a sealed regression
+    # package as the baseline also holds the inputs its own run added)
+    held = sorted({d["id"] for d in baseline.derived if d["parameterSet"] == ps and d["entry"] == lineage} - {"NOBLE"})
+    for iid in held:
         sealed_row = baseline.derived_row(iid, ps, lineage)
         got_row = binding.get(iid)
         if sealed_row is None or got_row is None:
@@ -376,7 +394,8 @@ def _rank(outcome: str, full: str) -> int | None:
 
 def boundary_summary(sweeps: list[dict[str, Any]], subject_id: str) -> dict[str, Any]:
     """Gas-boundary sweep of one subject, over every stipend the runner tried (the binary searches' probes included):
-    wrong verdicts, unreadable results, the thresholds, and whether the outcomes follow the expected order."""
+    wrong verdicts, unreadable results, the two thresholds the searches located (where the outcome changed, not proven
+    least stipends), and whether the outcomes follow the expected order. Nothing is said of stipends not tried."""
     out = []
     wrong: list[str] = []
     unreadable: list[str] = []
@@ -390,7 +409,7 @@ def boundary_summary(sweeps: list[dict[str, Any]], subject_id: str) -> dict[str,
         order_breaks = 0
         prev: int | None = None
         for p in probes:
-            if p["outcome"] == "UNEXPECTED":
+            if p["outcome"] not in READABLE_PROBE:
                 if s["id"] not in unreadable:
                     unreadable.append(s["id"])
                 continue
@@ -410,8 +429,8 @@ def boundary_summary(sweeps: list[dict[str, Any]], subject_id: str) -> dict[str,
                 "fullGas": str(s["full"]["gas"]),
                 "responseStipend": str(s["response"]["stipend"]),
                 "responseOutcome": s["response"]["outcome"],
-                "leastStipend": str(s["least"]["stipend"]),
-                "leastOutcome": s["least"]["outcome"],
+                "answerStipend": str(s["answer"]["stipend"]),
+                "answerOutcome": s["answer"]["outcome"],
                 "stipends": str(len(probes)),
                 "outcomes": {k: str(v) for k, v in sorted(counts.items())},
                 "orderBreaks": str(order_breaks),
@@ -423,6 +442,17 @@ def boundary_summary(sweeps: list[dict[str, Any]], subject_id: str) -> dict[str,
         if order_breaks:
             non_monotone.append(s["id"])
     return {"cases": out, "wrong": wrong, "unreadable": unreadable, "nonMonotone": non_monotone}
+
+
+def _sweep_gaps(sweeps: list[dict[str, Any]], subject_id: str, listed: list[str]) -> list[str]:
+    """The gas sweeps the suite lists for one subject that are missing or hold no stipend, as harness-induced failures.
+    A sweep the suite does not list, or two sweeps of one case, is not a run of the suite."""
+    mine = [x for x in sweeps if x["subject"] == subject_id]
+    counts = Counter(x["id"] for x in mine)
+    extra = sorted(set(counts) - set(listed))
+    if extra or any(n > 1 for n in counts.values()):
+        raise RunError(f"{subject_id}: gas sweeps the suite does not list, or a case swept twice: {extra or sorted(counts)}")
+    return [f"boundary:{cid}:not-executed" for cid in listed if counts[cid] == 0 or not next(x for x in mine if x["id"] == cid)["probes"]]
 
 
 def _changed_inputs(
@@ -446,16 +476,22 @@ def _changed_inputs(
 
 
 def _check_run(suite: dict[str, Any], env: dict[str, Any], input_digests: dict[str, str], controls_doc: dict[str, Any] | None) -> list[str]:
-    """Refuse records that are not a run of this suite; return the phases the run did not execute."""
+    """Refuse records that are not a run of this suite; return the phases the run did not execute. The commits a
+    deployment record names are the suite's (the runner writes them), so the pin lock binds the compiled files: the run
+    must have used the committed lock, and every build the suite's compiler."""
     if env.get("suiteSha512") != input_digests["suite"]:
         raise RunError("the run was made with another suite file")
     if "controls" in input_digests and env.get("controlsSha512") != input_digests["controls"]:
         raise RunError("the run was made with another controls file")
+    if "lock" in input_digests and env.get("pins", {}).get("lockSha512") != input_digests["lock"]:
+        raise RunError("the run was made with another pin lock")
     builds = {d["id"]: d for d in env["deployments"]}
     for s in suite["subjects"]:
         b = builds.get(s["id"])
         if b is None or b.get("commit") != s["commit"]:
             raise RunError(f"{s['id']}: the run's build is not of commit {s['commit']}")
+        if not str(b.get("compiler", "")).startswith(s["build"]["compiler"] + "+"):
+            raise RunError(f"{s['id']}: the run's build is not of solc {s['build']['compiler']}")
     for c in (controls_doc or {}).get("controls", []):
         b = builds.get(c["id"])
         base = next(s for s in suite["subjects"] if s["id"] == c["base"])
@@ -482,13 +518,18 @@ def compare_run(
     obs = {sid: _obs_map(rows) for sid, rows in run["observations"]["subjects"].items()}
     bind_by: dict[str, dict[str, dict[str, Any]]] = {}
     for r in run["binding"]["rows"]:
-        bind_by.setdefault(r["subject"], {})[r["id"]] = r
+        rows_of = bind_by.setdefault(r["subject"], {})
+        if r["id"] in rows_of:
+            raise RunError(f"{r['subject']}: two binding rows for {r['id']}")
+        rows_of[r["id"]] = r
     builds = {d["id"]: d for d in env["deployments"]}
     subjects = {s["id"]: s for s in suite["subjects"]}
     keys = run["keys"]["keys"]
     sweeps = run.get("boundary", {}).get("sweeps", [])
     fixtures = [f for f in register["fixtures"] if f["family"] == suite["family"]]
     expectations = binding_expectations(fixtures)
+    # every binding input a fixture names must be observed by every build compared, and by its reference
+    required_binding = frozenset(expectations)
 
     replay: dict[str, Any] = {}
     replay_of: dict[str, str] = {}
@@ -531,7 +572,7 @@ def compare_run(
     ) -> dict[str, Any]:
         ps = subject["parameterSet"]
         res = compare_cases(baseline.cases, ps, ref_rows, rows, tol, ref_ok)
-        b = compare_binding(ref_binding, ref_binding_ids, brows, expectations, tol, ref_ok)
+        b = compare_binding(ref_binding, ref_binding_ids, brows, expectations, tol, ref_ok, required_binding)
         for k, ids in b["regressions"].items():
             res["regressions"][k].extend(ids)
         res["regressions"]["KEY_BINDING_CHANGE"].extend(key_argument_changes(keys, subject, ref_subject))
@@ -573,6 +614,10 @@ def compare_run(
         res = assess(s, rows, brows, sealed_rows[lineage], sref, set(bind_by.get(replay_of[lineage], {})), ref_ok, rep)
         res["referenceReproduced"] = ref_ok
         res["fixtures"] = fixture_statuses(s, rows, brows, sref)
+        # a fixture an input of which did not run, or ran unreadably, is a harness-induced failure in its own right
+        for fid, st in res["fixtures"].items():
+            if st["status"] in ("not-executed", "harness-failure"):
+                res["regressions"]["HARNESS_INDUCED_FAILURE"].append(f"fixture:{fid}")
         others = {f"replay:{replay_of[lineage]}": obs.get(replay_of[lineage], {})}
         for o in suite["subjects"]:
             if o["role"] == "candidate" and o["id"] != s["id"] and o["parameterSet"] == ps:
@@ -583,8 +628,7 @@ def compare_run(
             res["regressions"]["HARNESS_INDUCED_FAILURE"].append("boundary:not-executed")
         else:
             res["boundary"] = boundary_summary(sweeps, s["id"])
-            if not res["boundary"]["cases"]:
-                res["regressions"]["HARNESS_INDUCED_FAILURE"].append("boundary:not-executed")
+            res["regressions"]["HARNESS_INDUCED_FAILURE"].extend(_sweep_gaps(sweeps, s["id"], suite["boundary"]["cases"].get(ps, [])))
         for iid in res["boundary"]["wrong"]:
             sweep_exp = next(x["expected"] for x in res["boundary"]["cases"] if x["id"] == iid)
             res["regressions"]["FALSE_ACCEPTANCE" if sweep_exp == "invalid" else "FALSE_REJECTION"].append(f"boundary:{iid}")
@@ -635,7 +679,7 @@ def compare_run(
             continue
         base = subjects[c["base"]]
         subj = {**base, "id": c["id"], "role": "control", "interface": c["interface"]}
-        rows, brows = _obs_map(c["observations"]), {r["id"]: r for r in c["binding"]}
+        rows, brows = _obs_map(c["observations"]), _obs_map(c["binding"])
         # against the unpatched build it was made from, in the same run: what the defect itself changed
         vs_base = assess(
             subj, rows, brows, obs.get(base["id"], {}), in_run_binding(base["id"]), set(bind_by.get(base["id"], {})), True, base
@@ -652,8 +696,21 @@ def compare_run(
             bool(replay[replay_of[lineage]]["exact"]),
             subjects[replay_of[lineage]],
         )
-        changed = _changed_inputs(rows, obs.get(base["id"], {}), brows, bind_by.get(base["id"], {}))
-        by_change = {k: [i for i in vs_base["regressions"][k] if i in changed] for k in REGRESSION_CLASSES}
+        base_rows, base_brows = obs.get(base["id"], {}), bind_by.get(base["id"], {})
+        changed = _changed_inputs(rows, base_rows, brows, base_brows)
+
+        def base_shows(
+            iid: str, base_rows: dict[str, dict[str, Any]] = base_rows, base_brows: dict[str, dict[str, Any]] = base_brows
+        ) -> set[str]:
+            """The classes the base build's own observation of an input already shows (read against itself)."""
+            if iid in baseline.cases:
+                b = base_rows.get(iid, NOT_EXECUTED)
+                return set(input_regressions(baseline.cases[iid]["expected"], b, b, tol))
+            b = base_brows.get(iid, NOT_EXECUTED)
+            return set(input_regressions(expectations.get(iid), b, b, tol))
+
+        # a class is credited only where the defect caused it: the observation changed, and the base build did not show it
+        by_change = {k: [i for i in vs_base["regressions"][k] if i in changed and k not in base_shows(i)] for k in REGRESSION_CLASSES}
         detected = [k for k in REGRESSION_CLASSES if by_change[k]]
         controls[cid] = {
             "targets": c["targets"],

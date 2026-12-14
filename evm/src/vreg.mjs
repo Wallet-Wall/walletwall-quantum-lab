@@ -395,8 +395,10 @@ async function main() {
           if (!probes.has(stipend)) probes.set(stipend, { stipend, ...readStipend(await stipendCall(b.address, data, stipend), stipend) });
           return probes.get(stipend);
         };
-        // two thresholds by binary search: the least stipend that gets any outcome but no verdict (response), and
-        // the least that gets the full-gas outcome (answer); then stipends below, between and above them
+        // two thresholds located by binary search: a stipend whose outcome is not no verdict while the stipend one gas
+        // below it gives no verdict (response), and one that gives the full-gas outcome while one gas below does not
+        // (answer). The outcome need not change only once as the stipend grows, so each is a located change, not a
+        // proven least stipend; then stipends below, between and above them
         const top = full.gas * 2;
         const topAt = await at(top);
         if (topAt.outcome !== full.outcome) throw new Error(`${s.id} ${id}: twice the forwarded gas gives ${topAt.outcome}, not ${full.outcome}`);
@@ -408,7 +410,7 @@ async function main() {
           id,
           expected: c.expected,
           full: { outcome: full.outcome, gas: full.gas },
-          least: { stipend: answer, outcome: probes.get(answer).outcome, gas: probes.get(answer).gas },
+          answer: { stipend: answer, outcome: probes.get(answer).outcome, gas: probes.get(answer).gas },
           response: { stipend: response, outcome: probes.get(response).outcome, gas: probes.get(response).gas },
           probes: [...probes.values()].sort((p, q) => p.stipend - q.stipend),
         });

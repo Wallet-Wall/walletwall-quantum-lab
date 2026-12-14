@@ -83,7 +83,8 @@ export function applyPatches(sources, patches) {
   for (const p of patches) {
     if (!(p.file in out)) throw new Error(`patch target ${p.file} is not in the compiled sources`);
     const before = out[p.file];
-    if (p.fileSha512 !== undefined && p.fileSha512 !== sha512Hex(before) && !applied.some((a) => a.file === p.file)) {
+    // every patch names the file as pinned, before any patch: a later patch of the same file is checked the same way
+    if (p.fileSha512 !== undefined && p.fileSha512 !== sha512Hex(sources[p.file])) {
       throw new Error(`patch target ${p.file} is not the file the patch was written for (SHA-512 differs)`);
     }
     const n = before.split(p.find).length - 1;
@@ -142,7 +143,9 @@ export function readDirect(ret) {
 export function classifyCallError(e) {
   const msg = String(e?.message ?? e);
   if (/out of gas/i.test(msg)) return { outcome: 'NO_VERDICT', detail: 'out of gas' };
-  if (/revert/i.test(msg) || (typeof e?.data === 'string' && e.data.startsWith('0x'))) return { outcome: 'REVERT', detail: msg.split('\n')[0].slice(0, 120) };
+  // a revert only when the node says so: a call exception, or its "execution reverted" message; anything else is the
+  // harness failing, never a refusal
+  if (e?.code === 'CALL_EXCEPTION' || /\bexecution reverted\b/i.test(msg)) return { outcome: 'REVERT', detail: msg.split('\n')[0].slice(0, 120) };
   return { outcome: 'HARNESS_ERROR', detail: msg.split('\n')[0].slice(0, 120) };
 }
 
@@ -194,7 +197,9 @@ export function sweepPlan(response, answer, top, below = 8, between = 16, above 
   return [...pts].filter((x) => x > 0 && x <= top).sort((a, b) => a - b);
 }
 
-/** The least x in (lo, hi] with pred(x) true, given pred(hi) true and pred monotone (false then true). */
+/** Binary search over (lo, hi], given pred(hi) true: returns an x with pred(x) true and pred(x - 1) false (x - 1 = lo
+ *  is never evaluated). If pred is monotone (false then true), x is the least such x; otherwise it is one place where
+ *  pred changes, not necessarily the least. */
 export async function leastSuch(lo, hi, pred) {
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);

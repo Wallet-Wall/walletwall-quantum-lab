@@ -92,6 +92,9 @@ def _load_regression_package(repo_root: Path, root: Path, identity: str) -> Base
     """A sealed verifier regression package as a baseline. Its subjects' observations become entries beside the
     entries (and the off-chain opinions) of its own baseline, so a later run is compared with every earlier sealed
     answer, not only the newest."""
+    sealed_comparison = _load(root / "records" / "comparison.json")
+    if sealed_comparison.get("summary", {}).get("replayExact") is not True or sealed_comparison.get("missingPhases"):
+        raise BaselineError(f"{root}: its run did not reproduce its own baseline exactly, or missed a phase: it cannot be a baseline")
     inner_suite = _load(root / "inputs" / "suite.json")
     inner = load(repo_root, inner_suite)
     verdicts: dict[str, dict[str, Any]] = {cid: {**row, "entries": dict(row["entries"])} for cid, row in inner.verdicts.items()}

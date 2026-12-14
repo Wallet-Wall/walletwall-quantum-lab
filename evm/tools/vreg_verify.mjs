@@ -3,11 +3,16 @@
 // A second implementation, in another language, of the comparison rules documented in research/VERIFIER-REGRESSION-01.md
 // (section 3) and python/walletwall_quantum/vreg. It shares no code with the Python comparison. It checks the SHA512SUMS of
 // the package and of its baseline, that the run's records were made with the package's own suite and controls and with
-// the pinned builds, and recomputes from the raw records every figure and status of records/comparison.json: the replay
+// the pinned builds, and recomputes from the raw records every field of records/comparison.json: the replay
 // check (cases, binding inputs and key bytes, from both packages' key records), and for every candidate the observation
 // classes, the regression lists (cases, binding inputs, key arguments, gas sweep), the level changes, the cost blocks of
 // both populations, the binding rows, the fixture statuses, the differential agreement, the key-argument check, the gas
-// sweep summaries, the comparison with a previous candidate and the verdict; and for every control both assessments.
+// sweep summaries, the comparison with a previous candidate and the verdict; for every control both assessments; and
+// every other field of the record (its header, the digests of the records it read, the coverage, the build facts and
+// the summary). The comparison record is only ever the expected side of a check: every value checked is derived here
+// from the run's records, the package's inputs and the baseline's records, and the summary from this recount's own
+// results. It is a second implementation by the same authors: it shares no code with the Python comparison, not its
+// specification.
 // Usage: node evm/tools/vreg_verify.mjs EVIDENCE_DIR BASELINE_DIR
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -79,8 +84,41 @@ for (const c of controlsDoc.controls) {
   if (builds[c.id]) expectEq(`${c.id} build commit`, builds[c.id].commit, suite.subjects.find((s) => s.id === c.base).commit);
 }
 expectEq('cost tolerance', suite.comparison.costTolerance, cmp.costTolerance);
+expectEq('run made with the package pin lock', env.pins?.lockSha512, sha512(readFileSync(join(pkgDir, 'inputs', 'vreg-upstream.lock.json'))));
+for (const s of suite.subjects) expectEq(`${s.id} built with solc ${s.build.compiler}`, String(builds[s.id]?.compiler ?? '').startsWith(`${s.build.compiler}+`), true);
 const missingPhases = ['boundary', 'controls', 'main'].filter((p) => !env.phases.includes(p));
 expectEq('missing phases', missingPhases, cmp.missingPhases);
+expectEq('schema and framework version', ['walletwall.quantum-lab/verifier-regression/comparison.v1', '1'], [cmp.schema, cmp.frameworkVersion]);
+expectEq('suite id', suite.id, cmp.suite.id);
+expectEq('register version and size', [register.version, String(register.fixtures.length)], [cmp.register.version, cmp.register.fixtures]);
+const baseIndex = load(baseDir, 'inputs', 'cases-index.json');
+const baseEnv = load(baseDir, 'records', 'evm', 'environment.json');
+const baseDeps = Object.fromEntries((baseEnv.deployments ?? []).map((d) => [d.id, d]));
+expectEq(
+  'baseline named and its sealed entries',
+  {
+    package: suite.baseline.package,
+    identity: readFileSync(join(baseDir, 'MANIFEST.wwip.identity.txt'), 'utf8').split(' ')[0],
+    sealedEntries: [...new Set(load(baseDir, 'records', 'evm', 'verdicts.json').verdicts.flatMap((v) => Object.keys(v.entries)))].sort(),
+  },
+  cmp.baseline,
+);
+const readDigests = {
+  suite: sha512(readFileSync(join(pkgDir, 'inputs', 'suite.json'))),
+  controls: sha512(readFileSync(join(pkgDir, 'inputs', 'controls.json'))),
+  lock: sha512(readFileSync(join(pkgDir, 'inputs', 'vreg-upstream.lock.json'))),
+  casesSha512: env.casesSha512,
+};
+for (const n of ['environment', 'observations', 'keys', 'binding', 'boundary', 'controls']) readDigests[`${n}Sha512`] = sha512(readFileSync(join(pkgDir, 'records', 'evm', `${n}.json`)));
+expectEq('the records and inputs the comparison read', readDigests, cmp.inputs);
+const perSet = {};
+for (const c of baseIndex.cases) perSet[c.parameterSet] = String(Number(perSet[c.parameterSet] ?? 0) + 1);
+expectEq(
+  'coverage',
+  { byParameterSet: perSet, cases: String(baseIndex.cases.length), notExecuted: baseIndex.notExpressible.map((x) => ({ cases: String(x.cases), what: x.what, why: x.why })) },
+  cmp.coverage,
+);
+expectEq('forwarding probe runtime equal to the sealed one', baseDeps['harness-forward']?.runtimeSha512 === builds['harness-forward']?.runtimeSha512, cmp.harness.forwarderRuntimeEqual);
 
 // ---- the rules, restated
 const REGRESSION_CLASSES = ['FALSE_ACCEPTANCE', 'FALSE_REJECTION', 'INTERFACE_REFUSAL', 'UNSUPPORTED_INPUT', 'NO_VERDICT', 'HARNESS_INDUCED_FAILURE', 'RESOURCE_COST_REGRESSION', 'KEY_BINDING_CHANGE'];
@@ -96,6 +134,9 @@ function obsClass(expected, outcome) {
 }
 const levelOf = (o) => (o === 'ACCEPT' || o === 'REJECT' ? 'answer' : o === 'REVERT' || o === 'KEY_REFUSED' ? 'refusal' : 'none');
 const MEASURED = ['ACCEPT', 'REJECT', 'REVERT'];
+const OUTCOMES = ['ACCEPT', 'REJECT', 'REVERT', 'KEY_REFUSED', 'NOT_EXPRESSIBLE', 'NO_VERDICT', 'UNEXPECTED', 'HARNESS_ERROR', 'NOT_EXECUTED'];
+const UNREADABLE_REFERENCE = ['NOT_EXECUTED', 'UNEXPECTED', 'HARNESS_ERROR'];
+const READABLE_PROBE = ['ACCEPT', 'REJECT', 'REVERT', 'NO_VERDICT'];
 const OBSERVED = ['ACCEPT', 'REJECT', 'REVERT', 'KEY_REFUSED'];
 const NOT_EXEC = { outcome: 'NOT_EXECUTED', gas: '0' };
 const [tolNum, tolDen] = (() => {
@@ -111,6 +152,7 @@ function inputRegressions(expected, ref, cand) {
   const out = new Set();
   const co = cand.outcome;
   const ro = ref.outcome;
+  if (!OUTCOMES.includes(co) || !OUTCOMES.includes(ro)) throw new Error(`unknown outcome code ${co} or ${ro}`);
   let cc;
   let rc;
   if (expected) {
@@ -125,7 +167,7 @@ function inputRegressions(expected, ref, cand) {
   }
   if (cc === 'unsupported' && rc !== 'unsupported') out.add('UNSUPPORTED_INPUT');
   if (cc === 'no-verdict') out.add('NO_VERDICT');
-  if (cc === 'harness-failure' || cc === 'not-executed') out.add('HARNESS_INDUCED_FAILURE');
+  if (cc === 'harness-failure' || cc === 'not-executed' || UNREADABLE_REFERENCE.includes(ro)) out.add('HARNESS_INDUCED_FAILURE');
   if (costRegressed(ref, cand)) out.add('RESOURCE_COST_REGRESSION');
   return out;
 }
@@ -172,6 +214,8 @@ const costBlock = (pairs) => ({
 const fixtures = register.fixtures.filter((f) => f.family === suite.family);
 const expectations = {};
 for (const f of fixtures) for (const id of f.select.binding ?? []) expectations[id] = { accepted: 'valid', 'not-accepted': 'invalid' }[f.expect] ?? null;
+// every binding input a fixture names must be observed by every build compared, and by its reference
+const requiredBinding = Object.keys(expectations);
 const NON_OBS = { UNEXPECTED: 'harness-failure', HARNESS_ERROR: 'harness-failure', NO_VERDICT: 'no-verdict', NOT_EXPRESSIBLE: 'unsupported', NOT_EXECUTED: 'not-executed' };
 const ORDER = ['harness-failure', 'no-verdict', 'unsupported', 'not-executed'];
 function evaluateFixture(f, observed, expected, reference) {
@@ -210,8 +254,20 @@ const subjects = Object.fromEntries(suite.subjects.map((s) => [s.id, s]));
 const lineageReplay = {};
 for (const s of suite.subjects) if (s.role === 'baseline-replay') lineageReplay[s.lineage] = s.id;
 const obsBy = Object.fromEntries(Object.entries(obsRec.subjects).map(([sid, rows]) => [sid, Object.fromEntries(rows.map((r) => [r.id, r]))]));
+const uniqueById = (rows, what) => {
+  const out = {};
+  for (const r of rows) {
+    if (out[r.id]) throw new Error(`${what}: two rows for ${r.id}`);
+    out[r.id] = r;
+  }
+  return out;
+};
 const bindingBy = {};
-for (const r of bindRec.rows) (bindingBy[r.subject] ??= {})[r.id] = r;
+for (const r of bindRec.rows) {
+  const of = (bindingBy[r.subject] ??= {});
+  if (of[r.id]) throw new Error(`${r.subject}: two binding rows for ${r.id}`);
+  of[r.id] = r;
+}
 const sealedRow = (id, lineage) => sealed[id]?.entries?.[lineage];
 const sealedDerived = (id, ps, lineage) => derived.find((d) => d.id === id && d.parameterSet === ps && d.entry === lineage);
 const keyMap = (s) => Object.fromEntries(keyRec.filter((k) => k.commit === s.commit && k.js === s.js).map((k) => [k.pkSha512, [k.prepared, k.blobSha512 ?? null]]));
@@ -220,31 +276,37 @@ const keyMap = (s) => Object.fromEntries(keyRec.filter((k) => k.commit === s.com
 const replayExact = {};
 for (const s of suite.subjects.filter((x) => x.role === 'baseline-replay')) {
   const rows = obsBy[s.id] ?? {};
-  let mism = 0;
-  for (const id of Object.keys(cases).filter((i) => cases[i].parameterSet === s.parameterSet)) {
+  const mism = [];
+  for (const id of Object.keys(cases).filter((i) => cases[i].parameterSet === s.parameterSet).sort()) {
     const want = sealedRow(id, s.lineage);
     const got = rows[id];
-    if (!want || !got || want.outcome !== got.outcome || String(want.gas) !== String(got.gas)) mism += 1;
+    if (!want || !got || want.outcome !== got.outcome || String(want.gas) !== String(got.gas)) mism.push(id);
   }
-  let bmism = 0;
-  for (const id of ['BX-VALID', 'BX-A-PLUS-1', 'BX-T1-PLUS-1', 'BX-TR-BIT', 'BX-A-PLUS-Q', 'BX-T1-PLUS-Q', 'BX-TR-SUBST', 'BX-TR-SUBST-B']) {
+  const bmism = [];
+  // every binding input the baseline holds for this lineage
+  const held = [...new Set(derived.filter((d) => d.parameterSet === s.parameterSet && d.entry === s.lineage).map((d) => d.id))].filter((x) => x !== 'NOBLE').sort();
+  for (const id of held) {
     const want = sealedDerived(id, s.parameterSet, s.lineage);
     const got = bindingBy[s.id]?.[id];
-    if (!want || !got || ['outcome', 'gas', 'keySha512', 'signatureSha512'].some((k) => String(want[k]) !== String(got[k]))) bmism += 1;
+    if (!want || !got || ['outcome', 'gas', 'keySha512', 'signatureSha512'].some((k) => String(want[k]) !== String(got[k]))) bmism.push(id);
   }
-  let kmism = 0;
+  const kmism = [];
   const mine = keyMap(s);
-  for (const [pk, [prepared, blob]] of Object.entries(mine)) {
+  for (const [pk, [prepared, blob]] of Object.entries(mine).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {
     const b = baseKeys.find((k) => k.pkSha512 === pk)?.zknox?.[s.lineage];
     const sealedBlob = b && b.prepared ? b.blobSha512 : null;
-    if (sealedBlob !== (prepared ? blob : null)) kmism += 1;
+    if (sealedBlob !== (prepared ? blob : null)) kmism.push(pk.slice(0, 32));
   }
-  replayExact[s.lineage] = mism === 0 && bmism === 0 && kmism === 0 && Object.keys(mine).length > 0;
-  expectEq(`${s.id} case mismatches`, mism, cmp.replay[s.id].caseMismatches.length);
-  expectEq(`${s.id} binding mismatches`, bmism, cmp.replay[s.id].bindingMismatches.length);
-  expectEq(`${s.id} key mismatches`, kmism, cmp.replay[s.id].keyMismatches.length);
-  expectEq(`${s.id} keys`, String(Object.keys(mine).length), cmp.replay[s.id].keys);
-  expectEq(`${s.id} exact`, replayExact[s.lineage], cmp.replay[s.id].exact);
+  replayExact[s.lineage] = mism.length === 0 && bmism.length === 0 && kmism.length === 0 && Object.keys(mine).length > 0;
+  const got = cmp.replay[s.id];
+  expectEq(`${s.id} case mismatches`, mism, got.caseMismatches.map((x) => x.id));
+  expectEq(`${s.id} binding mismatches`, bmism, got.bindingMismatches);
+  expectEq(`${s.id} key mismatches`, kmism, got.keyMismatches);
+  expectEq(`${s.id} keys`, String(Object.keys(mine).length), got.keys);
+  expectEq(`${s.id} exact`, replayExact[s.lineage], got.exact);
+  const nCases = Object.keys(cases).filter((i) => cases[i].parameterSet === s.parameterSet).length;
+  const runtimeEqual = Boolean(builds[s.id]) && baseDeps[s.lineage]?.runtimeSha512 === builds[s.id]?.runtimeSha512;
+  expectEq(`${s.id} lineage, cases and runtime`, [s.lineage, String(nCases), runtimeEqual], [got.lineage, got.cases, got.runtimeEqual]);
 }
 
 // ---- one subject against one reference (the gas sweep summaries of the replays are checked after boundarySummary)
@@ -269,9 +331,10 @@ function assess(subject, rows, brows, refRows, refBinding, refBindingIds, refOk,
     if (cand.outcome === ref.outcome && MEASURED.includes(cand.outcome)) cost[exp].push([BigInt(ref.gas), BigInt(cand.gas)]);
   }
   const bindingRows = [];
-  for (const id of [...new Set([...Object.keys(brows), ...refBindingIds])].filter((x) => x !== 'NOBLE').sort()) {
+  for (const id of [...new Set([...Object.keys(brows), ...refBindingIds, ...requiredBinding])].filter((x) => x !== 'NOBLE').sort()) {
     const c = brows[id] ?? NOT_EXEC;
     const [source, r] = refBinding(id);
+    for (const code of [c.outcome, r?.outcome]) if (code !== undefined && !OUTCOMES.includes(code)) throw new Error(`${id}: unknown outcome code ${code}`);
     const row = { candidate: c.outcome, direction: '', id, referenceSource: source };
     if (!r) {
       Object.assign(row, { reference: 'NOT_EXECUTED', sameInputs: false });
@@ -313,6 +376,16 @@ const sealedBindingRef = (lineage, ps) => (id) => {
 const inRunBindingRef = (other) => (id) => [`run:${other}`, bindingBy[other]?.[id] ?? null];
 const sealedRows = (lineage) => Object.fromEntries(Object.keys(cases).filter((id) => sealedRow(id, lineage)).map((id) => [id, sealedRow(id, lineage)]));
 
+// the gas sweeps the suite lists for a subject that are missing or hold no stipend; an unlisted or repeated sweep is not
+// a run of the suite
+function sweepGaps(subjectId, listed) {
+  const mine = bndRec.sweeps.filter((x) => x.subject === subjectId);
+  const counts = {};
+  for (const x of mine) counts[x.id] = (counts[x.id] ?? 0) + 1;
+  if (Object.keys(counts).some((id) => !listed.includes(id)) || Object.values(counts).some((n) => n > 1)) throw new Error(`${subjectId}: a gas sweep not listed, or a case swept twice`);
+  return listed.filter((id) => !counts[id] || !mine.find((x) => x.id === id).probes.length).map((id) => `boundary:${id}:not-executed`);
+}
+
 function boundarySummary(subjectId) {
   const out = [];
   const wrong = [];
@@ -326,7 +399,7 @@ function boundarySummary(subjectId) {
     let breaks = 0;
     let prev = null;
     for (const p of probes) {
-      if (p.outcome === 'UNEXPECTED') {
+      if (!READABLE_PROBE.includes(p.outcome)) {
         if (!unreadable.includes(s.id)) unreadable.push(s.id);
         continue;
       }
@@ -342,8 +415,8 @@ function boundarySummary(subjectId) {
       fullGas: String(s.full.gas),
       fullOutcome: full,
       id: s.id,
-      leastOutcome: s.least.outcome,
-      leastStipend: String(s.least.stipend),
+      answerOutcome: s.answer.outcome,
+      answerStipend: String(s.answer.stipend),
       orderBreaks: String(breaks),
       outcomes: Object.fromEntries(Object.keys(counts).sort().map((k) => [k, String(counts[k])])),
       responseOutcome: s.response.outcome,
@@ -361,28 +434,30 @@ for (const s of suite.subjects.filter((x) => x.role === 'baseline-replay')) expe
 
 const decision = (o) => (o === 'ACCEPT' ? 'accept' : ['REJECT', 'REVERT', 'KEY_REFUSED', 'THROW'].includes(o) ? 'not-accept' : null);
 
+const myVerdicts = {};
+const myOk = {};
 for (const s of suite.subjects.filter((x) => x.role === 'candidate')) {
   const want = cmp.candidates[s.id];
   const lineage = s.lineage;
+  const bd = builds[s.id];
+  expectEq(
+    `${s.id} lineage, reference and build`,
+    [lineage, replayExact[lineage], { commit: bd.commit, compiler: bd.compiler, deployGas: bd.deployGas, runtimeBytes: bd.runtimeBytes, runtimeSha512: bd.runtimeSha512 }],
+    [want.lineage, want.referenceReproduced, want.build],
+  );
   const rows = obsBy[s.id] ?? {};
   const brows = bindingBy[s.id] ?? {};
   const refOk = replayExact[lineage];
   const a = assess(s, rows, brows, sealedRows(lineage), sealedBindingRef(lineage, s.parameterSet), Object.keys(bindingBy[lineageReplay[lineage]] ?? {}), refOk, subjects[lineageReplay[lineage]]);
   // gas sweep
   const b = boundarySummary(s.id);
-  if (missingPhases.includes('boundary') || !b.cases.length) a.regs.HARNESS_INDUCED_FAILURE.add('boundary:not-executed');
+  if (missingPhases.includes('boundary')) a.regs.HARNESS_INDUCED_FAILURE.add('boundary:not-executed');
   else {
+    for (const g of sweepGaps(s.id, suite.boundary.cases[s.parameterSet] ?? [])) a.regs.HARNESS_INDUCED_FAILURE.add(g);
     for (const id of b.wrong) a.regs[b.cases.find((x) => x.id === id).expected === 'invalid' ? 'FALSE_ACCEPTANCE' : 'FALSE_REJECTION'].add(`boundary:${id}`);
     for (const id of b.unreadable) a.regs.HARNESS_INDUCED_FAILURE.add(`boundary:${id}`);
     expectEq(`${s.id} boundary`, b, want.boundary);
   }
-  expectEq(`${s.id} classes`, Object.fromEntries(Object.entries(a.classes).map(([k, v]) => [k, String(v)])), want.classes);
-  expectEq(`${s.id} regressions`, asLists(a.regs), want.regressions);
-  expectEq(`${s.id} detected`, detectedOf(a.regs), want.detected);
-  expectEq(`${s.id} level changes`, a.levelChanges, want.levelChanges);
-  for (const pop of ['valid', 'invalid']) expectEq(`${s.id} cost ${pop}`, costBlock(a.cost[pop]), want.cost[pop]);
-  expectEq(`${s.id} binding rows`, a.bindingRows, want.binding.rows);
-  expectEq(`${s.id} binding changes`, [...a.regs.KEY_BINDING_CHANGE].filter((x) => !x.startsWith('key-argument:')).sort(), want.binding.changes);
   // fixtures
   const fx = {};
   for (const f of fixtures) {
@@ -399,6 +474,15 @@ for (const s of suite.subjects.filter((x) => x.role === 'candidate')) {
       fx[f.id] = evaluateFixture(f, observed, expected, reference);
     }
   }
+  // a fixture an input of which did not run, or ran unreadably, is a harness-induced failure in its own right
+  for (const [fid, st] of Object.entries(fx)) if (st.status === 'not-executed' || st.status === 'harness-failure') a.regs.HARNESS_INDUCED_FAILURE.add(`fixture:${fid}`);
+  expectEq(`${s.id} classes`, Object.fromEntries(Object.entries(a.classes).map(([k, v]) => [k, String(v)])), want.classes);
+  expectEq(`${s.id} regressions`, asLists(a.regs), want.regressions);
+  expectEq(`${s.id} detected`, detectedOf(a.regs), want.detected);
+  expectEq(`${s.id} level changes`, a.levelChanges, want.levelChanges);
+  for (const pop of ['valid', 'invalid']) expectEq(`${s.id} cost ${pop}`, costBlock(a.cost[pop]), want.cost[pop]);
+  expectEq(`${s.id} binding rows`, a.bindingRows, want.binding.rows);
+  expectEq(`${s.id} binding changes`, [...a.regs.KEY_BINDING_CHANGE].filter((x) => !x.startsWith('key-argument:')).sort(), want.binding.changes);
   expectEq(`${s.id} fixtures`, fx, want.fixtures);
   // differential
   const comparators = { 'dilithium-py': {}, noble: {} };
@@ -436,6 +520,7 @@ for (const s of suite.subjects.filter((x) => x.role === 'candidate')) {
   expectEq(`${s.id} key argument`, { equalToReplay: Object.keys(mine).length > 0 && JSON.stringify(canon(mine)) === JSON.stringify(canon(rep)), keys: String(Object.keys(mine).length) }, want.keyArgument);
   // previous candidate
   let prevDetected = [];
+  expectEq(`${s.id} compared with a previous candidate`, Boolean(s.previous), 'againstPrevious' in want);
   if (s.previous) {
     const p = subjects[s.previous];
     const pa = assess(s, rows, brows, obsBy[p.id] ?? {}, inRunBindingRef(p.id), Object.keys(bindingBy[p.id] ?? {}), true, p);
@@ -444,8 +529,11 @@ for (const s of suite.subjects.filter((x) => x.role === 'candidate')) {
     expectEq(`${s.id} against previous regressions`, asLists(pa.regs), want.againstPrevious.regressions);
     expectEq(`${s.id} against previous level changes`, pa.levelChanges, want.againstPrevious.levelChanges);
     for (const pop of ['valid', 'invalid']) expectEq(`${s.id} against previous cost ${pop}`, costBlock(pa.cost[pop]), want.againstPrevious.cost[pop]);
+    expectEq(`${s.id} against previous detected`, prevDetected, want.againstPrevious.detected);
+    expectEq(`${s.id} against previous binding changes`, [...pa.regs.KEY_BINDING_CHANGE].filter((x) => !x.startsWith('key-argument:')).sort(), want.againstPrevious.bindingChanges);
   }
   const verdict = detectedOf(a.regs).length || prevDetected.length ? 'REGRESSION_DETECTED' : 'NO_REGRESSION_DETECTED';
+  myVerdicts[s.id] = verdict;
   expectEq(`${s.id} verdict`, verdict, want.verdict);
 }
 
@@ -455,13 +543,15 @@ for (const spec of controlsDoc.controls) {
   const c = runControls[spec.id];
   const want = cmp.controls[spec.id];
   if (!c || missingPhases.includes('controls')) {
-    expectEq(`${spec.id} executed`, false, want.executed);
+    myOk[spec.id] = false;
+    expectEq(`${spec.id} not executed`, { detected: [], detectedAgainstBaseline: [], executed: false, expect: spec.expect, ok: false, targets: spec.targets }, want);
     continue;
   }
+  expectEq(`${spec.id} declared and executed`, [spec.targets, spec.expect, true], [want.targets, want.expect, want.executed]);
   const base = subjects[c.base];
   const subj = { ...base, id: c.id };
-  const rows = Object.fromEntries(c.observations.map((r) => [r.id, r]));
-  const brows = Object.fromEntries(c.binding.map((r) => [r.id, r]));
+  const rows = uniqueById(c.observations, `${c.id} observations`);
+  const brows = uniqueById(c.binding, `${c.id} binding`);
   const vb = assess(subj, rows, brows, obsBy[base.id] ?? {}, inRunBindingRef(base.id), Object.keys(bindingBy[base.id] ?? {}), true, base);
   const vs = assess(subj, rows, brows, sealedRows(base.lineage), sealedBindingRef(base.lineage, base.parameterSet), Object.keys(bindingBy[lineageReplay[base.lineage]] ?? {}), replayExact[base.lineage], subjects[lineageReplay[base.lineage]]);
   // a class counts only on inputs whose observation the defect changed against the base build
@@ -474,21 +564,31 @@ for (const spec of controlsDoc.controls) {
   for (const id of new Set([...Object.keys(brows), ...Object.keys(baseBind)])) {
     if (id !== 'NOBLE' && bindKey(brows[id]) !== bindKey(baseBind[id])) changed.add(id);
   }
-  const byChange = Object.fromEntries(REGRESSION_CLASSES.map((k) => [k, [...vb.regs[k]].filter((i) => changed.has(i)).sort()]));
+  // ... and only where the base build's own observation of the input does not already show the class
+  const baseShows = (id) => {
+    const b0 = cases[id] ? (baseRows[id] ?? NOT_EXEC) : (baseBind[id] ?? NOT_EXEC);
+    return inputRegressions(cases[id] ? cases[id].expected : (expectations[id] ?? null), b0, b0);
+  };
+  const byChange = Object.fromEntries(REGRESSION_CLASSES.map((k) => [k, [...vb.regs[k]].filter((i) => changed.has(i) && !baseShows(i).has(k)).sort()]));
   const detected = REGRESSION_CLASSES.filter((k) => byChange[k].length > 0);
   expectEq(`${spec.id} changed inputs`, String(changed.size), want.changedInputs);
   expectEq(`${spec.id} detected`, detected, want.detected);
   expectEq(`${spec.id} counts`, Object.fromEntries(detected.map((k) => [k, String(byChange[k].length)])), want.counts);
   expectEq(`${spec.id} detected against the baseline`, detectedOf(vs.regs), want.detectedAgainstBaseline);
-  expectEq(`${spec.id} ok`, spec.expect.every((k) => detected.includes(k)), want.ok);
+  expectEq(`${spec.id} counts against the baseline`, Object.fromEntries(detectedOf(vs.regs).map((k) => [k, String(vs.regs[k].size)])), want.countsAgainstBaseline);
+  expectEq(`${spec.id} collateral`, detected.filter((k) => !spec.expect.includes(k)), want.collateral);
+  expectEq(`${spec.id} examples`, Object.fromEntries(spec.expect.filter((k) => byChange[k].length).map((k) => [k, byChange[k].slice(0, 3)])), want.examples);
+  expectEq(`${spec.id} run facts`, [c.functionPresent, c.build?.patches ?? []], [want.functionPresent, want.patches]);
+  myOk[spec.id] = spec.expect.every((k) => detected.includes(k));
+  expectEq(`${spec.id} ok`, myOk[spec.id], want.ok);
 }
 
 // ---- the summary
-const verdicts = Object.fromEntries(suite.subjects.filter((x) => x.role === 'candidate').map((s) => [s.id, cmp.candidates[s.id].verdict]));
 expectEq('summary: replay exact', Object.values(replayExact).every(Boolean), cmp.summary.replayExact);
-expectEq('summary: verdicts', verdicts, cmp.summary.candidates);
-const okCount = controlsDoc.controls.filter((c) => cmp.controls[c.id]?.ok).length;
+expectEq('summary: verdicts', myVerdicts, cmp.summary.candidates);
+const okCount = controlsDoc.controls.filter((c) => myOk[c.id]).length;
 expectEq('summary: controls detected', `${okCount} of ${controlsDoc.controls.length}`, cmp.summary.controlsDetected);
+expectEq('candidates and controls covered', [Object.keys(myVerdicts).sort(), Object.keys(myOk).sort()], [Object.keys(cmp.candidates).sort(), Object.keys(cmp.controls).sort()]);
 
 console.log(`${checks} checks, ${failures} mismatches`);
 process.exit(failures === 0 && checks > 0 ? 0 : 1);

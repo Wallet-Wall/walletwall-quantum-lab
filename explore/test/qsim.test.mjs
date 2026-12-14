@@ -1,10 +1,10 @@
-// The bench's arithmetic against the lab's sealed QL-01 artifact (evidence/ql-foundation-01).
-// The artifact file is first checked against the package's own SHA512SUMS line, so these tests
-// compare with the sealed bytes, not with a copy.
+// The bench's arithmetic against the lab's sealed QL-01 artifact (evidence/ql-foundation-01), read at the
+// exhibit's pinned research commit. The artifact is first checked against the package's own SHA512SUMS line, so
+// these tests compare with the sealed bytes, not with a copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -13,12 +13,14 @@ const require = createRequire(import.meta.url);
 const QSim = require('../src/qsim.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
-const pkg = path.join(repo, 'evidence', 'ql-foundation-01');
 const rel = 'ql01/ql01-entanglement-grover.json';
+// Read at the exhibit's pinned research commit, not from the working tree.
+const commit = String(execFileSync(process.execPath, [path.join(here, '..', 'tools', 'build.mjs'), '--research-commit'])).trim();
+const atCommit = (p) => execFileSync('git', ['-C', repo, 'cat-file', 'blob', `${commit}:evidence/ql-foundation-01/${p}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, maxBuffer: 1 << 26 });
 
 function sealed() {
-  const bytes = readFileSync(path.join(pkg, rel));
-  const sums = readFileSync(path.join(pkg, 'SHA512SUMS'), 'ascii').split('\n');
+  const bytes = atCommit(rel);
+  const sums = atCommit('SHA512SUMS').toString('ascii').split('\n');
   const line = sums.find((l) => l.endsWith('  ' + rel));
   assert.ok(line, 'SHA512SUMS lists the QL-01 artifact');
   assert.equal(createHash('sha512').update(bytes).digest('hex'), line.slice(0, 128));

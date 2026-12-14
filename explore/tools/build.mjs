@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 // Build the Quantum Lab exhibit: one self-contained, ASCII-only HTML page.
 //
-//   node explore/tools/build.mjs          verify every claim, then write explore/dist/ and explore/PROVENANCE.md
-//   node explore/tools/build.mjs --check  verify every claim and compare with the committed dist/ (no writes)
-//   node explore/tools/build.mjs --ci     as --check while the cited research files are unchanged; if some changed
-//                                         after the pinned research commit, report them and check that the committed
-//                                         page is exactly what the template builds from the committed data bundle
-//   node explore/tools/build.mjs --pin    record the SHA-512 of every cited research file (a deliberate update)
+//   node explore/tools/build.mjs                    verify every claim, then write explore/dist/ and explore/PROVENANCE.md
+//   node explore/tools/build.mjs --check            verify every claim and compare with the committed dist/ (no writes);
+//                                                   --ci is the same check
+//   node explore/tools/build.mjs --pin              record the SHA-512 of every cited file at the pinned research commit
+//   node explore/tools/build.mjs --research-commit  print the pinned research commit (for CI) and exit
 //
-// Every figure the page shows comes from claims/registry.mjs and is checked here against the research file it
-// cites: a JSON pointer into a sealed evidence artifact (whose SHA-512 must appear in its package's SHA512SUMS), or
-// an exact quote on a numbered line of a research document. Cited files are pinned by SHA-512 in claims/pins.json:
-// the exhibit presents one research commit, and a later change to the research does not change the page until the
-// exhibit is re-verified and re-pinned. No dependencies; Node.js 24.
+// The exhibit presents one research commit, named in claims/registry.mjs. Every figure the page shows is checked
+// against the research file it cites AT THAT COMMIT, read from the repository's git objects (git cat-file, offline):
+// a JSON pointer into a sealed evidence artifact (whose SHA-512 must appear in its package's SHA512SUMS), or an exact
+// quote on a numbered line of a research document. The bytes read must equal their SHA-512 pins in claims/pins.json,
+// and the committed explore/dist/ must be exactly what those bytes produce; a self-consistent but altered bundle is
+// refused. Later research changes in the working tree never enter the check: they are only reported. If the pinned
+// commit or one of its files is not available here (a shallow clone), the build refuses with exit code 2; fetch the
+// commit (git fetch --no-tags --depth=1 origin COMMIT) and run again. No dependencies beyond Node.js 24 and git.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,8 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EX = path.resolve(HERE, '..');
 const REPO = path.resolve(EX, '..');
 const args = new Set(process.argv.slice(2));
-const CHECK = args.has('--check');
-const CI = args.has('--ci');
+const CHECK = args.has('--check') || args.has('--ci');
 const PIN = args.has('--pin');
 const errors = [];
 const fail = (m) => errors.push(m);
@@ -33,6 +35,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const md = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
 const readRepo = (rel) => readFileSync(path.join(REPO, ...rel.split('/')));
 const reg = (await import(pathToFileURL(path.join(EX, 'claims', 'registry.mjs')).href)).default;
+if (args.has('--research-commit')) { console.log(reg.meta.commit); process.exit(0); }
+const COMMIT = reg.meta.commit;
 const blobUrl = (rel, line) => `https://github.com/${reg.meta.repository}/blob/${reg.meta.commit}/${rel}${line ? '#L' + String(line).replace('-', '-L') : ''}`;
 const pinsPath = path.join(EX, 'claims', 'pins.json');
 const pins = existsSync(pinsPath) ? JSON.parse(readFileSync(pinsPath, 'utf8')) : { files: {} };
@@ -49,20 +53,57 @@ function jcs(v, at = '') {
 }
 
 // ---------------------------------------------------------------- the pinned research files
-const cited = new Map(); // rel -> Buffer
+// Git is asked for objects already present; it must never fetch (a partial clone could otherwise fetch lazily).
+const GIT_ENV = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' };
+const git = (gitArgs) => execFileSync('git', ['-C', REPO, ...gitArgs], { env: GIT_ENV, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+function refuse(message) {
+  console.error(`BUILD REFUSED: ${message}`);
+  console.error(`The exhibit is verified only against its pinned research commit ${COMMIT}. Fetch it and run again:`);
+  console.error(`  git fetch --no-tags --depth=1 origin ${COMMIT}`);
+  process.exit(2);
+}
+if (!/^[0-9a-f]{40}$/.test(COMMIT)) refuse('registry.mjs names no full 40-hex research commit');
+try { git(['cat-file', '-e', `${COMMIT}^{commit}`]); } catch { refuse(`research commit ${COMMIT} is not in this repository's objects`); }
+// Read many blobs of the pinned commit with one git process: git cat-file --batch answers each "COMMIT:path" line
+// with "<oid> <type> <size>", the bytes and a newline, or with "<spec> missing".
+function readAtCommit(paths) {
+  const out = new Map();
+  if (!paths.length) return out;
+  const raw = execFileSync('git', ['-C', REPO, 'cat-file', '--batch'], { input: paths.map((p) => `${COMMIT}:${p}`).join('\n') + '\n', env: GIT_ENV, maxBuffer: 1 << 28 });
+  let at = 0;
+  for (const p of paths) {
+    const nl = raw.indexOf(0x0a, at);
+    const head = raw.subarray(at, nl).toString('utf8').split(' ');
+    at = nl + 1;
+    if (head[head.length - 1] === 'missing' || head[1] !== 'blob') { out.set(p, null); continue; }
+    const size = Number(head[2]);
+    out.set(p, raw.subarray(at, at + size));
+    at += size + 1;
+  }
+  return out;
+}
+const cited = new Map(); // rel -> Buffer, the bytes at the pinned commit
+const unavailable = [];
+const prefetched = readAtCommit([...new Set([
+  ...reg.figures.map((f) => f.source.file), ...reg.quotes.map((q) => q.file), ...reg.datasets.map((d) => d.file),
+  ...(reg.tables || []).map((t) => t.file), ...reg.packages.flatMap((p) => [`${p.dir}/MANIFEST.wwip.identity.txt`, `${p.dir}/SHA512SUMS`])
+])]);
 function cite(rel) {
   if (cited.has(rel)) return cited.get(rel);
-  let b;
-  try { b = readRepo(rel); } catch { fail(`missing cited file ${rel}`); b = Buffer.alloc(0); }
+  let b = prefetched.get(rel);
+  if (b === undefined) b = readAtCommit([rel]).get(rel);
+  if (!b) { unavailable.push(rel); b = Buffer.alloc(0); }
   cited.set(rel, b);
   return b;
 }
+// Research that changed in the working tree after the pinned commit: reported, never used.
 function drifted() {
   const out = [];
-  for (const [rel, h] of Object.entries(pins.files)) {
-    let b = null;
-    try { b = readRepo(rel); } catch { /* missing */ }
-    if (!b || sha512(b) !== h) out.push(rel);
+  for (const [rel, b] of cited) {
+    let w = null;
+    try { w = readRepo(rel); } catch { /* removed or renamed later */ }
+    if (!w) out.push(`${rel} (not in the working tree)`);
+    else if (!w.equals(b)) out.push(rel);
   }
   return out;
 }
@@ -185,36 +226,22 @@ function fromSources() {
   return { type: 'walletwall.quantum-lab.explore-data', version: '0.1', research: reg.meta, classes: reg.classes, packages, figures, quotes, datasets, files };
 }
 
-// ---------------------------------------------------------------- choose the source of truth
-let mode = 'sources';
-let moved = [];
-let bundle;
-if (CI) {
-  moved = drifted();
-  if (moved.length) mode = 'bundle';
-}
-if (mode === 'sources') {
-  bundle = fromSources();
-  if (PIN) {
-    writeFileSync(pinsPath, JSON.stringify({ note: 'SHA-512 of every research file the exhibit cites, at the research commit in registry.mjs. Written by build.mjs --pin.', files: bundle.files }, null, 2) + '\n');
-    console.log(`pinned ${Object.keys(bundle.files).length} files`);
-  } else {
-    for (const [rel, h] of Object.entries(bundle.files)) {
-      if (!pins.files[rel]) fail(`${rel}: not pinned (run --pin after reviewing it)`);
-      else if (pins.files[rel] !== h) fail(`${rel}: changed since it was pinned; re-verify the exhibit`);
-    }
-  }
+// ---------------------------------------------------------------- verify against the pinned commit
+let bundle = fromSources();
+if (unavailable.length) refuse(`the pinned commit lacks ${unavailable.length} cited file(s): ${unavailable.join(', ')}`);
+if (PIN) {
+  writeFileSync(pinsPath, JSON.stringify({ note: `SHA-512 of every research file the exhibit cites, read at research commit ${COMMIT}. Written by build.mjs --pin.`, commit: COMMIT, files: bundle.files }, null, 2) + '\n');
+  console.log(`pinned ${Object.keys(bundle.files).length} files at ${COMMIT}`);
 } else {
-  // The research moved on after the pinned commit: the page keeps presenting the pinned commit. Check that the
-  // committed bundle is intact and that the committed page is exactly what the template builds from it.
-  const text = readFileSync(distPath('exhibit-data.json'), 'utf8');
-  const sums = readFileSync(distPath('SHA512SUMS'), 'ascii');
-  if (!sums.includes(`${sha512(Buffer.from(text, 'utf8'))}  exhibit-data.json`)) fail('dist/exhibit-data.json differs from dist/SHA512SUMS');
-  bundle = JSON.parse(text);
-  if (jcs(bundle) !== text) fail('dist/exhibit-data.json is not in canonical form');
-  if (bundle.research.commit !== reg.meta.commit) fail('the committed bundle presents another research commit than registry.mjs');
-  for (const [rel, h] of Object.entries(pins.files)) if (bundle.files[rel] !== h) fail(`${rel}: the bundle and pins.json disagree`);
+  if (pins.commit !== COMMIT) fail(`pins.json was written for research commit ${pins.commit || '(none)'}, registry.mjs presents ${COMMIT}; re-pin deliberately`);
+  for (const [rel, h] of Object.entries(bundle.files)) {
+    if (!pins.files[rel]) fail(`${rel}: cited but not pinned (run --pin after reviewing it)`);
+    else if (pins.files[rel] !== h) fail(`${rel}: the bytes at ${COMMIT} do not match their pin in pins.json`);
+  }
+  for (const rel of Object.keys(pins.files)) if (!bundle.files[rel]) fail(`${rel}: pinned but no longer cited`);
 }
+const moved = drifted();
+
 let canonical = '';
 try { canonical = jcs(bundle); } catch (e) { fail(`bundle: ${e.message}`); }
 // Render from the canonical form in both modes, so the page never depends on the order claims were registered in.
@@ -346,30 +373,30 @@ if (errors.length) {
   for (const e of errors) console.error(' - ' + e);
   process.exit(1);
 }
-const outputs = [[distPath('quantum-lab-exhibit.html'), outHtml], [distPath('exhibit-data.json'), outJson], [distPath('SHA512SUMS'), sumsText]];
-if (mode === 'sources') outputs.push([path.join(EX, 'PROVENANCE.md'), provenanceMd()]);
+const outputs = [[distPath('quantum-lab-exhibit.html'), outHtml], [distPath('exhibit-data.json'), outJson], [distPath('SHA512SUMS'), sumsText], [path.join(EX, 'PROVENANCE.md'), provenanceMd()]];
 const counts = `${Object.keys(figures).length} figures, ${Object.keys(quotes).length} quotes, ${Object.keys(datasets).length} datasets, ${Object.keys(bundle.files).length} pinned files`;
-if (CHECK || CI) {
-  const stale = outputs.filter(([p, c]) => !existsSync(p) || readFileSync(p, 'utf8') !== c).map(([p]) => path.relative(REPO, p));
-  if (stale.length) { console.error('explore/dist is stale: ' + stale.join(', ')); process.exit(1); }
-  if (mode === 'bundle') {
-    console.log(`CHECK PASS (pinned research): the exhibit presents research commit ${reg.meta.commit}; ${moved.length} cited file(s) changed since:`);
-    for (const m of moved) console.log(`  ${m}`);
-    console.log(`The committed page is exactly what the template builds from the committed bundle (${counts}). Re-verify and re-pin in an exhibit change to present newer research.`);
-  } else {
-    console.log(`CHECK PASS: ${counts}; every claim verified; dist/ matches`);
-  }
+const report = () => {
+  if (!moved.length) return;
+  console.log(`Research changed after ${COMMIT} in ${moved.length} cited file(s); the exhibit keeps presenting that commit:`);
+  for (const m of moved) console.log(`  ${m}`);
+};
+if (CHECK) {
+  const stale = outputs.filter(([p, c]) => !existsSync(p) || readFileSync(p, 'utf8') !== c).map(([p]) => path.relative(REPO, p).split(path.sep).join('/'));
+  if (stale.length) { console.error(`CHECK FAILED: the committed files differ from what the research at ${COMMIT} produces: ${stale.join(', ')}`); process.exit(1); }
+  console.log(`CHECK PASS: ${counts}; every claim verified against research commit ${COMMIT}; explore/dist matches`);
+  report();
 } else if (!PIN) {
   mkdirSync(path.join(EX, 'dist'), { recursive: true });
   for (const [p, c] of outputs) writeFileSync(p, c);
-  console.log(`BUILD PASS: ${counts}`);
+  console.log(`BUILD PASS: ${counts}; every claim verified against research commit ${COMMIT}`);
   console.log(`page ${Buffer.byteLength(outHtml)} bytes; data bundle SHA-512 ${bundleDigest}`);
+  report();
 }
 
 function provenanceMd() {
   const L = [];
   L.push('# Provenance matrix (generated)', '');
-  L.push(`Generated by \`explore/tools/build.mjs\` from \`explore/claims/registry.mjs\`. Research sources: ${reg.meta.repository} at commit \`${reg.meta.commit}\`. Do not edit by hand.`, '');
+  L.push(`Generated by \`explore/tools/build.mjs\` from \`explore/claims/registry.mjs\`. Research sources: ${reg.meta.repository} at commit \`${reg.meta.commit}\`, read from git objects at that commit for every check. Do not edit by hand.`, '');
   L.push(`Data bundle (JCS-WW canonical text of \`dist/exhibit-data.json\`, which has no final LF) SHA-512: \`${bundleDigest}\`.`, '');
   L.push('## Classes', '', '| Class | Meaning |', '| --- | --- |');
   for (const c of reg.classes) L.push(`| ${c.word} | ${c.meaning} |`);

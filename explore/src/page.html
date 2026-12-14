@@ -95,13 +95,14 @@
       </div>
       <p class="what" id="g-what" aria-live="polite"></p>
       <dl class="readout readout--reg">
-        <div><dt>Iterations so far</dt><dd class="big" id="g-k"></dd></div>
+        <div><dt>Standard iterations completed</dt><dd class="big" id="g-k"></dd><dd class="note" id="g-ops"></dd></div>
         <div><dt>Chance of reading the marked item</dt><dd class="big" id="g-p"></dd></div>
         <div><dt>Best number of iterations</dt><dd id="g-best"></dd></div>
-        <div><dt>As many distinct random guesses</dt><dd id="g-cl"></dd></div>
+        <div><dt>Classical search at the same oracle-query budget</dt><dd id="g-cl"></dd></div>
       </dl>
-      <svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t"><title id="g-curve-t">Chance of reading the marked item after each number of iterations</title></svg>
-      <figcaption id="g-cap">Computed exactly in your browser {{tag:simulated}}. Columns: the signed amplitude of every possible answer, drawn to one scale from the zero line, with their mean dashed; the terracotta column is the marked item, and any column can be marked instead. Circle: the same state as one arrow between "others" and "marked". The oracle mirrors the arrow across "others"; diffusion mirrors it across "start". Two mirrors make one turn toward "marked", and past the best count the arrow turns beyond it.</figcaption>
+      <svg class="curve" id="g-curve" role="img" aria-labelledby="g-curve-t" aria-describedby="g-cnote"><title id="g-curve-t">Chance of reading the marked item after each number of standard iterations</title></svg>
+      <p class="note" id="g-cnote"></p>
+      <figcaption id="g-cap">Computed exactly in your browser {{tag:simulated}}. Columns: the signed amplitude of every possible answer, drawn to one scale from the zero line, with their mean dashed; the terracotta column is the marked item, and any column can be marked instead. Circle: the same state as one arrow between "others" and "marked". The oracle mirrors the arrow across "others"; diffusion mirrors it across "start". Two mirrors, an oracle then a diffusion, make one turn, always by the same angle and in the same direction: in the standard run it carries the arrow toward "marked" up to the best count, then on past it round the circle, so the chance falls and later rises again. Only that standard order counts as iterations and has a place on the curve; the chance shown is always that of the state on screen.</figcaption>
     </figure>
 
     <div class="sect" aria-labelledby="sealed-h">

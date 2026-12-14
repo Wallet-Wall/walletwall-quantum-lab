@@ -99,18 +99,54 @@ var LXUI = (function () {
     return out;
   }
 
-  /* The classical comparison beside Grover's search: one distinct random guess per iteration, without replacement.
-     There are only N items, so after N iterations there are no more distinct guesses to make: the count stops at N
-     while the iterations go on (overshooting the best iteration count is part of the lesson). The chance itself is
-     the simulator's, QSim.grover.classical. */
-  function classicalGuesses(N, k) { return { guesses: Math.min(k, N), capped: k > N }; }
-  function classicalText(N, k, chance) {
-    var g = classicalGuesses(N, k);
-    return g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N + ', without replacement, ' +
-      (g.guesses === 1 ? 'finds' : 'find') + ' it with chance ' + chance + (g.capped ? ' (there are only ' + N + ' items to guess)' : '');
+  /* The classical comparison beside Grover's search is search at the same oracle-query budget: one distinct random
+     guess, checked with one query to the same oracle, for every oracle the run has actually applied, without
+     replacement. There are only N items, so past N queries there are no more distinct guesses to make: the count
+     stops at N while the run goes on. The chance itself is the simulator's, QSim.grover.classical. */
+  function classicalGuesses(N, q) { return { guesses: Math.min(q, N), capped: q > N }; }
+  function classicalText(N, q, chance) {
+    var g = classicalGuesses(N, q);
+    return q + (q === 1 ? ' query: ' : ' queries: ') + g.guesses + ' distinct ' + (g.guesses === 1 ? 'guess' : 'guesses') + ' of ' + N +
+      ', without replacement, ' + (g.guesses === 1 ? 'finds' : 'find') + ' it with chance ' + chance + (g.capped ? ' (there are only ' + N + ' items to guess)' : '');
   }
 
-  return { T: T, classicalGuesses: classicalGuesses, classicalText: classicalText, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
+  /* What the bench's list of operations amounts to. A standard sequence is Grover's algorithm as written: an oracle
+     first, then strictly alternating diffusion and oracle; it may end in an oracle, the next iteration under way.
+     Anything else is nonstandard and has no iteration count, even where it leaves the same state as a standard run:
+     the sequence is reported as it was applied, never reduced. Every oracle is one query spent. */
+  function groverAccount(ops) {
+    var oracle = 0, standard = true;
+    for (var i = 0; i < ops.length; i++) { if (ops[i] === 'O') oracle++; if (ops[i] !== (i % 2 ? 'D' : 'O')) standard = false; }
+    return { oracle: oracle, diffusion: ops.length - oracle, standard: standard,
+      iterations: standard ? Math.floor(ops.length / 2) : null, underway: standard && ops.length % 2 === 1 };
+  }
+  function iterationFigure(a) { return a.standard ? String(a.iterations) : '\u2014'; }
+  function operationsText(a) {
+    var ops = 'Operations: ' + a.oracle + ' oracle, ' + a.diffusion + ' diffusion';
+    if (!a.standard) return 'Not a standard Grover run: these operations were not applied in the standard order (oracle, then diffusion), so they have no iteration count. ' + ops + '.';
+    if (a.underway) return ops + '. Iteration ' + (a.iterations + 1) + ' is under way: its oracle has been applied, its diffusion not yet.';
+    return ops + ', in the standard order.';
+  }
+  /* The curve is the chance after each number of standard iterations, from 0 to K. Its line marks a standard run at
+     its last completed iteration, and only inside that range. */
+  function curveMark(a, K) { return a.standard && a.iterations <= K ? a.iterations : null; }
+  function curveText(a, K) {
+    if (!a.standard) return 'This run is not a standard sequence, so it has no place on this curve, which shows standard iterations only.';
+    var k = a.iterations, next = a.underway ? ' Iteration ' + (k + 1) + ' is under way.' : '';
+    if (k > K) return 'This run has completed ' + k + ' standard iterations, past the plotted range of 0 to ' + K + ', so it has no line here.' + next;
+    if (a.underway) return 'The dashed line marks iteration ' + k + ', the last completed standard iteration. Iteration ' + (k + 1) + ' is under way, so the line does not show the current state.';
+    return 'The dashed line marks this run: ' + k + ' standard ' + (k === 1 ? 'iteration' : 'iterations') + ' completed.';
+  }
+  /* An oracle then a diffusion is one turn of the arrow, by the same angle and in the same direction every time.
+     Whether a turn brings the arrow closer to "marked" depends on where the arrow was, so the narration reports what
+     the chance did, from the simulated state. */
+  function turnText(pBefore, pAfter) {
+    var d = pAfter - pBefore;
+    return ' Two mirrors make one turn, which ' + (d > 5e-5 ? 'raised the chance' : d < -5e-5 ? 'lowered the chance' : 'left the chance unchanged') + '.';
+  }
+
+  return { T: T, classicalGuesses: classicalGuesses, classicalText: classicalText, groverAccount: groverAccount, iterationFigure: iterationFigure,
+    operationsText: operationsText, curveMark: curveMark, curveText: curveText, turnText: turnText, courseSpan: courseSpan, comparatorPlan: comparatorPlan, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
     verdictText: verdictText, alterCopy: alterCopy, comboReduce: comboReduce, comboType: comboType };
 })();
 
@@ -406,8 +442,6 @@ const G = { n: 4, s: null, ops: [], busy: false };
 const amps = $('g-amps');
 const bits = (i, n) => i.toString(2).padStart(n, '0');
 const labMarked = (n) => parseInt(D.figures['ql01-g' + n + '-marked'].display, 2);
-function iterations() { let k = 0; for (let i = 1; i < G.ops.length; i++) if (G.ops[i] === 'D' && G.ops[i - 1] === 'O') k++; return k; }
-function clean() { return G.ops.every((op, i) => op === (i % 2 ? 'D' : 'O')) && G.ops.length % 2 === 0; }
 let gStops = null;
 function gStart(n, marked, ops) {
   G.n = n;
@@ -471,40 +505,47 @@ function gDraw(silent) {
   const mean = QSim.grover.mean(s.a);
   $('g-mean').style.transform = 'translateY(' + (-mean * h).toFixed(2) + 'px)';
   const N = s.N;
-  const k = iterations();
+  const a = LXUI.groverAccount(G.ops);
   const p = QSim.grover.success(s);
   const best = QSim.grover.optimal(N);
-  put($('g-k'), String(k), String(k));
+  put($('g-k'), LXUI.iterationFigure(a), LXUI.iterationFigure(a));
+  $('g-ops').textContent = LXUI.operationsText(a);
   put($('g-p'), f4(p), f4(p));
   const labN = 'ql01-g' + G.n;
   $('g-best').innerHTML = best + ' for ' + N + ' items' + (D.figures[labN + '-k'] ? '; the lab ran ' + fig(labN + '-k') : '');
-  $('g-cl').textContent = LXUI.classicalText(N, k, f4(QSim.grover.classical(N, k)));
+  $('g-cl').textContent = LXUI.classicalText(N, a.oracle, f4(QSim.grover.classical(N, a.oracle)));
   gCurve();
   if (!silent) gRot(G.prev);
 }
 function gAct(kind) {
   if (G.busy) return;
-  const apply = (op) => {
+  /* The run before this press. A Next iteration applies two operations, and the message of its oracle half is
+     replaced by its diffusion half at once, so what the press as a whole did to the order is said in its last message. */
+  const was = LXUI.groverAccount(G.ops);
+  const apply = (op, last) => {
+    const pBefore = QSim.grover.success(G.s);
     G.prev = gAngle(G.s);
     G.s = op === 'O' ? QSim.grover.oracle(G.s) : QSim.grover.diffuse(G.s);
     G.ops.push(op);
     gDraw();
-    const k = iterations();
+    const a = LXUI.groverAccount(G.ops);
     const best = QSim.grover.optimal(G.s.N);
-    const p = f4(QSim.grover.success(G.s));
+    const pNow = QSim.grover.success(G.s);
     let msg = op === 'O'
       ? 'Oracle: the marked amplitude changed sign. The arrow mirrored across "others".'
       : 'Diffusion: every amplitude mirrored about the mean. The arrow mirrored across "start".';
-    if (op === 'D' && G.ops.length > 1 && G.ops[G.ops.length - 2] === 'O') msg += ' Two mirrors make one turn toward "marked".';
-    msg += ' Chance of reading ' + bits(G.s.marked, G.n) + ' now ' + p + '.';
-    if (clean() && k > best) msg += ' Past the best count: the arrow has turned beyond "marked", so the chance falls.';
+    /* An oracle leaves every chance as it was, so the chance before this diffusion is the chance before the pair. */
+    if (op === 'D' && G.ops.length > 1 && G.ops[G.ops.length - 2] === 'O') msg += LXUI.turnText(pBefore, pNow);
+    msg += ' Chance of reading ' + bits(G.s.marked, G.n) + ' now ' + f4(pNow) + '.';
+    if (a.standard && !a.underway && a.iterations > best) msg += ' That is past the best count of ' + best + '.';
+    if (last && was.standard && !a.standard) msg += ' That leaves the standard order (oracle, then diffusion): from here this run has no iteration count and no place on the curve, and the chance shown is computed from the state itself. Reset starts a standard run.';
     $('g-what').textContent = msg;
   };
   if (kind === 'step') {
     G.busy = true;
-    apply('O');
-    later(T.settle + T.hold, () => { apply('D'); G.busy = false; });
-  } else apply(kind);
+    apply('O', false);
+    later(T.settle + T.hold, () => { apply('D', true); G.busy = false; });
+  } else apply(kind, true);
 }
 $('g-step').addEventListener('click', () => gAct('step'));
 $('g-oracle').addEventListener('click', () => gAct('O'));
@@ -550,10 +591,12 @@ function gCurve() {
     grid += '<line x1="' + x(k).toFixed(1) + '" x2="' + x(k).toFixed(1) + '" y1="' + Tp + '" y2="' + (h - B) + '" stroke="currentColor" stroke-opacity=".1"/>';
     dots += '<rect x="' + (x(k) - 5).toFixed(1) + '" y="' + (y(p) - 2.5).toFixed(1) + '" width="10" height="5" fill="' + (k === best ? 'var(--accent)' : 'currentColor') + '"/>';
   }
-  const k = iterations();
-  const here = clean() && k <= K ? '<line x1="' + x(k).toFixed(1) + '" x2="' + x(k).toFixed(1) + '" y1="' + Tp + '" y2="' + (h - B) + '" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>' : '';
+  const a = LXUI.groverAccount(G.ops);
+  const mark = LXUI.curveMark(a, K);
+  $('g-cnote').textContent = LXUI.curveText(a, K);
+  const here = mark !== null ? '<line x1="' + x(mark).toFixed(1) + '" x2="' + x(mark).toFixed(1) + '" y1="' + Tp + '" y2="' + (h - B) + '" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>' : '';
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-  svg.innerHTML = '<title id="g-curve-t">Chance of reading the marked item after 0 to ' + K + ' iterations for ' + N + ' items; best at ' + best + '</title>' + grid +
+  svg.innerHTML = '<title id="g-curve-t">Chance of reading the marked item after 0 to ' + K + ' standard iterations for ' + N + ' items; best at ' + best + '</title>' + grid +
     '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + (h - B) + '" y2="' + (h - B) + '" stroke="currentColor" stroke-opacity=".45"/>' +
     '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + Tp + '" y2="' + Tp + '" stroke="currentColor" stroke-opacity=".2"/>' +
     '<text x="' + (L - 8) + '" y="' + (Tp + 4) + '" text-anchor="end">1</text><text x="' + (L - 8) + '" y="' + (h - B + 4) + '" text-anchor="end">0</text>' +

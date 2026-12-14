@@ -37,8 +37,8 @@
     <div class="gloss gloss--2"><p><i class="mk mk--s" data-n="2" aria-hidden="true"></i><a href="#margin">The margin.</a> Which part of an authorization sets the floor of each security goal.</p><p class="cue">{{tag:conditional}} Research models, none deployed.</p></div>
     <div class="gloss gloss--3"><p><i class="mk mk--s" data-n="3" aria-hidden="true"></i><a href="#verifier">The verifier.</a> What checking a post-quantum signature costs in a simulated Ethereum virtual machine.</p><p class="cue">{{tag:measured}} On a local simulated EVM.</p></div>
     <figure class="seal">
-      <pre class="seal-hex" id="seal" aria-label="The recorded SHA-512 digest of this page's data"></pre>
-      <figcaption><i class="mk mk--s" data-n="4" aria-hidden="true"></i><a href="#ledger">The ledger.</a> SHA-512 of the data this page carries, recorded when the page was built. Your browser can compute it again.</figcaption>
+      <pre class="seal-hex" id="seal" aria-label="The SHA-512 digest embedded in this page"></pre>
+      <figcaption><i class="mk mk--s" data-n="4" aria-hidden="true"></i><a href="#ledger">The ledger.</a> The SHA-512 digest embedded in this page for the data it carries. Your browser can compute that data's digest and compare the two.</figcaption>
     </figure>
   </div>
 </section>
@@ -220,20 +220,20 @@
     <div class="check" aria-labelledby="check-h">
       <div class="check-head">
         <h3 id="check-h">Check the data yourself</h3>
-        <p>Your browser can recompute the SHA-512 of the data this page carries and compare it, byte by byte, with the digest recorded when the page was built. The upper course is the record. The lower course is laid only once your browser has computed it; a computed byte that equals its record registers against it, and one that differs stays out of register.</p>
+        <p>Your browser can compute the SHA-512 of the data this page carries and compare it, byte by byte, with the digest embedded in this page. The upper course is the embedded digest. The lower course is laid only once your browser has computed it; a computed byte that equals the embedded one registers against it, and one that differs stays out of register.</p>
         <p><button type="button" class="btn btn--primary" id="l-hash">Recompute the SHA-512</button></p>
         <ol class="spine" id="l-spine">
           <li><b>The data</b><span id="l-len"></span></li>
           <li><b>SHA-512, in your browser</b><span id="l-ms">Not yet computed.</span></li>
-          <li><b>Comparison</b><span id="l-count">The record waits for a computed digest.</span></li>
+          <li><b>Comparison</b><span id="l-count">The embedded digest waits for a computed one.</span></li>
         </ol>
       </div>
       <div class="cmp-col">
-        <div class="cmp" id="l-cmp" role="img" aria-label="The recorded digest above the computed digest, byte by byte"></div>
+        <div class="cmp" id="l-cmp" role="img" aria-label="The embedded digest above the computed digest, byte by byte"></div>
         <div class="cmp-rule" id="l-rule"></div>
         <p class="verdict" id="l-verdict" aria-live="polite"></p>
         <details class="more more--dark"><summary>The two digests as text</summary>
-          <dl class="readout"><div><dt>Recorded when the page was built</dt><dd><code class="hash" id="l-built">{{digest}}</code></dd></div><div><dt>Computed in your browser</dt><dd><code class="hash" id="l-now">not yet computed</code></dd></div></dl>
+          <dl class="readout"><div><dt>Embedded in this page</dt><dd><code class="hash" id="l-built">{{digest}}</code></dd></div><div><dt>Computed in your browser</dt><dd><code class="hash" id="l-now">not yet computed</code></dd></div></dl>
         </details>
       </div>
     </div>

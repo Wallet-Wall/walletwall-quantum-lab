@@ -15,7 +15,7 @@
   --display:'Sora',ui-sans-serif,system-ui,sans-serif;
   --text:'Manrope',ui-sans-serif,system-ui,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
-  --travel:cubic-bezier(.45,0,.25,1);--settle:280ms;
+  --travel:cubic-bezier(.45,0,.25,1);--ease-out:cubic-bezier(.22,1,.36,1);--settle:280ms;--fast:140ms;
   --m:72px;--g:16px;--accent:var(--terra);--mark:var(--brick);
   --flap-bg:var(--paper);--flap-fg:var(--ink-solid);--flap-card-bg:var(--char);--flap-card-fg:var(--cream);
   --wall:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56' viewBox='0 0 112 56'%3E%3Cg fill='none' stroke='%23B99568' stroke-width='1' stroke-opacity='.5'%3E%3Cpath d='M0 .5H112M0 28.5H112M.5 0V28M56.5 0V28M28.5 28V56M84.5 28V56'/%3E%3C/g%3E%3C/svg%3E");
@@ -108,7 +108,7 @@ q.lab:hover{text-decoration:underline 1px var(--accent);text-underline-offset:3p
 .stops-track[data-i="-1"] .stops-brick{visibility:hidden}
 
 /* ---------- buttons: a brick on a course. Hover shows the course under it; pressing seats it. No scale. ---------- */
-.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ink-solid);border-radius:1px;background:transparent;color:var(--ink);font:600 13.5px/1 var(--text);cursor:pointer;white-space:nowrap;transition:transform 80ms linear,box-shadow 80ms linear,background-color 140ms linear}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ink-solid);border-radius:1px;background:transparent;color:var(--ink);font:600 13.5px/1 var(--text);cursor:pointer;white-space:nowrap;transition:transform 140ms var(--ease-out),box-shadow 140ms var(--ease-out),background-color 140ms var(--ease-out)}
 .btn:hover{box-shadow:0 2px 0 var(--ink-solid)}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -435,7 +435,7 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 .gaswall{position:relative;height:56px;margin-top:10px}
 .vb{position:absolute;top:0;bottom:0;box-sizing:border-box;background:var(--brick);border-right:2px solid var(--band);display:flex;align-items:flex-end;padding:0 0 5px 7px}
 .vb b{font:500 11px/1 var(--mono);color:rgba(255,255,255,.92)}
-.vb.over{background:transparent;border:1px dashed var(--terra-dark);z-index:1}
+.vb.over{background:transparent;border:1px dashed var(--terra);z-index:3}
 .vb.over b{color:var(--terra-dark)}
 /* the cap: charcoal is a boundary, and what passes its edge is hidden by it */
 .capline{position:absolute;left:100%;top:-32px;bottom:-12px;width:var(--m);background:var(--char);z-index:2}
@@ -473,7 +473,7 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 .cmp-col{grid-column:9/25;min-width:0}
 /* each byte is one two-storey unit: the record above, and below it the slot its computed byte is laid into.
    A computed byte sits one gap out of register until it has been compared and found equal. */
-.cmp{--gap:8px;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:20px 3px;padding-left:28px;font:400 clamp(13px,1.45vw,19px)/1 var(--mono)}
+.cmp{--gap:14px;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:28px 3px;padding-left:28px;font:400 clamp(13px,1.45vw,19px)/1 var(--mono)}
 .cp{position:relative;display:grid;text-align:center}
 .cp[data-off]::before{content:attr(data-off);position:absolute;right:calc(100% + 9px);top:.72em;font:400 10.5px/1 var(--mono);color:var(--cream-3)}
 .cp:nth-child(16n+9)::before{display:none}
@@ -517,16 +517,16 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 @media (max-width:1100px){
   :root{--m:40px}
   .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-  .jobs{grid-column:1;grid-row:1/7}
+  .jobs{grid-column:1;grid-row:2/8}
   .job--1{grid-column:1;grid-row:1;padding-bottom:0}
-  .gloss--1{grid-column:1;grid-row:2;padding:14px 0 28px 22px;max-width:62ch}
+  .gloss--1{grid-column:1;grid-row:3;padding:14px 0 28px 22px;max-width:62ch}
   .job--2{grid-column:1;grid-row:3;font-size:clamp(46px,13vw,112px)}
   .job--2 .l2{padding-left:.5em}
   .job--2 .mk{top:16px}
-  .gloss--2{grid-column:1;grid-row:4;padding:18px 0 0 22px;max-width:62ch}
+  .gloss--2{grid-column:1;grid-row:5;padding:18px 0 0 22px;max-width:62ch}
   .job--3{grid-column:1;grid-row:5;padding-top:44px}
-  .gloss--3{grid-column:1;grid-row:6;padding:14px 0 0 22px;max-width:62ch}
-  .deck{grid-column:1;grid-row:7;margin:40px 0 0;max-width:62ch}
+  .gloss--3{grid-column:1;grid-row:7;padding:14px 0 0 22px;max-width:62ch}
+  .deck{grid-column:1;grid-row:1;margin:6px 0 40px;max-width:62ch;font-size:16px}
   .seal{grid-column:1;grid-row:8;padding-top:32px}
   .notice,.bounds,.kinds{grid-column:1/-1;grid-row:auto}
   .room-head h2,.room-intro{grid-column:1/-1}
@@ -544,13 +544,14 @@ figcaption{font:400 13px/1.55 var(--text);color:var(--ink-2);max-width:92ch}
 @media (max-width:760px){
   :root{--m:20px;--g:0px}
   body{font-size:15px}
+  .mast{top:-40px}
   .mast-in{flex-direction:column;align-items:stretch;gap:0;padding-top:4px;padding-bottom:0}
   .mark{min-height:36px}
   .rooms{margin-top:8px}
   .rooms a{flex:1;padding:8px 6px 8px 0;font-size:12.5px}
   .rooms a:last-of-type{padding-right:6px}
-  html{scroll-padding-top:104px}
-  .room{scroll-margin-top:96px;padding-top:84px}
+  html{scroll-padding-top:64px}
+  .room{scroll-margin-top:56px;padding-top:84px}
   .hero{padding-top:22px}
   .job--2{font-size:clamp(46px,15.2vw,74px);line-height:.86;letter-spacing:-.06em}
   .job--2 .l2{padding-left:.42em}

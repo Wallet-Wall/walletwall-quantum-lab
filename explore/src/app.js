@@ -1,4 +1,94 @@
-{
+/* LXUI: the logic of the exhibit's interactions, kept apart from the page so that node tests can exercise it.
+   Pure functions only: no DOM, no clock, no network; randomness is passed in. Loaded by the page and by
+   explore/test/ui.test.mjs, as qsim.js is. The timings are WalletWall's motion tokens: a piece is held 140 ms out
+   of register and settles in 280 ms, 112 ms after its neighbour, the outer piece first; a set of data-keyed
+   pieces follows at 55 ms, capped at 500 ms; a split-flap card turns in 170 ms. */
+var LXUI = (function () {
+  'use strict';
+  var T = { hold: 140, settle: 280, fast: 140, brick: 112, set: 55, setCap: 500, flip: 170 };
+
+  function motionAllowed(o) { return !o.reduced && !o.hidden && !!o.canAnimate; }
+
+  /* When each of `count` pieces starts to register. With outerFirst the last piece (the one nearest the edge
+     its course runs to) starts at once and the others follow inward. */
+  function registrationPlan(count, o) {
+    var out = [];
+    for (var i = 0; i < count; i++) out.push({ index: i, delay: Math.min((o.outerFirst ? count - 1 - i : i) * o.per, o.cap) });
+    return out;
+  }
+
+  /* The cards a value turns through: the old value, three with the new value's digits shuffled, the new value.
+     A value with no digits turns once; an unchanged value does not turn. */
+  function flapFaces(from, to, random) {
+    if (from === to) return [];
+    var faces = [from];
+    if (/\d/.test(to)) for (var i = 0; i < 3; i++) faces.push(to.replace(/\d/g, function () { return String(Math.floor(random() * 10)); }));
+    faces.push(to);
+    return faces;
+  }
+
+  var HEX512 = /^[0-9a-f]{128}$/;
+  /* Byte-by-byte comparison of two SHA-512 digests in lower-case hex. Agreement means all 64 bytes are equal. */
+  function compareDigests(recordHex, computedHex) {
+    if (!HEX512.test(String(recordHex)) || !HEX512.test(String(computedHex))) throw new RangeError('a SHA-512 digest is 128 lower-case hex characters');
+    var bytes = [], equal = 0;
+    for (var i = 0; i < 64; i++) {
+      var r = recordHex.substr(i * 2, 2), c = computedHex.substr(i * 2, 2);
+      if (r === c) equal++;
+      bytes.push({ record: r, computed: c, equal: r === c });
+    }
+    return { bytes: bytes, equal: equal, agree: equal === 64 };
+  }
+
+  /* The words of a result. The digest travels inside the same page as the data, so agreement is agreement with
+     that embedded commitment and nothing more. */
+  function verdictText(state, detail) {
+    if (state === 'agree') return 'The two agree: 64 of 64 bytes. The data this page carries hashes to the digest embedded in this page. Both travel in the same page, so this is agreement with that embedded commitment and nothing more: it does not show who built the page, that nothing was changed after it was built, that this is the latest version, or that the research is correct. For an independent check, compare the digest with exhibit-data.json in explore/dist/SHA512SUMS from a copy of the repository you trust.';
+    if (state === 'differ') return 'The two differ: ' + (64 - detail.equal) + ' of the 64 bytes. The data this page carries does not hash to the digest embedded in this page; do not rely on its figures.';
+    if (state === 'unavailable') return 'Your browser did not compute the digest here (' + detail.name + '), so nothing was compared. The embedded digest can be checked with sha512sum on exhibit-data.json.';
+    throw new RangeError('unknown result state');
+  }
+
+  /* A copy of `text` with exactly one character changed, in the middle. For the demonstration only. */
+  function alterCopy(text) {
+    var at = Math.floor(text.length / 2);
+    return { text: text.slice(0, at) + (text.charAt(at) === '0' ? '1' : '0') + text.slice(at + 1), at: at };
+  }
+
+  /* The select-only combobox: what a key does to { open, sel, act, count }. `commit` means the active option
+     becomes the selection; `handled` means the key's default action is to be prevented. */
+  function comboReduce(s, k) {
+    var key = k.key, last = s.count - 1;
+    var st = function (open, sel, act) { return { open: open, sel: sel, act: act, count: s.count }; };
+    var res = function (state, commit, handled) { return { state: state, commit: commit, handled: handled }; };
+    if (!s.open) {
+      if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || key === ' ') return res(st(true, s.sel, s.sel), false, true);
+      if (key === 'Home') return res(st(true, s.sel, 0), false, true);
+      if (key === 'End') return res(st(true, s.sel, last), false, true);
+      return res(s, false, false);
+    }
+    if (key === 'ArrowDown') return res(st(true, s.sel, Math.min(last, s.act + 1)), false, true);
+    if (key === 'ArrowUp') return k.altKey ? res(st(false, s.act, s.act), true, true) : res(st(true, s.sel, Math.max(0, s.act - 1)), false, true);
+    if (key === 'Home') return res(st(true, s.sel, 0), false, true);
+    if (key === 'End') return res(st(true, s.sel, last), false, true);
+    if (key === 'Enter' || key === ' ') return res(st(false, s.act, s.act), true, true);
+    if (key === 'Escape') return res(st(false, s.sel, s.sel), false, true);
+    if (key === 'Tab') return res(st(false, s.act, s.act), true, false);
+    return res(s, false, false);
+  }
+
+  /* Type-ahead: the first option whose name starts with what was typed, or -1. */
+  function comboType(names, typed) {
+    var t = String(typed).toLowerCase();
+    for (var i = 0; i < names.length; i++) if (names[i].toLowerCase().indexOf(t) === 0) return i;
+    return -1;
+  }
+
+  return { T: T, motionAllowed: motionAllowed, registrationPlan: registrationPlan, flapFaces: flapFaces, compareDigests: compareDigests,
+    verdictText: verdictText, alterCopy: alterCopy, comboReduce: comboReduce, comboType: comboType };
+})();
+
+if (typeof document !== 'undefined') (function () {
 'use strict';
 /* The exhibit's behaviour. Every value shown comes from the data bundle this page carries
    (D, checked at build time against the lab's files) or from exact arithmetic in QSim.
@@ -9,11 +99,11 @@ const D = JSON.parse(document.getElementById('exhibit-data').textContent);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-const T = { fast: 140, base: 180, settle: 280 };
+const T = LXUI.T;
 const TRAVEL = 'cubic-bezier(.45,0,.25,1)';
 const EASE_OUT = 'cubic-bezier(.22,1,.36,1)';
-const STAGGER = 55, STAGGER_CAP = 500, BRICK_STAGGER = 112;
-const motion = () => !reduce.matches && typeof Element.prototype.animate === 'function' && !document.hidden;
+const STAGGER = T.set;
+const motion = () => LXUI.motionAllowed({ reduced: reduce.matches, hidden: document.hidden, canAnimate: typeof Element.prototype.animate === 'function' });
 const CLS = {};
 D.classes.forEach((c) => { CLS[c.id] = c; });
 const tag = (cls) => '<span class="tag ' + cls + '">' + esc(CLS[cls].word) + '</span>';
@@ -100,7 +190,7 @@ document.addEventListener('click', (e) => {
 /* ------------------------------------------------------------ split-flap cards: a produced value turns over
    The value is written to the page first; the rig is a temporary overlay whose faces are drawn from a data
    attribute, so it never adds text to the document and is gone when its last card lands. */
-const FLIP = 170;
+const FLIP = T.flip;
 function flapHalf(cls) {
   const h = document.createElement('span');
   h.className = 'flap-h ' + cls;
@@ -153,10 +243,8 @@ function put(el, html, text, o) {
   const cs = getComputedStyle(box);
   const v = (name) => cs.getPropertyValue(name).trim();
   const rest = { bg: v('--flap-bg'), fg: v('--flap-fg') }, card = { bg: v('--flap-card-bg'), fg: v('--flap-card-fg') };
-  const faces = [Object.assign({ text: prev }, rest)];
-  const turns = o.turns === undefined ? 2 : o.turns;
-  if (/\d/.test(text)) for (let i = 0; i < turns; i++) faces.push(Object.assign({ text: text.replace(/\d/g, () => String(Math.floor(Math.random() * 10))) }, card));
-  faces.push(Object.assign({ text: text }, rest));
+  const words = LXUI.flapFaces(prev, text, Math.random);
+  const faces = words.map((w, n) => Object.assign({ text: w }, n === 0 || n === words.length - 1 ? rest : card));
   const layer = document.createElement('span');
   layer.className = 'flap-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -167,13 +255,24 @@ function put(el, html, text, o) {
 /* ------------------------------------------------------------ registration: bricks go to their place in step
    The pieces are already in their final place in the page. For a beat each is shown one course out of register
    (held), then travels the whole course and stops (settled), one after another. Never under reduced motion. */
-function register(els, dy, per, cap) {
-  if (!motion()) return;
-  const total = T.fast + T.settle;
-  els.forEach((el, i) => {
-    const delay = Math.min(i * per, cap);
-    el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(' + dy + 'px)', offset: T.fast / total, easing: TRAVEL }, { transform: 'translateY(0)' }], { duration: total, delay: delay, fill: 'backwards' });
+function register(els, dy, plan) {
+  els.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  if (!motion() || !els.length) return;
+  const total = T.hold + T.settle;
+  const runs = plan.map((p) => {
+    const a = els[p.index].animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(' + dy + 'px)', offset: T.hold / total, easing: TRAVEL }, { transform: 'translateY(0)' }], { duration: total, delay: p.delay, fill: 'backwards' });
+    a.pause();
+    return a;
   });
+  /* Each run is created paused, out of register, and starts on a painted frame at an explicit time, so a long
+     task cannot make it begin part-way through. A run that no frame starts in time goes to rest. */
+  let started = false;
+  requestAnimationFrame(() => {
+    started = true;
+    const now = document.timeline.currentTime;
+    runs.forEach((a) => { a.play(); if (now !== null) a.startTime = now; });
+  });
+  setTimeout(() => { if (!started) runs.forEach((a) => a.cancel()); }, 250);
 }
 
 /* ------------------------------------------------------------ stops on a rule: a brick marks the chosen one */
@@ -241,28 +340,20 @@ function board(host, label, items, start, onPick) {
   function move(to) { act = Math.max(0, Math.min(items.count - 1, to)); paint(); show(); }
   btn.addEventListener('click', () => setOpen(!open));
   btn.addEventListener('keydown', (e) => {
-    const k = e.key;
-    if (!open) {
-      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') { e.preventDefault(); setOpen(true); return; }
-      if (k === 'Home') { e.preventDefault(); setOpen(true); move(0); return; }
-      if (k === 'End') { e.preventDefault(); setOpen(true); move(items.count - 1); return; }
-    } else {
-      if (k === 'ArrowDown') { e.preventDefault(); move(act + 1); return; }
-      if (k === 'ArrowUp') { e.preventDefault(); if (e.altKey) choose(act); else move(act - 1); return; }
-      if (k === 'Home') { e.preventDefault(); move(0); return; }
-      if (k === 'End') { e.preventDefault(); move(items.count - 1); return; }
-      if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(act); return; }
-      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); return; }
-      if (k === 'Tab') { choose(act); return; }
-    }
-    if (k.length === 1 && /\S/.test(k)) {
-      const now = Date.now();
-      typed = now - typedAt > 600 ? k.toLowerCase() : typed + k.toLowerCase();
-      typedAt = now;
-      let hit = -1;
-      for (let i = 0; i < items.count && hit < 0; i++) if (items.name(i).toLowerCase().indexOf(typed) === 0) hit = i;
-      if (hit >= 0) { if (!open) setOpen(true); move(hit); }
-    }
+    const r = LXUI.comboReduce({ open: open, sel: sel, act: act, count: items.count }, e);
+    if (r.handled) e.preventDefault();
+    if (r.handled && e.key === 'Escape') e.stopPropagation();
+    if (r.commit) { choose(r.state.act); return; }
+    if (r.state.open !== open) { setOpen(r.state.open); if (r.state.open && r.state.act !== act) move(r.state.act); return; }
+    if (r.state.act !== act) { move(r.state.act); return; }
+    if (r.handled || e.key.length !== 1 || !/\S/.test(e.key)) return;
+    const now = Date.now();
+    typed = now - typedAt > 600 ? e.key.toLowerCase() : typed + e.key.toLowerCase();
+    typedAt = now;
+    const names = [];
+    for (let i = 0; i < items.count; i++) names.push(items.name(i));
+    const hit = LXUI.comboType(names, typed);
+    if (hit >= 0) { if (!open) setOpen(true); move(hit); }
   });
   list.addEventListener('mousedown', (e) => e.preventDefault());   // focus stays on the combobox
   list.addEventListener('click', (e) => { const li = e.target.closest('.lb-opt'); if (li) choose(Number(li.dataset.i)); });
@@ -351,7 +442,7 @@ function gDraw(silent) {
   const k = iterations();
   const p = QSim.grover.success(s);
   const best = QSim.grover.optimal(N);
-  put($('g-k'), String(k), String(k), { turns: 0 });
+  put($('g-k'), String(k), String(k));
   put($('g-p'), f4(p), f4(p));
   const labN = 'ql01-g' + G.n;
   $('g-best').innerHTML = best + ' for ' + N + ' items' + (D.figures[labN + '-k'] ? '; the lab ran ' + fig(labN + '-k') : '');
@@ -381,7 +472,7 @@ function gAct(kind) {
   if (kind === 'step') {
     G.busy = true;
     apply('O');
-    later(T.settle + T.fast, () => { apply('D'); G.busy = false; });
+    later(T.settle + T.hold, () => { apply('D'); G.busy = false; });
   } else apply(kind);
 }
 $('g-step').addEventListener('click', () => gAct('step'));
@@ -614,7 +705,10 @@ function profile(byReader) {
   });
   $('p-goals').innerHTML = html;
   $('p-what').textContent = p.profile + ', attacker ' + (pSet === 'chosen-content' ? 'can shape the content' : 'cannot shape the content') + ': floor ' + sm.classicalBits + ' classical bits, category ' + sm.categoryFloor + ' against a nominal ' + sm.nominalCategory + ', set by ' + sm.goalsSettingTheBits.join(', ') + '.';
-  if (byReader) register(Array.from($('p-goals').querySelectorAll('.course')), 14, BRICK_STAGGER, 448);
+  if (byReader) $('p-goals').querySelectorAll('.goal').forEach((goal) => {
+    const cs = Array.from(goal.querySelectorAll('.course'));
+    register(cs, cs.length ? cs[0].offsetHeight : 14, LXUI.registrationPlan(cs.length, { per: T.brick, cap: 448, outerFirst: false }));
+  });
 }
 stops($('p-set'), (b) => { pSet = b.dataset.set; later(0, () => { pBoard.refresh(); profile(true); }); return true; });
 profile(false);
@@ -637,7 +731,7 @@ function depth(byReader) {
       '<div class="track is-alt"><div class="course course--q" style="--n:' + (Number(q.quantumGatesLog2) / 16).toFixed(4) + '"></div><span class="dval">' + dsv('ql04-categories', base + 'quantumGatesLog2AtMaxDepth/' + qi + '/quantumGatesLog2', q.quantumGatesLog2) + ' quantum</span></div></div>';
   });
   $('d-bars').innerHTML = html;
-  if (byReader) register(Array.from($('d-bars').querySelectorAll('.course--q')), 12, BRICK_STAGGER, 448);
+  if (byReader) { const qs = Array.from($('d-bars').querySelectorAll('.course--q')); register(qs, 12, LXUI.registrationPlan(qs.length, { per: T.brick, cap: 448, outerFirst: false })); }
 }
 stops($('d-pick'), (b) => { dSel = b.dataset.d; later(0, () => depth(true)); return true; });
 depth(false);
@@ -709,89 +803,114 @@ function gas(byReader) {
       '<div><dt>Calldata of one direct check</dt><dd class="big" id="w-cd"></dd><dd class="note">bytes sent with the transaction</dd></div>';
   }
   ['mean', 'k', 'cd'].forEach((key, n) => put($('w-' + key), fig(p + '-' + key), D.figures[p + '-' + key].display, { delay: n * STAGGER }));
-  if (byReader) register(Array.from($('w-wall').querySelectorAll('.vb')), 28, STAGGER, STAGGER_CAP);
+  if (byReader) { const vbs = Array.from($('w-wall').querySelectorAll('.vb')); register(vbs, 28, LXUI.registrationPlan(vbs.length, { per: T.set, cap: T.setCap, outerFirst: true })); }
 }
 stops($('w-pick'), (b) => { wSel = b.dataset.b; later(0, () => gas(true)); return true; });
 gas(false);
 
-/* ------------------------------------------------------------ the ledger: recompute the SHA-512
-   The digest is computed by the browser and compared byte by byte with the record. Nothing is shown as computed
-   before it is, nothing is counted before it is compared, and the words of the result are written at once. */
+/* ------------------------------------------------------------ the ledger: compute the SHA-512 and compare
+   The digest is computed by the browser over the data this page carries and compared, byte by byte, with the
+   digest embedded in this page. Nothing is shown as computed before it is, nothing is counted before all 64
+   bytes are compared, and the words of the result are written at once; the bricks register afterwards, over
+   values that are already on the page. */
 const DATA_TEXT = document.getElementById('exhibit-data').textContent;
-const REC = $('l-built').textContent.trim().match(/../g);
+const EMBEDDED = $('l-built').textContent.trim();
+const REC = EMBEDDED.match(/../g);
 const hexOf = (buf) => Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
 const sha = async (text) => hexOf(await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text)));
 $('seal').textContent = [0, 1, 2, 3].map((r) => REC.slice(r * 16, r * 16 + 16).join(' ')).join('\n');
 $('l-len').textContent = group(String(DATA_TEXT.length)) + ' bytes of canonical JSON, carried in this page.';
 const cmp = $('l-cmp');
+cmp.dataset.state = 'idle';
 cmp.innerHTML = REC.map((b, i) => '<span class="cp" data-i="' + i + '"' + (i % 8 === 0 ? ' data-off="' + i.toString(16).padStart(2, '0') + '"' : '') + '><span class="cp-r">' + b + '</span><span class="cp-c"></span></span>').join('');
-$('l-hash').addEventListener('click', async () => {
-  const out = $('l-verdict');
+const cmpCells = Array.from(cmp.querySelectorAll('.cp'));
+let checkRun = 0;
+async function checkRunNow() {
+  const run = ++checkRun;
   let hex = null, ms = 0, errName = '';
   try {
     const t0 = performance.now();
     hex = await sha(DATA_TEXT);
     ms = performance.now() - t0;
   } catch (err) { errName = err && err.name ? err.name : 'unavailable'; }
-  const cells = Array.from(cmp.querySelectorAll('.cp'));
-  if (hex === null) {
-    cells.forEach((c) => { c.classList.remove('is-eq', 'is-ne'); c.lastChild.textContent = ''; });
+  if (run !== checkRun) return;   // a later press owns the result
+  let res = null;
+  if (hex !== null) { try { res = LXUI.compareDigests(EMBEDDED, hex); } catch (err) { errName = 'malformed digest'; } }
+  cmpCells.forEach((c) => c.lastChild.getAnimations().forEach((a) => a.cancel()));
+  if (res === null) {
+    cmpCells.forEach((c) => { c.classList.remove('is-eq', 'is-ne'); c.lastChild.textContent = ''; });
     cmp.dataset.state = 'unavailable';
     $('l-rule').classList.remove('is-done');
     $('l-now').textContent = 'not computed';
     $('l-ms').textContent = 'Not computed.';
     $('l-count').textContent = 'Nothing was compared.';
-    out.textContent = 'Your browser did not compute the digest here (' + errName + '), so nothing was compared. The recorded digest can be checked with sha512sum on exhibit-data.json.';
+    $('l-verdict').textContent = LXUI.verdictText('unavailable', { name: errName });
     return;
   }
-  const got = hex.match(/../g);
-  let same = 0;
-  cells.forEach((c, i) => {
-    const eq = got[i] === REC[i];
-    if (eq) same++;
-    c.lastChild.textContent = got[i];
-    c.classList.toggle('is-eq', eq);
-    c.classList.toggle('is-ne', !eq);
+  cmpCells.forEach((c, i) => {
+    const b = res.bytes[i];
+    c.lastChild.textContent = b.computed;
+    c.classList.toggle('is-eq', b.equal);
+    c.classList.toggle('is-ne', !b.equal);
   });
-  const match = hex === $('l-built').textContent.trim();
-  cmp.dataset.state = match ? 'match' : 'mismatch';
+  cmp.dataset.state = res.agree ? 'agree' : 'differ';
   $('l-now').textContent = hex;
   $('l-ms').textContent = 'Computed in ' + (ms < 1 ? 'under 1' : String(Math.round(ms))) + ' ms.';
-  put($('l-count'), same + ' of 64 bytes equal.', same + ' of 64 bytes equal.');
-  out.textContent = match
-    ? 'Match. The data in this page is, byte for byte, the data it was built with. That is integrity relative to the recorded digest only: it does not show who built the page, that it is the latest version, or that the research is correct. Compare the digest with exhibit-data.json in the exhibit\'s SHA512SUMS from a copy of the repository you trust.'
-    : 'No match. The data in this page differs from the data it was built with; do not rely on its figures.';
-  /* Only now, with every byte compared, do the equal bricks go to their place: the upper course first. */
-  if (motion()) {
-    const total = T.fast + T.settle;
-    cells.forEach((c, i) => {
-      if (!c.classList.contains('is-eq')) return;
-      const per = cmp.clientWidth < 560 ? 8 : 16;
-      const delay = Math.min(Math.floor(i / per) * BRICK_STAGGER, 448) + (i % per) * 6;
-      c.lastChild.animate([{ transform: 'translateY(8px)' }, { transform: 'translateY(8px)', offset: T.fast / total, easing: TRAVEL }, { transform: 'translateY(0)' }], { duration: total, delay: delay, fill: 'backwards' });
-    });
-    $('l-rule').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::after' });
-  }
+  $('l-count').textContent = res.equal + ' of 64 bytes equal.';
+  $('l-verdict').textContent = LXUI.verdictText(res.agree ? 'agree' : 'differ', { equal: res.equal });
   $('l-rule').classList.add('is-done');
-});
+  /* Only now, with every byte compared, do the equal bricks go to their place: the upper row first, and in each
+     row the brick nearest the edge first. One whole course, 14 px. */
+  const per = getComputedStyle(cmp).gridTemplateColumns.split(' ').length;
+  const inRow = LXUI.registrationPlan(per, { per: 6, cap: 96, outerFirst: true });
+  const els = [], plan = [];
+  cmpCells.forEach((c, i) => {
+    if (!res.bytes[i].equal) return;
+    plan.push({ index: els.length, delay: Math.min(Math.floor(i / per) * T.brick, 448) + inRow[i % per].delay });
+    els.push(c.lastChild);
+  });
+  register(els, 14, plan);
+  if (motion()) $('l-rule').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T.settle, easing: EASE_OUT, pseudoElement: '::after' });
+}
+$('l-hash').addEventListener('click', checkRunNow);
 
-/* A demonstration, kept apart from the check above: the digest of a copy with one byte changed. It reads a copy
-   held in memory, writes only into its own panel, and never touches the check or its result. */
-$('t-run').addEventListener('click', async () => {
-  const at = Math.floor(DATA_TEXT.length / 2);
-  const copy = DATA_TEXT.slice(0, at) + (DATA_TEXT.charAt(at) === '0' ? '1' : '0') + DATA_TEXT.slice(at + 1);
+/* A demonstration, kept apart from the check above: the digest of a copy with one character changed. It reads a
+   copy held in memory, writes only into its own panel, and never touches the check or its result. */
+async function demoRun() {
+  const copy = LXUI.alterCopy(DATA_TEXT);
   const box = $('t-out');
   let hex = null;
-  try { hex = await sha(copy); } catch (err) { hex = null; }
-  if (hex === null) { box.innerHTML = '<p class="note">Your browser did not compute a digest here, so there is nothing to show.</p>'; return; }
+  try { hex = await sha(copy.text); } catch (err) { hex = null; }
+  if (hex === null || !/^[0-9a-f]{128}$/.test(hex)) { box.innerHTML = '<p class="note">Your browser did not compute a digest here, so there is nothing to show.</p>'; return; }
   const got = hex.match(/../g);
-  let diff = 0;
-  const line = (arr, other) => arr.map((b, i) => { const ne = b !== other[i]; return '<span' + (ne ? ' class="ne"' : '') + '>' + b + '</span>'; }).join(' ');
-  got.forEach((b, i) => { if (b !== REC[i]) diff++; });
-  box.innerHTML = '<p class="demo-l">The record</p><pre class="demo-hex">' + line(REC, got) + '</pre>' +
-    '<p class="demo-l">The copy with byte ' + group(String(at)) + ' changed</p><pre class="demo-hex">' + line(got, REC) + '</pre>' +
+  const line = (arr, other) => arr.map((b, i) => '<span' + (b !== other[i] ? ' class="ne"' : '') + '>' + b + '</span>').join(' ');
+  const diff = got.filter((b, i) => b !== REC[i]).length;
+  box.innerHTML = '<p class="demo-l">The embedded digest</p><pre class="demo-hex">' + line(REC, got) + '</pre>' +
+    '<p class="demo-l">The copy with byte ' + group(String(copy.at)) + ' changed</p><pre class="demo-hex">' + line(got, REC) + '</pre>' +
     '<p class="note">One byte in ' + group(String(DATA_TEXT.length)) + ' was changed, and ' + diff + ' of the 64 digest bytes differ. This is a property of SHA-512, shown on a copy. It is not a result about this page.</p>';
-});
+}
+$('t-run').addEventListener('click', demoRun);
+
+/* A table wider than the screen scrolls inside its own frame. While it does, the frame is a named, focusable
+   region, so the keyboard can scroll it; when it fits, it is not a tab stop. */
+function scrollRegions() {
+  document.querySelectorAll('.scroll').forEach((box) => {
+    if (box.scrollWidth > box.clientWidth + 1) {
+      const d = box.closest('details');
+      const s = d ? d.querySelector('summary') : null;
+      box.setAttribute('tabindex', '0');
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', (s ? s.textContent.trim() : 'Table') + ', scrolls sideways');
+    } else {
+      box.removeAttribute('tabindex');
+      box.removeAttribute('role');
+      box.removeAttribute('aria-label');
+    }
+  });
+}
+scrollRegions();
+window.addEventListener('resize', scrollRegions);
+document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', scrollRegions));
 
 /* ------------------------------------------------------------ the rooms: a brick on the rule marks where the reader is */
 const roomNav = $('rooms');
@@ -883,4 +1002,6 @@ window.addEventListener('hashchange', openTo);
 openTo();
 gStart(4, labMarked(4), ['O', 'D']);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg.open) closeDlg(); });
-}
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = LXUI;

@@ -1,9 +1,6 @@
-// Derive this harness's npm lockfile as an exact subset of another project's package-lock.json (lockfile v3).
-//
-// Every package entry is copied verbatim (version, resolved URL, integrity, dependency maps, os/cpu, engines),
-// so `npm ci` installs exactly the bytes the source project pinned and npm checks each tarball against its
-// recorded sha512 integrity. Only the entries reachable from the requested roots are kept, by Node's resolution
-// rule (walk up node_modules from the dependent). The subset's root declares every root as a regular dependency,
+// Derive the sealed subset, then pin the harness's semver security update offline.
+// npm ci verifies each tarball against its recorded SHA-512.
+// Resolve by walking up node_modules from the dependent. The subset's root declares every root as a regular dependency,
 // so the source project's dev/devOptional flags are dropped (a devOptional entry becomes optional: it may still
 // be skipped on a platform it does not support). Nothing is resolved from the network.
 //
@@ -12,6 +9,20 @@
 //   node lock_subset.mjs ... --check     # exit 1 unless DIR/package.json and DIR/package-lock.json equal a fresh derivation
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+
+// GHSA-rfgr-cjwv-66j6. Refuse to carry this change over to a different source graph.
+export function patchSemver(lock) {
+  const digest = createHash('sha512').update(JSON.stringify(lock, null, 2) + '\n').digest('hex');
+  if (digest !== '50d8348d641f8a23e76dc088408b0df130f27eed8b0a57460678ade6ce8b21112ac43bf0e95c24ff653eebff3997edf88e22d9a4876092bbdf79b3c98f0a7984') {
+    throw new Error('unexpected pre-patch harness lockfile');
+  }
+  Object.assign(lock.packages['node_modules/semver'], {
+    version: '7.8.6',
+    resolved: 'https://registry.npmjs.org/semver/-/semver-7.8.6.tgz',
+    integrity: 'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==',
+  });
+}
 
 function parseArgs(argv) {
   const o = { roots: [], check: false };
@@ -95,7 +106,7 @@ export function derive(lock, srcPkg, name, roots) {
     type: 'module',
     license: 'MIT',
     description:
-      'Research-only EVM measurement harness of the WalletWall Quantum Lab. Its lockfile is an exact subset of a pinned public lockfile (see README.md).',
+      'Research-only EVM measurement harness of the WalletWall Quantum Lab. Its lockfile is derived from a pinned public lockfile (see README.md).',
     engines: srcPkg.engines,
     dependencies: Object.fromEntries(Object.entries(rootDeps).sort()),
   };
@@ -108,6 +119,7 @@ export function derive(lock, srcPkg, name, roots) {
   if (Object.keys(overrides).length) pkgJson.overrides = overrides;
   const lockOut = { name, version: '0.0.0', lockfileVersion: 3, requires: true, packages: outPackages };
   outPackages[''].version = '0.0.0';
+  if (name === 'walletwall-quantum-lab-evm') patchSemver(lockOut);
   return { pkgJson, lockOut, kept: keep.size };
 }
 

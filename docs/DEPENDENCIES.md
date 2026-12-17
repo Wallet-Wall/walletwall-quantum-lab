@@ -285,9 +285,12 @@ baseline revision's files equal the ones `evm/upstream.lock.json` pins. The batt
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI
 never installs it. Its four direct npm dependencies are the exact versions the public Wallet-Wall/walletwall-vault
 repository pins. Its lockfile, `evm/package-lock.json` (97 entries, 94 distinct name and version pairs), is committed and
-is exactly the lockfile `evm/tools/lock_subset.mjs` derives from that repository's lockfile at
-68ae2c08bca2a6c31b459ee31a4b46cf00e4f753: the lockfile the sealed evidence `evidence/verifier-economics-01` was produced
-with (its `inputs/lock-derivation.json` records the same SHA-512).
+derived by `evm/tools/lock_subset.mjs` from Vault commit 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753.
+The tool first checks the complete original subset against its sealed SHA-512. For GHSA-rfgr-cjwv-66j6 it then
+updates only the version, registry URL and integrity of Hardhat's semver dependency from 7.8.5 to 7.8.6
+(within `^7.8.5`). Review of VE-X1 found no change to either Zod path, the Zod package or harness exposure.
+Only its lockfile digest changes. The sealed `evidence/verifier-economics-01` records the pre-update lock.
+The offline test reconstructs that lock and checks its digest and installed versions against the seal.
 
 Installation is verified first, programmatically and fail-closed (review item VE-R01). `node evm/tools/install.mjs
 (--source-dir DIR | --fetch) [--evidence DIR]` runs `evm/tools/verify_lock.mjs` and only then `npm ci --ignore-scripts`;
@@ -334,7 +337,7 @@ then, CI's advisory step failed on it.
 | Field | Value |
 | --- | --- |
 | Advisory | GHSA-mrhx-c7xc-m3w5 (alias CVE-2023-54404), as OSV published it when the exception was approved (record last modified 2026-10-23T18:30:09Z, retrieved 2026-12-06) |
-| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json`, whose full SHA-512 (50d8348d641f8a23...0a7984; in full in `tools/advisory-exceptions.json` and `evm/lock-source.json`) the exception is bound to |
+| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json`, whose full SHA-512 (8ffeae48add1c170...41800d; in full in `tools/advisory-exceptions.json` and `evm/lock-source.json`) the exception is bound to |
 | Path | `walletwall-quantum-lab-evm` -> hardhat 3.14.0 (`zod ^3.23.8`) -> zod 3.25.76; and hardhat 3.14.0 -> @nomicfoundation/hardhat-zod-utils 3.0.5 (`zod ^3.23.8`) -> zod 3.25.76 |
 | Scope | the research measurement harness `evm/` only, installed by `evm/tools/install.mjs` on a developer machine for isolated local execution with controlled (committed or synthetic) inputs; not installed in CI; never deployed or run as a service |
 | Reachability | zod validates (a) Hardhat's configuration when it loads (the committed static `evm/hardhat.config.js`), through the schemas of four built-in plugins, and (b) the parameters of the signing and transaction requests that pass Hardhat's local-accounts handler (`eth_sendTransaction` among them; schemas from hardhat-zod-utils). In the harness every such value is built by the harness itself from committed or synthetic data, none of these requests carries a collection, and the EVM runs in-process with no listening socket. Observed: an invalid `eth_getBalance` address is refused with the same `InvalidArgumentsError` message under zod 3.25.76 and 4.6.7 |

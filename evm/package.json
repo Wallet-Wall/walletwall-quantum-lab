@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Research-only EVM measurement harness of the WalletWall Quantum Lab. Its lockfile is an exact subset of a pinned public lockfile (see README.md).",
+  "description": "Research-only EVM measurement harness of the WalletWall Quantum Lab. Its lockfile is derived from a pinned public lockfile (see README.md).",
   "engines": {
     "node": ">=22.13.0"
   },

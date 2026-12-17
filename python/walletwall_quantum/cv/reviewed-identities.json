@@ -1,6 +1,9 @@
 {
   "method": "Each identity was reviewed from its manifest or release metadata (repository, authors, description) and its place in the measured graph; no source code was read. carries names the code it holds that the independence levels compare.",
   "reviewed": "2026-12-05",
+  "securityUpdate": {
+    "fips204 0.5.1": {"carries": ["lattice arithmetic"], "checksum": "2b675bfcea7ac5503b568793bca3738d270e360390be5627b3798e1b31ce17a9", "family": "integritychain", "kind": "crate", "note": "ML-DSA implementation under test", "project": "IntegrityChain", "source": "crates.io"}
+  },
   "identities": {
     "CPython 3.13.14": {"carries": [], "kind": "interpreter", "note": "runs dilithium-py, built from the signed release source; its hashlib backend is recorded separately", "project": "Python Software Foundation"},
     "OpenSSL 3.0.13": {"carries": ["hash code"], "kind": "library", "note": "the library behind CPython's hashlib, as the ssl module reports it (Ubuntu 24.04)", "project": "OpenSSL Project"},

@@ -229,7 +229,10 @@ DOCUMENTED: dict[str, dict[str, Any]] = {
 # names its family, and that family's documentation above applies only to exactly those implementation identities.
 with open(os.path.join(os.path.dirname(__file__), "reviewed-identities.json"), encoding="ascii") as _fh:
     _INVENTORY = json.load(_fh)
-REVIEWED: dict[str, dict[str, Any]] = _INVENTORY["identities"]
+# Preserve the exact inventory exported by the sealed INDEPENDENCE-02 analysis.
+ORIGINAL: dict[str, dict[str, Any]] = _INVENTORY["identities"]
+REVIEWED: dict[str, dict[str, Any]] = ORIGINAL | _INVENTORY["securityUpdate"]
+CURRENT = {key: value for key, value in REVIEWED.items() if key != "fips204 0.5.0"}
 REVIEW_METHOD: str = _INVENTORY["method"]
 HASH_CODE, LATTICE_ARITHMETIC = "hash code", "lattice arithmetic"
 
@@ -316,9 +319,14 @@ def family_identities(family: str, graph: Mapping[str, Any], env: Mapping[str, A
     return [], []
 
 
+def _inventory(impl: list[str]) -> dict[str, dict[str, Any]]:
+    """Use the original review for historical measurements and the patch review only for its exact identity."""
+    return CURRENT if "fips204 0.5.1" in impl else ORIGINAL
+
+
 def _binding_gap(family: str, impl: list[str]) -> str:
     """Empty when the measured implementation is exactly the reviewed one, else why the documentation does not apply."""
-    reviewed = sorted(i for i, entry in REVIEWED.items() if entry.get("family") == family)
+    reviewed = sorted(i for i, entry in _inventory(impl).items() if entry.get("family") == family)
     if impl and sorted(impl) == reviewed:
         return ""
     return f"{family}: documentation reviewed for {', '.join(reviewed) or 'nothing'}, measured {', '.join(sorted(impl)) or 'nothing'}"
@@ -495,11 +503,13 @@ def checksum_mismatches(reviewed: Mapping[str, Mapping[str, Any]], lock: Mapping
 
 def analyse(graph: Mapping[str, Any], env: Mapping[str, Any]) -> dict[str, Any]:
     """The matrix of one measurement, with the reviewed and documented inputs it was computed from."""
+    impl, _ = family_identities("integritychain", graph, env)
+    inventory = _inventory(impl)
     return {
         "claims": CLAIMS,
         "demonstratedIndependence": DEMONSTRATED_INDEPENDENCE,
         "documented": DOCUMENTED,
-        "reviewedIdentities": {"method": REVIEW_METHOD, "identities": REVIEWED},
+        "reviewedIdentities": {"method": REVIEW_METHOD, "identities": inventory},
         "families": families(graph, env),
         "pairwise": matrix(graph, env),
     }

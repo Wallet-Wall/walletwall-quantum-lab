@@ -37,7 +37,7 @@ synthetic keys from labelled seeds, a message-length sweep across SHAKE256 block
 ```text
 # 1. dependencies: verify the committed lockfile, then install exactly it (the only supported install path).
 #    --fetch downloads the pinned source lockfile and package.json; --source-dir DIR reads them from DIR instead.
-node tools/install.mjs --fetch --evidence ../evidence/verifier-economics-01
+node tools/install.mjs --fetch
 #    = node tools/verify_lock.mjs ... (fails closed, installs nothing on any failure), then npm ci --ignore-scripts
 # 2. compilers: official linux-amd64 builds, each checked against the sha256 AND keccak256 of the release list
 node tools/fetch_solc.mjs SOLC_DIR 0.8.30 0.8.39
@@ -212,9 +212,11 @@ python -I ../tools/shc_report.py EVIDENCE_DIR ../research/stateful-hash-conforma
 ## Dependencies
 
 `package.json` pins hardhat 3.14.0, ethers 6.17.0, @noble/post-quantum 0.7.0 and @noble/hashes 2.3.0, the versions the
-public Vault repository pins. `package-lock.json` is committed: it is exactly the lockfile `tools/lock_subset.mjs`
-derives from that repository's lockfile at the commit in `lock-source.json` (97 entries), the lockfile the sealed
-evidence was produced with. `tools/verify_lock.mjs` checks the source files against the pins, re-derives both files and
+public Vault repository pins. `tools/lock_subset.mjs` verifies the original 97-entry subset from the commit in
+`lock-source.json` before updating only semver from 7.8.5 to 7.8.6. To verify the sealed verifier-economics-01
+derivation offline against the original lock, use Lab commit `765677ce65c6630adcfefecce19e1711f6766f6c`
+and `node tools/verify_lock.mjs --source-dir DIR --evidence ../evidence/verifier-economics-01` from `evm/`.
+That evidence check fails by design with the updated lock. `tools/verify_lock.mjs` checks the source files against the pins, re-derives both files and
 compares them byte for byte, and checks the derived-lock SHA-512 (and, given `--evidence`, the sealed package's record);
 `tools/install.mjs` runs it before `npm ci --ignore-scripts`. `test/lock.test.mjs` tests every check (CI, offline).
 

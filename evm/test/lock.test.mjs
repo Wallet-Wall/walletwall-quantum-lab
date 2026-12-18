@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { derive } from '../tools/lock_subset.mjs';
+import { derive, patchSemver } from '../tools/lock_subset.mjs';
 import { EVM_DIR, LockVerificationError, gitBlobId, loadSource, readPins, sha512, verifyLock } from '../tools/verify_lock.mjs';
 import { NPM_CI_ARGS, install } from '../tools/install.mjs';
 
@@ -19,17 +19,32 @@ test('the committed lockfile is the pinned derived lockfile', () => {
   assert.equal(sha512(readFileSync(join(EVM_DIR, 'package-lock.json'))), pins.derivedLockSha512);
 });
 
-test('the sealed evidence was produced with exactly the committed lockfile and the pinned source', () => {
+test('only the semver patch separates the committed lock from the sealed installation', () => {
   const pins = readPins();
   const ev = JSON.parse(readFileSync(join(EVIDENCE, 'inputs', 'lock-derivation.json'), 'utf8'));
-  assert.equal(ev.derivedLockSha512, pins.derivedLockSha512);
-  assert.equal(ev.expectedDerivedLockSha512, pins.derivedLockSha512);
+  assert.equal(ev.expectedDerivedLockSha512, ev.derivedLockSha512);
   assert.equal(ev.fetched.packageLockSha512, pins.source.packageLock.sha512);
   assert.equal(ev.fetched.packageJsonSha512, pins.source.packageJson.sha512);
   assert.equal(ev.source.commit, pins.source.commit);
   const lock = JSON.parse(readFileSync(join(EVM_DIR, 'package-lock.json'), 'utf8'));
+  const current = structuredClone(lock);
+  const semver = lock.packages['node_modules/semver'];
+  assert.equal(lock.packages['node_modules/hardhat'].dependencies.semver, '^7.8.5');
+  assert.equal(semver.version, '7.8.6');
+  Object.assign(semver, {
+    version: '7.8.5',
+    resolved: 'https://registry.npmjs.org/semver/-/semver-7.8.5.tgz',
+    integrity: 'sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==',
+  });
+  assert.equal(sha512(Buffer.from(JSON.stringify(lock, null, 2) + '\n')), ev.derivedLockSha512);
   const installed = Object.fromEntries(Object.entries(lock.packages).filter(([k]) => k).map(([k, e]) => [k, e.version]));
   assert.deepEqual(installed, ev.installed);
+  const drift = structuredClone(lock);
+  drift.packages['node_modules/zod'].version = '0.0.0';
+  assert.throws(() => patchSemver(drift), /unexpected pre-patch/);
+  patchSemver(lock);
+  assert.deepEqual(lock, current);
+  assert.throws(() => patchSemver(lock), /unexpected pre-patch/);
 });
 
 // ------------------------------------------------------------------ synthetic fixtures: every check, positive and negative

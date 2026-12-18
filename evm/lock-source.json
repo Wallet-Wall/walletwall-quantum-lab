@@ -1,5 +1,5 @@
 {
- "note": "evm/package-lock.json is committed and is exactly the lockfile tools/lock_subset.mjs derives from the public Wallet-Wall/walletwall-vault lockfile at the commit below (exact entries: versions, resolved URLs, sha512 integrity). tools/verify_lock.mjs checks the source files against these pins, re-derives both files and compares them byte for byte, and checks the derived-lock SHA-512; tools/install.mjs runs it before npm ci and installs nothing if a check fails.",
+ "note": "evm/package-lock.json is committed and is exactly the lockfile tools/lock_subset.mjs derives from the public Wallet-Wall/walletwall-vault lockfile at the commit below (the sealed subset plus the pinned semver 7.8.6 security update). tools/verify_lock.mjs checks the source files against these pins, re-derives both files and compares them byte for byte, and checks the derived-lock SHA-512; tools/install.mjs runs it before npm ci and installs nothing if a check fails.",
  "name": "walletwall-quantum-lab-evm",
  "source": {
   "repository": "https://github.com/Wallet-Wall/walletwall-vault",
@@ -17,7 +17,7 @@
  },
  "roots": ["hardhat", "ethers", "@noble/post-quantum", "@noble/hashes"],
  "packages": "97",
- "derivedLockSha512": "50d8348d641f8a23e76dc088408b0df130f27eed8b0a57460678ade6ce8b21112ac43bf0e95c24ff653eebff3997edf88e22d9a4876092bbdf79b3c98f0a7984",
+ "derivedLockSha512": "8ffeae48add1c17057dc006a470ad6ba92ac77f09142209188007707b0cc615f7deaa008ce7f68a4da50db025cc9c5e3d5e55112d5900d4d4b56f24bcb41800d",
  "knownAdvisories": [
   {
    "id": "GHSA-mrhx-c7xc-m3w5",

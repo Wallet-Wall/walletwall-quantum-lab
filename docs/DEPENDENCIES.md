@@ -127,12 +127,12 @@ a development-only dependency of mypy, never redistributed).
 ## Crypto validation: implementations under test and their support crates
 
 Used only by `crates/lab-crypto-validation` and `python/walletwall_quantum/cv`
-(`research/CRYPTO-VALIDATION-01.md`). Advisory history from OSV on 2026-12-05 (package-level
-queries); none affects the version used.
+(`research/CRYPTO-VALIDATION-01.md`). Advisory history from OSV on 2026-12-05, updated
+for the 2026-12-13 fips204 security release.
 
 | Package | Version | Licence | Released | Role | Advisory history |
 | --- | --- | --- | --- | --- | --- |
-| fips204 | 0.5.0 | MIT OR Apache-2.0 | 2026-10-23 | ML-DSA under test (feature `acvp-internal`) | none |
+| fips204 | 0.5.1 | MIT OR Apache-2.0 | 2026-12-13 | ML-DSA under test (feature `acvp-internal`) | [RUSTSEC-2026-0682](https://rustsec.org/advisories/RUSTSEC-2026-0682.html) (possible verification overflow) and GHSA-76g4-mq38-7mcv (signing branches with overflow checks), fixed in 0.5.1 |
 | fips205 | 0.5.0 | MIT OR Apache-2.0 | 2026-10-23 | SLH-DSA under test (feature `acvp-internal`) | none |
 | libcrux-ml-dsa | 0.0.12 | Apache-2.0 | 2026-11-19 | ML-DSA under test, portable and AVX2 (features `acvp`, `simd256`) | RUSTSEC-2026-0076 / GHSA-xrf2-5r3p-5wgj (panic in hint decoding) and RUSTSEC-2026-0077 / GHSA-cp57-fq8g-qh6v (signer-response norm check), fixed in 0.0.8; RUSTSEC-2026-0125 / GHSA-fhvh-vw7h-9xf3 (AVX2 verification edge case) and RUSTSEC-2026-0126 (AVX2 incomplete reduction), fixed in 0.0.9 |
 | libcrux-sha3 (transitive) | 0.0.12 | Apache-2.0 | 2026-11-19 | libcrux's SHA-3 | RUSTSEC-2026-0074 / GHSA-q29p-9pfr-j652 (incremental portable SHAKE output), fixed in 0.0.8; RUSTSEC-2026-0207 (repeated squeeze) and RUSTSEC-2026-0208 (AVX2 SHAKE-256 panic), fixed in 0.0.10 |
@@ -141,6 +141,14 @@ queries); none affects the version used.
 | hybrid-array, rand_core 0.6.4 and 0.10.1 | | MIT OR Apache-2.0 | | the array type and random-source traits the implementations take | none |
 | dilithium-py | 1.5.1 (hash-pinned) | MIT | 2026-10-13 | ML-DSA under test, pure Python, educational | none |
 | OpenSSL command line | 3.5.6 | Apache-2.0 | 2026-04-07 | ML-DSA and SLH-DSA under test | not locked; recorded per run by path, version, build and SHA-512 (`records/independence.json`). The evidence run used 3.5.6 built from the signed release source under Linux; earlier Windows runs used Git for Windows' build (mingw64) |
+
+**ML-DSA verification provenance.** The [upstream fix](https://github.com/integritychain/fips204/commit/b8fe6709a2ddd0e45890a3990c066c73d03cbe68)
+reduces inputs before the inverse NTT in FIPS 204 Algorithm 42. All four ML-DSA verification
+interfaces in the IntegrityChain adapter reach that transform. RustSec reports no known triggering
+input. The 0.5.0 measurements remain observations of that version, including the timings.
+Use the original checkout and lockfile for historical replay. New runs record 0.5.1 and the new
+lockfile digest. The independence inventory retains the original review for sealed analyses and
+separately binds the patched release to its crates.io checksum.
 
 **Accepted exception, research only: RUSTSEC-2026-0173.** OSV reports RUSTSEC-2026-0173
 (informational: `proc-macro-error2` is unmaintained; 2.0.1, the locked version, is its last
@@ -277,9 +285,12 @@ baseline revision's files equal the ones `evm/upstream.lock.json` pins. The batt
 `evm/` is research tooling that runs on a developer machine; nothing in the Rust or Python builds depends on it and CI
 never installs it. Its four direct npm dependencies are the exact versions the public Wallet-Wall/walletwall-vault
 repository pins. Its lockfile, `evm/package-lock.json` (97 entries, 94 distinct name and version pairs), is committed and
-is exactly the lockfile `evm/tools/lock_subset.mjs` derives from that repository's lockfile at
-68ae2c08bca2a6c31b459ee31a4b46cf00e4f753: the lockfile the sealed evidence `evidence/verifier-economics-01` was produced
-with (its `inputs/lock-derivation.json` records the same SHA-512).
+derived by `evm/tools/lock_subset.mjs` from Vault commit 68ae2c08bca2a6c31b459ee31a4b46cf00e4f753.
+The tool first checks the complete original subset against its sealed SHA-512. For GHSA-rfgr-cjwv-66j6 it then
+updates only the version, registry URL and integrity of Hardhat's semver dependency from 7.8.5 to 7.8.6
+(within `^7.8.5`). Review of VE-X1 found no change to either Zod path, the Zod package or harness exposure.
+Only its lockfile digest changes. The sealed `evidence/verifier-economics-01` records the pre-update lock.
+The offline test reconstructs that lock and checks its digest and installed versions against the seal.
 
 Installation is verified first, programmatically and fail-closed (review item VE-R01). `node evm/tools/install.mjs
 (--source-dir DIR | --fetch) [--evidence DIR]` runs `evm/tools/verify_lock.mjs` and only then `npm ci --ignore-scripts`;
@@ -326,7 +337,7 @@ then, CI's advisory step failed on it.
 | Field | Value |
 | --- | --- |
 | Advisory | GHSA-mrhx-c7xc-m3w5 (alias CVE-2023-54404), as OSV published it when the exception was approved (record last modified 2026-10-23T18:30:09Z, retrieved 2026-12-06) |
-| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json`, whose full SHA-512 (50d8348d641f8a23...0a7984; in full in `tools/advisory-exceptions.json` and `evm/lock-source.json`) the exception is bound to |
+| Dependency identity | npm `zod` 3.25.76, `resolved` https://registry.npmjs.org/zod/-/zod-3.25.76.tgz, `integrity` sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==, lockfile key `node_modules/zod` in `evm/package-lock.json`, whose full SHA-512 (8ffeae48add1c170...41800d; in full in `tools/advisory-exceptions.json` and `evm/lock-source.json`) the exception is bound to |
 | Path | `walletwall-quantum-lab-evm` -> hardhat 3.14.0 (`zod ^3.23.8`) -> zod 3.25.76; and hardhat 3.14.0 -> @nomicfoundation/hardhat-zod-utils 3.0.5 (`zod ^3.23.8`) -> zod 3.25.76 |
 | Scope | the research measurement harness `evm/` only, installed by `evm/tools/install.mjs` on a developer machine for isolated local execution with controlled (committed or synthetic) inputs; not installed in CI; never deployed or run as a service |
 | Reachability | zod validates (a) Hardhat's configuration when it loads (the committed static `evm/hardhat.config.js`), through the schemas of four built-in plugins, and (b) the parameters of the signing and transaction requests that pass Hardhat's local-accounts handler (`eth_sendTransaction` among them; schemas from hardhat-zod-utils). In the harness every such value is built by the harness itself from committed or synthetic data, none of these requests carries a collection, and the EVM runs in-process with no listening socket. Observed: an invalid `eth_getBalance` address is refused with the same `InvalidArgumentsError` message under zod 3.25.76 and 4.6.7 |

@@ -268,6 +268,20 @@ to compile if any differs. The ZKNOX builds, the batteries (ACVP and Wycheproof 
 and crypto resilience 01), the compilers (solc 0.8.30 and 0.8.37) and the harness's packages are those of earlier
 lanes, unchanged. No package was installed.
 
+## The inputs of Gen-2 verifier conformance 01
+
+Two commits of the public Vault repository (Wallet-Wall/walletwall-vault), read and never carried in this repository:
+`477da34101af4e5b7ffe570359df9966053a1ba7`, the head of a public draft pull request when it was read (the verifier's
+vendored sources, source pins and build record, and the spend closure), and
+`29d88794658906430fcc6ada92dd0da71976b982`, a Vault engineering branch that was not public when it was read (the
+rotation closure). `evm/g2v-vault.lock.json` holds the SHA-512 of every file read from each, and the harness refuses to
+run if any differs; a third party cannot fetch the second commit until the Vault repository publishes it. One new
+compiler, the official solc 0.8.24 release binary, which the Vault names for its closures, fetched with
+`evm/tools/fetch_solc.mjs` and accepted only on both digests of the official release list. The verifier's upstream
+(ZKNoxHQ/ETHDILITHIUM at `4c370bb5`, `evm/upstream.lock.json`), solc 0.8.30 and 0.8.37, the batteries, the six
+implementations and the harness's packages are those of earlier studies, unchanged; the packages were installed by
+`evm/tools/install.mjs` from the committed lockfile.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

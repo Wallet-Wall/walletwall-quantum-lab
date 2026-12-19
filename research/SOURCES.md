@@ -353,6 +353,22 @@ Retrieved or reused on 2026-12-13 (UTC); their SHA-512 is in the package
 | RFC 9881 | standard (IETF) | 2025 | the public key carried as the FIPS 204 encoding | read-in-part |
 | NSA CNSA 2.0 FAQ and advisory | official | 2026 | nothing depends on it | not read (scripted retrieval refused in earlier lanes) |
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-verifier-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-VERIFIER-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | the domain separation of pure ML-DSA, HashML-DSA and the internal interface; the signature's length and layout; inputs of another length | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| NIST, FIPS 204 potential updates sheet | official | 2026-07-31 | nothing depends on it here | not read again (the copy of EVM ML-DSA conformance 01) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the Vault's vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 477da341 | implementation | 2026-12-19 | the verifier build under test; the spend closure and its message | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 29d88794 | implementation | 2026-12-19 | the rotation closure and its messages | read-in-part; compiled and run locally; not public when read |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01` | sealed evidence of this laboratory | 2026-12-13 | the baseline of the battery replay | read |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

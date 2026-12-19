@@ -117,6 +117,12 @@ jobs:
           node --test --test-reporter=spec evm/test/vreg_rules.test.mjs evm/test/vreg_gates.test.mjs evm/test/vreg_verify.test.mjs
           WWQL_REQUIRED=1 python -m pytest -q python/tests/test_vreg.py python/tests/test_vreg_sealed.py -k both_implementations
 
+      - name: Gen-2 verifier conformance reading rules, plan and pin list (Node.js built-ins, offline; nothing is installed)
+        run: node --test --test-reporter=spec evm/test/g2v_rules.test.mjs
+
+      - name: Gen-2 verifier conformance results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/g2v_report.py evidence/gen2-verifier-conformance-01 research/gen2-verifier-conformance-01-results.md --check
+
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 

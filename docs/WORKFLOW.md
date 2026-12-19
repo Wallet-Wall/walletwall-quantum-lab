@@ -72,6 +72,12 @@ python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/sta
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
 python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --blobs BLOBS --native evidence/crypto-resilience-01/records/wycheproof.json --out OUT
 python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
+# Gen-2 verifier conformance 01: (from evm/, see evm/README.md) the world, then the cases, then the measurement, then
+# the analysis; the offline checks need no EVM
+python -m walletwall_quantum.g2v cases --plan experiments/g2v01/plan.json --world OUT/world/world.json --openssl OPENSSL_3_5 --out OUT
+python -m walletwall_quantum.g2v analyze --plan experiments/g2v01/plan.json --world OUT/world/world.json --cases OUT/cases.json --native OUT/native.json --evm OUT/evm --emc-cases OUT/emc-cases.json --baseline evidence/evm-mldsa-conformance-01 --out OUT
+python -I tools/g2v_report.py evidence/gen2-verifier-conformance-01 research/gen2-verifier-conformance-01-results.md --check
+node --test evm/test/g2v_rules.test.mjs
 # verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
 # comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json

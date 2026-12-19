@@ -1,0 +1,430 @@
+"""Join every party's answer on every case, and the battery replay with its sealed baseline.
+
+A party is one of the six validated implementations, noble (the JavaScript library the harness runs) or the on-chain
+verifier (``evm``). Each answer is one of:
+
+    accepted     the verification answered yes
+    rejected     the verification answered no
+    refused      the input never reached the verification, or the tool around it declined it (a revert, a raised
+                 error, an adapter that cannot express the input)
+    anything else (unsupported, aborted, harness-failure, no-verdict, unexpected) is an anomaly: it is counted on its
+    own and is never read as a rejection.
+
+A positive case needs every party to accept. A negative case needs no party to accept and every party to reject or
+refuse. A negative case on which some parties reject and others refuse is a difference of level, not of verdict: it
+is listed, with every party's answer, and is not a failure.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from ..emc.analysis import classify, record_text
+from . import ID, PARAMETER_SET
+from .cases import check_messages, expected_case_ids
+
+SCHEMA = "walletwall.quantum-lab/gen2-verifier-conformance-01/analysis.v1"
+NATIVE = ("dilithium-py", "integritychain", "libcrux-avx2", "libcrux-portable", "openssl", "rustcrypto")
+PARTIES = (*NATIVE, "noble", "evm")
+EVM_CLASS = {"ACCEPT": "accepted", "REJECT": "rejected", "REVERT": "refused", "NO_VERDICT": "no-verdict", "UNEXPECTED": "unexpected"}
+NOBLE_CLASS = {"ACCEPT": "accepted", "REJECT": "rejected", "THROW": "refused"}
+ANSWERS = ("accepted", "rejected", "refused")
+
+
+class AnalysisError(ValueError):
+    """The records do not belong together, or one is incomplete: nothing may be concluded from them."""
+
+
+def stats(xs: Sequence[int]) -> dict[str, int]:
+    if not xs:
+        raise AnalysisError("statistics of nothing")
+    s = sum(xs)
+    return {"n": len(xs), "min": min(xs), "max": max(xs), "mean": (2 * s + len(xs)) // (2 * len(xs))}
+
+
+def party_classes(native: Mapping[str, str], row: Mapping[str, Any]) -> dict[str, str]:
+    """Every party's answer on one case. A party that gave none is a harness failure, not a silent omission."""
+    out = {}
+    for name in NATIVE:
+        if name not in native:
+            raise AnalysisError(f"{row['id']}: no opinion of {name}")
+        out[name] = native[name]
+    if row["noble"] not in NOBLE_CLASS or row["evm"]["outcome"] not in EVM_CLASS or row["evm"].get("forwardedNoVerdict"):
+        raise AnalysisError(f"{row['id']}: unknown outcome")
+    out["noble"] = NOBLE_CLASS[row["noble"]]
+    out["evm"] = EVM_CLASS[row["evm"]["outcome"]]
+    return out
+
+
+def judge(expect: str, classes: Mapping[str, str]) -> dict[str, Any]:
+    """What one case shows: which parties accepted what must be rejected, which did not accept what must be accepted,
+    which gave no answer at all, and whether the answers of a negative case differ in level."""
+    if expect not in ("ACCEPT", "REJECT"):
+        raise AnalysisError(f"unknown expectation {expect}")
+    anomalies = sorted(p for p, c in classes.items() if c not in ANSWERS)
+    false_accept = sorted(p for p, c in classes.items() if expect == "REJECT" and c == "accepted")
+    false_reject = sorted(p for p, c in classes.items() if expect == "ACCEPT" and c in ("rejected", "refused"))
+    answered = {c for c in classes.values() if c in ANSWERS}
+    split = expect == "REJECT" and not false_accept and answered == {"rejected", "refused"}
+    ok = not anomalies and not false_accept and not false_reject
+    return {"ok": ok, "falseAccept": false_accept, "falseReject": false_reject, "anomalies": anomalies, "levelDifference": split}
+
+
+def change_of(case_id: str, profile: str) -> str:
+    """The stated change of a negative case, without its profile: N/<profile>/<change>."""
+    prefix = f"N/{profile}/"
+    if not case_id.startswith(prefix):
+        raise AnalysisError(f"{case_id}: not a negative case of {profile}")
+    return case_id[len(prefix) :]
+
+
+def _by_id(rows: Sequence[Mapping[str, Any]], what: str) -> dict[str, Mapping[str, Any]]:
+    out = {r["id"]: r for r in rows}
+    if len(out) != len(rows):
+        raise AnalysisError(f"duplicate ids in {what}")
+    return out
+
+
+def conformance(
+    cases: Sequence[Mapping[str, Any]], native: Mapping[str, Any], verdicts: Sequence[Mapping[str, Any]], expected: set[str]
+) -> dict[str, Any]:
+    rows = _by_id(verdicts, "the on-chain verdicts")
+    ids = [c["id"] for c in cases]
+    if set(ids) != expected:
+        raise AnalysisError("the cases are not exactly the ones the plan calls for")
+    if set(ids) != set(rows) or set(ids) != set(native["opinions"]) or len(set(ids)) != len(ids):
+        raise AnalysisError("the cases, the opinions and the on-chain verdicts are not about the same cases")
+    table = []
+    for c in cases:
+        r = rows[c["id"]]
+        if r["expect"] != c["expect"] or r["family"] != c["family"]:
+            raise AnalysisError(f"{c['id']}: the on-chain record holds another expectation")
+        classes = party_classes(native["opinions"][c["id"]], r)
+        table.append(
+            {
+                "id": c["id"],
+                "family": c["family"],
+                "profile": c["profile"],
+                "expect": c["expect"],
+                "what": c["what"],
+                "wellFormed": c["wellFormed"],
+                "classes": classes,
+                **judge(c["expect"], classes),
+            }
+        )
+    positives = [t for t in table if t["family"] == "positive"]
+    negatives = [t for t in table if t["family"] == "negative"]
+    if not positives or not negatives:
+        raise AnalysisError("a run needs positive and negative cases")
+    level = [t for t in negatives if t["levelDifference"]]
+    # the level differences by stated change: which parties refuse where the others reject, and on how many profiles
+    by_change: dict[str, dict[str, Any]] = {}
+    for t in level:
+        ch = change_of(t["id"], t["profile"])
+        key = json.dumps(t["classes"], sort_keys=True)
+        g = by_change.setdefault(f"{ch}|{key}", {"change": ch, "classes": t["classes"], "profiles": [], "what": t["what"]})
+        g["profiles"].append(t["profile"])
+    summary = {
+        "cases": len(table),
+        "positives": len(positives),
+        "negatives": len(negatives),
+        "positivesAcceptedByEveryParty": sum(1 for t in positives if all(c == "accepted" for c in t["classes"].values())),
+        "negativesAcceptedByNoParty": sum(1 for t in negatives if not t["falseAccept"]),
+        "negativesRejectedByEveryParty": sum(1 for t in negatives if all(c == "rejected" for c in t["classes"].values())),
+        "negativesWithALevelDifference": len(level),
+        "falseAccepts": sum(len(t["falseAccept"]) for t in table),
+        "falseRejects": sum(len(t["falseReject"]) for t in table),
+        "anomalies": sum(len(t["anomalies"]) for t in table),
+        "malformedNegatives": sum(1 for t in negatives if not t["wellFormed"]),
+        "wellFormedNegativesRefusedBySomeParty": sum(1 for t in negatives if t["wellFormed"] and "refused" in t["classes"].values()),
+    }
+    per_party = {p: dict(sorted(Counter(t["classes"][p] for t in negatives).items())) for p in PARTIES}
+    return {
+        "table": table,
+        "summary": summary,
+        "negativeAnswersByParty": per_party,
+        "verdictDisagreements": [t for t in table if t["falseAccept"] or t["falseReject"]],
+        "anomalies": [t for t in table if t["anomalies"]],
+        "levelDifferences": sorted(by_change.values(), key=lambda g: g["change"]),
+    }
+
+
+def signatures(cases: Sequence[Mapping[str, Any]], native: Mapping[str, Any], verdicts: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Whether every implementation produced the same bytes: the six through the batch format, noble in the harness."""
+    rows = _by_id(verdicts, "the on-chain verdicts")
+    out = []
+    for c in cases:
+        if c["family"] != "positive":
+            continue
+        who = native["signatures"].get(c["id"], {})
+        identical = sorted(n for n, v in who.items() if v == "identical")
+        out.append(
+            {
+                "id": c["id"],
+                "identical": identical,
+                "others": {n: v for n, v in who.items() if v != "identical"},
+                "nobleEqual": rows[c["id"]].get("nobleSignatureEqual") is True,
+            }
+        )
+    return {
+        "positives": len(out),
+        "identicalFromAllSix": sum(1 for s in out if s["identical"] == sorted(NATIVE)),
+        "nobleEqual": sum(1 for s in out if s["nobleEqual"]),
+        "rows": out,
+        "optionalConstructions": {k: v for k, v in sorted(native["signatures"].items()) if k.startswith("X/")},
+    }
+
+
+def keygen(world: Mapping[str, Any], native: Mapping[str, Any]) -> dict[str, Any]:
+    out = {}
+    for k in world["keys"]:
+        who = native["keygen"].get(k["id"], {})
+        out[k["id"]] = {"identical": sorted(n for n, v in who.items() if v == "identical"), "pkSha512": k["pkSha512"]}
+    return {"keys": out, "everyKeyFromAllSix": all(v["identical"] == sorted(NATIVE) for v in out.values()) and bool(out)}
+
+
+def messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any]:
+    check_messages(plan, world)
+    rows = []
+    for p in plan["profiles"]:
+        mine = [m for m in world["messages"] if m["profile"] == p["id"]]
+        lengths = {int(m["messageBytes"]) for m in mine}
+        if lengths != {int(p["messageBytes"])}:
+            raise AnalysisError(f"{p['id']}: message lengths {sorted(lengths)}")
+        rows.append(
+            {
+                "profile": p["id"],
+                "source": p["source"],
+                "messages": len(mine),
+                "messageBytes": int(p["messageBytes"]),
+                "fields": len(p["layout"]),
+                "statedInSource": int(p["statedInSource"]),
+                "statedLengthHolds": p["statedInSource"] == p["messageBytes"],
+                "contextBytes": len(p["context"]),
+                "signer": p["signer"],
+            }
+        )
+    return {
+        "profiles": rows,
+        "everyMessageIsItsLayout": True,
+        "statedLengthsThatDoNotHold": [r["profile"] for r in rows if not r["statedLengthHolds"]],
+    }
+
+
+def battery(emc_cases: Mapping[str, Any], replay: Mapping[str, Any], baseline: Mapping[str, Any], entry: str) -> dict[str, Any]:
+    """The ML-DSA-65 battery on this deployment against the sealed records of the baseline's entry: the same cases,
+    and for each the same outcome, the same detail and the same gas."""
+    cases = [c for c in emc_cases["cases"] if c["parameterSet"] == PARAMETER_SET]
+    rows = _by_id(replay["cases"], "the replay")
+    base = {v["id"]: v["entries"][entry] for v in baseline["verdicts"] if v["parameterSet"] == PARAMETER_SET and entry in v["entries"]}
+    if {c["id"] for c in cases} != set(rows) or set(rows) != set(base) or not cases:
+        raise AnalysisError("the replay, the case file and the baseline are not about the same cases")
+    classes: Counter[str] = Counter()
+    by_source: dict[str, Counter[str]] = {}
+    differences = []
+    equal = {"outcome": 0, "detail": 0, "gas": 0}
+    outcomes: Counter[str] = Counter()
+    beside_noble: Counter[str] = Counter()
+    for c in cases:
+        now, then = rows[c["id"]]["evm"], base[c["id"]]
+        cls = classify(c["expected"], now["outcome"])
+        classes[cls] += 1
+        outcomes[now["outcome"]] += 1
+        # how the verifier and noble each said no to an invalid case: the differences of level within the battery
+        if c["expected"] == "invalid":
+            how = now["detail"] if now["outcome"] == "REVERT" else now["outcome"]
+            beside_noble[f"{how} | {rows[c['id']]['noble']}"] += 1
+        by_source.setdefault(c["source"], Counter())[cls] += 1
+        same = {k: str(now[k]) == str(then[k]) for k in equal}
+        for k, v in same.items():
+            equal[k] += int(v)
+        if not all(same.values()):
+            differences.append({"id": c["id"], "now": {k: str(now[k]) for k in equal}, "baseline": {k: str(then[k]) for k in equal}})
+    return {
+        "entry": entry,
+        "cases": len(cases),
+        "bySource": {s: dict(sorted(c.items())) for s, c in sorted(by_source.items())},
+        "classes": dict(sorted(classes.items())),
+        "falseAccepts": classes.get("false-accept", 0),
+        "falseRejects": classes.get("false-reject", 0),
+        "noVerdicts": classes.get("no-verdict", 0),
+        "putToTheVerifier": len(cases) - outcomes.get("KEY_REFUSED", 0),
+        "keyRefusedCases": outcomes.get("KEY_REFUSED", 0),
+        "outcomes": dict(sorted(outcomes.items())),
+        "invalidCasesVerifierBesideNoble": dict(sorted(beside_noble.items())),
+        "sameOutcome": equal["outcome"],
+        "sameDetail": equal["detail"],
+        "sameGas": equal["gas"],
+        "differences": differences,
+        "keysPrepared": sum(1 for k in replay["keys"] if k["prepared"]),
+        "keysRefused": sum(1 for k in replay["keys"] if not k["prepared"]),
+    }
+
+
+def costs(
+    plan: Mapping[str, Any], world: Mapping[str, Any], table: Sequence[Mapping[str, Any]], verdicts: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    rows = _by_id(verdicts, "the on-chain verdicts")
+    out: dict[str, Any] = {"profiles": [], "negatives": {}}
+    for p in plan["profiles"]:
+        pos = [rows[t["id"]] for t in table if t["family"] == "positive" and t["profile"] == p["id"]]
+        if any(r["evm"]["outcome"] != "ACCEPT" or r["transaction"]["status"] != "0x1" for r in pos):
+            raise AnalysisError(f"{p['id']}: a cost is kept only beside an accepted signature")
+        out["profiles"].append(
+            {
+                "profile": p["id"],
+                "messageBytes": int(p["messageBytes"]),
+                "contextBytes": len(p["context"]),
+                "calldataBytes": stats([int(r["calldataBytes"]) for r in pos]),
+                "forwardedGas": stats([int(r["evm"]["gas"]) for r in pos]),
+                "transactionGas": stats([int(r["transaction"]["gasUsed"]) for r in pos]),
+                "transactionExecutionGas": stats([int(r["transaction"]["executionGas"]) for r in pos]),
+                "transactionCalldataGas": stats([int(r["transaction"]["calldataStandardGas"]) for r in pos]),
+                "calldataFloorBinds": sum(1 for r in pos if r["transaction"]["floorBinds"]),
+            }
+        )
+    for cls in ("rejected", "refused"):
+        gas = [int(rows[t["id"]]["evm"]["gas"]) for t in table if t["family"] == "negative" and t["classes"]["evm"] == cls]
+        if gas:
+            out["negatives"][cls] = stats(gas)
+    out["setKeyGas"] = stats([int(k["setKeyGas"]) for k in world["keys"]])
+    out["expandedKeyBytes"] = sorted({int(k["expandedKeyBytes"]) for k in world["keys"]})
+    out["deployGas"] = {d["id"]: int(d["deployGas"]) for d in world["deployments"]}
+    out["runtimeBytes"] = {d["id"]: int(d["runtimeBytes"]) for d in world["deployments"]}
+    # the Vault's own recorded figures, read from its measurement files: whole calls of the closures, not verifications
+    out["vaultRecorded"] = {name: c["vaultMeasurements"] for name, c in sorted(world["closures"].items())}
+    return out
+
+
+def analyze(
+    plan: Mapping[str, Any],
+    world: Mapping[str, Any],
+    cases_doc: Mapping[str, Any],
+    native: Mapping[str, Any],
+    evm: Mapping[str, Any],
+    emc_cases: Mapping[str, Any],
+    baseline: Mapping[str, Any],
+) -> dict[str, Any]:
+    if sorted(native["implementations"]) != sorted(NATIVE):
+        raise AnalysisError("the opinions are not those of the six validated implementations")
+    conf = conformance(cases_doc["cases"], native, evm["verdicts"]["verdicts"], expected_case_ids(plan))
+    sigs = signatures(cases_doc["cases"], native, evm["verdicts"]["verdicts"])
+    kg = keygen(world, native)
+    msgs = messages(plan, world)
+    bat = battery(emc_cases, evm["battery"], baseline, plan["battery"]["baselineEntry"])
+    identity = world["identity"]
+    deployed = {d["id"]: d for d in world["deployments"]}
+    base_dep = {d["id"]: d for d in baseline["environment"]["deployments"]}[plan["battery"]["baselineEntry"]]
+    closures = {
+        name: {
+            "runtimeBytes": int(c["runtimeBytes"]),
+            "vaultRecordedRuntimeBytes": int(c["vaultRecordedRuntimeBytes"]),
+            "equal": str(c["runtimeBytes"]) == str(c["vaultRecordedRuntimeBytes"]),
+            "source": c["source"],
+        }
+        for name, c in sorted(world["closures"].items())
+    }
+    s = conf["summary"]
+    ok = {
+        "verifierIsTheVaultsBuild": identity["allHold"] is True and all(identity["checks"].values()),
+        "closuresHaveTheRecordedSize": all(c["equal"] for c in closures.values()),
+        "everyKeyFromEveryImplementation": kg["everyKeyFromAllSix"],
+        "everySignatureIdentical": sigs["identicalFromAllSix"] == sigs["positives"] and sigs["nobleEqual"] == sigs["positives"],
+        "everyPositiveAccepted": s["positivesAcceptedByEveryParty"] == s["positives"],
+        "noNegativeAccepted": s["negativesAcceptedByNoParty"] == s["negatives"] and s["falseAccepts"] == 0,
+        "noFalseReject": s["falseRejects"] == 0,
+        "noAnomaly": s["anomalies"] == 0,
+        "batteryWithoutWrongAnswer": bat["falseAccepts"] == 0 and bat["falseRejects"] == 0 and bat["noVerdicts"] == 0,
+        "batteryEqualsBaseline": bat["sameOutcome"] == bat["cases"]
+        and bat["sameDetail"] == bat["cases"]
+        and bat["sameGas"] == bat["cases"],
+    }
+    return {
+        "schema": SCHEMA,
+        "id": ID,
+        "parameterSet": PARAMETER_SET,
+        "ok": {**ok, "all": all(ok.values())},
+        "identity": {
+            "checks": identity["checks"],
+            "observations": identity["observations"],
+            "vaultBuild": identity["vaultBuild"],
+            "upstreamBuild": identity["upstreamBuild"],
+            "vaultRecord": identity["vaultRecord"],
+            "compiler": identity["compiler"],
+            "crLfLinesInVendoredSources": sum(int(u["vaultCrLfLines"]) for u in identity["sourceUnits"]),
+            "crLfLinesInUpstreamSources": sum(int(u["upstreamCrLfLines"]) for u in identity["sourceUnits"]),
+            "sourceUnits": len(identity["sourceUnits"]),
+            "deployedRuntimeSha512": deployed["verifier"]["runtimeSha512"],
+            "baselineDeployedRuntimeSha512": base_dep["runtimeSha512"],
+            "deployedRuntimeEqualsBaseline": deployed["verifier"]["runtimeSha512"] == base_dep["runtimeSha512"],
+            "closures": closures,
+        },
+        "keygen": kg,
+        "messages": msgs,
+        "signatures": sigs,
+        "conformance": conf,
+        "battery": bat,
+        "costs": costs(plan, world, conf["table"], evm["verdicts"]["verdicts"]),
+        "versions": {
+            "implementations": native["versions"],
+            "harness": evm["environment"]["packages"],
+            "node": evm["environment"]["node"],
+            "evm": evm["environment"]["evm"],
+            "solc": {k: v["longVersion"] for k, v in sorted(evm["environment"]["solc"].items())},
+        },
+    }
+
+
+def _sha512(path: Path) -> str:
+    return hashlib.sha512(path.read_bytes()).hexdigest()
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def run(plan: Path, world: Path, cases: Path, native: Path, evm: Path, emc_cases: Path, baseline: Path, out: Path) -> int:
+    names = ("environment", "verdicts", "battery")
+    evm_doc = {n: _load(evm / f"{n}.json") for n in names}
+    env = evm_doc["environment"]
+    plan_doc, native_doc = _load(plan), _load(native)
+    # every record must be about the same plan, world, cases and battery, and the baseline must be the sealed one
+    bound = {
+        "planSha512": (_sha512(plan), [env["planSha512"], native_doc["inputs"]["planSha512"]]),
+        "worldSha512": (_sha512(world), [env["worldSha512"], native_doc["inputs"]["worldSha512"], _sha512(evm / "world.json")]),
+        "casesSha512": (_sha512(cases), [env["casesSha512"], native_doc["inputs"]["casesSha512"]]),
+        "batterySha512": (_sha512(emc_cases), [env["batterySha512"], _load(baseline / "inputs" / "cases-index.json")["fullCasesSha512"]]),
+    }
+    for name, (mine, others) in bound.items():
+        if any(o != mine for o in others):
+            raise AnalysisError(f"{name}: the records were not made from the same input")
+    identity = (baseline / "MANIFEST.wwip.identity.txt").read_text(encoding="ascii").split()[0]
+    if identity != plan_doc["battery"]["baselineIdentity"]:
+        raise AnalysisError("the baseline package is not the one the plan names")
+    # the two baseline records read must be the files the sealed package lists
+    sums: dict[str, str] = {}
+    for ln in (baseline / "SHA512SUMS").read_text(encoding="ascii").splitlines():
+        if ln.strip():
+            digest, name = ln.split(maxsplit=1)
+            sums[name.strip().lstrip("*")] = digest
+    for rel in ("records/evm/verdicts.json", "records/evm/environment.json", "inputs/cases-index.json"):
+        if sums.get(rel) != _sha512(baseline / rel):
+            raise AnalysisError(f"the baseline's {rel} is not the file its package lists")
+    base_doc = {
+        "verdicts": _load(baseline / "records" / "evm" / "verdicts.json")["verdicts"],
+        "environment": _load(baseline / "records" / "evm" / "environment.json"),
+    }
+    result = analyze(plan_doc, _load(world), _load(cases), native_doc, evm_doc, _load(emc_cases), base_doc)
+    result["inputs"] = {k: v[0] for k, v in bound.items()} | {
+        "nativeSha512": _sha512(native),
+        "baselineIdentity": identity,
+        **{f"{n}Sha512": _sha512(evm / f"{n}.json") for n in names},
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "analysis.json").write_text(record_text(result), encoding="ascii", newline="\n")
+    return 0 if result["ok"]["all"] else 1

@@ -1,0 +1,536 @@
+"""Gen-2 verifier conformance 01: the rules, on synthetic inputs (nothing external, no EVM, no implementation run).
+
+What a case is, how one party's answer is read, what a case shows when every party's answer is put side by side, and
+what the battery replay must equal. The sealed package has its own tests (test_g2v_sealed.py).
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+from typing import Any
+
+import pytest
+
+from walletwall_quantum.g2v import analysis as an
+from walletwall_quantum.g2v import cases as cs
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
+
+
+def plan() -> dict[str, Any]:
+    with open(os.path.join(REPO, "experiments", "g2v01", "plan.json"), encoding="ascii") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def fake_world(p: dict[str, Any]) -> dict[str, Any]:
+    """A world record with one message per profile and act, each the concatenation of made-up field values."""
+    messages = []
+    for prof in p["profiles"]:
+        for act in p["acts"]:
+            fields = [
+                [name, hashlib.shake_256(f"{prof['id']}/{act['id']}/{name}".encode()).hexdigest(int(width))]
+                for name, width in prof["layout"]
+            ]
+            message = "".join(v for _n, v in fields)
+            messages.append(
+                {
+                    "id": f"{prof['id']}/{act['id']}",
+                    "profile": prof["id"],
+                    "act": act["id"],
+                    "key": prof["signer"],
+                    "context": prof["context"].encode("ascii").hex(),
+                    "message": message,
+                    "messageBytes": str(len(message) // 2),
+                    "fields": fields,
+                }
+            )
+    return {"messages": messages}
+
+
+# ---------------------------------------------------------------------------------------------------- the plan
+
+
+def test_every_layout_is_as_long_as_its_message_and_contexts_are_distinct() -> None:
+    p = plan()
+    assert [pr["id"] for pr in p["profiles"]] == [
+        "spend-closure/spend",
+        "credential-closure/spend",
+        "credential-closure/rotate-outgoing",
+        "credential-closure/rotate-incoming",
+    ]
+    for pr in p["profiles"]:
+        off = cs.offsets(pr["layout"])
+        last = pr["layout"][-1][0]
+        assert off[last][0] + off[last][1] == int(pr["messageBytes"])
+        assert 1 <= len(pr["context"]) <= 255
+    assert len({pr["context"] for pr in p["profiles"]}) == len(p["profiles"])
+    # the two roles of a rotation sign under different contexts, message types and keys
+    out, inc = p["profiles"][2], p["profiles"][3]
+    assert out["signer"] != inc["signer"] and out["typeString"] != inc["typeString"] and out["roleString"] != inc["roleString"]
+    # one key holds no role, so that "another key" is never a credential
+    assert {k["id"] for k in p["keys"]} - {pr["signer"] for pr in p["profiles"]} == {"K3"}
+
+
+def test_offsets_refuse_a_repeated_field() -> None:
+    assert cs.offsets([["a", "2"], ["b", "3"]]) == {"a": (0, 2), "b": (2, 3)}
+    with pytest.raises(cs.G2vError):
+        cs.offsets([["a", "2"], ["a", "3"]])
+
+
+# ---------------------------------------------------------------------------------------------------- messages
+
+
+def test_a_world_record_that_follows_the_plan_passes() -> None:
+    p = plan()
+    cs.check_messages(p, fake_world(p))
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda w: w["messages"].pop(),
+        lambda w: w["messages"].append(copy.deepcopy(w["messages"][0])),
+        lambda w: w["messages"][0]["fields"].reverse(),
+        lambda w: w["messages"][0]["fields"][0].__setitem__(1, "00"),
+        lambda w: w["messages"][0].__setitem__("message", w["messages"][0]["message"][:-2] + "00"),
+        lambda w: w["messages"][0].__setitem__("message", w["messages"][0]["message"] + "00"),
+        lambda w: w["messages"][0].__setitem__("context", "00"),
+        lambda w: w["messages"][0].__setitem__("key", "K3"),
+        lambda w: w["messages"][0]["fields"][0].__setitem__(0, "renamed"),
+    ],
+)
+def test_a_world_record_that_departs_from_the_plan_is_refused(edit: Any) -> None:
+    p = plan()
+    w = fake_world(p)
+    if w["messages"][0]["message"].endswith("00"):  # keep the "last byte" edit a change
+        w["messages"][0]["fields"][-1][1] = "11" * int(p["profiles"][0]["layout"][-1][1])
+        w["messages"][0]["message"] = "".join(v for _n, v in w["messages"][0]["fields"])
+    edit(w)
+    with pytest.raises(cs.G2vError):
+        cs.check_messages(p, w)
+
+
+# ---------------------------------------------------------------------------------------------------- one party's answer
+
+
+@pytest.mark.parametrize(
+    ("got", "want"),
+    [
+        ({"status": "ok", "valid": True}, "accepted"),
+        ({"status": "ok", "valid": False, "detail": "rejected"}, "rejected"),
+        ({"status": "ok", "valid": False, "detail": "refused: exit 1: Error"}, "refused"),
+        ({"status": "ok", "valid": False, "detail": "signature length"}, "refused"),
+        ({"status": "error", "detail": "malformed operation: signature length"}, "refused"),
+        ({"status": "error", "detail": "the library returned an error"}, "refused"),
+        ({"status": "error", "detail": "malformed operation: unknown field"}, "harness-failure"),
+        ({"status": "error", "detail": "adapter: bad DER"}, "harness-failure"),
+        ({"status": "error", "detail": "the implementation panicked: index out of bounds"}, "aborted"),
+        ({"status": "unsupported", "detail": "no such function"}, "unsupported"),
+        ({"status": "ok"}, "harness-failure"),
+        ({"status": "ok", "valid": "true"}, "harness-failure"),
+        ({}, "harness-failure"),
+    ],
+)
+def test_one_implementations_answer(got: dict[str, Any], want: str) -> None:
+    assert cs.native_class(got) == want
+
+
+# ---------------------------------------------------------------------------------------------------- negative cases
+
+
+def material() -> dict[str, Any]:
+    return {
+        "otherKey": "K3",
+        "otherKeySignature": b"k" * cs.SIG_BYTES,
+        "digestSignature": b"d" * cs.SIG_BYTES,
+        "otherActSignature": b"a" * cs.SIG_BYTES,
+        "crossContexts": {"other/one": b"ctx-one", "other/two": b"ctx-two"},
+        "crossSignatures": {"other/one": b"1" * cs.SIG_BYTES, "other/two": b"2" * cs.SIG_BYTES},
+        "prehashSignature": b"p" * cs.SIG_BYTES,
+        "internalSignature": b"i" * cs.SIG_BYTES,
+    }
+
+
+def base_of(profile: dict[str, Any]) -> dict[str, Any]:
+    n = int(profile["messageBytes"])
+    return {
+        "key": profile["signer"],
+        "message": bytes(range(256)) * 2,
+        "context": profile["context"].encode("ascii"),
+        "signature": bytes([7]) * cs.SIG_BYTES,
+    } | {"message": (bytes(range(256)) * 2)[:n]}
+
+
+def test_each_negative_case_is_one_stated_change_from_its_base() -> None:
+    profile = plan()["profiles"][0]
+    base = base_of(profile)
+    got = cs.negatives(profile, base, material())
+    ids = [c["id"] for c in got]
+    assert len(set(ids)) == len(ids)
+    assert len(got) == len(profile["layout"]) + 3 + 4 + 2 + 2 + 6 + 11
+    for c in got:
+        changed = [k for k in ("key", "message", "context", "signature") if c[k] != base[k]]
+        assert len(changed) == 1, c["id"]
+        assert c["expect"] == "REJECT" and c["family"] == "negative" and c["profile"] == profile["id"]
+        assert c["id"].startswith(f"N/{profile['id']}/")
+    by = {c["id"].rsplit("/", 1)[1]: c for c in got}
+    # a field case changes exactly the last byte of that field, by one bit
+    off = cs.offsets(profile["layout"])
+    for name, (at, width) in off.items():
+        m = by[f"FIELD-{name}"]["message"]
+        diff = [i for i in range(len(m)) if m[i] != base["message"][i]]
+        assert diff == [at + width - 1] and m[diff[0]] ^ base["message"][diff[0]] == 1
+    assert by["SIG-SHORT"]["signature"] == base["signature"][:-1] and not by["SIG-SHORT"]["wellFormed"]
+    assert by["SIG-LONG"]["signature"] == base["signature"] + b"\x00" and not by["SIG-LONG"]["wellFormed"]
+    assert by["SIG-EMPTY"]["signature"] == b"" and not by["SIG-EMPTY"]["wellFormed"]
+    assert by["SIG-HINT-COUNT"]["signature"][-1] == cs.OMEGA + 1
+    assert by["SIG-Z-NORM"]["signature"][cs.CTILDE_BYTES : cs.CTILDE_BYTES + 2] == b"\xff\xff"
+    assert by["KEY-ARGUMENT"]["key"] == "K3" and by["KEY-ARGUMENT"]["signature"] == base["signature"]
+    assert by["OTHER-KEY"]["key"] == base["key"]
+    assert by["CONTEXT-EMPTY"]["context"] == b"" and by["CONTEXT-EMPTY"]["wellFormed"]
+    assert sum(1 for c in got if not c["wellFormed"]) == 3
+
+
+def test_the_cases_a_plan_calls_for() -> None:
+    p = plan()
+    want = cs.expected_case_ids(p)
+    assert len(want) == 219
+    assert sum(1 for i in want if i.startswith("P/")) == 2 * len(p["acts"]) * len(p["profiles"])
+    for profile in p["profiles"]:
+        others = [q["id"] for q in p["profiles"] if q["id"] != profile["id"]]
+        m = material() | {"crossContexts": dict.fromkeys(others, b"c"), "crossSignatures": dict.fromkeys(others, b"s" * cs.SIG_BYTES)}
+        made = {c["id"] for c in cs.negatives(profile, base_of(profile), m)}
+        assert made == {i for i in want if i.startswith(f"N/{profile['id']}/")}
+
+
+def test_negatives_need_a_base_signature_of_the_right_length() -> None:
+    profile = plan()["profiles"][0]
+    base = base_of(profile) | {"signature": b"x" * (cs.SIG_BYTES - 1)}
+    with pytest.raises(cs.G2vError):
+        cs.negatives(profile, base, material())
+
+
+def test_the_index_keeps_everything_but_the_byte_strings() -> None:
+    doc = {
+        "parameterSet": "ML-DSA-65",
+        "worldSha512": "w",
+        "cases": [
+            {
+                "id": "P/x",
+                "family": "positive",
+                "expect": "ACCEPT",
+                "message": "0011",
+                "context": "aa",
+                "signature": "ff" * 3,
+                "rnd": "00" * 32,
+                "what": "w",
+                "wellFormed": True,
+            }
+        ],
+    }
+    idx = cs.index(doc, "c" * 128)
+    row = idx["cases"][0]
+    assert row["messageBytes"] == 2 and row["messageSha512"] == hashlib.sha512(b"\x00\x11").hexdigest()
+    assert row["signatureBytes"] == 3 and row["contextBytes"] == 1
+    assert not {"message", "context", "signature", "rnd"} & set(row)
+    assert idx["fullCasesSha512"] == "c" * 128 and row["id"] == "P/x" and row["wellFormed"] is True
+
+
+# ---------------------------------------------------------------------------------------------------- what a case shows
+
+ALL_REJECT = dict.fromkeys(an.PARTIES, "rejected")
+ALL_ACCEPT = dict.fromkeys(an.PARTIES, "accepted")
+
+
+def test_judging_a_case() -> None:
+    assert an.judge("ACCEPT", ALL_ACCEPT)["ok"] is True
+    assert an.judge("REJECT", ALL_REJECT) == {"ok": True, "falseAccept": [], "falseReject": [], "anomalies": [], "levelDifference": False}
+    # a refusal agrees with a rejection in verdict and differs in level
+    mixed = ALL_REJECT | {"evm": "refused", "openssl": "refused"}
+    assert an.judge("REJECT", mixed) == {"ok": True, "falseAccept": [], "falseReject": [], "anomalies": [], "levelDifference": True}
+    assert an.judge("REJECT", dict.fromkeys(an.PARTIES, "refused"))["levelDifference"] is False
+    # one party accepting what must be rejected is a false acceptance, whoever it is
+    for party in an.PARTIES:
+        j = an.judge("REJECT", ALL_REJECT | {party: "accepted"})
+        assert j["ok"] is False and j["falseAccept"] == [party] and j["levelDifference"] is False
+    # a valid input rejected or refused is a false rejection
+    for answer in ("rejected", "refused"):
+        j = an.judge("ACCEPT", ALL_ACCEPT | {"evm": answer})
+        assert j["ok"] is False and j["falseReject"] == ["evm"]
+    # no answer is never a rejection
+    for answer in ("unsupported", "aborted", "harness-failure", "no-verdict", "unexpected"):
+        j = an.judge("REJECT", ALL_REJECT | {"evm": answer})
+        assert j["ok"] is False and j["anomalies"] == ["evm"] and j["falseAccept"] == []
+        assert an.judge("ACCEPT", ALL_ACCEPT | {"rustcrypto": answer})["ok"] is False
+    with pytest.raises(an.AnalysisError):
+        an.judge("MAYBE", ALL_ACCEPT)
+
+
+def synthetic() -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+    """Two valid and three invalid cases of one profile, on which every party answers as it should."""
+    cases = [
+        {"id": "P/p/A1/deterministic", "family": "positive", "profile": "p", "expect": "ACCEPT", "what": "valid", "wellFormed": True},
+        {"id": "P/p/A1/hedged", "family": "positive", "profile": "p", "expect": "ACCEPT", "what": "valid", "wellFormed": True},
+        {"id": "N/p/FIELD-to", "family": "negative", "profile": "p", "expect": "REJECT", "what": "a bit", "wellFormed": True},
+        {"id": "N/p/SIG-SHORT", "family": "negative", "profile": "p", "expect": "REJECT", "what": "short", "wellFormed": False},
+        {"id": "N/q/SIG-SHORT", "family": "negative", "profile": "q", "expect": "REJECT", "what": "short", "wellFormed": False},
+    ]
+    opinions = {c["id"]: dict.fromkeys(an.NATIVE, "accepted" if c["family"] == "positive" else "rejected") for c in cases}
+    for cid in ("N/p/SIG-SHORT", "N/q/SIG-SHORT"):
+        opinions[cid]["rustcrypto"] = "refused"
+    who = dict.fromkeys(an.NATIVE, "identical")
+    native = {
+        "implementations": list(an.NATIVE),
+        "opinions": opinions,
+        "signatures": {"P/p/A1/deterministic": who, "P/p/A1/hedged": who, "X/p/prehash": {"dilithium-py": "identical"}},
+        "keygen": {"K1": who},
+    }
+    verdicts = []
+    for c in cases:
+        pos = c["family"] == "positive"
+        row: dict[str, Any] = {
+            "id": c["id"],
+            "family": c["family"],
+            "expect": c["expect"],
+            "noble": "ACCEPT" if pos else "REJECT",
+            "evm": {"outcome": "ACCEPT" if pos else "REJECT", "gas": "1700000" if pos else "50000", "detail": ""},
+            "calldataBytes": "4164",
+        }
+        if pos:
+            row["nobleSignatureEqual"] = True
+            row["transaction"] = {
+                "status": "0x1",
+                "gasUsed": "1780000",
+                "executionGas": "1700000",
+                "calldataStandardGas": "80000",
+                "calldataFloorGas": "90000",
+                "floorBinds": False,
+            }
+        if c["id"].endswith("SIG-SHORT"):
+            row["evm"] = {"outcome": "REVERT", "gas": "3788", "detail": "0x"}
+        verdicts.append(row)
+    return cases, native, verdicts
+
+
+def test_conformance_on_answers_that_are_all_as_they_should_be() -> None:
+    cases, native, verdicts = synthetic()
+    c = an.conformance(cases, native, verdicts, {c["id"] for c in cases})
+    assert c["summary"] == {
+        "cases": 5,
+        "positives": 2,
+        "negatives": 3,
+        "positivesAcceptedByEveryParty": 2,
+        "negativesAcceptedByNoParty": 3,
+        "negativesRejectedByEveryParty": 1,
+        "negativesWithALevelDifference": 2,
+        "falseAccepts": 0,
+        "falseRejects": 0,
+        "anomalies": 0,
+        "malformedNegatives": 2,
+        "wellFormedNegativesRefusedBySomeParty": 0,
+    }
+    assert c["verdictDisagreements"] == [] and c["anomalies"] == []
+    # the same change with the same answers on two profiles is one line, naming both
+    assert [(g["change"], g["profiles"]) for g in c["levelDifferences"]] == [("SIG-SHORT", ["p", "q"])]
+    assert c["levelDifferences"][0]["classes"]["evm"] == "refused" and c["levelDifferences"][0]["classes"]["noble"] == "rejected"
+    assert c["negativeAnswersByParty"]["evm"] == {"refused": 2, "rejected": 1}
+
+
+def test_conformance_reports_what_is_wrong_and_who() -> None:
+    cases, native, verdicts = synthetic()
+    verdicts[2]["evm"]["outcome"] = "ACCEPT"  # the verifier accepts a changed message
+    c = an.conformance(cases, native, verdicts, {c["id"] for c in cases})
+    assert c["summary"]["falseAccepts"] == 1 and c["summary"]["negativesAcceptedByNoParty"] == 2
+    assert [(t["id"], t["falseAccept"]) for t in c["verdictDisagreements"]] == [("N/p/FIELD-to", ["evm"])]
+
+    cases, native, verdicts = synthetic()
+    native["opinions"]["P/p/A1/hedged"]["openssl"] = "rejected"
+    c = an.conformance(cases, native, verdicts, {c["id"] for c in cases})
+    assert c["summary"]["falseRejects"] == 1 and c["summary"]["positivesAcceptedByEveryParty"] == 1
+
+    cases, native, verdicts = synthetic()
+    verdicts[2]["evm"]["outcome"] = "NO_VERDICT"  # out of gas is not a rejection
+    c = an.conformance(cases, native, verdicts, {c["id"] for c in cases})
+    assert c["summary"]["anomalies"] == 1 and c["summary"]["negativesRejectedByEveryParty"] == 0
+    assert c["anomalies"][0]["anomalies"] == ["evm"]
+
+    cases, native, verdicts = synthetic()
+    native["opinions"]["N/p/FIELD-to"]["libcrux-avx2"] = "unsupported"
+    assert an.conformance(cases, native, verdicts, {c["id"] for c in cases})["summary"]["anomalies"] == 1
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda c, n, v: v.pop(),
+        lambda c, n, v: n["opinions"].pop("N/p/FIELD-to"),
+        lambda c, n, v: n["opinions"]["N/p/FIELD-to"].pop("openssl"),
+        lambda c, n, v: v.append(copy.deepcopy(v[0])),
+        lambda c, n, v: v[2].__setitem__("expect", "ACCEPT"),
+        lambda c, n, v: v[2].__setitem__("family", "positive"),
+        lambda c, n, v: v[2].__setitem__("noble", "MAYBE"),
+        lambda c, n, v: v[2]["evm"].__setitem__("outcome", "KEY_REFUSED"),
+        lambda c, n, v: [
+            c.pop(0),
+            c.pop(0),
+            v.pop(0),
+            v.pop(0),
+            n["opinions"].pop("P/p/A1/deterministic"),
+            n["opinions"].pop("P/p/A1/hedged"),
+        ],
+        lambda c, n, v: c.__setitem__(2, c[2] | {"id": "N/other/FIELD-to"}),
+        # a case missing from every record alike is still missing from what the plan calls for
+        lambda c, n, v: [c.pop(2), v.pop(2), n["opinions"].pop("N/p/FIELD-to")],
+        # an answer obtained some other way than the forwarded call is no answer of this harness
+        lambda c, n, v: v[2]["evm"].__setitem__("forwardedNoVerdict", True),
+    ],
+)
+def test_records_that_do_not_belong_together_conclude_nothing(edit: Any) -> None:
+    cases, native, verdicts = synthetic()
+    expected = {c["id"] for c in cases}
+    edit(cases, native, verdicts)
+    with pytest.raises(an.AnalysisError):
+        an.conformance(cases, native, verdicts, expected)
+
+
+def test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble() -> None:
+    cases, native, verdicts = synthetic()
+    s = an.signatures(cases, native, verdicts)
+    assert (s["positives"], s["identicalFromAllSix"], s["nobleEqual"]) == (2, 2, 2)
+    assert list(s["optionalConstructions"]) == ["X/p/prehash"]
+    native["signatures"]["P/p/A1/hedged"] = dict.fromkeys(an.NATIVE[:-1], "identical") | {an.NATIVE[-1]: "unsupported"}
+    verdicts[0]["nobleSignatureEqual"] = False
+    s = an.signatures(cases, native, verdicts)
+    assert (s["identicalFromAllSix"], s["nobleEqual"]) == (1, 1)
+    del verdicts[1]["nobleSignatureEqual"]
+    assert an.signatures(cases, native, verdicts)["nobleEqual"] == 0
+
+
+def test_keygen_needs_every_implementation() -> None:
+    world = {"keys": [{"id": "K1", "pkSha512": "x"}]}
+    who = dict.fromkeys(an.NATIVE, "identical")
+    assert an.keygen(world, {"keygen": {"K1": who}})["everyKeyFromAllSix"] is True
+    assert an.keygen(world, {"keygen": {"K1": who | {"openssl": "unsupported"}}})["everyKeyFromAllSix"] is False
+    assert an.keygen(world, {"keygen": {}})["everyKeyFromAllSix"] is False
+    assert an.keygen({"keys": []}, {"keygen": {}})["everyKeyFromAllSix"] is False
+
+
+def test_messages_report_a_length_the_source_states_wrongly() -> None:
+    p = plan()
+    m = an.messages(p, fake_world(p))
+    assert [r["messageBytes"] for r in m["profiles"]] == [436, 444, 496, 496]
+    assert m["statedLengthsThatDoNotHold"] == [
+        "credential-closure/spend",
+        "credential-closure/rotate-outgoing",
+        "credential-closure/rotate-incoming",
+    ]
+    assert m["profiles"][0]["statedLengthHolds"] is True and m["profiles"][0]["source"] == "published"
+
+
+# ---------------------------------------------------------------------------------------------------- the battery replay
+
+
+def battery_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    emc = {
+        "cases": [
+            {"id": "A65-1", "parameterSet": "ML-DSA-65", "expected": "valid", "source": "acvp"},
+            {"id": "W65-1", "parameterSet": "ML-DSA-65", "expected": "invalid", "source": "wycheproof"},
+            {"id": "W65-2", "parameterSet": "ML-DSA-65", "expected": "invalid", "source": "wycheproof"},
+            {"id": "W87-1", "parameterSet": "ML-DSA-87", "expected": "valid", "source": "wycheproof"},
+        ]
+    }
+    rows = {
+        "A65-1": ("ACCEPT", "true", "1500000"),
+        "W65-1": ("REJECT", "false", "60000"),
+        "W65-2": ("KEY_REFUSED", "the vendor key preparation refused this key", "0"),
+    }
+    replay = {
+        "keys": [{"prepared": True}, {"prepared": False}],
+        "cases": [{"id": i, "noble": "ACCEPT", "evm": {"outcome": o, "detail": d, "gas": g}} for i, (o, d, g) in rows.items()],
+    }
+    baseline = {
+        "verdicts": [
+            {
+                "id": i,
+                "parameterSet": "ML-DSA-65",
+                "entries": {
+                    "zknox-65-code": {"outcome": o, "detail": d, "gas": g},
+                    "other": {"outcome": "REJECT", "detail": "false", "gas": "1"},
+                },
+            }
+            for i, (o, d, g) in rows.items()
+        ]
+    }
+    baseline["verdicts"].append(
+        {"id": "W87-1", "parameterSet": "ML-DSA-87", "entries": {"zknox-87-calldata": {"outcome": "ACCEPT", "detail": "true", "gas": "9"}}}
+    )
+    return emc, replay, baseline
+
+
+def test_a_replay_equal_to_the_baseline() -> None:
+    b = an.battery(*battery_inputs(), "zknox-65-code")
+    assert (b["cases"], b["sameOutcome"], b["sameDetail"], b["sameGas"], b["differences"]) == (3, 3, 3, 3, [])
+    assert b["classes"] == {"accepted-valid": 1, "refused-invalid": 1, "rejected-invalid": 1}
+    assert (b["falseAccepts"], b["falseRejects"], b["noVerdicts"], b["keysPrepared"], b["keysRefused"]) == (0, 0, 0, 1, 1)
+    assert b["bySource"] == {"acvp": {"accepted-valid": 1}, "wycheproof": {"refused-invalid": 1, "rejected-invalid": 1}}
+    # a case whose key the vendor's preparation refused never reached the verifier, and is counted apart
+    assert (b["putToTheVerifier"], b["keyRefusedCases"]) == (2, 1)
+    assert b["outcomes"] == {"ACCEPT": 1, "KEY_REFUSED": 1, "REJECT": 1}
+    assert b["invalidCasesVerifierBesideNoble"] == {"KEY_REFUSED | ACCEPT": 1, "REJECT | ACCEPT": 1}
+
+
+def test_a_replay_that_differs_from_the_baseline_says_where() -> None:
+    emc, replay, baseline = battery_inputs()
+    replay["cases"][1]["evm"]["gas"] = "60001"
+    b = an.battery(emc, replay, baseline, "zknox-65-code")
+    assert (b["sameOutcome"], b["sameGas"]) == (3, 2) and [d["id"] for d in b["differences"]] == ["W65-1"]
+    emc, replay, baseline = battery_inputs()
+    replay["cases"][1]["evm"]["outcome"] = "ACCEPT"
+    b = an.battery(emc, replay, baseline, "zknox-65-code")
+    assert b["falseAccepts"] == 1 and b["sameOutcome"] == 2
+    emc, replay, baseline = battery_inputs()
+    replay["cases"][0]["evm"]["outcome"] = "REVERT"
+    assert an.battery(emc, replay, baseline, "zknox-65-code")["falseRejects"] == 1
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda e, r, b: r["cases"].pop(),
+        lambda e, r, b: b["verdicts"].pop(0),
+        lambda e, r, b: e["cases"].pop(0),
+        lambda e, r, b: r["cases"].append(copy.deepcopy(r["cases"][0])),
+        lambda e, r, b: [e["cases"].clear(), r["cases"].clear(), b["verdicts"].clear()],
+    ],
+)
+def test_a_replay_about_other_cases_concludes_nothing(edit: Any) -> None:
+    emc, replay, baseline = battery_inputs()
+    edit(emc, replay, baseline)
+    with pytest.raises(an.AnalysisError):
+        an.battery(emc, replay, baseline, "zknox-65-code")
+
+
+def test_a_cost_is_kept_only_beside_an_accepted_signature() -> None:
+    cases, native, verdicts = synthetic()
+    p = {"profiles": [{"id": "p", "messageBytes": "436", "context": "c" * 46}]}
+    world = {
+        "keys": [{"setKeyGas": "8710000", "expandedKeyBytes": "40320"}],
+        "deployments": [{"id": "verifier", "deployGas": "5", "runtimeBytes": "24272"}],
+        "closures": {},
+    }
+    table = an.conformance(cases, native, verdicts, {c["id"] for c in cases})["table"]
+    c = an.costs(p, world, table, verdicts)
+    assert c["profiles"][0]["forwardedGas"] == {"n": 2, "min": 1700000, "max": 1700000, "mean": 1700000}
+    assert c["negatives"] == {
+        "rejected": {"n": 1, "min": 50000, "max": 50000, "mean": 50000},
+        "refused": {"n": 2, "min": 3788, "max": 3788, "mean": 3788},
+    }
+    verdicts[0]["transaction"]["status"] = "0x0"
+    with pytest.raises(an.AnalysisError):
+        an.costs(p, world, table, verdicts)
+    with pytest.raises(an.AnalysisError):
+        an.stats([])

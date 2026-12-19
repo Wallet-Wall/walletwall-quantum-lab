@@ -207,6 +207,30 @@
 - **Both verifiers are unaudited research code** by their authors' own statements; agreement on these inputs is not a
   correctness claim.
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+- **Agreement on these inputs is not correctness.** The cases are finite: the battery of EVM ML-DSA conformance 01
+  and edits of valid signatures by one stated change. No fuzzing, formal analysis or review of the verifier's source
+  was done, and its authors state that it is unaudited research code.
+- **The negative cases have no published expectation.** Each is an edit of a valid case whose rejection follows from
+  FIPS 204 as read; the expectation stands on that reading and on no party accepting, not on a vector.
+- **The key data is taken as given.** The verifier reads an expanded key that its vendor's module computes off chain.
+  Every key here comes from KeyGen on a labelled seed; key data that is not the expansion of such a key is outside
+  this increment, and EVM ML-DSA conformance 01 records what binds key data to a key.
+- **Only the verifier is tested, not the closures.** The closures are compiled and deployed to read the messages and
+  contexts they compute through view functions. No spend and no rotation is executed, no ECDSA signature is made, and
+  nothing is concluded about the closures' own logic, their trust model or any Vault requirement.
+- **One of the two closures was not public when the evidence was sealed.** The rotation closure's commit has since
+  been published in the Vault repository, and every file pinned under it was found unchanged there (section 10 of the
+  record). The plan and the pin lock inside the sealed package keep the wording of the time; the later commits of that
+  Vault branch were not tested.
+- **The closures were compiled here.** Their runtime sizes equal the sizes the Vault records; their code hashes, which
+  enter the messages, are those of this build and were not compared with a Vault build.
+- **Gas is execution gas on a local simulated EVM** (Hardhat EDR, Osaka rules), read through a forwarding probe or as a
+  direct transaction to the verifier: not the cost of a spend or a rotation, and not a fee on any network.
+- **noble is not independent of the verifier's key expansion,** which is built on it; the six other implementations
+  are.
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

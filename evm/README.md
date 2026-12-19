@@ -257,6 +257,61 @@ python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --
 | `verdicts.json` | every case on every entry: outcome, detail and gas; noble's opinion |
 | `derived.json` | the derived inputs on synthetic keys and their outcomes |
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+`src/g2v.mjs` tests one verifier: the ML-DSA-65 build that two experimental closure prototypes of the public Vault
+repository call. Results and their interpretation: `research/GEN2-VERIFIER-CONFORMANCE-01.md`,
+`research/gen2-verifier-conformance-01-results.md`, `evidence/gen2-verifier-conformance-01`.
+
+| Read | From | Notes |
+| --- | --- | --- |
+| the verifier's sources as the Vault vendors them, its source pins and its build record; the spend closure | Wallet-Wall/walletwall-vault at `477da34101af4e5b7ffe570359df9966053a1ba7` | the head of a public draft pull request when read |
+| the rotation closure | Wallet-Wall/walletwall-vault at `29d88794658906430fcc6ada92dd0da71976b982` | not public when read and sealed; published since as the first commit of the Vault's draft pull request 260 and found unchanged there |
+| the upstream sources and key-expansion module | ZKNoxHQ/ETHDILITHIUM at `4c370bb5` (the pin of verifier economics 01) | `upstream.lock.json` |
+
+Both Vault checkouts are refused unless every file read matches `g2v-vault.lock.json` (SHA-512). Nothing of either
+repository is carried here, and nothing in them is changed.
+
+The `world` phase compiles the verifier twice with the vendor's compiler and profile, from the Vault's vendored
+sources and from the upstream checkout, and stops unless the first build has the digests the Vault's build record
+states and the two are the same code once the compiler's metadata tail is set aside. It deploys the first, deposits
+three keys made by noble from labelled seeds (the vendor's own expansion and `setKey`), compiles the two closures as
+the Vault compiles them (solc 0.8.24, cancun, optimizer 200 runs, the legacy pipeline) and calls only their view
+functions, to read the context and the messages each computes for three acts. Each message must equal the
+concatenation of its fields, obtained without the closure's encoder, in the order and at the widths of
+`../experiments/g2v01/plan.json`.
+
+The `run` phase builds the same world again (the record must come out identical), puts every case of the case file to
+the verifier through `probe/EmcForward.sol`, compiled as EVM ML-DSA conformance 01 compiled it, and replays that
+study's ML-DSA-65 battery on this deployment. `src/g2v_rules.mjs` holds what needs nothing installed: the files read,
+the plan's rules and the reading of a forwarded call, which accepts exactly what the closures accept (the call
+succeeds and returns 32 bytes holding 1); a revert is a refusal and a call that ran out of gas gave no verdict, and
+neither is a rejection. `test/g2v_rules.test.mjs` tests it offline.
+
+```text
+node tools/fetch_solc.mjs SOLC_DIR_VAULT 0.8.24
+node src/g2v.mjs --phase world --plan ../experiments/g2v01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault-published VAULT_477DA341 --vault-unpublished VAULT_29D88794 --pins g2v-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+python -m walletwall_quantum.g2v cases --plan ../experiments/g2v01/plan.json --world OUT/world/world.json --openssl OPENSSL_3_5 --out OUT
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/emc-cases.json
+HARDHAT_DISABLE_TELEMETRY=true node src/g2v.mjs --phase run (the same arguments) --world OUT/world/world.json \
+     --cases OUT/cases.json --battery OUT/emc-cases.json --out OUT/evm
+python -m walletwall_quantum.g2v analyze --plan ../experiments/g2v01/plan.json --world OUT/world/world.json --cases OUT/cases.json \
+     --native OUT/native.json --evm OUT/evm --emc-cases OUT/emc-cases.json --baseline ../evidence/evm-mldsa-conformance-01 --out OUT
+```
+
+| Record | Content |
+| --- | --- |
+| `world.json` | the build comparison, the deployments, the three keys, the contexts and the twelve messages with their fields |
+| `cases.json`, `cases-index.json`, `native.json` | every case; the same without its byte strings; each implementation's keys, signatures and opinions |
+| `evm/environment.json` | the simulated EVM, packages, compilers, pins and the digests of the plan, the world, the cases and the battery |
+| `evm/verdicts.json` | every case: the forwarded outcome and gas, noble's opinion and signature, and for a valid case a direct transaction |
+| `evm/battery.json` | the ML-DSA-65 battery on this deployment: key preparation, outcome, detail and gas per case |
+| `analysis.json` | every party's answer on every case, the differences between parties, the replay against the baseline, the costs |
+
+One run takes under a minute on the lab's machine.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

@@ -1,0 +1,348 @@
+"""Render research/gen2-verifier-conformance-01-results.md from a sealed evidence package (or check that it matches).
+
+Every figure comes from the package's records; nothing is typed in. Refuses to render a package whose analysis does
+not hold in every respect, or whose records differ from the ones the analysis read.
+
+Usage: python -I tools/g2v_report.py PACKAGE OUT.md [--check]
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+
+NATIVE = ("dilithium-py", "integritychain", "libcrux-avx2", "libcrux-portable", "openssl", "rustcrypto")
+PARTIES = (*NATIVE, "noble", "evm")
+PARTY_NAME = {"evm": "on-chain verifier", "noble": "noble (JavaScript)"}
+ANSWERS = ("accepted", "rejected", "refused")
+CHECKS = {
+    "sourceUnitsSameSet": "the Vault's build record, its vendored sources and the upstream import closure name the same source units",
+    "vaultSourcesAreWhatItsRecordsName": "each vendored source has the SHA-256 the Vault's build record and source pins state",
+    "sourcesEqualOnceLineEndingsAreSetAside": "each vendored source equals the upstream file once line endings are set aside",
+    "expansionModulesEqualOnceLineEndingsAreSetAside": "each vendored key-expansion module equals the upstream file once line endings are set aside",
+    "helperEqual": "the Keccak helper's bytes are the same in both",
+    "compilerEqual": "both builds use the compiler the Vault records",
+    "settingsEqual": "the compiler settings are the ones the Vault records",
+    "vaultBuildReproduced": "the build from the vendored sources has the creation and runtime digests the Vault records",
+    "sameRuntimeCodeAsUpstreamBuildOnceMetadataIsSetAside": "the two builds have the same runtime code once the compiler's metadata tail is set aside",
+    "vaultBuildRecordDetailsEqual": "the metadata tail's length and the immutable's positions are the ones the Vault records",
+    "deployedCodeIsTheVaultsBuild": "the code deployed and tested is that runtime with the helper's address written into the immutable",
+    "bothVaultCommitsCarryTheSameVerifier": "every verifier file read is the same bytes in both Vault commits",
+}
+OBSERVATIONS = {
+    "sourcesByteEqualToUpstream": "the vendored sources are byte-equal to the upstream files",
+    "expansionModulesByteEqualToUpstream": "the vendored key-expansion modules are byte-equal to the upstream files",
+    "creationByteEqualToUpstreamBuild": "the creation code is byte-equal to the upstream build's",
+    "runtimeByteEqualToUpstreamBuild": "the runtime code is byte-equal to the upstream build's",
+}
+
+
+def sha512_file(path: str) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.sha512(fh.read()).hexdigest()
+
+
+def load(path: str):
+    with open(path, encoding="ascii") as fh:
+        return json.load(fh)
+
+
+def g(n: str) -> str:
+    """A whole number with thousands separators."""
+    return f"{int(n):,}"
+
+
+def span(s: dict) -> str:
+    return g(s["min"]) if s["min"] == s["max"] else f"{g(s['min'])} to {g(s['max'])}"
+
+
+def yes(b: bool) -> str:
+    return "yes" if b else "no"
+
+
+def table(head: list[str], rows: list[list[str]]) -> list[str]:
+    out = ["| " + " | ".join(head) + " |", "|" + "|".join("---" for _ in head) + "|"]
+    out += ["| " + " | ".join(r) + " |" for r in rows]
+    return [*out, ""]
+
+
+def kind(change: str) -> str:
+    """The family of a stated change: FIELD-to -> a message field, SIG-Z-BIT -> the signature, and so on."""
+    for prefix, name in (
+        ("FIELD-", "one bit of one message field"),
+        ("MESSAGE-", "the message's length"),
+        ("CONTEXT-OF-", "another profile's context"),
+        ("CONTEXT-", "the context"),
+        ("SIGNATURE-OF-", "another profile's valid signature"),
+        ("SIG-", "the signature's bytes"),
+    ):
+        if change.startswith(prefix):
+            return name
+    return {
+        "OTHER-ACT": "another act's valid signature",
+        "OTHER-KEY": "a valid signature by another key",
+        "KEY-ARGUMENT": "another key as the key argument",
+        "DIGEST-SHA512": "a signature over a digest of the message",
+        "PREHASH-SHA512": "a HashML-DSA signature offered as pure",
+        "INTERNAL": "an internal-interface signature offered as external",
+    }[change]
+
+
+def render(pkg: str) -> str:
+    rec = os.path.join(pkg, "records")
+    a = load(os.path.join(rec, "analysis.json"))
+    for name, rel in (
+        ("world", "world.json"),
+        ("native", "native.json"),
+        ("environment", "evm/environment.json"),
+        ("verdicts", "evm/verdicts.json"),
+        ("battery", "evm/battery.json"),
+    ):
+        if a["inputs"][f"{name}Sha512"] != sha512_file(os.path.join(rec, rel)):
+            raise SystemExit(f"records/{rel} is not the record the analysis read")
+    if a["ok"]["all"] is not True or not all(v is True for v in a["ok"].values()):
+        raise SystemExit(f"the analysis does not hold: {[k for k, v in a['ok'].items() if v is not True]}")
+    world = load(os.path.join(rec, "world.json"))
+    idn, conf, bat, sig, costs = a["identity"], a["conformance"], a["battery"], a["signatures"], a["costs"]
+    s = conf["summary"]
+    L = [
+        "# Gen-2 verifier conformance 01: results",
+        "",
+        "Generated by `tools/g2v_report.py` from `evidence/gen2-verifier-conformance-01`: every figure is read from the",
+        "package's records, the plan among them (`inputs/plan.json`, which holds the lengths the Vault's source states).",
+        "Gas is execution gas on a local simulated EVM (Hardhat EDR, Osaka rules): not a fee, not a cost on any network.",
+        "A party is one of six validated implementations, noble, or the on-chain verifier. Its answer is accepted,",
+        "rejected (the verification said no) or refused (the input never reached the verification, or the tool declined it).",
+        "",
+        "## 1. Which verifier",
+        "",
+    ]
+    if set(idn["checks"]) != set(CHECKS) or set(idn["observations"]) != set(OBSERVATIONS):
+        raise SystemExit("the identity checks are not the ones this report words")
+    L += table(
+        ["Check (each must hold)", "Holds"],
+        [[text, yes(idn["checks"][k])] for k, text in CHECKS.items()],
+    )
+    L += table(
+        ["Observation", "Value"],
+        [[text, yes(idn["observations"][k])] for k, text in OBSERVATIONS.items()]
+        + [
+            ["source units compared", g(idn["sourceUnits"])],
+            ["lines ending CR LF in the Vault's vendored sources", g(idn["crLfLinesInVendoredSources"])],
+            ["lines ending CR LF in the upstream sources", g(idn["crLfLinesInUpstreamSources"])],
+            ["deployed code equal to the code EVM ML-DSA conformance 01 deployed", yes(idn["deployedRuntimeEqualsBaseline"])],
+        ],
+    )
+    v, u, r = idn["vaultBuild"], idn["upstreamBuild"], idn["vaultRecord"]
+    L += table(
+        ["Build (" + idn["compiler"].split("+")[0] + ")", "Runtime bytes", "Runtime SHA-256", "Runtime without metadata, SHA-256"],
+        [
+            ["the Vault's record", g(r["runtimeBytes"]), r["runtimeSha256"], r["runtimeSansCborSha256"]],
+            ["from the Vault's vendored sources (tested here)", g(v["runtimeBytes"]), v["runtimeSha256"], v["runtimeSansCborSha256"]],
+            ["from the upstream checkout", g(u["runtimeBytes"]), u["runtimeSha256"], u["runtimeSansCborSha256"]],
+        ],
+    )
+    L += table(
+        ["Closure", "Vault commit", "Runtime bytes", "Runtime bytes the Vault records", "Equal"],
+        [
+            [name, c["source"], g(c["runtimeBytes"]), g(c["vaultRecordedRuntimeBytes"]), yes(c["equal"])]
+            for name, c in sorted(idn["closures"].items())
+        ],
+    )
+    L += ["## 2. The ML-DSA-65 battery on this build", ""]
+    classes = sorted({c for src in bat["bySource"].values() for c in src})
+    L += table(
+        ["Battery", *classes],
+        [[src, *[g(row.get(c, "0")) for c in classes]] for src, row in sorted(bat["bySource"].items())]
+        + [["all", *[g(bat["classes"].get(c, "0")) for c in classes]]],
+    )
+    L += table(
+        ["Against the sealed records of entry " + bat["entry"], "Cases"],
+        [
+            ["cases of the battery", g(bat["cases"])],
+            ["put to the verifier", g(bat["putToTheVerifier"])],
+            ["not put to it: the vendor's key preparation refused the key, as in the baseline", g(bat["keyRefusedCases"])],
+            ["same outcome", g(bat["sameOutcome"])],
+            ["same detail", g(bat["sameDetail"])],
+            ["same gas", g(bat["sameGas"])],
+            ["false acceptances", g(bat["falseAccepts"])],
+            ["false rejections", g(bat["falseRejects"])],
+            ["no verdict", g(bat["noVerdicts"])],
+            ["keys prepared / refused by the vendor's preparation", f"{g(bat['keysPrepared'])} / {g(bat['keysRefused'])}"],
+        ],
+    )
+    L += ["## 3. Keys and messages", ""]
+    L += table(
+        ["Key", "Implementations that derived the same key", "Role"],
+        [[k["id"], f"{len(a['keygen']['keys'][k['id']]['identical'])} of {len(NATIVE)}, and noble", k["role"]] for k in world["keys"]],
+    )
+    L += table(
+        ["Profile", "Vault commit", "Messages", "Fields", "Message bytes", "Bytes the source states", "Context bytes", "Signer"],
+        [
+            [
+                p["profile"],
+                p["source"],
+                g(p["messages"]),
+                g(p["fields"]),
+                g(p["messageBytes"]),
+                g(p["statedInSource"]) + ("" if p["statedLengthHolds"] else " (does not hold)"),
+                g(p["contextBytes"]),
+                p["signer"],
+            ]
+            for p in a["messages"]["profiles"]
+        ],
+    )
+    L += ["## 4. Signatures", ""]
+    L += table(
+        ["Valid signatures", "Count"],
+        [
+            ["made (each message with rnd of zeros and with a labelled rnd)", g(sig["positives"])],
+            ["the same bytes from all six implementations", g(sig["identicalFromAllSix"])],
+            ["the same bytes from noble", g(sig["nobleEqual"])],
+            ["accepted by every party", g(s["positivesAcceptedByEveryParty"])],
+        ],
+    )
+    opt: dict[str, dict[str, int]] = {}
+    for key, who in sig["optionalConstructions"].items():
+        name = key.rsplit("/", 1)[1]
+        row = opt.setdefault(name, {"identical": 0, "unsupported": 0, "bases": 0})
+        row["bases"] += 1
+        row["identical"] = max(row["identical"], sum(1 for x in who.values() if x == "identical"))
+        row["unsupported"] = max(row["unsupported"], sum(1 for x in who.values() if x == "unsupported"))
+    L += table(
+        [
+            "Signature made for a negative case",
+            "Profiles",
+            "Implementations giving the same bytes",
+            "Implementations without the construction",
+        ],
+        [[name, g(str(row["bases"])), g(str(row["identical"])), g(str(row["unsupported"]))] for name, row in sorted(opt.items())],
+    )
+    L += ["## 5. Verdicts", ""]
+    L += table(
+        ["", "Cases"],
+        [
+            ["cases", g(s["cases"])],
+            ["valid, accepted by every party", f"{g(s['positivesAcceptedByEveryParty'])} of {g(s['positives'])}"],
+            ["invalid, accepted by no party", f"{g(s['negativesAcceptedByNoParty'])} of {g(s['negatives'])}"],
+            ["invalid, rejected by every party", g(s["negativesRejectedByEveryParty"])],
+            ["invalid, rejected by some parties and refused by others", g(s["negativesWithALevelDifference"])],
+            ["false acceptances", g(s["falseAccepts"])],
+            ["false rejections", g(s["falseRejects"])],
+            ["answers that are neither accepted, rejected nor refused", g(s["anomalies"])],
+            ["invalid cases of a malformed size", g(s["malformedNegatives"])],
+            ["invalid cases of well-formed size refused by some party", g(s["wellFormedNegativesRefusedBySomeParty"])],
+        ],
+    )
+    by_party = conf["negativeAnswersByParty"]
+    L += table(
+        ["Party, on the invalid cases", *ANSWERS],
+        [[PARTY_NAME.get(p, p), *[g(by_party[p].get(c, "0")) for c in ANSWERS]] for p in PARTIES],
+    )
+    kinds: dict[str, list[int]] = {}
+    for t in conf["table"]:
+        if t["family"] != "negative":
+            continue
+        change = t["id"][len(f"N/{t['profile']}/") :]
+        row = kinds.setdefault(kind(change), [0, 0, 0])
+        row[0] += 1
+        row[1] += int(not t["falseAccept"])
+        row[2] += int(t["levelDifference"])
+    L += table(
+        ["What was changed", "Cases", "Accepted by no party", "With a level difference"],
+        [[k, g(str(n[0])), g(str(n[1])), g(str(n[2]))] for k, n in sorted(kinds.items())],
+    )
+    L += ["## 6. Every difference between parties", ""]
+    L += [
+        f"Verdict differences (one party accepts what another does not): {g(str(len(conf['verdictDisagreements'])))}.",
+        "Level differences (all say no; some reject, some refuse), by stated change:",
+        "",
+    ]
+    L += table(
+        ["Change", "Profiles", "Refuse", "Reject"],
+        [
+            [
+                f"{d['change']}: {d['what']}",
+                g(str(len(d["profiles"]))),
+                ", ".join(PARTY_NAME.get(p, p) for p in PARTIES if d["classes"][p] == "refused"),
+                ", ".join(PARTY_NAME.get(p, p) for p in PARTIES if d["classes"][p] == "rejected"),
+            ]
+            for d in conf["levelDifferences"]
+        ],
+    )
+    L += ["In the battery, how the verifier and noble each said no to the invalid cases (the verifier's reverts by their error):", ""]
+    L += table(
+        ["On-chain verifier", "noble", "Cases"],
+        [[*k.split(" | "), g(n)] for k, n in bat["invalidCasesVerifierBesideNoble"].items()],
+    )
+    L += ["## 7. Cost (Measured)", ""]
+    L += table(
+        ["Profile", "Message bytes", "Context bytes", "Calldata bytes", "Forwarded execution gas", "Transaction gas", "of which calldata"],
+        [
+            [
+                p["profile"],
+                g(p["messageBytes"]),
+                g(p["contextBytes"]),
+                span(p["calldataBytes"]),
+                span(p["forwardedGas"]),
+                span(p["transactionGas"]),
+                span(p["transactionCalldataGas"]),
+            ]
+            for p in costs["profiles"]
+        ],
+    )
+    L += table(
+        ["Other", "Gas"],
+        [[f"an invalid case, {cls} on chain ({g(st['n'])} cases)", span(st)] for cls, st in sorted(costs["negatives"].items())]
+        + [
+            [
+                f"setKey, one expanded key of {g(str(costs['expandedKeyBytes'][0]))} bytes ({g(costs['setKeyGas']['n'])} keys)",
+                span(costs["setKeyGas"]),
+            ]
+        ]
+        + [[f"deployment: {name} ({g(costs['runtimeBytes'][name])} bytes)", g(gas)] for name, gas in sorted(costs["deployGas"].items())],
+    )
+    sp = costs["vaultRecorded"]["VaultPqSpendClosurePrototype"]
+    cr = costs["vaultRecorded"]["VaultPqCredentialClosurePrototype"]
+    L += table(
+        ["The Vault's own recorded figures (Read; whole calls of a closure, not verifications)", "Gas"],
+        [
+            [
+                "spend closure: a spend, least and greatest of " + g(sp["spend"]["transactions"]),
+                f"{g(sp['spend']['gasUsedMin'])} to {g(sp['spend']['gasUsedMax'])}",
+            ],
+            ["rotation closure: a spend", g(cr["spend"]["gasUsed"])],
+            ["rotation closure: a rotation (two verifications)", g(cr["rotateCredential"]["gasUsed"])],
+        ],
+    )
+    L += ["## 8. Versions", ""]
+    ver = a["versions"]
+    L += table(
+        ["Component", "Version"],
+        [[name, ver["implementations"][name]] for name in NATIVE]
+        + [[name, v2] for name, v2 in sorted(ver["harness"].items())]
+        + [["Node.js", ver["node"]], ["simulated EVM", ver["evm"]["client"]]]
+        + [[f"solc ({what})", v2] for what, v2 in sorted(ver["solc"].items())],
+    )
+    return "\n".join(L).rstrip("\n") + "\n"
+
+
+def main(argv: list[str]) -> int:
+    pkg, out = argv[1], argv[2]
+    text = render(pkg)
+    if "--check" in argv:
+        with open(out, encoding="ascii") as fh:
+            if fh.read() != text:
+                print(f"{out} does not match the package")
+                return 1
+        print(f"{out} matches")
+        return 0
+    with open(out, "w", encoding="ascii", newline="\n") as fh:
+        fh.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

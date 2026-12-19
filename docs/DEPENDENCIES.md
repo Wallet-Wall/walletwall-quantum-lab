@@ -283,6 +283,16 @@ compiler, the official solc 0.8.24 release binary, which the Vault names for its
 implementations and the harness's packages are those of earlier studies, unchanged; the packages were installed by
 `evm/tools/install.mjs` from the committed lockfile.
 
+## The inputs of Gen-2 guardian conformance 01
+
+Two more commits of the public Vault repository, read and never carried in this repository:
+`9891c747abc13256dccdf51e50857ef5b2dce7e0` (the guardian closure; the verifier's vendored sources, pins and build
+record) and `829f7fa1f4d1edae1fda118df8664499571d9be1` (the delayed recovery closure), each the head of a public draft
+pull request when read and each fetched by its hash from the public repository. `evm/g2g-vault.lock.json` holds the
+SHA-512 of every file read from each, and the harness refuses to run if any differs. Nothing else is new: the
+verifier's upstream, the three compilers, the batteries, the six implementations and the harness's packages are those
+of Gen-2 verifier conformance 01, and no package was installed.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

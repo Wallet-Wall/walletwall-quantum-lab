@@ -11,6 +11,8 @@
 //   node src/g2v.mjs --phase world --plan ../experiments/g2v01/plan.json --zknox DIR --zknox-pins upstream.lock.json
 //        --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 //        --solc-zknox DIR --solc-vault DIR --solc-probe DIR --out DIR
+//   (a plan of version 2 names its Vault commits: --vault NAME=DIR for each, in place of the two --vault-... arguments;
+//    it may also state one request, the only state-changing call of a closure the runner ever makes: src/g2v_v2.mjs)
 //   node src/g2v.mjs --phase run   (the same arguments) --world WORLD.json --cases CASES.json --battery EMC-CASES.json
 //   node src/g2v.mjs --write-pins --plan PLAN --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,8 +30,10 @@ import { ascii, byteLength, calldataGas, hex, keccakHex, sha256Hex, sha512Hex, u
 import { EMC_REMAPPINGS, EMC_VENDOR_COMPILER, EMC_VENDOR_SETTINGS } from './emc_upstream.mjs';
 import {
   CREDENTIAL_RECORDS, CREDENTIAL_UNITS, SPEND_RECORDS, SPEND_UNITS, SPIKE_BUILD_RECORD, SPIKE_SOURCE_PINS, VAULT_FILES,
-  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, readForward,
+  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, planProblemsV2, readForward,
 } from './g2v_rules.mjs';
+import { closuresAndMessagesV2, vaultFilesV2 } from './g2v_v2.mjs';
+import { addr, buildIdentity, keccakPlain, plain, settingsOf, solcPathIn, u64, vaultSources, word } from './g2v_build.mjs';
 
 const has = (name) => process.argv.includes(name);
 const arg = (name) => {
@@ -44,22 +48,25 @@ const PS = 'ML-DSA-65';
 const IMPL = IMPLS.find((i) => i.id === 'zknox-65-code');
 /** The gas every eth_call carries: the EIP-7825 cap. */
 const CALL_GAS = 16_777_216;
-const plain = (h) => String(h).replace(/^0x/, '');
-const keccakPlain = (u8) => plain(keccakHex(u8));
 
 // ------------------------------------------------------------------------------------------------ Vault pins
 
-function vaultRoots() {
-  return { published: arg('--vault-published'), unpublished: arg('--vault-unpublished') };
+/** A plan of version 2 names its Vault commits and is given one checkout per name: --vault NAME=DIR, repeated. */
+const isV2 = (plan) => String(plan.schema).endsWith('/plan.v2');
+function vaultRoots(plan) {
+  if (!isV2(plan)) return { published: arg('--vault-published'), unpublished: arg('--vault-unpublished') };
+  const given = Object.fromEntries(process.argv.flatMap((a, i) => (a === '--vault' ? [process.argv[i + 1].split('=')] : [])));
+  for (const name of Object.keys(plan.vault.commits)) if (!given[name]) throw new Error(`missing --vault ${name}=DIR`);
+  return Object.fromEntries(Object.keys(plan.vault.commits).map((name) => [name, given[name]]));
 }
+const commitsOf = (plan) => (isV2(plan) ? Object.fromEntries(Object.entries(plan.vault.commits).map(([n, c]) => [n, c.commit])) : { published: plan.vault.published.commit, unpublished: plan.vault.unpublished.commit });
 
 function vaultPinnedFiles(plan, roots) {
   const out = {};
-  for (const source of ['published', 'unpublished']) {
-    const commit = plan.vault[source].commit;
+  for (const [source, commit] of Object.entries(commitsOf(plan))) {
     const head = execFileSync('git', ['-C', roots[source], 'rev-parse', 'HEAD']).toString().trim();
     if (head !== commit) throw new Error(`${roots[source]} is at ${head}, not ${commit}`);
-    for (const rel of VAULT_FILES[source]) out[`${commit}/${rel}`] = sha512Hex(readFileSync(join(roots[source], rel)));
+    for (const rel of isV2(plan) ? vaultFilesV2(plan, source) : VAULT_FILES[source]) out[`${commit}/${rel}`] = sha512Hex(readFileSync(join(roots[source], rel)));
   }
   return Object.fromEntries(Object.keys(out).sort().map((k) => [k, out[k]]));
 }
@@ -76,9 +83,9 @@ function writePins() {
   const plan = JSON.parse(readFileSync(arg('--plan'), 'utf8'));
   const lock = {
     repository: plan.vault.repository,
-    commits: { published: plan.vault.published.commit, unpublished: plan.vault.unpublished.commit },
-    note: 'SHA-512 of every Vault file the harness reads. The unpublished commit could not be fetched by a third party when this lock was written.',
-    files: vaultPinnedFiles(plan, vaultRoots()),
+    commits: commitsOf(plan),
+    note: isV2(plan) ? 'SHA-512 of every Vault file the harness reads, under the commit it was read from.' : 'SHA-512 of every Vault file the harness reads. The unpublished commit could not be fetched by a third party when this lock was written.',
+    files: vaultPinnedFiles(plan, vaultRoots(plan)),
   };
   writeFileSync(arg('--pins'), JSON.stringify(lock, null, 1) + '\n');
   log('wrote', arg('--pins'), Object.keys(lock.files).length, 'files');
@@ -86,108 +93,12 @@ function writePins() {
 
 // ------------------------------------------------------------------------------------------------ helpers
 
-function solcPathIn(dir, version) {
-  const rec = JSON.parse(readFileSync(join(dir, 'solc-record.json'), 'utf8'));
-  const b = rec.builds.find((x) => x.version === version);
-  if (!b) throw new Error(`no verified solc ${version} in ${dir}`);
-  return { path: join(dir, b.path), record: b };
-}
-
-/** A plan's settings (decimal and boolean strings) as solc settings. */
-function settingsOf(s) {
-  return { evmVersion: s.evmVersion, optimizer: { enabled: s.optimizer.enabled === 'true', runs: Number(s.optimizer.runs) } };
-}
-
-const word = (v) => ethers.zeroPadValue(ethers.toBeHex(BigInt(v)), 32).slice(2);
-const u64 = (v) => ethers.zeroPadValue(ethers.toBeHex(BigInt(v)), 8).slice(2);
-const addr = (a) => plain(a).toLowerCase();
-
-const lf = (text) => text.replace(/\r\n/g, '\n');
-const crLines = (text) => (text.match(/\r\n/g) ?? []).length;
-
-/** The verifier's sources as the Vault vendors them, under the vendor's source-unit names. */
-function vaultSources(vaultRoot) {
-  return Object.fromEntries(Object.entries(VENDORED_UNITS).map(([unit, rel]) => [unit, readFileSync(join(vaultRoot, rel), 'utf8')]));
-}
-
-/**
- * Which verifier this is. Two builds by the same compiler and settings: one from the sources the Vault vendors (the
- * build under test: it must reproduce the build the Vault records, digest for digest) and one from the lab's pinned
- * upstream checkout (the build EVM ML-DSA conformance 01 ran). What relates them is measured, not assumed: whether
- * the sources are the same bytes, whether they are the same text once line endings are set aside, and whether the
- * two builds are the same code once the compiler's metadata tail is set aside.
- */
-function buildIdentity({ zknoxRoot, vaultRoot, upstreamSources, vaultSrc, upstreamBuild, vaultBuild, helperHex }) {
-  const record = JSON.parse(readFileSync(join(vaultRoot, SPIKE_BUILD_RECORD), 'utf8')).comparable;
-  const pins = JSON.parse(readFileSync(join(vaultRoot, SPIKE_SOURCE_PINS), 'utf8'));
-  const pinned = new Set();
-  for (const up of Object.values(pins.upstreams)) for (const f of Object.values(up.files)) pinned.add(f.sha256);
-  const units = Object.keys(vaultSrc).sort();
-  const perUnit = units.map((unit) => {
-    const up = upstreamSources[unit] ?? '';
-    const v = vaultSrc[unit];
-    return {
-      unit,
-      upstreamSha256: sha256Hex(up),
-      vaultVendoredSha256: sha256Hex(v),
-      vaultBuildRecordSha256: record.sourceUnits[unit] ?? '',
-      vaultSourcePinListed: pinned.has(sha256Hex(v)),
-      vaultCrLfLines: crLines(v),
-      upstreamCrLfLines: crLines(up),
-      byteEqual: up === v,
-      equalOnceLineEndingsAreSetAside: lf(up) === lf(v),
-    };
-  });
-  const js = Object.entries(VENDORED_JS).map(([rel, vendored]) => {
-    const up = readFileSync(join(zknoxRoot, rel), 'utf8');
-    const v = readFileSync(join(vaultRoot, vendored), 'utf8');
-    return { file: rel, upstreamSha256: sha256Hex(up), vaultVendoredSha256: sha256Hex(v), vaultCrLfLines: crLines(v), byteEqual: up === v, equalOnceLineEndingsAreSetAside: lf(up) === lf(v) };
-  });
-  const vaultHelper = readFileSync(join(vaultRoot, VENDORED_HELPER), 'utf8').trim();
-  const digests = (c) => {
-    const creation = unhex(c.bytecode);
-    const runtime = unhex(c.deployedBytecode);
-    const split = splitCbor(c.deployedBytecode);
-    return { creationBytecodeBytes: creation.length, creationBytecodeSha256: sha256Hex(creation), runtimeBytes: runtime.length, runtimeSha256: sha256Hex(runtime), runtimeSansCborSha256: sha256Hex(unhex(split.code)), cborTailBytes: split.cborBytes };
-  };
-  const dv = digests(vaultBuild);
-  const du = digests(upstreamBuild);
-  const labSettings = { ...VENDOR_SETTINGS, remappings: UPSTREAM.remappings };
-  const checks = {
-    sourceUnitsSameSet: JSON.stringify(units) === JSON.stringify(Object.keys(record.sourceUnits).sort()) && JSON.stringify(units) === JSON.stringify(Object.keys(upstreamSources).sort()),
-    vaultSourcesAreWhatItsRecordsName: perUnit.every((u) => u.vaultVendoredSha256 === u.vaultBuildRecordSha256 && u.vaultSourcePinListed),
-    vaultBuildRecordDetailsEqual: record.cborTailBytes + 2 === dv.cborTailBytes && JSON.stringify(record.immutableReferences) === JSON.stringify(vaultBuild.immutableReferences),
-    sourcesEqualOnceLineEndingsAreSetAside: perUnit.every((u) => u.equalOnceLineEndingsAreSetAside),
-    expansionModulesEqualOnceLineEndingsAreSetAside: js.every((f) => f.equalOnceLineEndingsAreSetAside),
-    helperEqual: vaultHelper === helperHex,
-    compilerEqual: vaultBuild.compilerVersion.startsWith(`${record.solc}+commit.${record.solcCommit}`) && vaultBuild.compilerVersion === upstreamBuild.compilerVersion,
-    settingsEqual: JSON.stringify(labSettings) === JSON.stringify({ evmVersion: record.settings.evmVersion, viaIR: record.settings.viaIR, optimizer: record.settings.optimizer, remappings: record.settings.remappings }),
-    vaultBuildReproduced: dv.creationBytecodeSha256 === record.creationBytecodeSha256 && dv.creationBytecodeBytes === record.creationBytecodeBytes && dv.runtimeSha256 === record.runtimeSha256 && dv.runtimeBytes === record.runtimeBytes && dv.runtimeSansCborSha256 === record.runtimeSansCborSha256,
-    sameRuntimeCodeAsUpstreamBuildOnceMetadataIsSetAside: dv.runtimeSansCborSha256 === du.runtimeSansCborSha256 && dv.runtimeBytes === du.runtimeBytes && dv.cborTailBytes === du.cborTailBytes,
-  };
-  return {
-    checks,
-    allHold: Object.values(checks).every(Boolean),
-    observations: {
-      sourcesByteEqualToUpstream: perUnit.every((u) => u.byteEqual),
-      expansionModulesByteEqualToUpstream: js.every((f) => f.byteEqual),
-      runtimeByteEqualToUpstreamBuild: dv.runtimeSha256 === du.runtimeSha256,
-      creationByteEqualToUpstreamBuild: dv.creationBytecodeSha256 === du.creationBytecodeSha256,
-    },
-    compiler: vaultBuild.compilerVersion,
-    vaultRecord: { solc: record.solc, solcCommit: record.solcCommit, creationBytecodeBytes: record.creationBytecodeBytes, creationBytecodeSha256: record.creationBytecodeSha256, runtimeBytes: record.runtimeBytes, runtimeSha256: record.runtimeSha256, runtimeSansCborSha256: record.runtimeSansCborSha256 },
-    vaultBuild: dv,
-    upstreamBuild: du,
-    helper: { sha256: sha256Hex(helperHex), bytes: helperHex.length / 2 },
-    sourceUnits: perUnit,
-    expansionModules: js,
-  };
-}
-
 // ------------------------------------------------------------------------------------------------ the world
 
 async function buildWorld(A, plan) {
-  const roots = vaultRoots();
+  const roots = vaultRoots(plan);
+  const v2 = isV2(plan);
+  const spikeRoot = v2 ? roots[plan.vault.spikeFrom] : roots.published;
   const world = await createWorld('edr');
   const call = async (to, I, fn, args) => I.decodeFunctionResult(fn, await world.call(to, I.encodeFunctionData(fn, args), CALL_GAS));
   const codeHash = async (a) => keccakPlain(unhex(await world.rpc('eth_getCode', [a, 'latest'])));
@@ -201,11 +112,11 @@ async function buildWorld(A, plan) {
   const helper = await world.deploy(world.rawInitcode(helperHex));
   note('keccak-helper', null, helper);
   const upstreamSources = importClosure(zRoot, IMPL.entry, UPSTREAM.remappings);
-  const vaultSrc = vaultSources(roots.published);
+  const vaultSrc = vaultSources(spikeRoot);
   const build = (sources) => compileSources({ solc: zSolc.path, sources, unit: IMPL.entry, contract: IMPL.contract, settings: VENDOR_SETTINGS, remappings: UPSTREAM.remappings });
   const upstreamBuild = build(upstreamSources);
   const zC = build(vaultSrc);
-  const identity = buildIdentity({ zknoxRoot: zRoot, vaultRoot: roots.published, upstreamSources, vaultSrc, upstreamBuild, vaultBuild: zC, helperHex });
+  const identity = buildIdentity({ zknoxRoot: zRoot, vaultRoot: spikeRoot, upstreamSources, vaultSrc, upstreamBuild, vaultBuild: zC, helperHex });
   if (!identity.allHold) throw new Error(`the verifier build is not what the Vault records, or not the upstream code: ${JSON.stringify(identity.checks)}`);
   // the build under test is the Vault's: its sources, its bytes
   const verifier = await world.deploy(zC.bytecode + abi.encode(['address'], [helper.address]).slice(2));
@@ -216,7 +127,9 @@ async function buildWorld(A, plan) {
   for (const { start, length } of refs) expected = expected.slice(0, start * 2) + plain(abi.encode(['address'], [helper.address])).slice(64 - length * 2) + expected.slice((start + length) * 2);
   identity.checks.deployedCodeIsTheVaultsBuild = refs.length > 0 && expected === plain(verifier.code);
   // the unpublished commit must carry the same verifier: every spike file read is the same bytes in both commits
-  identity.checks.bothVaultCommitsCarryTheSameVerifier = SPIKE_FILES.every((rel) => sha512Hex(readFileSync(join(roots.published, rel))) === sha512Hex(readFileSync(join(roots.unpublished, rel))));
+  const sameSpike = (a, b) => SPIKE_FILES.every((rel) => sha512Hex(readFileSync(join(a, rel))) === sha512Hex(readFileSync(join(b, rel))));
+  if (v2) identity.checks.everyVaultCommitCarriesTheSameVerifier = Object.values(roots).every((r) => sameSpike(spikeRoot, r));
+  else identity.checks.bothVaultCommitsCarryTheSameVerifier = sameSpike(roots.published, roots.unpublished);
   identity.allHold = Object.values(identity.checks).every(Boolean);
   if (!identity.allHold) throw new Error(`the deployed verifier is not the Vault's build in both commits: ${JSON.stringify(identity.checks)}`);
   const Z = new ethers.Interface(zC.abi);
@@ -250,6 +163,7 @@ async function buildWorld(A, plan) {
   const vSettings = settingsOf(plan.vault.settings);
   const compileVault = (root, unit, contract) => compileSources({ solc: vSolc.path, sources: { [unit]: readFileSync(join(root, unit), 'utf8') }, unit, contract, settings: vSettings });
   const synthetic = (name) => ethers.getAddress('0x' + keccakPlain(ascii(plan.labels.address + name)).slice(24)).toLowerCase();
+  const legacy = async () => {
   const signers = { K1: synthetic('ecdsa-signer/K1'), K2: synthetic('ecdsa-signer/K2') };
   const closures = {};
   for (const [source, units, contract, assetContract, records] of [
@@ -315,9 +229,12 @@ async function buildWorld(A, plan) {
       messages.push({ id: `${p.id}/${a.id}`, profile: p.id, act: a.id, key: p.signer, context, message: plain(message), messageBytes: byteLength(message), messageSha512: sha512Hex(unhex(message)), fields: ordered });
     }
   }
+  return { signers, closures, profiles, messages };
+  };
+  const { signers, closures, profiles, messages, principals, requests } = v2 ? await closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) : await legacy();
 
   const record = {
-    schema: 'walletwall.quantum-lab/gen2-verifier-conformance-01/world.v1',
+    schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/world.v1`,
     parameterSet: PS,
     chainId: world.chainId,
     identity,
@@ -327,6 +244,7 @@ async function buildWorld(A, plan) {
     closures: Object.fromEntries(Object.entries(closures).map(([k, c]) => [k, { address: c.address.toLowerCase(), asset: c.asset.toLowerCase(), runtimeBytes: c.runtimeBytes, vaultRecordedRuntimeBytes: c.vaultRecordedRuntimeBytes, source: c.source, vaultMeasurements: c.vaultMeasurements }])),
     profiles,
     messages,
+    ...(principals ? { principals, requests } : {}),
   };
   return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }
@@ -341,10 +259,10 @@ function common() {
   mkdirSync(A.out, { recursive: true });
   const planText = readFileSync(A.plan);
   const plan = JSON.parse(planText.toString('utf8'));
-  const bad = planProblems(plan);
+  const bad = isV2(plan) ? planProblemsV2(plan) : planProblems(plan);
   if (bad.length) throw new Error(`plan: ${bad.join('; ')}`);
   const zLock = checkPins(A.zknox, A.zknoxPins);
-  const vLock = checkVaultPins(plan, vaultRoots(), A.pins);
+  const vLock = checkVaultPins(plan, vaultRoots(plan), A.pins);
   log('pins OK', Object.keys(zLock.files).length, '+', Object.keys(vLock.files).length);
   return { A, plan, planText, zLock, vLock };
 }
@@ -436,7 +354,7 @@ async function phaseRun() {
 
   const pkg = (p) => JSON.parse(readFileSync(join(EVM_DIR, 'node_modules', p, 'package.json'), 'utf8')).version;
   writeRecord(join(A.out, 'environment.json'), {
-    schema: 'walletwall.quantum-lab/gen2-verifier-conformance-01/environment.v1',
+    schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/environment.v1`,
     node: process.version,
     platform: `${process.platform}-${process.arch}`,
     packages: Object.fromEntries(['hardhat', '@nomicfoundation/edr', 'ethers', '@noble/post-quantum', '@noble/hashes'].map((p) => [p, pkg(p)])),
@@ -451,8 +369,8 @@ async function phaseRun() {
     callGas: CALL_GAS,
     intrinsicGasOfEmptyCalldata: calldataGas(new Uint8Array(0)).standard,
   });
-  writeRecord(join(A.out, 'verdicts.json'), { schema: 'walletwall.quantum-lab/gen2-verifier-conformance-01/verdicts.v1', verdicts });
-  writeRecord(join(A.out, 'battery.json'), { schema: 'walletwall.quantum-lab/gen2-verifier-conformance-01/battery.v1', entry: IMPL.id, keys: batteryKeys, cases: replay });
+  writeRecord(join(A.out, 'verdicts.json'), { schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/verdicts.v1`, verdicts });
+  writeRecord(join(A.out, 'battery.json'), { schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/battery.v1`, entry: IMPL.id, keys: batteryKeys, cases: replay });
   log('done');
 }
 

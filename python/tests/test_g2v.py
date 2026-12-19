@@ -159,10 +159,10 @@ def base_of(profile: dict[str, Any]) -> dict[str, Any]:
     n = int(profile["messageBytes"])
     return {
         "key": profile["signer"],
-        "message": bytes(range(256)) * 2,
+        "message": bytes(range(256)) * 4,
         "context": profile["context"].encode("ascii"),
         "signature": bytes([7]) * cs.SIG_BYTES,
-    } | {"message": (bytes(range(256)) * 2)[:n]}
+    } | {"message": (bytes(range(256)) * 4)[:n]}
 
 
 def test_each_negative_case_is_one_stated_change_from_its_base() -> None:
@@ -534,3 +534,138 @@ def test_a_cost_is_kept_only_beside_an_accepted_signature() -> None:
         an.costs(p, world, table, verdicts)
     with pytest.raises(an.AnalysisError):
         an.stats([])
+
+
+# ---------------------------------------------------------------------------------------------------- a version-2 plan
+
+
+def guardian_plan() -> dict[str, Any]:
+    with open(os.path.join(REPO, "experiments", "g2g01", "plan.json"), encoding="ascii") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def fake_world2(p: dict[str, Any]) -> dict[str, Any]:
+    """Like fake_world, with a message only for the acts each profile has."""
+    w = fake_world(p)
+    keep = {f"{q['id']}/{a}" for q in p["profiles"] for a in cs.acts_of(p, q)}
+    w["messages"] = [m for m in w["messages"] if m["id"] in keep]
+    return w
+
+
+def test_profiles_that_share_a_context_are_not_each_others_wrong_context() -> None:
+    p = guardian_plan()
+    own = {q["id"]: q["context"] for q in p["profiles"]}
+    distinct = len(set(own.values()))
+    assert distinct < len(own)  # seats share a context in this plan
+    for pid, context in own.items():
+        others = cs.other_contexts(p, pid)
+        # one profile for each context that is not this profile's own, and never its own
+        assert context not in {own[o] for o in others}
+        assert len({own[o] for o in others}) == len(others) == distinct - 1
+    # the three seats approving a recovery sign under one context: none is a wrong context for another
+    seats = [q["id"] for q in p["profiles"] if q["id"].startswith("guardian/recover-approval/")]
+    assert len(seats) == 3 and not set(seats) & set(cs.other_contexts(p, seats[1]))
+    # in the first plan every context is its own, so nothing changes there
+    first = plan()
+    for q in first["profiles"]:
+        assert cs.other_contexts(first, q["id"]) == [o["id"] for o in first["profiles"] if o["id"] != q["id"]]
+
+
+def test_a_profile_has_a_message_for_every_act_unless_it_names_its_own() -> None:
+    p = guardian_plan()
+    every = [a["id"] for a in p["acts"]]
+    single = [q for q in p["profiles"] if "acts" in q]
+    assert [q["id"] for q in single] == ["recovery/recover-possession"] and cs.acts_of(p, single[0]) == ["A1"]
+    assert all(cs.acts_of(p, q) == every for q in p["profiles"] if "acts" not in q)
+    assert all(cs.acts_of(plan(), q) == [a["id"] for a in plan()["acts"]] for q in plan()["profiles"])
+    cs.check_messages(p, fake_world2(p))
+    # a message for an act the profile does not have, or none for one it has, is refused
+    with pytest.raises(cs.G2vError):
+        cs.check_messages(p, fake_world(p))
+    w = fake_world2(p)
+    w["messages"] = [m for m in w["messages"] if m["id"] != "recovery/recover-possession/A1"]
+    with pytest.raises(cs.G2vError):
+        cs.check_messages(p, w)
+
+
+def test_the_cases_a_version_2_plan_calls_for() -> None:
+    p = guardian_plan()
+    want = cs.expected_case_ids(p)
+    contexts = len({q["context"] for q in p["profiles"]})
+    assert sum(1 for i in want if i.startswith("P/")) == 2 * sum(len(cs.acts_of(p, q)) for q in p["profiles"])
+    for profile in p["profiles"]:
+        pid = profile["id"]
+        mine = {i for i in want if i.startswith(f"N/{pid}/")}
+        # every other profile's signature, but only the contexts that are not this profile's own
+        assert sum(1 for i in mine if "/SIGNATURE-OF-" in i) == len(p["profiles"]) - 1
+        assert sum(1 for i in mine if "/CONTEXT-OF-" in i) == contexts - 1
+        assert sum(1 for i in mine if "/FIELD-" in i) == len(profile["layout"])
+        # another act's signature is a case exactly where the profile has another act
+        one_act = len(cs.acts_of(p, profile)) == 1
+        assert (f"N/{pid}/OTHER-ACT" in mine) is not one_act
+        material_ = material() | {
+            "crossContexts": dict.fromkeys(cs.other_contexts(p, pid), b"c"),
+            "crossSignatures": dict.fromkeys([q["id"] for q in p["profiles"] if q["id"] != pid], b"s" * cs.SIG_BYTES),
+        }
+        if one_act:
+            material_["otherActSignature"] = None
+        assert {c["id"] for c in cs.negatives(profile, base_of(profile), material_)} == mine
+
+
+def test_the_head_length_a_version_2_source_states_is_compared_with_the_layout() -> None:
+    p = guardian_plan()
+    m = an.messages(p, fake_world2(p))
+    assert m["statedLengthsThatDoNotHold"] == []
+    assert all(r["headBytes"] == r["headStatedInSource"] == 340 and r["statedLengthHolds"] for r in m["profiles"])
+    assert [r["messageBytes"] for r in m["profiles"]] == [int(q["messageBytes"]) for q in p["profiles"]]
+    p["closures"][0]["headStatedInSource"] = "320"
+    m = an.messages(p, fake_world2(p))
+    assert m["statedLengthsThatDoNotHold"] == [q["id"] for q in p["profiles"] if q["contract"] == p["closures"][0]["contract"]]
+    # the first plan must state a length for every message: one that states none concludes nothing
+    first = plan()
+    del first["profiles"][0]["statedInSource"]
+    with pytest.raises(KeyError):
+        an.messages(first, fake_world(first))
+
+
+def made_request(p: dict[str, Any]) -> dict[str, Any]:
+    c = next(c for c in p["closures"] if "request" in c)
+    r = c["request"]
+    at = int(r["blockTimestamp"])
+    executable = at + int(c["parameters"]["recoveryDelay"]["value"])
+    return {
+        c["id"]: {
+            "function": r["function"],
+            "minedAt": str(at),
+            "executableAt": str(executable),
+            "expiresAt": str(executable + int(c["parameters"]["recoveryExpiry"]["value"])),
+            "nonce": r["nonce"],
+            "deadline": r["deadline"],
+        }
+    }
+
+
+def test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again() -> None:
+    p = guardian_plan()
+    got = an.requests(p, {"requests": made_request(p)})
+    assert got["everyRequestHolds"] is True and len(got["requests"]) == 1
+    row = got["requests"][0]
+    assert (row["pinnedBlockTime"], row["executableAt"], row["expiresAt"]) == (2100000000, 2100604800, 2101814400)
+    for field, value in (
+        ("minedAt", "2100000001"),
+        ("executableAt", "2100604801"),
+        ("expiresAt", "2101814399"),
+        ("nonce", "1"),
+        ("deadline", "1"),
+        ("function", "other"),
+    ):
+        made = made_request(p)
+        made["recovery"][field] = value
+        assert an.requests(p, {"requests": made})["everyRequestHolds"] is False, field
+    # a request the plan does not state, or a stated one that was not made, concludes nothing
+    with pytest.raises(an.AnalysisError):
+        an.requests(p, {"requests": {}})
+    with pytest.raises(an.AnalysisError):
+        an.requests(p, {"requests": made_request(p) | {"guardian": {}}})
+    assert an.requests(plan(), {}) == {"requests": [], "everyRequestHolds": True}

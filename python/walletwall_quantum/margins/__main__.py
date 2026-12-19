@@ -5,6 +5,11 @@ Commands:
         the margin model (deterministic arithmetic); exit 1 if a standards table cell disagrees
   validate --params FILE [--out FILE] [--run-id ID] [--allow-large]
         the bounded computational checks; exit 1 if a row is outside its tolerance
+  signatures --params FILE [--out FILE] [--run-id ID]
+        signature margins 01: the few-time exponent of SLH-DSA sets against signatures issued;
+        exit 1 if a standards cell or a published figure disagrees
+  few-time --params FILE [--out FILE] [--run-id ID]
+        the few-time formula checked at small sizes; exit 1 if a row fails
   check FILE...
         verify each artifact, recompute its results from its own inputs and compare commitments;
         exit 1 if any file does not verify, cannot be recomputed or computes to other results
@@ -25,7 +30,7 @@ from ..digest import TAG_LAB_RESULTS, l1_digest
 from ..jcs import canonicalize
 from ..jsonstrict import AdmissionError, admit
 from ..provenance import default_run_id
-from . import MODEL_ID, VALIDATION_ID, model
+from . import FEW_TIME_ID, MODEL_ID, SIGNATURE_MODEL_ID, VALIDATION_ID, model, sigmodel
 
 
 def _admit(path: str) -> Any:
@@ -78,6 +83,10 @@ def _recompute(value: dict[str, Any]) -> dict[str, Any]:
         return model.run_model(inputs)
     if inputs.get("experiment") == VALIDATION_ID:
         return model.run_validation(inputs, allow_large=True)
+    if inputs.get("model") == SIGNATURE_MODEL_ID:
+        return sigmodel.run_signature_model(inputs)
+    if inputs.get("experiment") == FEW_TIME_ID:
+        return sigmodel.run_few_time_validation(inputs)
     raise model.ParamError("NOT_A_QL04_ARTIFACT")
 
 
@@ -93,6 +102,14 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--out", default="ql04-generic-attack-validation-01.json")
     v.add_argument("--run-id", default=None)
     v.add_argument("--allow-large", action="store_true")
+    s = sub.add_parser("signatures")
+    s.add_argument("--params", required=True)
+    s.add_argument("--out", default="ql04-signature-margins-01.json")
+    s.add_argument("--run-id", default=None)
+    f = sub.add_parser("few-time")
+    f.add_argument("--params", required=True)
+    f.add_argument("--out", default="ql04-few-time-validation-01.json")
+    f.add_argument("--run-id", default=None)
     c = sub.add_parser("check")
     c.add_argument("files", nargs="+")
     try:
@@ -100,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         return 64 if exc.code not in (0, None) else 0
 
-    if a.cmd in ("model", "validate"):
+    if a.cmd in ("model", "validate", "signatures", "few-time"):
         run_id = a.run_id or default_run_id()
         if not artifact.is_id(run_id):
             print("--run-id must match [a-z0-9][a-z0-9._-]{2,127}", file=sys.stderr)
@@ -109,10 +126,16 @@ def main(argv: list[str] | None = None) -> int:
             if a.cmd == "model":
                 value = model.build_model_artifact(_admit(a.params), run_id)
                 ok = _model_ok(value["results"])
-            else:
+            elif a.cmd == "validate":
                 value = model.build_validation_artifact(_admit(a.params), run_id, a.allow_large)
                 ok = _validation_ok(value["results"])
-        except (model.ParamError, artifact.ArtifactError) as exc:
+            elif a.cmd == "signatures":
+                value = sigmodel.build_signature_artifact(_admit(a.params), run_id)
+                ok = sigmodel.signature_model_ok(value["results"])
+            else:
+                value = sigmodel.build_few_time_artifact(_admit(a.params), run_id)
+                ok = sigmodel.few_time_ok(value["results"])
+        except (model.ParamError, sigmodel.ParamError, artifact.ArtifactError) as exc:
             # A parameter file the model refuses, or one whose content cannot be put in an artifact.
             print(f"refused: {exc}", file=sys.stderr)
             return 65
@@ -130,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{path}: NOT VERIFIED: {exc}")
             status = 1
             continue
-        except model.ParamError as exc:
+        except (model.ParamError, sigmodel.ParamError) as exc:
             print(f"{path}: NOT A QL-04 ARTIFACT THIS VERSION CAN RECOMPUTE: {exc}")
             status = 1
             continue

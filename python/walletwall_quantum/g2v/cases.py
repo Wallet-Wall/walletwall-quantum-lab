@@ -152,6 +152,9 @@ def expected_case_ids(plan: Mapping[str, Any]) -> set[str]:
         # another act's signature is a case only where the profile has another act
         ids.update(f"N/{pid}/{c}" for c in FIXED_CHANGES if c != "OTHER-ACT" or len(acts_of(plan, p)) > 1)
         ids.update(f"N/{pid}/SIGNATURE-OF-{other['id']}" for other in plan["profiles"] if other["id"] != pid)
+        # where the plan names the key this profile's role was held with before a transition: that key in its place
+        if "superseded" in p:
+            ids.update((f"N/{pid}/SUPERSEDED-KEY-SIGNS", f"N/{pid}/SUPERSEDED-KEY-ARGUMENT"))
         ids.update(f"N/{pid}/CONTEXT-OF-{other}" for other in other_contexts(plan, pid))
     return ids
 
@@ -208,6 +211,17 @@ def negatives(profile: Mapping[str, Any], base: Mapping[str, Any], material: Map
         "OTHER-KEY", "a valid signature by a key that holds no role, over this message and context", signature=material["otherKeySignature"]
     )
     case("KEY-ARGUMENT", "the valid signature checked against a key that holds no role", key=material["otherKey"])
+    if material.get("supersededKey") is not None:
+        case(
+            "SUPERSEDED-KEY-SIGNS",
+            "a valid signature over this message and context by the key that held this role before the transition",
+            signature=material["supersededSignature"],
+        )
+        case(
+            "SUPERSEDED-KEY-ARGUMENT",
+            "the valid signature checked against the key that held this role before the transition",
+            key=material["supersededKey"],
+        )
     case(
         "DIGEST-SHA512",
         "a valid signature by the signer over the SHA-512 digest of the message, offered for the message",
@@ -339,6 +353,10 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
     for pid, b in bases.items():
         extra.append(sign_op(f"X/{pid}/other-key", other_key, b["message"], b["context"]))
         extra.append(sign_op(f"X/{pid}/digest", b["key"], hashlib.sha512(b["message"]).digest(), b["context"]))
+    for p in plan["profiles"]:
+        if "superseded" in p:
+            b = bases[p["id"]]
+            extra.append(sign_op(f"X/{p['id']}/superseded", p["superseded"], b["message"], b["context"]))
     material_sigs, material_who = sign_all(extra)
     # two more constructions by the signer, each offered as what it is not: HashML-DSA and the internal interface.
     # Not every implementation offers both; at least two must, and those that do must give the same bytes.
@@ -366,6 +384,8 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
         others = [q["id"] for q in plan["profiles"] if q["id"] != pid]
         material = {
             "otherKey": other_key,
+            "supersededKey": p.get("superseded"),
+            "supersededSignature": material_sigs.get(f"X/{pid}/superseded"),
             "otherKeySignature": material_sigs[f"X/{pid}/other-key"],
             "digestSignature": material_sigs[f"X/{pid}/digest"],
             "otherActSignature": other_act_signature(p),

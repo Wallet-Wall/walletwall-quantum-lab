@@ -344,6 +344,35 @@ The cases, the battery, the `run` phase and the analysis are the commands of the
 run takes about a minute and a half. Running the first study's commands again with this code must give its sealed
 records byte for byte; the sealing run does so and refuses to seal otherwise.
 
+## Messages across state transitions (Gen-2 stateful conformance 01)
+
+The same runner with a plan of version 3, `../experiments/g2s01/plan.json`. Each closure has a `script`: a list of
+state-changing calls, each with the block time it is mined at (`at`), the outcome expected (`expect`, `ACCEPT` or the
+name of an error of the closure) and what it is meant to show. A step marked `trial` is made on a snapshot
+(`evm_snapshot`, `evm_revert`) and leaves no trace; the others form the main line, must be accepted, and move the
+closure on. A profile names the step after which its message is read (`stage`), the party bound to each role
+(`bind`), the generations and request fields expected there (`expect`) and, where its role or seat changed hands,
+the key that held it before (`superseded`). `src/g2v_v3.mjs` reads it. Results and their interpretation:
+`research/GEN2-STATEFUL-CONFORMANCE-01.md`, `research/gen2-stateful-conformance-01-results.md`,
+`evidence/gen2-stateful-conformance-01`.
+
+The Vault checkouts and the lock file are those of the section above. The chain's first block and every scripted
+call are mined at pinned times (`evm_setNextBlockTimestamp`), and the run stops if one is not. After every step and
+every restored snapshot the closure's getters must report what the runner's own model holds. A refusal is named by
+the same call asked before the transaction and again in the block it was mined in.
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2s01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_9891C747 --vault recovery=VAULT_829F7FA1 --pins g2g-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery, the `run` phase and the analysis are the commands of the first section with this plan. The
+analysis reports two verdicts: `ok` (verifier conformance) and `behaviourObserved` (what the closures did with the
+scripted calls); it exits nonzero if either fails. One run takes about two and a half minutes. Running the two
+earlier studies' commands again with this code must give their sealed records byte for byte; the sealing run does so
+and refuses to seal otherwise.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

@@ -249,6 +249,28 @@
 - **The two Vault commits were heads of draft pull requests.** A later change to a closure's messages, the verifier
   pin or the vendored sources makes this evidence describe something else.
 
+## Messages across state transitions (Gen-2 stateful conformance 01)
+
+- **Two kinds of result, kept apart.** Verifier conformance: the messages each closure computes after executed
+  recoveries and roster replacements, the signatures over them and the parties' verdicts. Behaviour observed: what
+  the closures did with 46 scripted calls. The second is an observation on those inputs and is not end-to-end
+  authorization assurance; it is not a review of the closures.
+- **Not exercised.** The classical cancellation and its bound; repeated or decreasing seats and the threshold beyond
+  two valid approvals (every guardian refusal observed is at the first seat given); deadlines of functions other
+  than the initiation and every deadline of the guardian closure; an incoming party that shares a key with a seated
+  one; other orders of the same acts.
+- **One script per closure, one delay and one expiry.** The window's boundaries were exercised for those values only.
+- **Timing rules are read from the pinned sources.** Where the README is silent (whether a deadline is inclusive) the
+  rule is the comparison in the code, so agreement with it says what the code does, not what was intended.
+- **A refusal's reason is asked, not traced.** It is the error the same call gives before the transaction and again
+  in the block the transaction was mined in; the two must agree. The transaction itself is not traced.
+- **Every block time is pinned,** the chain's first included; the values chosen lie after the simulated chain's
+  clock until May 2033.
+- **The other limits of Gen-2 guardian conformance 01 apply unchanged** (finite cases without published
+  expectations, key data and handles taken as given, closures compiled here, gas on a simulated EVM, noble not
+  independent of the key expansion, two libcrux builds of one code base, commits that were heads of draft pull
+  requests).
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

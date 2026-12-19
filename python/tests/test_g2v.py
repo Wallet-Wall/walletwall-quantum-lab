@@ -669,3 +669,243 @@ def test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again()
     with pytest.raises(an.AnalysisError):
         an.requests(p, {"requests": made_request(p) | {"guardian": {}}})
     assert an.requests(plan(), {}) == {"requests": [], "everyRequestHolds": True}
+
+
+# ---------------------------------------------------------------------------------------------------- a version-3 plan
+
+
+def stateful_plan() -> dict[str, Any]:
+    with open(os.path.join(REPO, "experiments", "g2s01", "plan.json"), encoding="ascii") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def made_steps(p: dict[str, Any]) -> list[dict[str, Any]]:
+    """The transitions record of a run in which every step did what the plan expects."""
+    out = []
+    for n, c in enumerate(p["closures"]):
+        cred = guard = 0
+        request: dict[str, str] | None = None
+        for s in c["script"]:
+            row = {
+                "closure": c["id"],
+                "id": s["id"],
+                "act": s["act"],
+                "at": s["at"],
+                "minedAt": s["at"],
+                "blockNumber": 7,
+                "expect": s["expect"],
+            }
+            row |= {"trial": s.get("trial", False), "outcome": s["expect"], "gasUsed": "100"}
+            if not row["trial"]:
+                cred += s["act"] in ("recover", "executeRecovery")
+                guard += s["act"] == "rotateGuardians"
+                if s["act"] == "initiateRecovery":
+                    e = int(s["at"]) + int(c["parameters"]["recoveryDelay"]["value"])
+                    x = e + int(c["parameters"]["recoveryExpiry"]["value"])
+                    request = {
+                        "requestNonce": s["nonce"],
+                        "executableAt": str(e),
+                        "expiresAt": str(x),
+                        "boundGuardianGeneration": str(guard),
+                    }
+                if s["act"] in ("executeRecovery", "cancelRecoveryByQuorum"):
+                    request = None
+                reports: dict[str, Any] = {"credentialGeneration": str(cred), "guardianGeneration": str(guard)}
+                if n == 1:
+                    reports["request"] = dict(request) if request else None
+                row["after"] = {"closureReports": reports}
+            out.append(row)
+    return out
+
+
+def test_a_superseded_key_makes_two_cases_where_the_plan_names_one() -> None:
+    p = stateful_plan()
+    want = cs.expected_case_ids(p)
+    named = [q for q in p["profiles"] if "superseded" in q]
+    assert 0 < len(named) < len(p["profiles"])
+    for profile in p["profiles"]:
+        pid = profile["id"]
+        has = "superseded" in profile
+        assert (f"N/{pid}/SUPERSEDED-KEY-SIGNS" in want) is has and (f"N/{pid}/SUPERSEDED-KEY-ARGUMENT" in want) is has
+        assert profile.get("superseded") != profile["signer"]
+        material_ = material() | {
+            "crossContexts": dict.fromkeys(cs.other_contexts(p, pid), b"c"),
+            "crossSignatures": dict.fromkeys([q["id"] for q in p["profiles"] if q["id"] != pid], b"s" * cs.SIG_BYTES),
+            "supersededKey": profile.get("superseded"),
+            "supersededSignature": b"o" * cs.SIG_BYTES if has else None,
+        }
+        if len(cs.acts_of(p, profile)) == 1:
+            material_["otherActSignature"] = None
+        base = base_of(profile)
+        made = {c["id"]: c for c in cs.negatives(profile, base, material_)}
+        assert set(made) == {i for i in want if i.startswith(f"N/{pid}/")}
+        if has:
+            # the superseded key signs in place of the signer; and the signer's signature is checked against it
+            assert made[f"N/{pid}/SUPERSEDED-KEY-SIGNS"]["key"] == base["key"]
+            assert made[f"N/{pid}/SUPERSEDED-KEY-SIGNS"]["signature"] == b"o" * cs.SIG_BYTES
+            assert made[f"N/{pid}/SUPERSEDED-KEY-ARGUMENT"]["key"] == profile["superseded"]
+            assert made[f"N/{pid}/SUPERSEDED-KEY-ARGUMENT"]["signature"] == base["signature"]
+
+
+def test_the_scripted_steps_of_the_committed_plan_as_derived() -> None:
+    p = stateful_plan()
+    t = an.transitions(p, {"transitions": made_steps(p)})
+    assert t["everyStepAsExpected"] and t["everyTimingRuleHolds"] and t["generationsHold"]
+    assert (t["mainLine"], t["trials"]) == (
+        sum(1 for c in p["closures"] for s in c["script"] if not s.get("trial")),
+        sum(1 for c in p["closures"] for s in c["script"] if s.get("trial")),
+    )
+    # every message function of both closures is read where its generation slots can be told apart
+    assert t["everyMessageFunctionTellsTheSlotsApart"] and len(t["messageFunctions"]) == 11
+    told = {(f["closure"], f["messageFunction"]): f["profilesThatTellTheSlotsApart"] for f in t["messageFunctions"]}
+    assert all(told.values())
+    # the two messages only the recovery closure has: told apart at the stage after the roster replaced itself twice
+    assert told[("recovery", "recoveryPossessionMessage")] == ["recovery@r4b/recover-possession"]
+    assert len(told[("recovery", "quorumCancelMessage")]) == 3
+    by_id = {(r["closure"], r["id"]): r for r in t["steps"]}
+    # the timing rules, derived from the plan's times alone
+    assert by_id[("recovery", "r0-deadline-passed")]["timingRule"] == "Expired"
+    assert by_id[("recovery", "r0-deadline-reached")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r1-one-second-early")]["timingRule"] == "TooEarly"
+    assert by_id[("recovery", "r1-first-second")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r1-last-second")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r1-expired")]["timingRule"] == "RecoveryExpired"
+    assert by_id[("recovery", "r1-second-request")]["timingRule"] == "RecoveryLive"
+    assert by_id[("recovery", "r1-request-after-expiry")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r4-second-request-last-second")]["timingRule"] == "RecoveryLive"
+    assert by_id[("recovery", "r4-cancel-last-second")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r4-cancel-expired")]["timingRule"] == "NoRecovery"
+    assert by_id[("recovery", "r3-executed-again")]["timingRule"] == "NoRecovery"
+    assert by_id[("guardian", "g1-recovery-replayed")]["timingRule"] == "permits"
+    assert by_id[("recovery", "r3-superseded-credential-pq")]["timingRule"] == "permits"
+    assert t["stepsATimingRuleRefuses"] == 8
+    assert (
+        set(t["timingRefusalsRequired"])
+        == an.timing_refusals_of(p)
+        == {"Expired", "TooEarly", "RecoveryExpired", "RecoveryLive", "NoRecovery"}
+    )
+    # a plan that scripts an execution and never requires TooEarly of a step leaves that refusal unobserved
+    q = stateful_plan()
+    q["closures"][1]["script"] = [x for x in q["closures"][1]["script"] if "one-second-early" not in x["id"]]
+    assert "TooEarly" in an.timing_refusals_of(q) - set(an.transitions(q, {"transitions": made_steps(q)})["timingRefusalsRequired"])
+    assert an.timing_refusals_of({"closures": [{"script": [{"act": "spend", "deadline": "1"}]}]}) == {"Expired"}
+    # the boundary steps sit exactly on the window computed from the initiation's block time
+    r1 = next(s for s in p["closures"][1]["script"] if s["id"] == "r1")
+    delay, expiry = (int(p["closures"][1]["parameters"][k]["value"]) for k in ("recoveryDelay", "recoveryExpiry"))
+    executable = int(r1["at"]) + delay
+    assert (by_id[("recovery", "r1-one-second-early")]["at"], by_id[("recovery", "r1-first-second")]["at"]) == (executable - 1, executable)
+    assert (by_id[("recovery", "r1-last-second")]["at"], by_id[("recovery", "r1-expired")]["at"]) == (
+        executable + expiry - 1,
+        executable + expiry,
+    )
+    assert [st["profiles"] for st in t["stages"]] == [1, 11, 2, 5, 10]
+    assert [st["boundGuardianGeneration"] for st in t["stages"]] == [None, None, 0, 2, None]
+
+
+def test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen() -> None:
+    p = stateful_plan()
+
+    def run(edit: Any) -> dict[str, Any]:
+        made = made_steps(p)
+        edit({(m["closure"], m["id"]): m for m in made})
+        return an.transitions(p, {"transitions": made})
+
+    # an outcome other than the expected one
+    t = run(lambda m: m[("guardian", "g1-superseded-credential-pq")].__setitem__("outcome", "ACCEPT"))
+    assert t["everyStepAsExpected"] is False
+    # a call accepted one second early, or refused in the first second: the timing rule fails even if a plan expected it
+    t = run(lambda m: m[("recovery", "r1-one-second-early")].__setitem__("outcome", "ACCEPT"))
+    assert t["everyTimingRuleHolds"] is False
+    t = run(lambda m: m[("recovery", "r1-first-second")].__setitem__("outcome", "TooEarly"))
+    assert t["everyTimingRuleHolds"] is False
+    t = run(lambda m: m[("recovery", "r1-expired")].__setitem__("outcome", "ACCEPT"))
+    assert t["everyTimingRuleHolds"] is False
+    t = run(lambda m: m[("recovery", "r0-deadline-reached")].__setitem__("outcome", "Expired"))
+    assert t["everyTimingRuleHolds"] is False
+    for step_, outcome in (
+        ("r4-second-request-last-second", "ACCEPT"),
+        ("r1-request-after-expiry", "RecoveryLive"),
+        ("r4-cancel-expired", "ACCEPT"),
+        ("r4-cancel-last-second", "NoRecovery"),
+    ):
+        t = run(lambda m, step_=step_, outcome=outcome: m[("recovery", step_)].__setitem__("outcome", outcome))
+        assert t["everyTimingRuleHolds"] is False, step_
+    # a recorded request the closure reports with another window, nonce or bound generation than the one derived
+    for field in ("executableAt", "expiresAt", "requestNonce", "boundGuardianGeneration"):
+        t = run(lambda m, field=field: m[("recovery", "r4b")]["after"]["closureReports"]["request"].__setitem__(field, "9"))
+        assert t["generationsHold"] is False, field
+    t = run(lambda m: m[("recovery", "r3")]["after"]["closureReports"].__setitem__("request", {"requestNonce": "0"}))
+    assert t["generationsHold"] is False
+    # a generation the closure reports that is not the one derived
+    t = run(lambda m: m[("guardian", "g3")]["after"]["closureReports"].__setitem__("credentialGeneration", "1"))
+    assert t["generationsHold"] is False
+    # a profile that expects another generation than the one derived for its stage
+    q = stateful_plan()
+    q["profiles"][1]["expect"]["guardianGeneration"] = "2"
+    assert an.transitions(q, {"transitions": made_steps(q)})["generationsHold"] is False
+    q = stateful_plan()
+    next(x for x in q["profiles"] if x["id"] == "recovery@r2/recover-possession")["expect"]["boundGuardianGeneration"] = "1"
+    assert an.transitions(q, {"transitions": made_steps(q)})["generationsHold"] is False
+    for field in ("executableAt", "expiresAt", "requestNonce"):
+        q = stateful_plan()
+        next(x for x in q["profiles"] if x["id"] == "recovery@r4b/recover-possession")["expect"][field] = "5"
+        assert an.transitions(q, {"transitions": made_steps(q)})["generationsHold"] is False
+
+
+def test_a_message_function_never_read_where_its_slots_differ_is_seen() -> None:
+    # without the stage after the two further roster replacements, the possession message of the recovery closure
+    # is read only where the credential generation equals the bound one
+    q = stateful_plan()
+    q["profiles"] = [x for x in q["profiles"] if x["stage"] != "recovery:r4b"]
+    t = an.transitions(q, {"transitions": made_steps(q)})
+    assert t["everyMessageFunctionTellsTheSlotsApart"] is False
+    assert [f["messageFunction"] for f in t["messageFunctions"] if not f["profilesThatTellTheSlotsApart"]] == ["recoveryPossessionMessage"]
+    # a message read only where its two generations are zero, or nonzero and the same, does not tell them apart
+    q = stateful_plan()
+    q["profiles"] = [x for x in q["profiles"] if x["stage"] != "guardian:g3" or x["id"] == "guardian@g3/spend"]
+    moved = next(x for x in q["profiles"] if x["id"] == "guardian@g3/spend")
+    moved["stage"], moved["expect"] = "guardian:g2", {"credentialGeneration": "1", "guardianGeneration": "1"}
+    t = an.transitions(q, {"transitions": made_steps(q)})
+    assert t["generationsHold"] and t["everyMessageFunctionTellsTheSlotsApart"] is False
+    assert {f["messageFunction"] for f in t["messageFunctions"] if not f["profilesThatTellTheSlotsApart"]} == {"spendMessage"}
+    # a message that names a request, read at a stage with none recorded
+    q = stateful_plan()
+    next(x for x in q["profiles"] if x["id"] == "recovery@r4b/recover-possession")["stage"] = "recovery:r5"
+    with pytest.raises(an.AnalysisError, match="none is recorded"):
+        an.transitions(q, {"transitions": made_steps(q)})
+    # a layout that names one generation only cannot be judged
+    q = stateful_plan()
+    q["profiles"][0]["layout"] = [x for x in q["profiles"][0]["layout"] if x[0] != "guardianGeneration"]
+    with pytest.raises(an.AnalysisError):
+        an.transitions(q, {"transitions": made_steps(q)})
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda made: made.pop(),
+        lambda made: made.append(dict(made[0])),
+        lambda made: made[3].__setitem__("at", "1"),
+        lambda made: made[3].__setitem__("minedAt", "1"),
+        lambda made: made[3].__setitem__("id", "other"),
+        lambda made: made[3].__setitem__("trial", False),
+        lambda made: made[1].__setitem__("outcome", "BadNonce"),
+        lambda made: made.reverse(),
+    ],
+)
+def test_steps_that_are_not_the_plans_conclude_nothing(edit: Any) -> None:
+    p = stateful_plan()
+    made = made_steps(p)
+    edit(made)
+    with pytest.raises(an.AnalysisError):
+        an.transitions(p, {"transitions": made})
+
+
+def test_plan_versions() -> None:
+    assert not an.is_version2(plan()) and not an.is_version3(plan())
+    assert an.is_version2(guardian_plan()) and not an.is_version3(guardian_plan())
+    assert an.is_version2(stateful_plan()) and an.is_version3(stateful_plan())
+    cs.check_messages(stateful_plan(), fake_world2(stateful_plan()))
+    m = an.messages(stateful_plan(), fake_world2(stateful_plan()))
+    assert m["statedLengthsThatDoNotHold"] == [] and len(m["profiles"]) == 29

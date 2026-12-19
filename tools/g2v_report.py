@@ -21,6 +21,7 @@ ANSWERS = ("accepted", "rejected", "refused")
 TITLES = {
     "gen2-verifier-conformance-01": "Gen-2 verifier conformance 01",
     "gen2-guardian-conformance-01": "Gen-2 guardian conformance 01",
+    "gen2-stateful-conformance-01": "Gen-2 stateful conformance 01",
 }
 CHECKS = {
     "sourceUnitsSameSet": "the Vault's build record, its vendored sources and the upstream import closure name the same source units",
@@ -92,6 +93,8 @@ def kind(change: str) -> str:
         "DIGEST-SHA512": "a signature over a digest of the message",
         "PREHASH-SHA512": "a HashML-DSA signature offered as pure",
         "INTERNAL": "an internal-interface signature offered as external",
+        "SUPERSEDED-KEY-SIGNS": "a valid signature, over the same message, by the key that held the role before",
+        "SUPERSEDED-KEY-ARGUMENT": "the key that held the role before as the key argument",
     }[change]
 
 
@@ -107,7 +110,8 @@ def render(pkg: str) -> str:
     ):
         if a["inputs"][f"{name}Sha512"] != sha512_file(os.path.join(rec, rel)):
             raise SystemExit(f"records/{rel} is not the record the analysis read")
-    if a["ok"]["all"] is not True or not all(v is True for v in a["ok"].values()):
+    behaviour = a.get("behaviourObserved", {"all": True})
+    if a["ok"]["all"] is not True or not all(v is True for v in a["ok"].values()) or not all(v is True for v in behaviour.values()):
         raise SystemExit(f"the analysis does not hold: {[k for k, v in a['ok'].items() if v is not True]}")
     world = load(os.path.join(rec, "world.json"))
     idn, conf, bat, sig, costs = a["identity"], a["conformance"], a["battery"], a["signatures"], a["costs"]
@@ -207,7 +211,48 @@ def render(pkg: str) -> str:
             for p in a["messages"]["profiles"]
         ],
     )
-    if not first:
+    stateful = "transitions" in a
+    if stateful:
+        tr = a["transitions"]
+        L += [
+            "Each message is read after a step of a script of state-changing calls (section 9), and compared with the",
+            "fields the plan expects in that state: the principal in each role and the generations. The principals passed",
+            "to a message function are also derived by the closure itself, and must be the same.",
+            "",
+        ]
+        L += table(
+            [
+                "Stage (closure:step)",
+                "Credential generation",
+                "Guardian generation",
+                "Generation the recorded request is bound to",
+                "Profiles read",
+                "Expectations hold",
+            ],
+            [
+                [
+                    st["stage"],
+                    g(st["credentialGeneration"]),
+                    g(st["guardianGeneration"]),
+                    "no request" if st["boundGuardianGeneration"] is None else g(st["boundGuardianGeneration"]),
+                    g(st["profiles"]),
+                    yes(st["expectationsHold"]),
+                ]
+                for st in tr["stages"]
+            ],
+        )
+        L += [
+            "A message that carried one generation in the slot of another would equal the expected message wherever the",
+            "two are the same. So each message function of each closure is read at least once where every generation its",
+            "message carries is nonzero and no two are the same; and the message that carries the generation a request",
+            "is bound to is read where that differs from the closure's current guardian generation, which it does not carry.",
+            "",
+        ]
+        L += table(
+            ["Closure", "Message function", "Profiles in which the slots are told apart"],
+            [[f["closure"], f["messageFunction"], g(len(f["profilesThatTellTheSlotsApart"]))] for f in tr["messageFunctions"]],
+        )
+    elif not first:
         L += [
             "The generation fields of every message are zero in this run, so which generation sits in which slot is read",
             "from the Vault's source and is not measured. The principals passed to a message function are also derived by",
@@ -374,6 +419,66 @@ def render(pkg: str) -> str:
         + [["Node.js", ver["node"]], ["simulated EVM", ver["evm"]["client"]]]
         + [[f"solc ({what})", v2] for what, v2 in sorted(ver["solc"].items())],
     )
+    if stateful:
+        L += [
+            "## 9. Authorization behaviour observed (not verifier conformance)",
+            "",
+            "This section is not about the verifier. It records what the two closures did with each scripted call, on",
+            "these inputs only, and it has its own verdict; nothing in it enters the conformance verdict of sections 1",
+            "to 8. A step of the main line moves the closure on, and the state it leaves is read. A trial is made on a",
+            "snapshot: what an accepted trial did is read, then the snapshot is restored and the restored state is",
+            "read. Every call is mined at the block time shown (the first block mined was at",
+            f"{g(int(world['firstBlockTime']))}, as pinned). A refusal is named twice, by the same call asked before the",
+            "transaction and asked again in the block it was mined in, and the two must agree.",
+            "",
+            "The timing rule is derived from the plan's times alone, by rules read from the pinned sources (the README",
+            "of the recovery closure where it speaks, the comparison in the code otherwise): a call is refused after its",
+            "deadline and not in the second of it; a request is executable from the second it becomes executable and no",
+            "longer in the second it expires, and not when none is recorded; while a request has not expired another",
+            "is not initiated; a request is cancelled by a quorum only while it has not expired. A rule names the refusal it requires, or permits the",
+            "step, or does not apply.",
+            "",
+            "Not exercised, and so not observed: the classical cancellation and its bound (`cancelRecovery`,",
+            "`challengeLimit`); the threshold and the counting of seats beyond two valid approvals (every guardian",
+            "refusal here is at the first seat given; no repeated or decreasing seats); deadlines of functions other",
+            "than the initiation; any deadline of the guardian closure; an incoming credential or roster that shares a",
+            "key with a seated principal; an execution or an initiation after a cancellation by quorum; a wrong nonce",
+            "other than one replayed recovery; a wrong signature of the incoming credential's ECDSA leg; transfers of",
+            "value beyond one spend per trial. A step that is accepted or",
+            "refused here says nothing of other inputs.",
+            "",
+        ]
+        L += table(
+            ["", "Count"],
+            [
+                ["steps of the main line, all accepted", g(tr["mainLine"])],
+                ["trials", g(tr["trials"])],
+                ["trials accepted (controls)", g(tr["trialsAccepted"])],
+                ["trials refused", g(tr["trialsRefused"])],
+                ["every step as the plan expects", yes(tr["everyStepAsExpected"])],
+                ["steps a timing rule speaks of", g(tr["stepsUnderATimingRule"])],
+                ["of which the rule requires a refusal", g(tr["stepsATimingRuleRefuses"])],
+                ["every timing rule holds", yes(tr["everyTimingRuleHolds"])],
+                ["generations and recorded request after each step of the main line as derived", yes(tr["generationsHold"])],
+            ],
+        )
+        L += table(["Refusal", "Trials"], [[k, g(n)] for k, n in tr["refusalsByError"].items()])
+        L += table(
+            ["Closure", "Step", "Kind", "Block time", "What", "Expected", "Observed", "Timing rule"],
+            [
+                [
+                    r["closure"],
+                    r["id"],
+                    "trial" if r["trial"] else "main line",
+                    g(r["at"]),
+                    r["what"],
+                    r["expect"],
+                    r["outcome"],
+                    r["timingRule"],
+                ]
+                for r in tr["steps"]
+            ],
+        )
     return "\n".join(L).rstrip("\n") + "\n"
 
 

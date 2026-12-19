@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, closureFiles, fieldOffsets, planProblems, planProblemsV2, readForward } from '../src/g2v_rules.mjs';
+import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, closureFiles, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, readForward } from '../src/g2v_rules.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url);
 const plan = () => JSON.parse(readFileSync(here('../../experiments/g2v01/plan.json'), 'utf8'));
@@ -164,4 +164,86 @@ test('a version-2 pin lock lists exactly the files the plan reads, under the com
   for (const d of Object.values(lock2.files)) assert.match(d, /^[0-9a-f]{128}$/);
   // the verifier's files are the bytes the first study pinned
   for (const f of SPIKE_FILES) assert.equal(lock2.files[`${p.vault.commits[p.vault.spikeFrom].commit}/${f}`], lock.files[`${plan().vault.published.commit}/${f}`]);
+});
+
+// ---- plan version 3 (Gen-2 stateful conformance 01)
+const plan3 = () => JSON.parse(readFileSync(here('../../experiments/g2s01/plan.json'), 'utf8'));
+const step = (p, closure, id) => p.closures[closure].script.find((s) => s.id === id);
+const profile = (p, id) => p.profiles.find((q) => q.id === id);
+
+test('the committed version-3 plan can be run, and each kind of defect in it is named', () => {
+  assert.deepEqual(planProblemsV3(plan3()), []);
+  const broken = [
+    [(p) => delete step(p, 0, 'g1').at, /step g1: no pinned block time/],
+    [(p) => (step(p, 0, 'g2').at = step(p, 0, 'g1').at), /step g2: its block time is not after the chain's/],
+    [(p) => (step(p, 0, 'g1-credential-spends').at = '2100000100'), /its block time is not after the chain's/],
+    [(p) => (step(p, 0, 'g1').expect = 'BadNonce'), /a step of the main line must be accepted/],
+    [(p) => delete step(p, 0, 'g1-superseded-credential').expect, /no expected outcome/],
+    [(p) => delete step(p, 0, 'g1').what, /does not say what it shows/],
+    [(p) => (step(p, 0, 'g1').act = 'upgrade'), /unknown act/],
+    [(p) => delete step(p, 0, 'g1').incoming, /recover needs incoming/],
+    [(p) => (step(p, 0, 'g1').incoming = 'nobody'), /incoming names no principal/],
+    [(p) => (step(p, 0, 'g1').seats = [['1', 'g1'], ['0', 'g0']]), /two different seats in increasing order/],
+    [(p) => (step(p, 0, 'g1').seats = [['0', 'g0'], ['3', 'g1']]), /two different seats in increasing order/],
+    [(p) => (step(p, 0, 'g1').seats[0][1] = 'nobody'), /a seat is signed by no principal/],
+    [(p) => (step(p, 0, 'g2').roster = ['h0', 'h1']), /a roster is three principals/],
+    [(p) => (step(p, 0, 'g1').nonce = 'zero'), /nonce is not a number/],
+    [(p) => (step(p, 1, 'r3').pqBy = 'nobody'), /pqBy names no principal/],
+    [(p) => p.closures[0].script.push(structuredClone(step(p, 0, 'g1'))), /duplicate id/],
+    [(p) => (p.closures[0].script = []), /no script/],
+    [(p) => (p.closures[0].initial.roster = ['g0', 'g1']), /initial credential and roster must be principals/],
+    [(p) => delete p.closures[0].mint, /the amount minted to it is not stated/],
+    [(p) => (profile(p, 'guardian@g3/spend').stage = 'guardian:g9'), /its stage is no step of the main line/],
+    [(p) => (profile(p, 'guardian@g3/spend').stage = 'guardian:g1-credential-spends'), /its stage is no step of the main line/],
+    [(p) => (profile(p, 'guardian@g3/spend').stage = 'recovery:r5'), /its stage is no step of the main line of its closure/],
+    [(p) => (profile(p, 'guardian@g3/spend').bind.signer = 'c1'), /is not the key of its signing principal/],
+    [(p) => (profile(p, 'guardian@g3/recover-approval/seat0').bind.incoming = 'nobody'), /role incoming is bound to no principal/],
+    [(p) => delete profile(p, 'guardian@g3/recover-approval/seat0').bind.incoming, /not one the runner can (obtain|supply)/],
+    [(p) => delete profile(p, 'guardian@g3/spend').expect.guardianGeneration, /does not state the guardianGeneration it expects/],
+    [(p) => delete profile(p, 'recovery@r4b/recover-possession').expect.executableAt, /fields of a request are expected exactly when/],
+    [(p) => (profile(p, 'guardian@g3/spend').expect.requestNonce = '0'), /fields of a request are expected exactly when/],
+    [(p) => (profile(p, 'guardian@g3/spend').stage = 'guardian:g1'), /its context is another profile's/],
+    [(p) => (profile(p, 'guardian@g3/spend').superseded = 'C2'), /the superseded key is the signer's/],
+    [(p) => (profile(p, 'guardian@g3/spend').superseded = 'C9'), /the superseded key is no key/],
+    [(p) => (profile(p, 'guardian@g3/spend').layout[7][1] = '32'), /credentialGeneration is 8 bytes, the layout says 32/],
+    [(p) => profile(p, 'guardian@g3/spend').layout.pop(), /the layout is 444 bytes, messageBytes says 452/],
+    [(p) => (profile(p, 'recovery@r2/recover-possession').acts = ['A2']), /leave out the base act/],
+    [(p) => (p.principals.c1 = 'C0'), /one key serves two principals/],
+    [(p) => delete p.closures[1].requestGetter, /the getter of its recorded request is stated exactly when its script initiates one/],
+    [(p) => (p.closures[0].requestGetter = 'recovery'), /the getter of its recorded request is stated exactly when/],
+    [(p) => (p.acts[0].nonce = '3'), /quorum-cancel\/seat0: an act's nonce equals the request's nonce/],
+    [(p) => delete p.firstBlockTime, /the time of the chain's first block is not pinned/],
+    [(p) => (p.firstBlockTime = '2100000010'), /step g0-credential-spends: its block time is not after the chain's/],
+    [(p) => (profile(p, 'guardian@g3/spend').superseded = 'C0'), /its superseded key must be C1, the holder of its role before the last change/],
+    [(p) => delete profile(p, 'guardian@g3/recover-approval/seat1').superseded, /its superseded key must be G1/],
+    [(p) => (profile(p, 'recovery@r5/roster-approval/seat2').superseded = 'H2'), /its superseded key must be I2/],
+    [(p) => (profile(p, 'recovery@r2/spend').superseded = 'KX'), /its superseded key must be absent/],
+    [(p) => (profile(p, 'guardian@g3/roster-possession/seat0').superseded = 'H0'), /its superseded key must be absent/],
+    [(p) => (step(p, 0, 'g1-recovery-replayed').of = 'g2'), /a replay is a trial of an earlier step of the main line/],
+    [(p) => (step(p, 0, 'g1-recovery-replayed').of = 'g0-credential-spends'), /a replay is a trial of an earlier step of the main line/],
+    [(p) => delete step(p, 1, 'r3-executed-again').trial, /a replay is a trial of an earlier step of the main line/],
+    [(p) => delete step(p, 1, 'r3-executed-again').of, /replay needs of/],
+    [(p) => (p.vault.spike = 'elsewhere'), /not the verifier spike the runner reads/],
+    [(p) => (p.profiles = []), /no profile/],
+  ];
+  for (const [edit, want] of broken) {
+    const p = plan3();
+    edit(p);
+    assert.match(planProblemsV3(p).join('; '), want);
+  }
+});
+
+test('the version-3 plan reads the commits and files the version-2 plan pinned, and reaches distinct nonzero generations', () => {
+  const p = plan3();
+  assert.deepEqual(p.vault.commits, plan2().vault.commits);
+  assert.deepEqual(p.closures.map((c) => closureFiles(c)), plan2().closures.map((c) => closureFiles(c)));
+  for (const c of p.closures) {
+    const last = c.script.filter((s) => !s.trial).at(-1).id;
+    const read = p.profiles.filter((q) => q.stage === `${c.id}:${last}`);
+    assert.ok(read.length >= 10);
+    for (const q of read) assert.deepEqual([q.expect.credentialGeneration, q.expect.guardianGeneration], ['2', c.id === 'recovery' ? '3' : '1']);
+  }
+  // every trial that expects a refusal names an error, and there are controls that expect acceptance
+  const trials = p.closures.flatMap((c) => c.script.filter((s) => s.trial));
+  assert.ok(trials.filter((s) => s.expect === 'ACCEPT').length >= 8 && trials.filter((s) => s.expect !== 'ACCEPT').length >= 15);
 });

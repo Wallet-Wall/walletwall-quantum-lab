@@ -1,0 +1,22 @@
+{
+ "list": {
+  "url": "https://binaries.soliditylang.org/linux-amd64/list.json",
+  "fetchedAt": "2026-12-19T19:24:42.854Z",
+  "sha512": "63ebddcca2c17d6ee00cc604ad123dcd0907895da91506f70d652c8fe957941b373917589287f2e855cb54dc2158f1c77cc1e2dee4e8bc50672a9b78e7632d51",
+  "latestRelease": "0.9.0"
+ },
+ "builds": [
+  {
+   "requested": "0.8.24",
+   "version": "0.8.24",
+   "longVersion": "0.8.24+commit.e11b9ed9",
+   "path": "solc-linux-amd64-v0.8.24+commit.e11b9ed9",
+   "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.24+commit.e11b9ed9",
+   "bytes": "15020760",
+   "sha256": "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f",
+   "keccak256": "5a127e73ef8c90f2df60ff2fe9dd79709da9e90d2d075cf05784c9a3efee2528",
+   "sha512": "162ce4e6f135676d626b10dbac975df07b3705e36c3170347e09bc211c5d352b663e78452516ff1acba0c91c97bb9d498a31e0848e3cec1ecf6312cd5b1869c5",
+   "versionLine": "Version: 0.8.24+commit.e11b9ed9.Linux.g++"
+  }
+ ]
+}

@@ -231,6 +231,24 @@
 - **noble is not independent of the verifier's key expansion,** which is built on it; the six other implementations
   are.
 
+## Guardian and recovery messages (Gen-2 guardian conformance 01)
+
+- **Verifier conformance, not end-to-end authorization assurance.** The closures' functions that count a quorum,
+  enforce a delay and an expiry, advance a generation or bound a cancellation were not exercised. One recovery was
+  initiated, once, as setup, and nothing is concluded from its being accepted.
+- **Every generation is zero.** No recovery is executed and no roster replaced, so no message after such an act was
+  read, and the comparison of a message with its fields cannot tell the generation slots apart; which generation
+  sits where is taken from the Vault's source.
+- **One request, one pinned block time, one delay and one expiry.** The possession message is reproduced for that
+  window only; the window's boundaries were not exercised. The pinned time must lie after the simulated chain's
+  clock, which the value chosen does until July 2036.
+- **The cases are finite and the invalid ones have no published expectation,** as in Gen-2 verifier conformance 01,
+  whose other limits (key data and key handles taken as given, closures compiled here, gas on a simulated EVM, noble
+  not independent of the key expansion, two libcrux builds of one code base) apply unchanged.
+- **The classical cancellation is outside the study.** It is signed with ECDSA alone and never reaches the verifier.
+- **The two Vault commits were heads of draft pull requests.** A later change to a closure's messages, the verifier
+  pin or the vendored sources makes this evidence describe something else.
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

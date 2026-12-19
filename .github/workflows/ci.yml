@@ -123,6 +123,9 @@ jobs:
       - name: Gen-2 verifier conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/g2v_report.py evidence/gen2-verifier-conformance-01 research/gen2-verifier-conformance-01-results.md --check
 
+      - name: Gen-2 guardian conformance results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/g2v_report.py evidence/gen2-guardian-conformance-01 research/gen2-guardian-conformance-01-results.md --check
+
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 

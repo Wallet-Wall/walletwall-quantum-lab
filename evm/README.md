@@ -312,6 +312,38 @@ python -m walletwall_quantum.g2v analyze --plan ../experiments/g2v01/plan.json -
 
 One run takes under a minute on the lab's machine.
 
+## Guardian and recovery messages (Gen-2 guardian conformance 01)
+
+The same runner with a plan of version 2, `../experiments/g2g01/plan.json`, which states what the first study wrote
+into the runner: the Vault commits (`--vault NAME=DIR` for each), the closures with their files and constructor
+arguments, the parties, and for each profile the message function, its arguments, its signer and its field layout.
+`src/g2v_v2.mjs` reads it; `src/g2v_build.mjs` holds what both plan formats share. Results and their
+interpretation: `research/GEN2-GUARDIAN-CONFORMANCE-01.md`, `research/gen2-guardian-conformance-01-results.md`,
+`evidence/gen2-guardian-conformance-01`.
+
+| Read | From |
+| --- | --- |
+| the verifier's vendored sources, pins and build record; the guardian closure | Wallet-Wall/walletwall-vault at `9891c747abc13256dccdf51e50857ef5b2dce7e0` |
+| the delayed recovery closure | Wallet-Wall/walletwall-vault at `829f7fa1f4d1edae1fda118df8664499571d9be1` |
+
+Both checkouts are refused unless every file read matches `g2g-vault.lock.json` (SHA-512). A party is a deposited
+ML-DSA-65 key and a secp256k1 key derived from a public label, and must be the party the closure derives from the
+same signer and handle. Each message must equal the concatenation of its fields, obtained without the closure's
+encoder. Where the plan states a request, the runner makes that one state-changing call of the closure, once, at the
+block time the plan pins (`evm_setNextBlockTimestamp`), and refuses to go on unless it was mined at that time: two
+messages of the delayed recovery closure name the recorded request, and one carries the window computed from that
+block time. The call is setup; its gas is recorded and is not a figure of the study.
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2g01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_9891C747 --vault recovery=VAULT_829F7FA1 --pins g2g-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery, the `run` phase and the analysis are the commands of the section above with this plan. One
+run takes about a minute and a half. Running the first study's commands again with this code must give its sealed
+records byte for byte; the sealing run does so and refuses to seal otherwise.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

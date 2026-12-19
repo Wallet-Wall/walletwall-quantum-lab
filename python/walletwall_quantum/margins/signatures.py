@@ -3,7 +3,7 @@
 An SLH-DSA signature signs k values of a bits each with one of 2^h few-time (FORS) keys, chosen
 by the message digest. Each signature reveals one secret value in each of the k sets of that key.
 A digest whose key and whose k values have all been revealed by earlier signatures can be signed
-by anyone who saw them. In the model used by the designers' parameter tools (a digest that
+by anyone who saw them. In the model used by published parameter-search tools (a digest that
 behaves like a random function) the probability that one fresh digest is of that kind, after q
 signatures, is
 
@@ -18,7 +18,8 @@ are computed here:
 
 Arithmetic is done with the `decimal` module in one explicit context, so every host computes the
 same digits; no platform floating point is involved. Sums run outward from the largest weight and
-stop when a geometric bound on the remaining weights is below 10^-40 of the sum (`_TAIL`), and the weights
+stop when a geometric bound on the remaining weights is below 10^-40 of the partial sum of
+terms, not of the weights, which can be far larger (`_TAIL`), and the weights
 are normalized by their own sum, so no factorial, exponential or logarithm of a large number is
 ever formed. The exact rational versions (`exact_binomial`, `enumerate_exact`, `conditional`) are
 for sizes small enough to check the decimal code against.
@@ -38,7 +39,7 @@ _TAIL = Decimal(1).scaleb(-40)
 _ONE = Decimal(1)
 _LN2 = CTX.ln(Decimal(2))
 # The largest mean number of signatures per few-time key the sums accept. Beyond it the window of
-# terms grows past what a bounded run should spend, and the answer is within a hair of 1.
+# terms grows past what a bounded run should spend; such a count is refused, never approximated.
 MAX_LOG2_MEAN = 26
 BITS_DIGITS = 4
 LABEL = b"walletwall.quantum-lab/ql04/few-time-validation/"
@@ -49,7 +50,8 @@ class SignatureModelError(ValueError):
 
 
 def _check(h: int, a: int, k: int) -> None:
-    if not (0 <= h <= 128 and 1 <= a <= 64 and 1 <= k <= 256):
+    # 1 - 2^-a must be exact in the context: 2^-a has a significant digits, far inside 60 for a <= 48.
+    if not (0 <= h <= 128 and 1 <= a <= 48 and 1 <= k <= 256):
         raise SignatureModelError(f"PARAMETERS_OUT_OF_RANGE:h={h},a={a},k={k}")
 
 
@@ -181,8 +183,14 @@ def threshold_hundredths(h: int, a: int, k: int, level: int) -> int | None:
     return low
 
 
-def published_rounding(h: int, a: int, k: int, level: int) -> int | None:
-    """The value the cited tool prints for `sigs at level`, in hundredths.
+def published_rounding(h: int, a: int, k: int, level: int) -> int:
+    """The value the cited tool prints for `sigs at level`, in hundredths, for a level it can reach.
+
+    Three conditions bound the equivalence. The tool prints 0 when the level fails at one
+    signature, and so does this function. The tool caps its level at the set's target, so a
+    level above the target prints 0 there and is not comparable. The tool works in binary
+    floating point and stops its sum at 2^-20 of it, so a point within that of a rounding
+    boundary could print the neighbouring hundredth.
 
     The tool counts whole units while the level holds, then hundredths f while it holds at
     units + f/100 + 0.005. With a falling exponent that is the number of half-hundredth points
@@ -199,7 +207,7 @@ def published_rounding(h: int, a: int, k: int, level: int) -> int | None:
 
     base = threshold_hundredths(h, a, k, level)
     if base is None:
-        return None
+        return 0
     # The exponent falls as x grows, so every half-hundredth point below `base` holds and every
     # one above base + 1/2 fails: only the point at base + 1/2 hundredth is left to evaluate.
     return base + 1 if holds_thousandths(10 * base + 5) else base

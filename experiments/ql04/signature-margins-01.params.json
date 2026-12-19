@@ -174,6 +174,10 @@
         "sha512": "62fbf25ca497c8cefa897714286f77ec0cb66d36a96048cf8e328d0af2323cf5d24f9dab781d59fe97f2f0cfbf490f96a5d3153a57415537e3fc6fa526db0615"
       },
       {
+        "path": "pkg/slhdsa/param.go",
+        "sha512": "17efdf348ff492284a7ecd243f845df1a04f2ce49b690301ccd45c66bdf25ef229a0117a5f69e0c9a5ac374eab93b42ae2dae786588b0bd9138de0dc356b5fa1"
+      },
+      {
         "path": "pkg/slhdsa/param_test.go",
         "sha512": "1968e82606176c6fd51e56e4042521ef7ef1d2c082603a96fe2f8a64d821ecd971d3c277d32717d3d8a19ab8282acd4d4b9e6fddad46fb3503b0851bf5f1805f"
       }

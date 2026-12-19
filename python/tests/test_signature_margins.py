@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -142,8 +143,38 @@ def test_threshold_is_the_last_hundredth_that_holds() -> None:
         assert x is not None
         assert signatures.bits(signatures.poisson(h, a, k, x)) >= level
         assert signatures.bits(signatures.poisson(h, a, k, x + 1)) < level
-    # A level the set never reaches has no threshold.
+    # A level the set never reaches has no threshold, and the cited tool prints 0 for it.
     assert signatures.threshold_hundredths(2, 2, 2, 64) is None
+    assert signatures.published_rounding(2, 2, 2, 64) == 0
+    with pytest.raises(signatures.SignatureModelError, match="THRESHOLD_OUT_OF_RANGE"):
+        signatures.threshold_hundredths(60, 40, 200, 1)
+
+
+def test_sum_matches_the_closed_form_at_full_size() -> None:
+    # Inclusion and exclusion gives the same probability without any sum over G:
+    # sum_j (-1)^j C(k, j) (1 - 2^-h (1 - u^j))^q. Evaluated here at 700 digits, at the counts the
+    # exact rational form cannot reach, including means far above one signature per few-time key.
+    import decimal
+    from math import comb
+
+    ctx = decimal.Context(prec=700, Emin=-999999999, Emax=999999999)
+    for (h, a, k), x in (
+        ((63, 12, 14), 64),
+        ((68, 9, 35), 70),
+        ((22, 24, 6), 24),
+        ((22, 24, 6), 44),
+        ((21, 25, 12), 30),
+        ((64, 14, 22), 80),
+    ):
+        u = ctx.subtract(Decimal(1), ctx.power(Decimal(2), -a))
+        total, uj = Decimal(0), Decimal(1)
+        for j in range(k + 1):
+            base = ctx.subtract(Decimal(1), ctx.multiply(ctx.power(Decimal(2), -h), ctx.subtract(Decimal(1), uj)))
+            term = ctx.multiply(Decimal(comb(k, j)), ctx.power(base, 1 << x))
+            total = ctx.add(total, term) if j % 2 == 0 else ctx.subtract(total, term)
+            uj = ctx.multiply(uj, u)
+        ours = signatures.binomial(h, a, k, 1 << x)
+        assert abs(ctx.divide(ctx.subtract(ours, total), total)) < Decimal("1e-36"), (h, a, k, x)
 
 
 @pytest.mark.parametrize(
@@ -187,7 +218,7 @@ def test_parameter_sets_are_the_committed_tables(params: Any) -> None:
 def test_published_rows_are_complete_and_well_formed(params: Any) -> None:
     doc = params["publishedThresholds"]
     assert len(doc["commit"]) == 40
-    assert [f["path"] for f in doc["files"]] == ["README.md", "pkg/slhdsa/param_test.go"]
+    assert [f["path"] for f in doc["files"]] == ["README.md", "pkg/slhdsa/param.go", "pkg/slhdsa/param_test.go"]
     assert all(len(f["sha512"]) == 128 for f in doc["files"])
     rows = doc["rows"]
     assert len(rows) == 132
@@ -205,7 +236,7 @@ def test_known_answer_extractor_reads_figures_strictly() -> None:
     for bad in ("", "1e3", "27.255", "-1", "1,5", " 27"):
         with pytest.raises(ValueError, match="NOT_A_FIGURE"):
             tool.hundredths(bad)
-    assert tool.PINS.keys() == {"README.md", "pkg/slhdsa/param_test.go"}
+    assert tool.PINS.keys() == {"README.md", "pkg/slhdsa/param_test.go", "pkg/slhdsa/param.go"}
 
 
 # ---------------------------------------------------------------- the model
@@ -240,10 +271,29 @@ def test_a_row_that_was_not_computed_carries_no_figure(results: Any) -> None:
                 seen += 1
                 assert r["kind"] == "UNRESOLVED"
                 assert "MEAN_OUT_OF_RANGE" in r["reason"]
-                assert not any(key in r for key in ("fewTimeExponentBits", "exponentMinusHashBits", "idealGroverIterationsLog2"))
+                assert not any(
+                    key in r for key in ("fewTimeExponentBits", "exponentMinusHashBits", "idealGroverIterationsLog2", "groverStatus")
+                )
             else:
                 assert r["status"] == "COMPUTED"
     assert seen >= 3  # the draft sets at 2^64 and beyond, and every set at 2^96
+
+
+def test_no_grover_figure_where_the_formula_does_not_describe_a_search(params: Any) -> None:
+    p = small(params, published=1)
+    p["signatureCountsLog2"] = ["24", "44", "48", "72", "80"]
+    withheld = given = 0
+    for s in sigmodel.run_signature_model(p)["parameterSets"]:
+        for r in s["bySignatureCount"]:
+            if r["status"] != "COMPUTED":
+                continue
+            if Decimal(r["fewTimeExponentBits"]) < 2:
+                withheld += 1
+                assert (r["groverStatus"], r["idealGroverIterationsLog2"], r["groverKind"]) == ("NOT_APPLICABLE", None, "UNRESOLVED")
+            else:
+                given += 1
+                assert r["groverStatus"] == "COMPUTED" and Decimal(r["idealGroverIterationsLog2"]) > 0.6
+    assert withheld >= 5 and given >= 20
 
 
 def test_rows_agree_with_direct_evaluation(results: Any) -> None:
@@ -254,8 +304,9 @@ def test_rows_agree_with_direct_evaluation(results: Any) -> None:
     assert row["withinLimit"] is True
     assert row["meanPerFewTimeKeyLog2"] == "2"
     assert Decimal(row["exponentMinusHashBits"]) == Decimal(row["fewTimeExponentBits"]) - 128
-    # Ideal Grover iterations: half the exponent plus log2(pi/4) = -0.348504...
-    assert abs(Decimal(row["idealGroverIterationsLog2"]) - (exponent / 2 - Decimal("0.348503890724"))) < Decimal("1e-4")
+    # Ideal Grover iterations: half the exponent plus log2(pi/4) = -0.348503870528 (math.log2(math.pi / 4)).
+    assert abs(math.log2(math.pi / 4) + 0.348503870528) < 1e-12
+    assert abs(Decimal(row["idealGroverIterationsLog2"]) - (exponent / 2 - Decimal("0.348503870528"))) < Decimal("6e-5")
     beyond = next(r for r in by_name["SLH-DSA-SHA2-128-24"]["bySignatureCount"] if r["signaturesLog2"] == "30")
     assert beyond["withinLimit"] is False
     assert beyond["fewTimeComponentBelowHashBits"] is True
@@ -485,7 +536,9 @@ def test_both_implementations_agree_and_the_recount_sees_a_changed_value(
     assert tally["differences"] == 0
     assert tally["rowsRecounted"] + tally["rowsNotComputed"] == 9 * 7
     assert tally["rowsRecounted"] > 40
-    assert tally["publishedRows"] == tally["publishedAgreeing"] == 4
+    assert tally["publishedRows"] == tally["publishedAgreeing"] == tally["publishedConfirmed"] == 4
+    assert tally["thresholdsConfirmed"] == 18
+    assert tally["figuresRecomputed"] == 3 * tally["rowsRecounted"] - tally["groverFiguresWithheld"]
     assert tally["bindingRows"] == 9
     assert tally["standardsCells"] == 6
     # Positive controls: one changed value of each recounted kind must be reported.
@@ -498,7 +551,13 @@ def test_both_implementations_agree_and_the_recount_sees_a_changed_value(
         lambda r: r["parameterSets"][1]["messageBinding"].update(collisionExponentOnBitsUsed="133"),
         lambda r: r["standardsAgreement"].update(allAgree=False),
         lambda r: r["publishedAgreement"].update(rowsAgreeing="3"),
-        lambda r: r["publishedAgreement"]["rows"][0].update(computed="27.26"),
+        lambda r: r["publishedAgreement"]["rows"][0].update(computed="27.26", agrees=False),
+        lambda r: r["parameterSets"][6]["thresholds"][1].update(largestSignaturesLog2="27.25", minusStatedLimitLog2="3.25"),
+        lambda r: r["parameterSets"][0]["thresholds"][0].update(largestSignaturesLog2="64.73", minusStatedLimitLog2="0.73"),
+        lambda r: r["parameterSets"][0]["bySignatureCount"][5].update(groverStatus="NOT_APPLICABLE", idealGroverIterationsLog2=None),
+        lambda r: r["constants"].update(log2PiOver4="-0.348503890725"),
+        lambda r: r["standardsAgreement"].update(everyStatedDigestLengthFollowsTheFormula=False),
+        lambda r: r["standardsAgreement"]["cells"][0].update(digestBytesFollowFormula=False),
         lambda r: r["parameterSets"].pop(),
     ]
     for index, edit in enumerate(edits):

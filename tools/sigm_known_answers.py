@@ -3,12 +3,14 @@
 Usage: python -I tools/sigm_known_answers.py UPSTREAM_DIR OUT.json
        python -I tools/sigm_known_answers.py UPSTREAM_DIR --check PARAMS.json
 
-UPSTREAM_DIR holds two files of chrisfenner/slh-dsa-rls (Apache-2.0) at the pinned commit:
-README.md and pkg/slhdsa/param_test.go. Both are refused unless their SHA-512 equals the pin
+UPSTREAM_DIR holds three files of chrisfenner/slh-dsa-rls (Apache-2.0) at the pinned commit:
+README.md, pkg/slhdsa/param_test.go and pkg/slhdsa/param.go (the computation the figures come
+from; pinned, read by people, not parsed). Each is refused unless its SHA-512 equals the pin
 below; nothing of the upstream repository is carried here. The figures are the README's
 `sigs at N` column (log2 of the number of signatures at which the tool's security level falls to
-N bits) and the expectations of the upstream test, which that repository states are taken from
-Fluhrer and Dang, "Smaller SPHINCS+" (IACR ePrint 2024/018).
+N bits) and the expectations of the upstream test. That repository says it is based on, and
+tested against, Fluhrer's parameter search and Fluhrer and Dang, "Smaller SPHINCS+" (IACR ePrint
+2024/018); which figure comes from where is not stated there and was not checked.
 
 With --check the extraction is compared with the `publishedThresholds` member of a parameter
 file; exit 1 on any difference. Exit codes: 0 ok, 1 different, 64 usage, 65 a pinned file differs,
@@ -29,6 +31,7 @@ COMMIT = "375c69e638b079fdf4bb8ef10c9c3549f08e05f9"
 PINS = {
     "README.md": "62fbf25ca497c8cefa897714286f77ec0cb66d36a96048cf8e328d0af2323cf5d24f9dab781d59fe97f2f0cfbf490f96a5d3153a57415537e3fc6fa526db0615",
     "pkg/slhdsa/param_test.go": "1968e82606176c6fd51e56e4042521ef7ef1d2c082603a96fe2f8a64d821ecd971d3c277d32717d3d8a19ab8282acd4d4b9e6fddad46fb3503b0851bf5f1805f",
+    "pkg/slhdsa/param.go": "17efdf348ff492284a7ecd243f845df1a04f2ce49b690301ccd45c66bdf25ef229a0117a5f69e0c9a5ac374eab93b42ae2dae786588b0bd9138de0dc356b5fa1",
 }
 
 _HEADER = re.compile(r"\| id \| h \| d \| h' \| a \| k \| w \| m \| sig bytes \| .* \| sigs at (\d+) \|")
@@ -97,6 +100,7 @@ def extract(root: str) -> list[dict[str, str]]:
 
 
 def document(root: str) -> dict[str, Any]:
+    _read(root, "pkg/slhdsa/param.go")
     return {
         "repository": REPOSITORY,
         "commit": COMMIT,

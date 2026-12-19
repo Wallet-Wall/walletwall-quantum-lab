@@ -24,6 +24,8 @@ from .exact import LOG2_PI_OVER_4, ExactError, count, fmt
 
 SIGNATURE_EXPERIMENT_ID = "ql04-signature-margins-01"
 FEW_TIME_EXPERIMENT_ID = "ql04-few-time-validation-01"
+# Below this exponent no Grover figure is given: the search formula assumes a small marked fraction.
+GROVER_MIN_EXPONENT = Decimal(2)
 
 
 class ParamError(ValueError):
@@ -103,6 +105,8 @@ def count_rows(s: dict[str, Any], counts: list[int]) -> list[dict[str, Any]]:
             continue
         c = signatures.CTX
         grover = c.add(c.divide(exponent, Decimal(2)), Decimal(fmt(LOG2_PI_OVER_4, 12)))
+        # An iteration count means nothing when a fresh digest is covered with probability above 1/4.
+        applicable = exponent >= GROVER_MIN_EXPONENT
         rows.append(
             {
                 **row,
@@ -110,9 +114,10 @@ def count_rows(s: dict[str, Any], counts: list[int]) -> list[dict[str, Any]]:
                 "fewTimeExponentBits": signatures.fixed(exponent),
                 "exponentMinusHashBits": signatures.fixed(c.subtract(exponent, Decimal(hash_bits))),
                 "fewTimeComponentBelowHashBits": bool(exponent < Decimal(hash_bits)),
-                "idealGroverIterationsLog2": signatures.fixed(grover),
+                "groverStatus": "COMPUTED" if applicable else "NOT_APPLICABLE",
+                "idealGroverIterationsLog2": signatures.fixed(grover) if applicable else None,
                 "kind": "DERIVED",
-                "groverKind": "CONDITIONAL_MODEL_OUTPUT",
+                "groverKind": "CONDITIONAL_MODEL_OUTPUT" if applicable else "UNRESOLVED",
             }
         )
     return rows
@@ -266,31 +271,31 @@ MODEL_ASSUMPTIONS = [
     {
         "id": "SIG-1",
         "statement": "The message digest behaves like a random function: each signature and each forgery attempt selects one of the 2^h few-time keys and k values of a bits uniformly and independently. Under that model the probability that one fresh digest is covered by q earlier signatures is the sum over g of Binomial(q, 2^-h)(g) (1 - (1 - 2^-a)^g)^k.",
-        "source": "The few-time (FORS) construction of NIST FIPS 205 section 8; the formula as computed by the parameter tools NIST SP 800-230 (initial public draft) cites as references 3 and 5.",
+        "source": "The few-time (FORS) construction of NIST FIPS 205 section 8; the formula as computed by the parameter-search tool that NIST SP 800-230 (initial public draft) cites as reference 5.",
     },
     {
         "id": "SIG-2",
-        "statement": "fewTimeExponentBits is -log2 of that probability: the base-2 logarithm of the expected number of digests a classical forger evaluates before one is covered. It is a count of hash evaluations in a model, not a cost in time, money or hardware.",
+        "statement": "fewTimeExponentBits is -log2 of that probability, which is the chance that one fresh digest is covered, averaged over the signatures issued. Its inverse is the scale of the number of digests a classical forger evaluates before one is covered; it is a count of hash evaluations in a model, not a cost in time, money or hardware.",
         "source": "Geometric distribution; this laboratory's reading.",
     },
     {
         "id": "SIG-3",
-        "statement": "idealGroverIterationsLog2 is half the exponent plus log2(pi/4): the iteration count of an ideal, unbounded-depth Grover search over digests of which that fraction is covered. It assumes the search applies as stated, counts iterations only, and is never turned into qubits, gates, time or hardware.",
+        "statement": "idealGroverIterationsLog2 is half the exponent plus log2(pi/4): the iteration count of an ideal, unbounded-depth Grover search over digests of which that fraction is covered. It assumes the search applies as stated, counts iterations only, and is never turned into qubits, gates, time or hardware. No figure is given where the exponent is below 2 (a covered fraction above 1/4), where the formula does not describe a search.",
         "source": "Boyer, Brassard, Hoyer, Tapp 1998 (arXiv:quant-ph/9605034); a modelling choice of this laboratory, not a statement of FIPS 205.",
     },
     {
         "id": "SIG-4",
-        "statement": "hashBits is 8n, the length of the scheme's hash values. It is shown beside the exponent as the scale the parameter set was designed to; it is not an attack cost and a NIST category is never written as one.",
+        "statement": "hashBits is 8n, the length of the scheme's hash values. It is shown beside the exponent as the scale the parameter set was designed to; it is not an attack cost, it is not the claimed security category, and a NIST category is never written as a cost.",
         "source": "NIST FIPS 205 section 11 and Table 2.",
     },
     {
         "id": "SIG-5",
-        "statement": "Thresholds and the comparison with published figures use the Poisson form of the same sum, which is defined at a fractional log2 of the signature count and is what the cited tool computes. The comparison rounds as that tool does.",
+        "statement": "Thresholds and the comparison with published figures use the Poisson form of the same sum, which is defined at a fractional log2 of the signature count and is what the cited tool computes. A threshold is the last hundredth at which the level holds; the comparison rounds to the nearest hundredth as that tool does, so the two can differ by one hundredth for the same set. The tool works in binary floating point, caps its level at the target and prints 0 where a level fails at one signature.",
         "source": "chrisfenner/slh-dsa-rls (Apache-2.0), pkg/slhdsa/param.go at the pinned commit.",
     },
     {
         "id": "SIG-6",
-        "statement": "The collision exponents are half the digest length in bits and half the number of digest bits signing uses (k a + h). FIPS 205 states the comparison with the claimed category by digest length; both readings are checked against the list of sets it names.",
+        "statement": "The collision exponents are half the digest length in bits and half the number of digest bits signing uses (k a + h): classical generic collision counts. FIPS 205 states its comparison against the claimed security category, by digest length. This model compares with 8n as a stand-in threshold of its own; with it both readings reproduce the list of sets FIPS 205 names, a check on six cells that constrains little. For the draft sets the comparison is this model's, not a statement of the draft.",
         "source": "NIST FIPS 205 section 11 (message-bound signatures) and section 9 (the bits of the digest that are used).",
     },
 ]
@@ -339,7 +344,7 @@ def build_signature_artifact(param_value: dict[str, Any], run_id: str, repo_dir:
         results=run_signature_model(param_value),
         verification={
             "deterministic": True,
-            "procedure": "Re-run the model on the same parameter file; the results commitment must be identical on any host (decimal arithmetic in one fixed context). standardsAgreement and publishedAgreement must report every row agreeing. A second implementation in Node.js recounts every bySignatureCount row with integer arithmetic.",
+            "procedure": "Re-run the model on the same parameter file; the results commitment must be identical on any host (decimal arithmetic in one fixed context). standardsAgreement and publishedAgreement must report every row agreeing. A second implementation in Node.js recomputes every bySignatureCount row by a different method (a closed form in integer arithmetic) and confirms every threshold and published-figure row.",
             "reproduce": "python -m walletwall_quantum.margins signatures --params experiments/ql04/signature-margins-01.params.json",
         },
         limitations=MODEL_LIMITATIONS,

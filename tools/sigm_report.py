@@ -131,6 +131,7 @@ def render(package: str) -> str:
         "Minus log2 of the probability that one fresh digest is covered by the signatures already issued, under the",
         "random-function model (assumption SIG-1). It is a count of hash evaluations in that model, not a cost. Rows are",
         "log2 of the number of signatures; `not computed` rows lie outside the range of the bounded sums and carry no figure.",
+        "Figures are rounded to four decimals with trailing zeros dropped, so `211` is 211.0000 and `0` is below 0.00005.",
         "",
     ]
     out += table(["log2 signatures", *names], [[x, *[figure(rows[x], "fewTimeExponentBits") for rows in by_count]] for x in counts])
@@ -139,7 +140,8 @@ def render(package: str) -> str:
         "## 3. At low volume and at the stated limit (DERIVED)",
         "",
         "The exponent, and the exponent minus 8n (the length of the scheme's hash values, shown as the scale the set was",
-        "designed to: not an attack cost). A positive difference means the few-time component is not the smaller of the two.",
+        "designed to: not an attack cost and not the claimed security category). A positive difference means the few-time",
+        "component is not the smaller of the two.",
         "",
     ]
     rows3 = []
@@ -175,7 +177,10 @@ def render(package: str) -> str:
         "## 4. Where the exponent crosses a level (DERIVED)",
         "",
         "The largest log2 of the signature count, in hundredths, at which the exponent is still at least the level, and",
-        "that value minus the stated limit. Computed with the Poisson form of the sum (assumption SIG-5).",
+        "that value minus the stated limit. Computed with the Poisson form of the sum (assumption SIG-5). A level equal to",
+        "8n is not the claimed category, and the cited tool caps its own level at 8n; a negative difference is a property of",
+        "the formula at that count. Section 9 rounds to the nearest hundredth, as the cited tool does, so a set that appears",
+        "in both can differ there by one hundredth.",
         "",
     ]
     out += table(
@@ -207,7 +212,8 @@ def render(package: str) -> str:
         "",
         "log2 of the iteration count of an ideal Grover search over digests of which the covered fraction is marked: half",
         "the exponent plus log2(pi/4) (assumption SIG-3). A query count only: no circuit, qubit count, depth limit, error",
-        "correction or run time is estimated, and nothing here describes a machine that exists.",
+        "correction or run time is estimated, and nothing here describes a machine that exists. `-` marks a count at which",
+        "the exponent is below 2: the formula does not describe a search there and no figure is given.",
         "",
     ]
     out += table(["log2 signatures", *names], [[x, *[figure(rows[x], "idealGroverIterationsLog2") for rows in by_count]] for x in counts])
@@ -215,8 +221,10 @@ def render(package: str) -> str:
         "",
         "## 7. Collision exponents behind message-bound signatures (DERIVED)",
         "",
-        "Half the digest length in bits, and half the number of digest bits signing uses (k a + h). FIPS 205 section 11",
-        "states the comparison by digest length; `below 8n` repeats it for both readings.",
+        "Classical generic collision counts: half the digest length in bits, and half the number of digest bits signing uses",
+        "(k a + h). FIPS 205 section 11 states its comparison against the claimed security category, by digest length. The",
+        "`below 8n` columns are this study's comparison with 8n as a stand-in threshold; for the draft sets they are not a",
+        "statement of the draft.",
         "",
     ]
     out += table(
@@ -283,6 +291,7 @@ def render(package: str) -> str:
         "as that tool rounds.",
         "",
         f"Rows compared: {published['rowsCompared']}. Rows agreeing: {published['rowsAgreeing']}. All agree: {cell(published['allAgree'])}.",
+        "Rows that differ only in a parameter the formula does not use repeat a point.",
         "",
     ]
     out += table(
@@ -334,8 +343,10 @@ def render(package: str) -> str:
     )
     out += [
         "",
-        f"Independent recount (Node.js, integer arithmetic): {recount['rowsRecounted']} rows recounted, {recount['valuesCompared']} values compared, "
-        f"{recount['differences']} differences; {recount['rowsNotComputed']} rows confirmed as not computed.",
+        f"Independent recount (Node.js, a closed form in integer arithmetic): {recount['rowsRecounted']} rows and {recount['figuresRecomputed']} figures "
+        f"recomputed; {recount['thresholdsConfirmed']} thresholds and {recount['publishedConfirmed']} published-figure rows confirmed by evaluating the points that "
+        f"bracket them; {recount['rowsNotComputed']} rows confirmed as not computed and {recount['groverFiguresWithheld']} Grover figures as withheld; "
+        f"{recount['valuesCompared']} values compared in all (echoed fields included), {recount['differences']} differences.",
         "",
         f"Tests: {tests['summary']} (`{tests['suite']}`).",
         "",

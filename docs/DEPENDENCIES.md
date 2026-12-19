@@ -293,6 +293,13 @@ SHA-512 of every file read from each, and the harness refuses to run if any diff
 verifier's upstream, the three compilers, the batteries, the six implementations and the harness's packages are those
 of Gen-2 verifier conformance 01, and no package was installed.
 
+## The inputs of Gen-2 stateful conformance 01
+
+Nothing new. The two Vault commits, the lock file `evm/g2g-vault.lock.json`, the verifier's upstream, the three
+compilers, the batteries, the six implementations and the harness's packages are those of Gen-2 guardian
+conformance 01, and no package was installed. The script uses four JSON-RPC methods of the simulated EVM the harness
+already ran: `evm_setNextBlockTimestamp`, `evm_snapshot`, `evm_revert` and `eth_call` against a named block.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

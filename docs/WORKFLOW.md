@@ -80,6 +80,8 @@ python -I tools/g2v_report.py evidence/gen2-verifier-conformance-01 research/gen
 node --test evm/test/g2v_rules.test.mjs
 # Gen-2 guardian conformance 01: the same commands with experiments/g2g01/plan.json (from evm/, see evm/README.md)
 python -I tools/g2v_report.py evidence/gen2-guardian-conformance-01 research/gen2-guardian-conformance-01-results.md --check
+# Gen-2 stateful conformance 01: the same commands with experiments/g2s01/plan.json (from evm/, see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-stateful-conformance-01 research/gen2-stateful-conformance-01-results.md --check
 # verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
 # comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json

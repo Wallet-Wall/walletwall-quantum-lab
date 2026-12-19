@@ -115,7 +115,12 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
     const quorum = async (fn, args, getter) => {
       const context = await ctx(getter);
       const out = [];
-      for (const [seat, ecdsaBy, pqBy] of s.seats) out.push(...(await legs((await call(c.address, c.I, fn, [seat, ...args]))[0], context, ecdsaBy, pqBy)));
+      for (const [seat, ecdsaBy, pqBy] of s.seats) {
+        // a step that is refused for its seats before any signature is read may carry none: a seat outside the
+        // roster has no message to sign
+        if (s.unsigned) out.push('0x', '0x');
+        else out.push(...(await legs((await call(c.address, c.I, fn, [seat, ...args]))[0], context, ecdsaBy, pqBy)));
+      }
       return out;
     };
     if (s.act === 'spend') {
@@ -146,6 +151,12 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
     }
     if (s.act === 'cancelRecoveryByQuorum') {
       return c.I.encodeFunctionData('cancelRecoveryByQuorum', [s.nonce, s.deadline, seats, await quorum('quorumCancelMessage', [s.nonce, s.deadline], 'CONTEXT_CANCEL_QUORUM')]);
+    }
+    if (s.act === 'cancelRecovery') {
+      // the classical refusal: the credential's ECDSA signature alone, over the closure's own message
+      const message = (await call(c.address, c.I, 'classicalCancelMessage', [s.nonce, s.deadline]))[0];
+      const digest = (await call(c.address, c.I, 'ecdsaLegDigest', [message]))[0];
+      return c.I.encodeFunctionData('cancelRecovery', [s.nonce, s.deadline, principal(s.ecdsaBy).ecdsa.sign(digest).serialized]);
     }
     throw new Error(`${c.id}/${s.id}: unknown act ${s.act}`);
   };
@@ -194,8 +205,17 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
   /** The model's move for an accepted step: who is the credential, who sits where, which request is recorded. */
   const advance = (c, s) => {
     const m = c.model;
-    if (s.act === 'spend') m.spendNonce += 1;
-    else m.guardianNonce += s.act === 'executeRecovery' ? 0 : 1;
+    if (s.act === 'spend') {
+      m.spendNonce += 1;
+      m.balance = (BigInt(m.balance) - BigInt(s.amount)).toString();
+    } else if (s.act === 'cancelRecovery') {
+      // counted, and accounted in seconds of the request it ends; the guardians' nonce is not touched
+      m.cancelNonce += 1;
+      m.challengesUsed += 1;
+      m.classicalCancellationSecondsUsed = (BigInt(m.classicalCancellationSecondsUsed) + BigInt(s.at) - BigInt(m.request.initiatedAt)).toString();
+      m.request = null;
+      return;
+    } else m.guardianNonce += s.act === 'executeRecovery' ? 0 : 1;
     if (s.act === 'recover') {
       m.credential = s.incoming;
       m.credentialGeneration += 1;
@@ -209,6 +229,9 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
       m.credential = m.request.incoming;
       m.credentialGeneration += 1;
       m.request = null;
+      // the one place the classical count returns to zero
+      m.challengesUsed = 0;
+      m.classicalCancellationSecondsUsed = '0';
     } else if (s.act === 'cancelRecoveryByQuorum') {
       m.request = null;
     }
@@ -234,8 +257,31 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
       const q = reports.request;
       holds &&= (q === null) === (m.request === null) && (q === null || (q.incomingIsTheModels && ['initiatedAt', 'executableAt', 'expiresAt', 'boundGuardianGeneration', 'requestNonce'].every((f) => q[f] === String(m.request[f]))));
     }
+    if (c.plan.observe) {
+      // what a plan asks to be watched as well: the asset the closure holds, and the counters the plan names
+      reports.assetBalance = BigInt(await world.rpc('eth_call', [{ to: c.asset, data: `0x70a08231${word(c.address)}` }, 'latest'])).toString();
+      holds &&= reports.assetBalance === String(m.balance);
+      for (const getter of c.plan.observe) {
+        reports[getter] = (await call(c.address, c.I, getter, []))[0].toString();
+        holds &&= reports[getter] === String(m[getter]);
+      }
+      if (c.plan.boundGetter) {
+        // the bound the closure itself reports for the seconds of classical cancellation, beside the plan's arithmetic
+        const q = c.plan.parameters;
+        reports[c.plan.boundGetter] = (await call(c.address, c.I, c.plan.boundGetter, []))[0].toString();
+        holds &&= reports[c.plan.boundGetter] === (BigInt(q.challengeLimit.value) * (BigInt(q.recoveryDelay.value) + BigInt(q.recoveryExpiry.value))).toString();
+      }
+    }
     if (!holds) throw new Error(`${c.id}: the closure's state is not the model's: ${JSON.stringify(reports)} against ${JSON.stringify(m)}`);
     return { closureReports: reports, model: { credential: m.credential, roster: [...m.roster], request: m.request ? { ...m.request } : null } };
+  };
+
+  /** The SHA-512 of the closure's first storage slots, as many as the plan says: a refused call must leave it as it
+   *  was, and an accepted one must not. */
+  const storageDigest = async (c) => {
+    const slots = [];
+    for (let i = 0; i < Number(plan.storageSlots); i++) slots.push(plain(await world.rpc('eth_getStorageAt', [c.address, ethers.toQuantity(i), 'latest'])).padStart(64, '0'));
+    return sha512Hex(unhex(`0x${slots.join('')}`));
   };
 
   // the first block mined must carry the time the plan pins for it
@@ -277,7 +323,7 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
     }
     const c = { id: pc.id, contract: pc.contract, I, address: closure.address, asset: asset.address, runtimeBytes: closure.runtimeBytes, vaultRecordedRuntimeBytes: measured.limits.closureRuntimeBytes, vaultMeasurements: measured, source: pc.commit, parameters, plan: pc,
       sent: {},
-      model: { credential: pc.initial.credential, roster: [...pc.initial.roster], credentialGeneration: 0, guardianGeneration: 0, spendNonce: 0, guardianNonce: 0, request: null } };
+      model: { credential: pc.initial.credential, roster: [...pc.initial.roster], credentialGeneration: 0, guardianGeneration: 0, spendNonce: 0, guardianNonce: 0, request: null, balance: pc.mint, cancelNonce: 0, challengesUsed: 0, classicalCancellationSecondsUsed: '0' } };
     closures[pc.contract] = c;
     await readBack(c);
 
@@ -285,10 +331,19 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
     for (const s of pc.script) {
       let snapshot = null;
       if (s.trial) snapshot = await world.rpc('evm_snapshot', []);
+      const row0 = {};
+      const storageBefore = plan.storageSlots ? await storageDigest(c) : null;
       const r = await perform(c, s);
+      if (storageBefore !== null) {
+        // a refused call leaves the closure's storage as it was; an accepted one does not
+        row0.storageUnchanged = (await storageDigest(c)) === storageBefore;
+        if (row0.storageUnchanged === r.accepted) throw new Error(`${pc.id}/${s.id}: ${r.accepted ? 'accepted, and the storage read is as before' : 'refused, and the storage read has changed'}`);
+      }
       if (r.outcome !== s.expect) throw new Error(`${pc.id}/${s.id}: expected ${s.expect}, observed ${r.outcome}`);
-      const row = { closure: pc.id, id: s.id, act: s.act, trial: s.trial === true, what: s.what, at: s.at, minedAt: r.minedAt, blockNumber: r.blockNumber, transactionSha512: r.transactionSha512, expect: s.expect, outcome: r.outcome, gasUsed: r.gasUsed, calldataBytes: r.calldataBytes };
+      const row = { closure: pc.id, id: s.id, act: s.act, trial: s.trial === true, what: s.what, at: s.at, minedAt: r.minedAt, blockNumber: r.blockNumber, transactionSha512: r.transactionSha512, expect: s.expect, outcome: r.outcome, gasUsed: r.gasUsed, calldataBytes: r.calldataBytes, ...row0 };
       if (s.trial) {
+        // a refused trial: the closure's state is read before the snapshot is restored, and must be the model's still
+        if (!r.accepted && plan.storageSlots) row.afterRefusal = (await readBack(c)).closureReports;
         if (r.accepted) {
           // an accepted trial: what it did is read before the snapshot is restored, against the model moved on a copy
           const kept = c.model;
@@ -296,6 +351,8 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
           advance(c, s);
           row.afterTrial = (await readBack(c)).closureReports;
           c.model = kept;
+          // a trial may keep its calldata: signed for the state it was made in, to be sent again in a later one
+          if (s.keep) c.sent[s.id] = r.data;
         }
         if (!(await world.rpc('evm_revert', [snapshot]))) throw new Error(`${pc.id}/${s.id}: the snapshot could not be restored`);
         row.restored = (await readBack(c)).closureReports;

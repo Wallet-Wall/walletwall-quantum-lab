@@ -909,3 +909,274 @@ def test_plan_versions() -> None:
     cs.check_messages(stateful_plan(), fake_world2(stateful_plan()))
     m = an.messages(stateful_plan(), fake_world2(stateful_plan()))
     assert m["statedLengthsThatDoNotHold"] == [] and len(m["profiles"]) == 29
+
+
+# ------------------------------------------------------------------ a version-3 plan that watches the closures' state
+
+
+def watched_plan() -> dict[str, Any]:
+    with open(os.path.join(REPO, "experiments", "g2s02", "plan.json"), encoding="ascii") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def reports_of(st: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
+    """What a closure in the state `st` would report through its getters, as the runner records it."""
+    out: dict[str, Any] = {
+        k: str(st[k]) for k in ("credentialGeneration", "guardianGeneration", "spendNonce", "guardianNonce", "assetBalance")
+    }
+    out |= {k: str(st[k]) for k in c.get("observe", [])}
+    out |= {"credentialIsTheModels": True, "rosterIsTheModels": True}
+    if "boundGetter" in c:
+        q = c["parameters"]
+        out[c["boundGetter"]] = str(
+            int(q["challengeLimit"]["value"]) * (int(q["recoveryDelay"]["value"]) + int(q["recoveryExpiry"]["value"]))
+        )
+    if "requestGetter" in c:
+        out["request"] = ({k: str(v) for k, v in st["request"].items()} | {"incomingIsTheModels": True}) if st["request"] else None
+    return out
+
+
+def watched_steps(p: dict[str, Any]) -> list[dict[str, Any]]:
+    """The transitions record of a run in which every step did what the plan expects and left the derived state."""
+    out = []
+    for c in p["closures"]:
+        st = an.initial_state(c)
+        for s in c["script"]:
+            call = next(x for x in c["script"] if x["id"] == s["of"]) if s["act"] == "replay" else s
+            accepted = s["expect"] == "ACCEPT"
+            row: dict[str, Any] = {"closure": c["id"], "id": s["id"], "act": s["act"], "at": s["at"], "minedAt": s["at"], "blockNumber": 7}
+            row |= {
+                "expect": s["expect"],
+                "trial": s.get("trial", False),
+                "outcome": s["expect"],
+                "gasUsed": "100",
+                "storageUnchanged": not accepted,
+            }
+            after = an.applied(st, call, int(s["at"]), c) if accepted else st
+            if row["trial"]:
+                row["afterTrial" if accepted else "afterRefusal"] = reports_of(after, c)
+                row["restored"] = reports_of(st, c)
+            else:
+                row["after"] = {"closureReports": reports_of(after, c)}
+                st = after
+            out.append(row)
+    return out
+
+
+RECOVERY = {
+    "parameters": {"recoveryDelay": {"value": "100"}, "recoveryExpiry": {"value": "50"}, "challengeLimit": {"value": "2"}},
+    "mint": "10",
+    "observe": list(an.COUNTERS),
+    "requestGetter": "recovery",
+}
+LIVE = {"requestNonce": 4, "initiatedAt": 1000, "executableAt": 1100, "expiresAt": 1150, "boundGuardianGeneration": 0}
+PAIR = [["0", "g0"], ["1", "g1"]]
+
+
+def state(**kw: Any) -> dict[str, Any]:
+    return an.initial_state(RECOVERY) | kw
+
+
+@pytest.mark.parametrize(
+    ("st", "call", "at", "want"),
+    [
+        # the deadline is inclusive, and comes before everything else
+        (state(), {"act": "spend", "amount": "1", "nonce": "0", "deadline": "500"}, 500, None),
+        (state(), {"act": "spend", "amount": "1", "nonce": "0", "deadline": "500"}, 501, "Expired"),
+        (state(request=LIVE), {"act": "initiateRecovery", "nonce": "9", "deadline": "1000", "seats": PAIR}, 1001, "Expired"),
+        # a live request refuses another initiation before the nonce is looked at; an expired one refuses nothing
+        (state(request=LIVE), {"act": "initiateRecovery", "nonce": "9", "deadline": "9999", "seats": PAIR}, 1149, "RecoveryLive"),
+        (state(request=LIVE), {"act": "initiateRecovery", "nonce": "9", "deadline": "9999", "seats": PAIR}, 1150, "BadNonce"),
+        (state(request=LIVE), {"act": "initiateRecovery", "nonce": "0", "deadline": "9999", "seats": PAIR}, 1150, None),
+        # a cancellation needs a live request, then (the classical one) a count not yet spent, then its nonce
+        (state(), {"act": "cancelRecovery", "nonce": "0", "deadline": "9999"}, 1001, "NoRecovery"),
+        (state(request=LIVE), {"act": "cancelRecovery", "nonce": "0", "deadline": "9999"}, 1149, None),
+        (state(request=LIVE), {"act": "cancelRecovery", "nonce": "0", "deadline": "9999"}, 1150, "NoRecovery"),
+        (state(request=LIVE, challengesUsed=2), {"act": "cancelRecovery", "nonce": "7", "deadline": "9999"}, 1001, "ChallengeExhausted"),
+        (state(request=LIVE, challengesUsed=1), {"act": "cancelRecovery", "nonce": "7", "deadline": "9999"}, 1001, "BadNonce"),
+        (state(challengesUsed=2), {"act": "cancelRecovery", "nonce": "0", "deadline": "9999"}, 1001, "NoRecovery"),
+        (state(request=LIVE), {"act": "cancelRecoveryByQuorum", "nonce": "0", "deadline": "9999", "seats": PAIR}, 1149, None),
+        (state(request=LIVE), {"act": "cancelRecoveryByQuorum", "nonce": "0", "deadline": "9999", "seats": PAIR}, 1150, "NoRecovery"),
+        (
+            state(request=LIVE, challengesUsed=2),
+            {"act": "cancelRecoveryByQuorum", "nonce": "0", "deadline": "9999", "seats": PAIR},
+            1001,
+            None,
+        ),
+        # an execution: something recorded, not early, not expired; it has no nonce and no deadline
+        (state(), {"act": "executeRecovery"}, 1100, "NoRecovery"),
+        (state(request=LIVE), {"act": "executeRecovery"}, 1099, "TooEarly"),
+        (state(request=LIVE), {"act": "executeRecovery"}, 1100, None),
+        (state(request=LIVE), {"act": "executeRecovery"}, 1149, None),
+        (state(request=LIVE), {"act": "executeRecovery"}, 1150, "RecoveryExpired"),
+        # the nonce comes before the seats; each act has its own nonce
+        (state(guardianNonce=3), {"act": "recover", "nonce": "4", "deadline": "9999", "seats": [["1", "a"], ["1", "a"]]}, 5, "BadNonce"),
+        (state(guardianNonce=3), {"act": "recover", "nonce": "3", "deadline": "9999", "seats": [["1", "a"], ["1", "a"]]}, 5, "BadSeats"),
+        (state(spendNonce=3, guardianNonce=5), {"act": "spend", "amount": "1", "nonce": "5", "deadline": "9999"}, 5, "BadNonce"),
+        (state(cancelNonce=1, request=LIVE), {"act": "cancelRecovery", "nonce": "0", "deadline": "9999"}, 1001, "BadNonce"),
+        # two different seats of the three, in increasing order, and nothing else
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["0", "a"], ["2", "b"]]}, 5, None),
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["1", "a"], ["2", "b"]]}, 5, None),
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["1", "a"], ["0", "b"]]}, 5, "BadSeats"),
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["2", "a"], ["2", "b"]]}, 5, "BadSeats"),
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["0", "a"], ["3", "b"]]}, 5, "BadSeats"),
+        (state(), {"act": "rotateGuardians", "nonce": "0", "deadline": "9", "seats": [["2", "a"], ["255", "b"]]}, 5, "BadSeats"),
+    ],
+)
+def test_what_refuses_a_call_before_any_signature_is_read(st: dict[str, Any], call: dict[str, Any], at: int, want: str | None) -> None:
+    assert an.structural_rule(st, call, at, RECOVERY) == want
+
+
+def test_the_state_an_accepted_call_leaves() -> None:
+    st = state(guardianNonce=5, guardianGeneration=3)
+    a = an.applied(st, {"act": "initiateRecovery", "nonce": "5"}, 1000, RECOVERY)
+    assert a["request"] == {"requestNonce": 5, "initiatedAt": 1000, "executableAt": 1100, "expiresAt": 1150, "boundGuardianGeneration": 3}
+    assert a["guardianNonce"] == 6 and st["request"] is None and st["guardianNonce"] == 5  # the state given is not changed
+    # a roster replacement while a request is recorded: the request keeps the generation it was approved under
+    b = an.applied(a, {"act": "rotateGuardians"}, 1010, RECOVERY)
+    assert (b["guardianGeneration"], b["request"]["boundGuardianGeneration"], b["guardianNonce"]) == (4, 3, 7)
+    # the classical cancellation: its own nonce, counted, the seconds the request had waited, and nothing else
+    c = an.applied(b, {"act": "cancelRecovery"}, 1149, RECOVERY)
+    assert (c["cancelNonce"], c["challengesUsed"], c["classicalCancellationSecondsUsed"], c["request"]) == (1, 1, 149, None)
+    assert (c["guardianNonce"], c["spendNonce"], c["credentialGeneration"]) == (7, 0, 0)
+    # a quorum's cancellation is not counted; a spend moves the amount; neither touches the classical count
+    d = an.applied(
+        an.applied(c, {"act": "initiateRecovery", "nonce": "7"}, 2000, RECOVERY), {"act": "cancelRecoveryByQuorum"}, 2001, RECOVERY
+    )
+    assert (d["challengesUsed"], d["classicalCancellationSecondsUsed"], d["guardianNonce"], d["request"]) == (1, 149, 9, None)
+    e = an.applied(d, {"act": "spend", "amount": "4"}, 2002, RECOVERY)
+    assert (e["spendNonce"], e["assetBalance"], e["challengesUsed"]) == (1, 6, 1)
+    # the execution: the one place the count and the seconds return to zero; the cancellation nonce does not
+    f = an.applied(an.applied(e, {"act": "initiateRecovery", "nonce": "9"}, 3000, RECOVERY), {"act": "executeRecovery"}, 3100, RECOVERY)
+    assert (
+        f["credentialGeneration"],
+        f["challengesUsed"],
+        f["classicalCancellationSecondsUsed"],
+        f["cancelNonce"],
+        f["guardianNonce"],
+    ) == (1, 0, 0, 1, 10)
+    g = an.applied(f, {"act": "recover"}, 3200, RECOVERY)
+    assert (g["credentialGeneration"], g["guardianNonce"]) == (2, 11)
+
+
+def test_the_watched_steps_of_the_committed_plan_as_derived() -> None:
+    p = watched_plan()
+    assert an.watches_state(p) and not an.watches_state(stateful_plan())
+    t = an.transitions(p, {"transitions": watched_steps(p)})
+    assert (t["mainLine"], t["trials"], t["trialsAccepted"], t["trialsRefused"]) == (28, 134, 31, 103)
+    assert t["everyStepAsExpected"] and t["everyTimingRuleHolds"] and t["generationsHold"]
+    assert t["everyStructuralRuleHolds"] and t["everyStateHolds"] and t["classicalAccountingWithinItsBound"]
+    assert (t["refusedSteps"], t["refusedStepsThatLeftTheStateAndStorageAsTheyWere"]) == (103, 103)
+    assert (t["acceptedSteps"], t["acceptedStepsThatLeftTheDerivedState"]) == (59, 59)
+    # every refusal the rule can require is required of some step
+    assert set(t["structuralRefusalsRequired"]) == set(an.STRUCTURAL_REFUSALS)
+    assert t["structuralRefusalsRequired"]["BadSeats"] == 13 and t["structuralRefusalsRequired"]["ChallengeExhausted"] == 5
+    # the classical cancellations of the main line, by hand: 1,000 seconds into the first request; the last second
+    # of the second (its delay and expiry, less one); and, after the execution reset the count, 100 seconds
+    main = [x for x in t["classicalCancellations"] if not x["trial"]]
+    delay, expiry = 604800, 1209600
+    assert [(x["id"], x["secondsOfThisRequest"], x["countReported"], x["secondsReported"]) for x in main] == [
+        ("r7", 1000, 1, 1000),
+        ("r9", delay + expiry - 1, 2, 1000 + delay + expiry - 1),
+        ("r15", 100, 1, 100),
+    ]
+    assert all(x["boundIsThePlansArithmetic"] and x["asDerived"] for x in t["classicalCancellations"])
+    assert {x["boundReported"] for x in t["classicalCancellations"]} == {2 * (delay + expiry)} and {
+        x["limit"] for x in t["classicalCancellations"]
+    } == {2}
+    by_id = {(r["closure"], r["id"]): r for r in t["steps"]}
+    for step_, rule in (
+        ("r10-classical-cancel-beyond-the-limit", "ChallengeExhausted"),
+        ("r12-classical-cancel-still-beyond-the-limit", "ChallengeExhausted"),
+        ("r11-execution-after-the-quorum-cancel", "NoRecovery"),
+        ("r7-execution-after-the-classical-cancel", "NoRecovery"),
+        ("r12-initiation-replayed", "RecoveryLive"),
+        # two faults at once: what is checked first is what the rule gives
+        ("r10-count-before-nonce", "ChallengeExhausted"),
+        ("r10-count-before-signature", "ChallengeExhausted"),
+        ("r5-initiation-nonce-before-seats", "BadNonce"),
+        ("r5-initiation-seats-before-the-incoming-party", "BadSeats"),
+        ("r5-classical-cancel-deadline-before-liveness", "Expired"),
+        ("r6-initiation-deadline-before-liveness", "Expired"),
+        ("r12b-classical-cancel-after-an-expiry", "ChallengeExhausted"),
+        # a cancellation or a proof made for an earlier request: no check before the signature refuses it
+        ("r14c-cancellation-signed-for-the-withdrawn-request", "none requires a refusal"),
+        ("r8-possession-made-for-the-earlier-request", "none requires a refusal"),
+        ("r18-execution-with-the-incoming-credential-seated", "none requires a refusal"),
+        ("r8-cancellation-of-the-earlier-request-replayed", "BadNonce"),
+        ("r6-classical-cancel-at-expiry", "NoRecovery"),
+        ("r6-classical-cancel-by-a-guardian", "none requires a refusal"),
+        ("r14-classical-cancel-by-the-superseded-credential", "none requires a refusal"),
+    ):
+        assert by_id[("recovery", step_)]["structuralRule"] == rule, step_
+    assert by_id[("guardian", "g4-seat-at-the-greatest-value")]["structuralRule"] == "BadSeats"
+    assert by_id[("guardian", "g4-one-guardian-for-two-seats")]["structuralRule"] == "none requires a refusal"
+    # the first study's main line is this one's beginning: the states its messages are read at are the same
+    first = stateful_plan()
+    for c1, c2 in zip(first["closures"], p["closures"], strict=True):
+        assert c2["script"][: len(c1["script"])] == c1["script"]
+    assert [q["stage"] for q in p["profiles"]] == [q["stage"] for q in first["profiles"]]
+
+
+def test_a_watched_step_that_departs_is_seen() -> None:
+    p = watched_plan()
+
+    def run(edit: Any, plan_: dict[str, Any] | None = None) -> dict[str, Any]:
+        made = watched_steps(plan_ or p)
+        edit({(m["closure"], m["id"]): m for m in made})
+        return an.transitions(plan_ or p, {"transitions": made})
+
+    # a refused call after which the storage read has changed, or a counter, a nonce, the balance or the request
+    t = run(lambda m: m[("recovery", "r10-classical-cancel-beyond-the-limit")].__setitem__("storageUnchanged", False))
+    assert t["everyStateHolds"] is False and t["refusedStepsThatLeftTheStateAndStorageAsTheyWere"] == 102
+    for field in ("challengesUsed", "cancelNonce", "classicalCancellationSecondsUsed", "guardianNonce", "spendNonce", "assetBalance"):
+        t = run(lambda m, field=field: m[("recovery", "r10-classical-cancel-beyond-the-limit")]["afterRefusal"].__setitem__(field, "77"))
+        assert t["everyStateHolds"] is False, field
+    t = run(lambda m: m[("recovery", "r12-initiation-replayed")]["afterRefusal"].__setitem__("request", None))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r12-initiation-replayed")].pop("afterRefusal"))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("guardian", "g4-one-seat-twice")]["restored"].__setitem__("guardianNonce", "4"))
+    assert t["everyStateHolds"] is False
+    # an accepted call after which the storage read is as before, or the state is not the derived one
+    t = run(lambda m: m[("recovery", "r7")].__setitem__("storageUnchanged", True))
+    assert t["everyStateHolds"] is False and t["acceptedStepsThatLeftTheDerivedState"] == 58
+    t = run(lambda m: m[("recovery", "r13")]["after"]["closureReports"].__setitem__("challengesUsed", "2"))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r9")]["after"]["closureReports"].__setitem__("classicalCancellationSecondsUsed", "1815400"))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("guardian", "g4")]["after"]["closureReports"].__setitem__("assetBalance", "1000000000"))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r6-classical-cancel-in-the-window")]["afterTrial"].__setitem__("challengesUsed", "0"))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r7")]["after"]["closureReports"].__setitem__("credentialIsTheModels", False))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r11b")]["after"]["closureReports"].__setitem__("rosterIsTheModels", False))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r6")]["after"]["closureReports"]["request"].__setitem__("incomingIsTheModels", False))
+    assert t["everyStateHolds"] is False
+    t = run(lambda m: m[("recovery", "r6-classical-cancel-in-the-window")].pop("afterTrial"))
+    assert t["everyStateHolds"] is False and t["classicalAccountingWithinItsBound"] is False
+    # the bound the closure reports is not the plan's arithmetic, or its count or seconds are not the derived ones
+    t = run(lambda m: m[("recovery", "r9")]["after"]["closureReports"].__setitem__("classicalCancellationSecondsBound", "3628801"))
+    assert t["classicalAccountingWithinItsBound"] is False
+    t = run(lambda m: m[("recovery", "r15")]["after"]["closureReports"].__setitem__("challengesUsed", "2"))
+    assert t["classicalAccountingWithinItsBound"] is False
+    # an outcome other than the refusal the rule requires, and a structural refusal where the rule requires none
+    for step_, outcome in (
+        (("guardian", "g4-one-seat-twice"), "BadGuardianSignature(1)"),
+        (("guardian", "g4-seats-0-and-2"), "BadSeats"),
+        (("recovery", "r10-classical-cancel-beyond-the-limit"), "BadNonce"),
+        (("recovery", "r6-classical-cancel-by-a-guardian"), "ChallengeExhausted"),
+        (("recovery", "r6-classical-cancel-at-expiry"), "BadSignature"),
+        (("guardian", "g4-nonce-ahead"), "BadGuardianSignature(0)"),
+    ):
+        t = run(lambda m, step_=step_, outcome=outcome: m[step_].__setitem__("outcome", outcome))
+        assert t["everyStructuralRuleHolds"] is False, step_
+    # a limit of one: the second classical cancellation of the main line would be beyond it
+    q = watched_plan()
+    made = watched_steps(q)
+    q["closures"][1]["parameters"]["challengeLimit"]["value"] = "1"
+    t = an.transitions(q, {"transitions": made})
+    assert t["classicalAccountingWithinItsBound"] is False and t["everyStructuralRuleHolds"] is False

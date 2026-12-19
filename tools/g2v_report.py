@@ -22,6 +22,7 @@ TITLES = {
     "gen2-verifier-conformance-01": "Gen-2 verifier conformance 01",
     "gen2-guardian-conformance-01": "Gen-2 guardian conformance 01",
     "gen2-stateful-conformance-01": "Gen-2 stateful conformance 01",
+    "gen2-stateful-conformance-02": "Gen-2 stateful conformance 02",
 }
 CHECKS = {
     "sourceUnitsSameSet": "the Vault's build record, its vendored sources and the upstream import closure name the same source units",
@@ -96,6 +97,18 @@ def kind(change: str) -> str:
         "SUPERSEDED-KEY-SIGNS": "a valid signature, over the same message, by the key that held the role before",
         "SUPERSEDED-KEY-ARGUMENT": "the key that held the role before as the key argument",
     }[change]
+
+
+NOT_EXERCISED_FIRST = [
+    "Not exercised, and so not observed: the classical cancellation and its bound (`cancelRecovery`,",
+    "`challengeLimit`); the threshold and the counting of seats beyond two valid approvals (every guardian",
+    "refusal here is at the first seat given; no repeated or decreasing seats); deadlines of functions other",
+    "than the initiation; any deadline of the guardian closure; an incoming credential or roster that shares a",
+    "key with a seated principal; an execution or an initiation after a cancellation by quorum; a wrong nonce",
+    "other than one replayed recovery; a wrong signature of the incoming credential's ECDSA leg; transfers of",
+    "value beyond one spend per trial. A step that is accepted or",
+    "refused here says nothing of other inputs.",
+]
 
 
 def render(pkg: str) -> str:
@@ -420,6 +433,7 @@ def render(pkg: str) -> str:
         + [[f"solc ({what})", v2] for what, v2 in sorted(ver["solc"].items())],
     )
     if stateful:
+        watched = "everyStructuralRuleHolds" in tr
         L += [
             "## 9. Authorization behaviour observed (not verifier conformance)",
             "",
@@ -438,14 +452,36 @@ def render(pkg: str) -> str:
             "is not initiated; a request is cancelled by a quorum only while it has not expired. A rule names the refusal it requires, or permits the",
             "step, or does not apply.",
             "",
-            "Not exercised, and so not observed: the classical cancellation and its bound (`cancelRecovery`,",
-            "`challengeLimit`); the threshold and the counting of seats beyond two valid approvals (every guardian",
-            "refusal here is at the first seat given; no repeated or decreasing seats); deadlines of functions other",
-            "than the initiation; any deadline of the guardian closure; an incoming credential or roster that shares a",
-            "key with a seated principal; an execution or an initiation after a cancellation by quorum; a wrong nonce",
-            "other than one replayed recovery; a wrong signature of the incoming credential's ECDSA leg; transfers of",
-            "value beyond one spend per trial. A step that is accepted or",
-            "refused here says nothing of other inputs.",
+            *(
+                NOT_EXERCISED_FIRST
+                if not watched
+                else [
+                    "Three more things are derived from the plan alone and compared with the closures. First, the state:",
+                    "generations, the nonces, the asset the closure holds, the count and the seconds of classical",
+                    "cancellation, and the recorded request. After an accepted call the closure reported the derived state.",
+                    "A refused call here is a transaction that reverted with an error the closure declares, so that it",
+                    "left the state as it was follows from the EVM and is not a finding; what is observed is that every",
+                    "scripted refusal was such a revert, and that the closure, read before the snapshot was restored,",
+                    f"reported the state it had. The SHA-512 of the first {g(int(world['storageSlots']))} storage slots, taken before and after",
+                    "every call, is a check on the harness: unchanged after each refusal, changed after each accepted call.",
+                    "Second, which refusal the order of checks in the pinned sources gives a call before any signature is",
+                    "read: the deadline; whether a request is live, counted out, early or expired; the nonce; the seats.",
+                    "That order is observed only where a call carries two faults, and those steps say so. Third, the",
+                    "accounting of the classical cancellation: the count and the seconds the closure reports, against its",
+                    "limit and against the bound it reports itself, which must be the plan's arithmetic.",
+                    "",
+                    "Not exercised, and so not observed: a spend to the zero address; an asset that misreports a transfer;",
+                    "a key blob or a verifier whose code changes (`IdentityChanged`); a wrong proof of possession of an",
+                    "incoming guardian, or of an incoming credential in the guardian closure's ML-DSA-65 leg; a party that",
+                    "shares one key and not the others with a seated one; a classical cancellation in the second of its",
+                    "request's initiation; a cancellation signature by the right key that is malformed or made for another",
+                    "deadline; parameters other than the one delay, expiry and limit of this plan, a limit of zero",
+                    "included; orders of the same acts other than the one scripted. The classical cancellation's message",
+                    "and digest are the closure's own and were not rebuilt independently. A step that is accepted or",
+                    "refused here says nothing of other inputs, and what a refusal is called says what the code does, not",
+                    "what was intended.",
+                ]
+            ),
             "",
         ]
         L += table(
@@ -460,11 +496,71 @@ def render(pkg: str) -> str:
                 ["of which the rule requires a refusal", g(tr["stepsATimingRuleRefuses"])],
                 ["every timing rule holds", yes(tr["everyTimingRuleHolds"])],
                 ["generations and recorded request after each step of the main line as derived", yes(tr["generationsHold"])],
+                *(
+                    [
+                        ["accepted calls", g(tr["acceptedSteps"])],
+                        ["of which left the derived state, with the storage changed", g(tr["acceptedStepsThatLeftTheDerivedState"])],
+                        ["refused calls", g(tr["refusedSteps"])],
+                        [
+                            "of which were reverts after which the closure reported the state it had",
+                            g(tr["refusedStepsThatLeftTheStateAndStorageAsTheyWere"]),
+                        ],
+                        ["every step agrees with the order of checks before a signature is read", yes(tr["everyStructuralRuleHolds"])],
+                        [
+                            "classical cancellations as derived, within the limit and the bound the closure reports",
+                            yes(tr["classicalAccountingWithinItsBound"]),
+                        ],
+                    ]
+                    if watched
+                    else []
+                ),
             ],
         )
+        if watched:
+            L += table(
+                ["Refusal the order of checks gives before any signature is read", "Steps"],
+                [[k, g(n)] for k, n in tr["structuralRefusalsRequired"].items()],
+            )
+            L += table(
+                [
+                    "Classical cancellation accepted",
+                    "Kind",
+                    "Block time",
+                    "Request initiated at",
+                    "Seconds of this request",
+                    "Count reported",
+                    "Limit",
+                    "Seconds reported",
+                    "Bound reported",
+                ],
+                [
+                    [
+                        x["id"],
+                        "trial" if x["trial"] else "main line",
+                        g(x["at"]),
+                        g(x["requestInitiatedAt"]),
+                        g(x["secondsOfThisRequest"]),
+                        g(x["countReported"]),
+                        g(x["limit"]),
+                        g(x["secondsReported"]),
+                        g(x["boundReported"]),
+                    ]
+                    for x in tr["classicalCancellations"]
+                ],
+            )
         L += table(["Refusal", "Trials"], [[k, g(n)] for k, n in tr["refusalsByError"].items()])
         L += table(
-            ["Closure", "Step", "Kind", "Block time", "What", "Expected", "Observed", "Timing rule"],
+            [
+                "Closure",
+                "Step",
+                "Kind",
+                "Block time",
+                "What",
+                "Expected",
+                "Observed",
+                "Timing rule",
+                *(["Refusal the order of checks gives", "State"] if watched else []),
+            ],
             [
                 [
                     r["closure"],
@@ -475,6 +571,7 @@ def render(pkg: str) -> str:
                     r["expect"],
                     r["outcome"],
                     r["timingRule"],
+                    *([r["structuralRule"], "as derived" if r["stateHolds"] else "NOT as derived"] if watched else []),
                 ]
                 for r in tr["steps"]
             ],

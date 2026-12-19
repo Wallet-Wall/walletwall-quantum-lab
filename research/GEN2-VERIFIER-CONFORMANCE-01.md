@@ -41,7 +41,7 @@ This record answers those three and nothing wider. It does not assess the closur
   with a 40-byte key handle, the message itself, the signature and a context string, and anything but a successful
   call returning 32 bytes that hold 1 refuses. The verifier is the one its verifier spike vendors, with source pins
   and a build record.
-- **The Vault's rotation closure (S-05, not public when read).** The spend closure with the credential in storage and
+- **The Vault's rotation closure (S-05, not public when read; published since, section 10).** The spend closure with the credential in storage and
   a second function that replaces it: the outgoing credential signs a rotation message and the incoming one signs a
   possession message, each under its own context. Its source states message lengths of 424 and 476 bytes.
 - **EVM ML-DSA conformance 01 (S-08).** Its sealed records of the entry `zknox-65-code`, the build of the same
@@ -164,8 +164,8 @@ question of foundations, which diverse authorization 01 studied.
   identity checks are not executed.
 - Every key is the vendor's expansion of a key from KeyGen. Key data of another origin, and key handles of another
   form, are outside this increment; EVM ML-DSA conformance 01 records what binds key data to a key.
-- The rotation closure's commit was not public when the evidence was sealed (S-05). Its files are pinned by
-  SHA-512; a third party can reproduce that part only once the commit is published unchanged.
+- The rotation closure's commit was not public when the evidence was sealed (S-05). It has been published since and
+  its pinned files found unchanged (section 10). The later commits of that Vault branch were not tested.
 - The closures were compiled here. Their runtime sizes equal the sizes the Vault records (4,609 and 7,254 bytes);
   their code hashes, which enter the messages, are this build's and were not compared with a Vault build.
 - Every message is of a closure that was never rotated (generation zero).
@@ -182,7 +182,7 @@ question of foundations, which diverse authorization 01 studied.
 | G2V-U3 | Does the verifier answer correctly beyond these cases? | Unresolved, as EMC-U1 |
 
 Proposed (not started): R-40, the closures end to end (a spend and a rotation with signatures from independent
-implementations, key handles of other forms, a message after a rotation), once the rotation closure is public; R-41,
+implementations, key handles of other forms, a message after a rotation); R-41,
 this study again whenever the Vault changes its verifier pin, its vendored sources or a closure's message.
 
 ## 8. Independent review and dispositions
@@ -198,7 +198,7 @@ the code and the dispositions are below.
 | 3 | MEDIUM | Nothing required the expected cases to be present | Applied: the plan determines the exact set of cases, and the builder and the analysis both refuse any other set |
 | 4 | MEDIUM | "225 replayed" overstated: 4 cases never reach the verifier | Applied: the tables say how many were put to the verifier and how many were not (section 4.2) |
 | 5 | MEDIUM | The differences of level inside the battery were not listed | Applied: results section 6 lists how the verifier and noble each answered the battery's invalid cases |
-| 6 | MEDIUM | The plan and the records name an unpublished Vault commit and describe its messages | Stated wherever it matters (sections 2 and 6, the pin lock, the handoff); whether to publish before the Vault does is the owner's decision |
+| 6 | MEDIUM | The plan and the records name an unpublished Vault commit and describe its messages | Stated wherever it matters (sections 2 and 6, the pin lock, the handoff). The owner decided to publish; the commit became public before this record did (section 10) |
 | 7 | LOW | The verifier's files were pinned under the published commit only | Applied: pinned under both commits and required to be the same bytes |
 | 8 | LOW | "The same code" was measured on the runtime only, and on compiler output, not on deployed code | Applied: worded as runtime code; the deployed code is compared with the build, and the tail's length and the immutable's positions with the Vault's record |
 | 9 | LOW | The lengths the Vault's source states are typed into the plan | Kept, and said: the plan is an input of the package, and the results header names it |
@@ -219,3 +219,19 @@ strings, which are kept as SHA-512; the case file is rebuilt by `python -m walle
 implementation's keys, signatures and opinions, the three records of the measurement, the analysis, the reproduction
 record (two identical runs), the negative controls and the test runs. Commands are in `docs/WORKFLOW.md` and
 `evm/README.md`.
+
+## 10. Publication status of the second Vault commit (added after sealing)
+
+When the evidence was sealed, commit `29d88794658906430fcc6ada92dd0da71976b982` of the Vault repository was not
+public, and the plan and the pin lock inside the package say so in the words of that time. They are part of the
+sealed inputs and are unchanged. Afterwards the Vault repository published that commit as the first commit of its
+draft pull request 260. On 2026-12-19 (UTC) the lab fetched it by its hash from the public repository into an empty
+checkout:
+
+- the commit and its tree are the ones the evidence was made from;
+- each of the 20 files pinned under that commit in `evm/g2v-vault.lock.json` has the pinned SHA-512;
+- the head of that pull request at the time, two commits later, changes none of those files.
+
+So the tested revision is now retrievable by anyone, and the part of the run that reads it can be reproduced. Nothing
+was run again and no record of the package was touched. The two later commits of that Vault branch were not tested;
+they change other files.

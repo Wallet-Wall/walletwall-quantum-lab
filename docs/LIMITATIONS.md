@@ -220,9 +220,10 @@
 - **Only the verifier is tested, not the closures.** The closures are compiled and deployed to read the messages and
   contexts they compute through view functions. No spend and no rotation is executed, no ECDSA signature is made, and
   nothing is concluded about the closures' own logic, their trust model or any Vault requirement.
-- **One of the two closures was not public.** The rotation closure comes from a Vault commit that could not be fetched
-  by a third party when the evidence was sealed; its files are pinned by SHA-512, and that part of the run can be
-  reproduced only once the commit is published unchanged.
+- **One of the two closures was not public when the evidence was sealed.** The rotation closure's commit has since
+  been published in the Vault repository, and every file pinned under it was found unchanged there (section 10 of the
+  record). The plan and the pin lock inside the sealed package keep the wording of the time; the later commits of that
+  Vault branch were not tested.
 - **The closures were compiled here.** Their runtime sizes equal the sizes the Vault records; their code hashes, which
   enter the messages, are those of this build and were not compared with a Vault build.
 - **Gas is execution gas on a local simulated EVM** (Hardhat EDR, Osaka rules), read through a forwarding probe or as a

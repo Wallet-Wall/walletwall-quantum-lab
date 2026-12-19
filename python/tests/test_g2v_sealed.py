@@ -228,6 +228,7 @@ ALLOWED = {
     "424": "a message length the rotation closure's source states (in the tables as 'bytes the source states')",
     "476": "the same",
     "2026": "year",
+    "260": "the Vault's pull request in which the second commit was published (record, section 10)",
     "143": "the battery's invalid cases: 131 rejected and 12 refused, added up (tables, section 2)",
     "3,309": "the length of an ML-DSA-65 signature (FIPS 204, Table 2)",
 }

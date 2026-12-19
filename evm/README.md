@@ -266,7 +266,7 @@ repository call. Results and their interpretation: `research/GEN2-VERIFIER-CONFO
 | Read | From | Notes |
 | --- | --- | --- |
 | the verifier's sources as the Vault vendors them, its source pins and its build record; the spend closure | Wallet-Wall/walletwall-vault at `477da34101af4e5b7ffe570359df9966053a1ba7` | the head of a public draft pull request when read |
-| the rotation closure | Wallet-Wall/walletwall-vault at `29d88794658906430fcc6ada92dd0da71976b982` | not public when read: a third party cannot fetch it until it is published |
+| the rotation closure | Wallet-Wall/walletwall-vault at `29d88794658906430fcc6ada92dd0da71976b982` | not public when read and sealed; published since as the first commit of the Vault's draft pull request 260 and found unchanged there |
 | the upstream sources and key-expansion module | ZKNoxHQ/ETHDILITHIUM at `4c370bb5` (the pin of verifier economics 01) | `upstream.lock.json` |
 
 Both Vault checkouts are refused unless every file read matches `g2v-vault.lock.json` (SHA-512). Nothing of either

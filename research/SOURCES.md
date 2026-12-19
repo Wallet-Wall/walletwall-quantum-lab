@@ -365,7 +365,7 @@ Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
 | NIST, FIPS 204 potential updates sheet | official | 2026-07-31 | nothing depends on it here | not read again (the copy of EVM ML-DSA conformance 01) |
 | ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the Vault's vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
 | Wallet-Wall/walletwall-vault at 477da341 | implementation | 2026-12-19 | the verifier build under test; the spend closure and its message | read-in-part; compiled and run locally |
-| Wallet-Wall/walletwall-vault at 29d88794 | implementation | 2026-12-19 | the rotation closure and its messages | read-in-part; compiled and run locally; not public when read |
+| Wallet-Wall/walletwall-vault at 29d88794 | implementation | 2026-12-19 | the rotation closure and its messages | read-in-part; compiled and run locally; not public when read, published since and found unchanged |
 | usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
 | `evidence/evm-mldsa-conformance-01` | sealed evidence of this laboratory | 2026-12-13 | the baseline of the battery replay | read |
 

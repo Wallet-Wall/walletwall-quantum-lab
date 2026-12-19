@@ -273,9 +273,10 @@ lanes, unchanged. No package was installed.
 Two commits of the public Vault repository (Wallet-Wall/walletwall-vault), read and never carried in this repository:
 `477da34101af4e5b7ffe570359df9966053a1ba7`, the head of a public draft pull request when it was read (the verifier's
 vendored sources, source pins and build record, and the spend closure), and
-`29d88794658906430fcc6ada92dd0da71976b982`, a Vault engineering branch that was not public when it was read (the
+`29d88794658906430fcc6ada92dd0da71976b982`, a Vault engineering branch that was not public when it was read and sealed (the
 rotation closure). `evm/g2v-vault.lock.json` holds the SHA-512 of every file read from each, and the harness refuses to
-run if any differs; a third party cannot fetch the second commit until the Vault repository publishes it. One new
+run if any differs. The second commit has since been published as the first commit of the Vault's draft pull request
+260, and every file pinned under it was found unchanged there (section 10 of the record). One new
 compiler, the official solc 0.8.24 release binary, which the Vault names for its closures, fetched with
 `evm/tools/fetch_solc.mjs` and accepted only on both digests of the official release list. The verifier's upstream
 (ZKNoxHQ/ETHDILITHIUM at `4c370bb5`, `evm/upstream.lock.json`), solc 0.8.30 and 0.8.37, the batteries, the six

@@ -33,7 +33,7 @@ messages and contexts they compute.
   to explain the difference. If they change, the build record, the source pins and any code hash a message binds
   change with them, and this study should be run again (R-41). Either way the executable code is the same.
 - **H-6.** Keep treating anything but a returned true as a refusal, as both closures do.
-- **H-7.** Correct the three comments before the rotation closure is published.
+- **H-7.** Correct the three comments in the rotation closure.
 - **H-3, H-4, H-5.** These are evidence toward, and not a discharge of, the open assumption the closures state about
   the verifier's correctness. They are conformance on finite inputs, by an AI-assisted research lab, without a review
   of the verifier's source.
@@ -52,10 +52,12 @@ The closures' own logic and state changes; the ECDSA leg; key handles of another
 vendor's expansion of a key from KeyGen; any message after a rotation; ML-DSA-44 and ML-DSA-87; anything on a public
 network. Proposed as R-40.
 
-## Reproducing, and one condition
+## Reproducing, and the status of the second commit
 
-Commands are in `evm/README.md`. The spend closure and the verifier come from a public commit of the Vault
-repository. The rotation closure comes from commit `29d88794658906430fcc6ada92dd0da71976b982`, which was not public
-when the evidence was sealed. When it is published, the SHA-512 of each of its files in `evm/g2v-vault.lock.json`
-says whether what was published is what was tested; if a file differs, that part of this evidence no longer
-describes the published closure and the study should be run again.
+Commands are in `evm/README.md`. The spend closure and the verifier come from Vault commit
+`477da34101af4e5b7ffe570359df9966053a1ba7`. The rotation closure comes from commit
+`29d88794658906430fcc6ada92dd0da71976b982`, which was not public when the evidence was sealed. It has since been
+published as the first commit of the Vault's draft pull request 260, and the lab found every file pinned under it in
+`evm/g2v-vault.lock.json` unchanged there (section 10 of the record). The later commits of that branch were not
+tested; they change none of the pinned files. If a later change touches a closure's message, the verifier pin or the
+vendored sources, this evidence no longer describes it and the study should be run again (R-41).

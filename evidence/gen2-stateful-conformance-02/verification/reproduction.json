@@ -1,0 +1,96 @@
+{
+  "allIdentical": true,
+  "checksBeforeSealing": [
+    "the Vault pin lock is the committed one",
+    "the ZKNOX pin lock is the committed one",
+    "the analysis holds in every respect",
+    "the analysis read plan.json (planSha512)",
+    "the analysis read run-1/cases.json (casesSha512)",
+    "the analysis read run-1/evm/battery.json (batterySha512)",
+    "the analysis read run-1/evm/environment.json (environmentSha512)",
+    "the analysis read run-1/evm/verdicts.json (verdictsSha512)",
+    "the analysis read run-1/evm/world.json (worldSha512)",
+    "the analysis read run-1/native.json (nativeSha512)",
+    "the baseline is the sealed package",
+    "the battery is the one built beside the measurement",
+    "the behaviour observed is as the plan expects, under its own verdict",
+    "the cases are the ones built beside the measurement",
+    "the index is of the cases",
+    "the plan is the committed one",
+    "the world the cases were made for is the world measured"
+  ],
+  "commit": "541b00cfb0f6f1dfd7fb2b3a51b7bc955e0c1c74",
+  "records": [
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "3cbe5401aa4fc340d1d8dfcab9285ea1bd6c9e2429be613420703abe7de3b3f332f233dcf52554d73e152252ef00059b46fbf6283c1027d4e6c755663c504935",
+      "fileSha512Run2": "3cbe5401aa4fc340d1d8dfcab9285ea1bd6c9e2429be613420703abe7de3b3f332f233dcf52554d73e152252ef00059b46fbf6283c1027d4e6c755663c504935",
+      "identical": true,
+      "record": "records/world.json (as written by the world phase)"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "32c0edd0c8eb54acea0e6c707861c9205840db0a307b0c8adaeba9497e0962452cf579da5f24df257d861724ba0b58a632cc9735222fa86062659f5217f14b4c",
+      "fileSha512Run2": "32c0edd0c8eb54acea0e6c707861c9205840db0a307b0c8adaeba9497e0962452cf579da5f24df257d861724ba0b58a632cc9735222fa86062659f5217f14b4c",
+      "identical": true,
+      "record": "the case file (rebuilt, not kept; see records/cases-index.json)"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "2b168bb8fd936f24fd6e5087b2d1cf4be7f4242a7001437e495ff6369c1a1fc3ff1e3bc6b08c8877cb2bc079a949bc36b1fe4dea82206c88b68012cd9683b069",
+      "fileSha512Run2": "2b168bb8fd936f24fd6e5087b2d1cf4be7f4242a7001437e495ff6369c1a1fc3ff1e3bc6b08c8877cb2bc079a949bc36b1fe4dea82206c88b68012cd9683b069",
+      "identical": true,
+      "record": "records/cases-index.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "9866a7b305c2a9b744161df2adbf6895071bacac9ba052a2ce0f132b9b02b8e3f58de65535eed4854fa457ff84086d079b526fdbc1e0ad83ac4cc0c2a87d8856",
+      "fileSha512Run2": "9866a7b305c2a9b744161df2adbf6895071bacac9ba052a2ce0f132b9b02b8e3f58de65535eed4854fa457ff84086d079b526fdbc1e0ad83ac4cc0c2a87d8856",
+      "identical": true,
+      "record": "records/native.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "2a307895c4e60fb281aecd6fcb777419dab57b22ce44caac9aca3a9a1eb2886f5c608152cf375a39ab5cb30d75dd65c35d74e5d05c9b7fd0dee8245bfa2dc0ef",
+      "fileSha512Run2": "2a307895c4e60fb281aecd6fcb777419dab57b22ce44caac9aca3a9a1eb2886f5c608152cf375a39ab5cb30d75dd65c35d74e5d05c9b7fd0dee8245bfa2dc0ef",
+      "identical": true,
+      "record": "the battery's case file (rebuilt from the pinned batteries, not kept; its digest is the baseline's)"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "2009385afc320e329de4ddc9f9eb56d9ddbfd98888d99355c8ebc459e2e927c387a2afa07686821063f31fe8d4b49873fa84db36f948e3e7ad97e401a6fdb63c",
+      "fileSha512Run2": "2009385afc320e329de4ddc9f9eb56d9ddbfd98888d99355c8ebc459e2e927c387a2afa07686821063f31fe8d4b49873fa84db36f948e3e7ad97e401a6fdb63c",
+      "identical": true,
+      "record": "records/evm/environment.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "3cbe5401aa4fc340d1d8dfcab9285ea1bd6c9e2429be613420703abe7de3b3f332f233dcf52554d73e152252ef00059b46fbf6283c1027d4e6c755663c504935",
+      "fileSha512Run2": "3cbe5401aa4fc340d1d8dfcab9285ea1bd6c9e2429be613420703abe7de3b3f332f233dcf52554d73e152252ef00059b46fbf6283c1027d4e6c755663c504935",
+      "identical": true,
+      "record": "records/world.json (as built again by the run phase)"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "d76fb2e8ff3101edb446e53a94de1578ba0cb7460db7409edfc4cea4f36cff9c9194f76cfa7e35e8310c4ef319b4af0fd759e23267b70dc6318170f06c8382d1",
+      "fileSha512Run2": "d76fb2e8ff3101edb446e53a94de1578ba0cb7460db7409edfc4cea4f36cff9c9194f76cfa7e35e8310c4ef319b4af0fd759e23267b70dc6318170f06c8382d1",
+      "identical": true,
+      "record": "records/evm/verdicts.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "14fa37427732b786e50c1add322f78c4e1ac6cc0a4614400093678ac8fd384592f5ed8b5d57fca0c0db2460d5c05898294482711ce53b9be105283e24d2c32d4",
+      "fileSha512Run2": "14fa37427732b786e50c1add322f78c4e1ac6cc0a4614400093678ac8fd384592f5ed8b5d57fca0c0db2460d5c05898294482711ce53b9be105283e24d2c32d4",
+      "identical": true,
+      "record": "records/evm/battery.json"
+    },
+    {
+      "compared": "the whole file",
+      "fileSha512Run1": "f8d3d40f6a3477a8766c8fb6851b3ad16da7ff2ffff74ac397e7cba618d1b567fc98f01811d5bd72ebc75037b8d1619fb3c793445cc4d2a00669061cde038bf9",
+      "fileSha512Run2": "f8d3d40f6a3477a8766c8fb6851b3ad16da7ff2ffff74ac397e7cba618d1b567fc98f01811d5bd72ebc75037b8d1619fb3c793445cc4d2a00669061cde038bf9",
+      "identical": true,
+      "record": "records/analysis.json"
+    }
+  ],
+  "statement": "Every record was produced twice, in separate processes, from a clean checkout of the commit: the world record (the verifier and the two closures built and deployed again in a fresh simulated EVM, and every step of both scripts made again at its pinned block time, the trials on snapshots), the case file (every implementation generating the keys, signing and giving its opinion again), the battery's case file (built again from the pinned NIST ACVP and Wycheproof files), the records of the measurement and the analysis record. All are identical byte for byte."
+}

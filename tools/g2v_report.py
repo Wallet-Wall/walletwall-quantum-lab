@@ -1,4 +1,5 @@
-"""Render research/gen2-verifier-conformance-01-results.md from a sealed evidence package (or check that it matches).
+"""Render the results tables of a Gen-2 verifier conformance package (or check that a file matches them): the first
+study's research/gen2-verifier-conformance-01-results.md, and those of the studies that reuse its harness.
 
 Every figure comes from the package's records; nothing is typed in. Refuses to render a package whose analysis does
 not hold in every respect, or whose records differ from the ones the analysis read.
@@ -198,15 +199,39 @@ def render(pkg: str) -> str:
                 g(p["messages"]),
                 g(p["fields"]),
                 g(p["messageBytes"]),
-                (g(p["statedInSource"]) + ("" if p["statedLengthHolds"] else " (does not hold)"))
-                if "statedInSource" in p
-                else "none stated",
+                (g(p["statedInSource"]) if first else f"head {g(p['headStatedInSource'])}, measured {g(p['headBytes'])}")
+                + ("" if p["statedLengthHolds"] else " (does not hold)"),
                 g(p["contextBytes"]),
                 p["signer"],
             ]
             for p in a["messages"]["profiles"]
         ],
     )
+    if not first:
+        L += [
+            "The generation fields of every message are zero in this run, so which generation sits in which slot is read",
+            "from the Vault's source and is not measured. The principals passed to a message function are also derived by",
+            "the closure itself from a signer and a handle, and must be the same.",
+            "",
+            "One state-changing call of a closure was made, once, as setup: the request that two messages name. It was",
+            "mined at a pinned block time, and its window is computed here from that time and the closure's two parameters.",
+            "Nothing is concluded from its being accepted, and its gas is not a figure of this study.",
+            "",
+        ]
+        L += table(
+            ["Request", "Pinned block time", "Mined at", "Executable at", "Expires at", "As pinned"],
+            [
+                [
+                    f"{r['closure']}: {r['function']}",
+                    g(r["pinnedBlockTime"]),
+                    g(r["minedAt"]),
+                    g(r["executableAt"]),
+                    g(r["expiresAt"]),
+                    yes(r["holds"]),
+                ]
+                for r in a["requests"]["requests"]
+            ],
+        )
     L += ["## 4. Signatures", ""]
     L += table(
         ["Valid signatures", "Count"],
@@ -338,7 +363,7 @@ def render(pkg: str) -> str:
             for act, m in sorted(rec.items()):
                 if isinstance(m, dict) and "gasUsed" in m:
                     n = m.get("mlDsa65VerificationsPerCall")
-                    rows.append([f"{name}: {act}" + (f" ({g(n)} verifications)" if n else ""), g(m["gasUsed"])])
+                    rows.append([f"{name}: {act}" + (f" ({g(n)} verifications)" if n is not None else ""), g(m["gasUsed"])])
         L += table(["The Vault's own recorded figures (Read; whole calls of a closure, not verifications)", "Gas"], rows)
     L += ["## 8. Versions", ""]
     ver = a["versions"]

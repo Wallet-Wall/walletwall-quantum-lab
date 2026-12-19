@@ -69,7 +69,7 @@ def check_messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> None:
     """The messages of the world record against the plan: one per profile and act, each the concatenation of its
     recorded fields in the layout's order and at the layout's widths, under the profile's context."""
     profiles = {p["id"]: p for p in plan["profiles"]}
-    want = {f"{p['id']}/{a['id']}" for p in plan["profiles"] for a in plan["acts"]}
+    want = {f"{p['id']}/{a}" for p in plan["profiles"] for a in acts_of(plan, p)}
     got = [m["id"] for m in world["messages"]]
     if set(got) != want or len(got) != len(want):
         raise G2vError("the world record does not hold exactly one message per profile and act")
@@ -120,6 +120,12 @@ FIXED_CHANGES = (
 VARIANTS = ("deterministic", "hedged")
 
 
+def acts_of(plan: Mapping[str, Any], profile: Mapping[str, Any]) -> list[str]:
+    """The acts a profile has a message for: every act, unless the profile names its own (a message that takes no
+    argument of an act exists once, not once per act)."""
+    return [a["id"] for a in plan["acts"] if "acts" not in profile or a["id"] in profile["acts"]]
+
+
 def other_contexts(plan: Mapping[str, Any], pid: str) -> list[str]:
     """The profiles whose context a signature of ``pid`` is checked under as an invalid case: one profile for each
     context that is not its own. Profiles that share a context (the same act signed from different seats) are told
@@ -141,9 +147,10 @@ def expected_case_ids(plan: Mapping[str, Any]) -> set[str]:
     ids: set[str] = set()
     for p in plan["profiles"]:
         pid = p["id"]
-        ids.update(f"P/{pid}/{a['id']}/{v}" for a in plan["acts"] for v in VARIANTS)
+        ids.update(f"P/{pid}/{a}/{v}" for a in acts_of(plan, p) for v in VARIANTS)
         ids.update(f"N/{pid}/FIELD-{name}" for name, _w in p["layout"])
-        ids.update(f"N/{pid}/{c}" for c in FIXED_CHANGES)
+        # another act's signature is a case only where the profile has another act
+        ids.update(f"N/{pid}/{c}" for c in FIXED_CHANGES if c != "OTHER-ACT" or len(acts_of(plan, p)) > 1)
         ids.update(f"N/{pid}/SIGNATURE-OF-{other['id']}" for other in plan["profiles"] if other["id"] != pid)
         ids.update(f"N/{pid}/CONTEXT-OF-{other}" for other in other_contexts(plan, pid))
     return ids
@@ -154,7 +161,7 @@ def negatives(profile: Mapping[str, Any], base: Mapping[str, Any], material: Map
 
     ``base``: key, message, context, signature (bytes). ``material``: otherKey (a key id that holds no role),
     otherKeySignature, crossSignatures and crossContexts (by profile id), otherActSignature, digestSignature,
-    prehashSignature and internalSignature.
+    prehashSignature and internalSignature. ``otherActSignature`` is None for a profile that has one act only.
     """
     pid, key = profile["id"], base["key"]
     msg, ctx, sig = base["message"], base["context"], base["signature"]
@@ -193,7 +200,10 @@ def negatives(profile: Mapping[str, Any], base: Mapping[str, Any], material: Map
             f"the valid signature of {other} (its own message, context and signer) offered for this message and context",
             signature=other_sig,
         )
-    case("OTHER-ACT", "the valid signature of another act of this profile offered for this act", signature=material["otherActSignature"])
+    if material["otherActSignature"] is not None:
+        case(
+            "OTHER-ACT", "the valid signature of another act of this profile offered for this act", signature=material["otherActSignature"]
+        )
     case(
         "OTHER-KEY", "a valid signature by a key that holds no role, over this message and context", signature=material["otherKeySignature"]
     )
@@ -322,7 +332,6 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
 
     # negatives: one stated change away from the base act's deterministic case of each profile
     base_act = plan["negativeBaseAct"]
-    other_act = next(a["id"] for a in plan["acts"] if a["id"] != base_act)
     other_key = next(k for k in key_ids if k not in {p["signer"] for p in plan["profiles"]})
     by_id = {m["id"]: m for m in messages}
     bases = {p["id"]: by_id[f"{p['id']}/{base_act}"] for p in plan["profiles"]}
@@ -340,6 +349,12 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
     more_sigs, more_who = sign_all(more)
     material_sigs.update(more_sigs)
     material_who.update(more_who)
+
+    def other_act_signature(profile: Mapping[str, Any]) -> bytes | None:
+        """The valid signature of the profile's first act that is not the base act, or None where it has no other."""
+        others = [a for a in acts_of(plan, profile) if a != base_act]
+        return signatures[f"P/{profile['id']}/{others[0]}/deterministic"] if others else None
+
     for p in plan["profiles"]:
         pid, b = p["id"], bases[p["id"]]
         base = {
@@ -353,7 +368,7 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
             "otherKey": other_key,
             "otherKeySignature": material_sigs[f"X/{pid}/other-key"],
             "digestSignature": material_sigs[f"X/{pid}/digest"],
-            "otherActSignature": signatures[f"P/{pid}/{other_act}/deterministic"],
+            "otherActSignature": other_act_signature(p),
             "crossContexts": {o: bases[o]["context"] for o in other_contexts(plan, pid)},
             "crossSignatures": {o: signatures[f"P/{o}/{base_act}/deterministic"] for o in others},
             "prehashSignature": material_sigs[f"X/{pid}/prehash"],

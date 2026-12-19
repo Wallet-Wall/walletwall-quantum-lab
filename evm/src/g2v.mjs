@@ -11,6 +11,8 @@
 //   node src/g2v.mjs --phase world --plan ../experiments/g2v01/plan.json --zknox DIR --zknox-pins upstream.lock.json
 //        --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 //        --solc-zknox DIR --solc-vault DIR --solc-probe DIR --out DIR
+//   (a plan of version 2 names its Vault commits: --vault NAME=DIR for each, in place of the two --vault-... arguments;
+//    it may also state one request, the only state-changing call of a closure the runner ever makes: src/g2v_v2.mjs)
 //   node src/g2v.mjs --phase run   (the same arguments) --world WORLD.json --cases CASES.json --battery EMC-CASES.json
 //   node src/g2v.mjs --write-pins --plan PLAN --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -229,7 +231,7 @@ async function buildWorld(A, plan) {
   }
   return { signers, closures, profiles, messages };
   };
-  const { signers, closures, profiles, messages, principals } = v2 ? await closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) : await legacy();
+  const { signers, closures, profiles, messages, principals, requests } = v2 ? await closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) : await legacy();
 
   const record = {
     schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/world.v1`,
@@ -242,7 +244,7 @@ async function buildWorld(A, plan) {
     closures: Object.fromEntries(Object.entries(closures).map(([k, c]) => [k, { address: c.address.toLowerCase(), asset: c.asset.toLowerCase(), runtimeBytes: c.runtimeBytes, vaultRecordedRuntimeBytes: c.vaultRecordedRuntimeBytes, source: c.source, vaultMeasurements: c.vaultMeasurements }])),
     profiles,
     messages,
-    ...(principals ? { principals } : {}),
+    ...(principals ? { principals, requests } : {}),
   };
   return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }

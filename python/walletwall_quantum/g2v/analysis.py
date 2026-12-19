@@ -188,14 +188,63 @@ def keygen(world: Mapping[str, Any], native: Mapping[str, Any]) -> dict[str, Any
     return {"keys": out, "everyKeyFromAllSix": all(v["identical"] == sorted(NATIVE) for v in out.values()) and bool(out)}
 
 
+def is_version2(plan: Mapping[str, Any]) -> bool:
+    return str(plan.get("schema", "")).endswith("/plan.v2")
+
+
+def requests(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any]:
+    """The requests a version-2 plan states, each made once at a pinned block time: the record of each against the
+    plan, and its window computed again here from the pinned time and the plan's two parameters."""
+    stated = {c["id"]: c for c in plan.get("closures", []) if "request" in c}
+    made = world.get("requests", {})
+    if set(stated) != set(made):
+        raise AnalysisError("the requests made are not the requests the plan states")
+    rows = []
+    for cid, c in sorted(stated.items()):
+        r, m = c["request"], made[cid]
+        at = int(r["blockTimestamp"])
+        executable = at + int(c["parameters"]["recoveryDelay"]["value"])
+        expires = executable + int(c["parameters"]["recoveryExpiry"]["value"])
+        rows.append(
+            {
+                "closure": cid,
+                "function": m["function"],
+                "pinnedBlockTime": at,
+                "minedAt": int(m["minedAt"]),
+                "executableAt": executable,
+                "expiresAt": expires,
+                "holds": m["function"] == r["function"]
+                and int(m["minedAt"]) == at
+                and int(m["executableAt"]) == executable
+                and int(m["expiresAt"]) == expires
+                and m["nonce"] == r["nonce"]
+                and m["deadline"] == r["deadline"],
+            }
+        )
+    return {"requests": rows, "everyRequestHolds": all(r["holds"] for r in rows)}
+
+
 def messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any]:
     check_messages(plan, world)
+    version2 = is_version2(plan)
+    closures = {c["contract"]: c for c in plan.get("closures", [])}
     rows = []
     for p in plan["profiles"]:
         mine = [m for m in world["messages"] if m["profile"] == p["id"]]
         lengths = {int(m["messageBytes"]) for m in mine}
         if lengths != {int(p["messageBytes"])}:
             raise AnalysisError(f"{p['id']}: message lengths {sorted(lengths)}")
+        if version2:
+            # the source states the head's length, not the message's: the head ends with the party that signs
+            closure = closures[p["contract"]]
+            names = [f[0] for f in p["layout"]]
+            head = sum(int(f[1]) for f in p["layout"][: names.index("signer.keyBlobHash1") + 1])
+            stated = {"headBytes": head, "headStatedInSource": int(closure["headStatedInSource"])}
+            holds = head == int(closure["headStatedInSource"])
+        else:
+            # a length the Vault's source states for this message (the first plan must give one for each)
+            stated = {"statedInSource": int(p["statedInSource"])}
+            holds = p["statedInSource"] == p["messageBytes"]
         rows.append(
             {
                 "profile": p["id"],
@@ -203,9 +252,8 @@ def messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any
                 "messages": len(mine),
                 "messageBytes": int(p["messageBytes"]),
                 "fields": len(p["layout"]),
-                # a length the Vault's source states for this message, where it states one
-                **({"statedInSource": int(p["statedInSource"])} if "statedInSource" in p else {}),
-                "statedLengthHolds": p.get("statedInSource", p["messageBytes"]) == p["messageBytes"],
+                **stated,
+                "statedLengthHolds": holds,
                 "contextBytes": len(p["context"]),
                 "signer": p["signer"],
             }
@@ -345,6 +393,13 @@ def analyze(
         and bat["sameDetail"] == bat["cases"]
         and bat["sameGas"] == bat["cases"],
     }
+    extra: dict[str, Any] = {}
+    if is_version2(plan):
+        # what only a version-2 plan has: the head length its sources state, and the requests it makes
+        reqs = requests(plan, world)
+        ok["everyStatedHeadLengthHolds"] = not msgs["statedLengthsThatDoNotHold"]
+        ok["everyRequestIsAsPinned"] = reqs["everyRequestHolds"]
+        extra["requests"] = reqs
     return {
         "schema": SCHEMA,
         "id": plan.get("evidenceId", ID),
@@ -365,6 +420,7 @@ def analyze(
             "deployedRuntimeEqualsBaseline": deployed["verifier"]["runtimeSha512"] == base_dep["runtimeSha512"],
             "closures": closures,
         },
+        **extra,
         "keygen": kg,
         "messages": msgs,
         "signatures": sigs,

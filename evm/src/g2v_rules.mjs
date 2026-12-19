@@ -123,7 +123,7 @@ export function closureFiles(c) {
 }
 
 const PRINCIPAL_PARTS = ['ecdsaSigner', 'keyHandle0', 'keyHandle1', 'keyBlobHash0', 'keyBlobHash1'];
-const SCALAR_WIDTH = { messageType: 32, role: 32, chainId: 32, closure: 20, closureCodeHash: 32, verifier: 20, verifierCodeHash: 32, asset: 20, to: 20, amount: 32, nonce: 32, deadline: 8, seat: 1 };
+const SCALAR_WIDTH = { messageType: 32, role: 32, chainId: 32, closure: 20, closureCodeHash: 32, verifier: 20, verifierCodeHash: 32, asset: 20, to: 20, amount: 32, nonce: 32, deadline: 8, seat: 1, requestNonce: 32, executableAt: 8, expiresAt: 8, boundGuardianGeneration: 8 };
 const PART_WIDTH = { ecdsaSigner: 20, keyHandle0: 20, keyHandle1: 20, keyBlobHash0: 32, keyBlobHash1: 32 };
 
 /**
@@ -146,11 +146,29 @@ export function planProblemsV2(plan) {
   if (!actIds.includes(plan.negativeBaseAct)) bad.push('negativeBaseAct names no act');
   const commits = Object.keys(plan.vault?.commits ?? {});
   if (!commits.includes(plan.vault?.spikeFrom)) bad.push('vault.spikeFrom names no commit');
+  if (plan.vault?.spike !== SPIKE) bad.push('vault.spike is not the verifier spike the runner reads');
   for (const [name, c] of Object.entries(plan.vault?.commits ?? {})) if (!/^[0-9a-f]{40}$/.test(c.commit ?? '')) bad.push(`vault commit ${name}: not a full commit hash`);
   const closures = Object.fromEntries((plan.closures ?? []).map((c) => [c.contract, c]));
   for (const c of plan.closures ?? []) {
     if (!commits.includes(c.commit)) bad.push(`closure ${c.id}: commit ${c.commit} is not named`);
     if (!(c.records ?? []).includes('MEASUREMENTS.json')) bad.push(`closure ${c.id}: its measurement record is not read`);
+    for (const [field, q] of Object.entries(c.parameters ?? {})) if (!q?.getter || !/^[1-9][0-9]*$/.test(String(q?.value ?? ''))) bad.push(`closure ${c.id}: parameter ${field} needs a getter and a value`);
+    const ctor = (t) => (Array.isArray(t) ? t.every(ctor) : t === '$asset' || t === '$verifier' || /^uint:[0-9]+$/.test(t) || (/^(signer|handle):/.test(t) && t.split(':')[1] in principals) || (t.startsWith('parameter:') && t.slice(10) in (c.parameters ?? {})));
+    if (!Array.isArray(c.constructor) || !c.constructor.every(ctor)) bad.push(`closure ${c.id}: a constructor argument is not one the runner can supply`);
+    const r = c.request;
+    if (r) {
+      // the request is one initiation: mined at a pinned time before its own deadline, approved by two different
+      // seats in increasing order, for a principal that exists, in a closure that states its delay and its expiry
+      if (!/^[1-9][0-9]{9}$/.test(String(r.blockTimestamp ?? ''))) bad.push(`closure ${c.id}: a request needs a pinned block time`);
+      else if (!/^[0-9]+$/.test(String(r.deadline ?? '')) || BigInt(r.deadline) < BigInt(r.blockTimestamp)) bad.push(`closure ${c.id}: the request's deadline is before its block time`);
+      const seats = (r.seats ?? []).map(([seat]) => Number(seat));
+      if (seats.length !== 2 || !(seats[0] < seats[1])) bad.push(`closure ${c.id}: a request needs two different seats in increasing order`);
+      for (const who of [r.incoming, ...(r.seats ?? []).map(([, name]) => name)]) if (!(who in principals)) bad.push(`closure ${c.id}: the request names no principal ${who}`);
+      if (!('recoveryDelay' in (c.parameters ?? {})) || !('recoveryExpiry' in (c.parameters ?? {}))) bad.push(`closure ${c.id}: a request needs the closure's delay and expiry`);
+      // a message that carries the request's nonce beside an act's nonce: in the base act the two must differ, or
+      // the two equal-width fields could change places unseen
+      if ((plan.acts ?? []).find((a) => a.id === plan.negativeBaseAct)?.nonce === r.nonce) bad.push(`closure ${c.id}: the request's nonce is the base act's nonce`);
+    }
   }
   const ids = new Set();
   const byContext = new Map();
@@ -162,9 +180,19 @@ export function planProblemsV2(plan) {
     else if (c.commit !== p.source) bad.push(`profile ${p.id}: its source is not its closure's commit`);
     if (principals[p.signerPrincipal] !== p.signer) bad.push(`profile ${p.id}: signer ${p.signer} is not the key of principal ${p.signerPrincipal}`);
     if (!/^[\x20-\x7e]{1,255}$/.test(p.context ?? '')) bad.push(`profile ${p.id}: the context must be 1 to 255 printable ASCII bytes`);
-    const same = byContext.get(p.context);
-    if (same && (same.messageFunction !== p.messageFunction || same.contract !== p.contract || same.seat === p.seat)) bad.push(`profile ${p.id}: its context is another profile's`);
-    byContext.set(p.context, p);
+    // a context may be shared only by one message function signed from different seats
+    const sharing = byContext.get(p.context) ?? [];
+    if (sharing.some((q) => q.messageFunction !== p.messageFunction || q.contract !== p.contract || q.seat === undefined || q.seat === p.seat)) bad.push(`profile ${p.id}: its context is another profile's`);
+    byContext.set(p.context, [...sharing, p]);
+    if (!['before', 'after', undefined].includes(p.phase)) bad.push(`profile ${p.id}: unknown phase`);
+    const argOk = (t) => ['$to', '$amount', '$nonce', '$deadline', '$seat'].includes(t) || (t.startsWith('principal:') && t.slice(10) in principals) || (t.startsWith('roster:') && [0, 1, 2].every((i) => `${t.slice(7)}${i}` in principals));
+    if (!Array.isArray(p.args) || !p.args.every(argOk)) bad.push(`profile ${p.id}: an argument is not one the runner can supply`);
+    // a field that a request records exists only after the request, and only in a closure whose plan states one
+    const recorded = (p.layout ?? []).some(([name]) => ['requestNonce', 'executableAt', 'expiresAt', 'boundGuardianGeneration'].includes(name));
+    if (recorded && (p.phase !== 'after' || !c?.request)) bad.push(`profile ${p.id}: a field of a request is read before any request`);
+    if (p.phase === 'after' && !c?.request) bad.push(`profile ${p.id}: read after a request its closure does not make`);
+    for (const a of p.acts ?? []) if (!actIds.includes(a)) bad.push(`profile ${p.id}: act ${a} is no act`);
+    if (p.acts && !p.acts.includes(plan.negativeBaseAct)) bad.push(`profile ${p.id}: its acts leave out the base act of the invalid cases`);
     const usesSeat = (p.args ?? []).includes('$seat');
     if (usesSeat !== /^[0-9]+$/.test(String(p.seat ?? ''))) bad.push(`profile ${p.id}: a seat is stated exactly when the message function takes one`);
     let sum = 0;
@@ -173,7 +201,7 @@ export function planProblemsV2(plan) {
       if (names.has(name)) bad.push(`profile ${p.id}: duplicate field ${name}`);
       names.add(name);
       const [who, part] = name.split('.');
-      const want = part === undefined ? (SCALAR_WIDTH[name] ?? ((c?.generations ?? []).includes(name) ? 8 : undefined)) : PRINCIPAL_PARTS.includes(part) && (who === 'signer' || who in principals) ? PART_WIDTH[part] : undefined;
+      const want = part === undefined ? (SCALAR_WIDTH[name] ?? ((c?.generations ?? []).includes(name) || name in (c?.parameters ?? {}) ? 8 : undefined)) : PRINCIPAL_PARTS.includes(part) && (who === 'signer' || who in principals) ? PART_WIDTH[part] : undefined;
       if (want === undefined) bad.push(`profile ${p.id}: field ${name} is not one the runner can obtain`);
       else if (String(want) !== String(width)) bad.push(`profile ${p.id}: field ${name} is ${want} bytes, the layout says ${width}`);
       sum += Number(width);

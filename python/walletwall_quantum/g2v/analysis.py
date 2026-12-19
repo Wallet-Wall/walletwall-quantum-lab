@@ -203,8 +203,9 @@ def messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any
                 "messages": len(mine),
                 "messageBytes": int(p["messageBytes"]),
                 "fields": len(p["layout"]),
-                "statedInSource": int(p["statedInSource"]),
-                "statedLengthHolds": p["statedInSource"] == p["messageBytes"],
+                # a length the Vault's source states for this message, where it states one
+                **({"statedInSource": int(p["statedInSource"])} if "statedInSource" in p else {}),
+                "statedLengthHolds": p.get("statedInSource", p["messageBytes"]) == p["messageBytes"],
                 "contextBytes": len(p["context"]),
                 "signer": p["signer"],
             }
@@ -346,7 +347,7 @@ def analyze(
     }
     return {
         "schema": SCHEMA,
-        "id": ID,
+        "id": plan.get("evidenceId", ID),
         "parameterSet": PARAMETER_SET,
         "ok": {**ok, "all": all(ok.values())},
         "identity": {

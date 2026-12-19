@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, fieldOffsets, planProblems, readForward } from '../src/g2v_rules.mjs';
+import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, closureFiles, fieldOffsets, planProblems, planProblemsV2, readForward } from '../src/g2v_rules.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url);
 const plan = () => JSON.parse(readFileSync(here('../../experiments/g2v01/plan.json'), 'utf8'));
@@ -89,4 +89,52 @@ test('the pin lock lists exactly the files the harness reads, under the commits 
 
 test('every profile of the unpublished commit says so, and the spend closure does not', () => {
   for (const p of plan().profiles) assert.equal(p.source, p.contract === 'VaultPqSpendClosurePrototype' ? 'published' : 'unpublished');
+});
+
+// ---- plan version 2 (Gen-2 guardian conformance 01)
+const plan2 = () => JSON.parse(readFileSync(here('../../experiments/g2g01/plan.json'), 'utf8'));
+const lock2 = JSON.parse(readFileSync(here('../g2g-vault.lock.json'), 'utf8'));
+
+test('the committed version-2 plan can be run, and each kind of defect in it is named', () => {
+  assert.deepEqual(planProblemsV2(plan2()), []);
+  const broken = [
+    [(p) => (p.principals.incoming = 'K1'), /one key serves two principals/],
+    [(p) => (p.principals.incoming = 'K9'), /K9 is no key/],
+    [(p) => p.keys.pop(), /exactly one key must serve no principal/],
+    [(p) => p.keys.push({ id: 'KY', role: '' }), /exactly one key must serve no principal/],
+    [(p) => (p.profiles[1].signer = 'G2'), /is not the key of principal guardian0/],
+    [(p) => (p.profiles[1].seat = '1'), /its context is another profile's/],
+    [(p) => (p.profiles[4].context = p.profiles[0].context), /its context is another profile's/],
+    [(p) => delete p.profiles[1].seat, /a seat is stated exactly when/],
+    [(p) => (p.profiles[0].seat = '0'), /a seat is stated exactly when/],
+    [(p) => (p.profiles[0].layout[7][1] = '32'), /credentialGeneration is 8 bytes, the layout says 32/],
+    [(p) => (p.profiles[0].layout[9][0] = 'nobody.ecdsaSigner'), /not one the runner can obtain/],
+    [(p) => (p.profiles[0].layout[9][0] = 'signer.secret'), /not one the runner can obtain/],
+    [(p) => p.profiles[0].layout.pop(), /the layout is 444 bytes, messageBytes says 452/],
+    [(p) => (p.profiles[0].source = 'elsewhere'), /its source is not its closure's commit/],
+    [(p) => (p.vault.spikeFrom = 'nowhere'), /spikeFrom names no commit/],
+    [(p) => (p.vault.commits.guardian.commit = '9891c747'), /not a full commit hash/],
+    [(p) => (p.closures[0].records = ['README.md']), /its measurement record is not read/],
+    [(p) => (p.acts = [p.acts[0]]), /at least two/],
+    [(p) => (p.profiles = []), /no profile/],
+  ];
+  for (const [edit, want] of broken) {
+    const p = plan2();
+    edit(p);
+    assert.match(planProblemsV2(p).join('; '), want);
+  }
+});
+
+test('a version-2 pin lock lists exactly the files the plan reads, under the commits it names', () => {
+  const p = plan2();
+  const want = [];
+  for (const [name, c] of Object.entries(p.vault.commits)) {
+    for (const f of SPIKE_FILES) want.push(`${c.commit}/${f}`);
+    for (const closure of p.closures.filter((x) => x.commit === name)) for (const f of closureFiles(closure)) want.push(`${c.commit}/${f}`);
+  }
+  assert.deepEqual(Object.keys(lock2.files).sort(), want.sort());
+  assert.deepEqual(lock2.commits, Object.fromEntries(Object.entries(p.vault.commits).map(([n, c]) => [n, c.commit])));
+  for (const d of Object.values(lock2.files)) assert.match(d, /^[0-9a-f]{128}$/);
+  // the verifier's files are the bytes the first study pinned
+  for (const f of SPIKE_FILES) assert.equal(lock2.files[`${p.vault.commits[p.vault.spikeFrom].commit}/${f}`], lock.files[`${plan().vault.published.commit}/${f}`]);
 });

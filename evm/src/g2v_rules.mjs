@@ -114,3 +114,72 @@ export function planProblems(plan) {
   if (ids.size === 0) bad.push('no profile');
   return bad;
 }
+
+// ------------------------------------------------------------------------------------------------ plan version 2
+
+/** The files a version-2 plan reads for one closure, relative to the repository root. */
+export function closureFiles(c) {
+  return [c.contractFile, c.assetFile, ...(c.records ?? [])].map((f) => `${c.dir}/${f}`);
+}
+
+const PRINCIPAL_PARTS = ['ecdsaSigner', 'keyHandle0', 'keyHandle1', 'keyBlobHash0', 'keyBlobHash1'];
+const SCALAR_WIDTH = { messageType: 32, role: 32, chainId: 32, closure: 20, closureCodeHash: 32, verifier: 20, verifierCodeHash: 32, asset: 20, to: 20, amount: 32, nonce: 32, deadline: 8, seat: 1 };
+const PART_WIDTH = { ecdsaSigner: 20, keyHandle0: 20, keyHandle1: 20, keyBlobHash0: 32, keyBlobHash1: 32 };
+
+/**
+ * Everything wrong with a version-2 plan, as a list of sentences; empty when it can be run. Beyond the rules of
+ * version 1: every principal names a key and no key serves two principals; one key serves none (the other-key
+ * cases need it); every field of a layout is one the runner can obtain without the closure's encoder, at its width;
+ * and two profiles may share a context only if they are the same message function for different seats.
+ */
+export function planProblemsV2(plan) {
+  const bad = [];
+  const keyIds = (plan.keys ?? []).map((k) => k.id);
+  if (new Set(keyIds).size !== keyIds.length) bad.push('keys: distinct ids');
+  const principals = plan.principals ?? {};
+  const used = Object.values(principals);
+  for (const [name, key] of Object.entries(principals)) if (!keyIds.includes(key)) bad.push(`principal ${name}: ${key} is no key`);
+  if (new Set(used).size !== used.length) bad.push('principals: one key serves two principals');
+  if (keyIds.filter((k) => !used.includes(k)).length !== 1) bad.push('keys: exactly one key must serve no principal');
+  const actIds = (plan.acts ?? []).map((a) => a.id);
+  if (new Set(actIds).size !== actIds.length || actIds.length < 2) bad.push('acts: at least two, with distinct ids');
+  if (!actIds.includes(plan.negativeBaseAct)) bad.push('negativeBaseAct names no act');
+  const commits = Object.keys(plan.vault?.commits ?? {});
+  if (!commits.includes(plan.vault?.spikeFrom)) bad.push('vault.spikeFrom names no commit');
+  for (const [name, c] of Object.entries(plan.vault?.commits ?? {})) if (!/^[0-9a-f]{40}$/.test(c.commit ?? '')) bad.push(`vault commit ${name}: not a full commit hash`);
+  const closures = Object.fromEntries((plan.closures ?? []).map((c) => [c.contract, c]));
+  for (const c of plan.closures ?? []) {
+    if (!commits.includes(c.commit)) bad.push(`closure ${c.id}: commit ${c.commit} is not named`);
+    if (!(c.records ?? []).includes('MEASUREMENTS.json')) bad.push(`closure ${c.id}: its measurement record is not read`);
+  }
+  const ids = new Set();
+  const byContext = new Map();
+  for (const p of plan.profiles ?? []) {
+    if (ids.has(p.id)) bad.push(`profile ${p.id}: duplicate id`);
+    ids.add(p.id);
+    const c = closures[p.contract];
+    if (!c) bad.push(`profile ${p.id}: unknown contract`);
+    else if (c.commit !== p.source) bad.push(`profile ${p.id}: its source is not its closure's commit`);
+    if (principals[p.signerPrincipal] !== p.signer) bad.push(`profile ${p.id}: signer ${p.signer} is not the key of principal ${p.signerPrincipal}`);
+    if (!/^[\x20-\x7e]{1,255}$/.test(p.context ?? '')) bad.push(`profile ${p.id}: the context must be 1 to 255 printable ASCII bytes`);
+    const same = byContext.get(p.context);
+    if (same && (same.messageFunction !== p.messageFunction || same.contract !== p.contract || same.seat === p.seat)) bad.push(`profile ${p.id}: its context is another profile's`);
+    byContext.set(p.context, p);
+    const usesSeat = (p.args ?? []).includes('$seat');
+    if (usesSeat !== /^[0-9]+$/.test(String(p.seat ?? ''))) bad.push(`profile ${p.id}: a seat is stated exactly when the message function takes one`);
+    let sum = 0;
+    const names = new Set();
+    for (const [name, width] of p.layout ?? []) {
+      if (names.has(name)) bad.push(`profile ${p.id}: duplicate field ${name}`);
+      names.add(name);
+      const [who, part] = name.split('.');
+      const want = part === undefined ? (SCALAR_WIDTH[name] ?? ((c?.generations ?? []).includes(name) ? 8 : undefined)) : PRINCIPAL_PARTS.includes(part) && (who === 'signer' || who in principals) ? PART_WIDTH[part] : undefined;
+      if (want === undefined) bad.push(`profile ${p.id}: field ${name} is not one the runner can obtain`);
+      else if (String(want) !== String(width)) bad.push(`profile ${p.id}: field ${name} is ${want} bytes, the layout says ${width}`);
+      sum += Number(width);
+    }
+    if (String(sum) !== p.messageBytes) bad.push(`profile ${p.id}: the layout is ${sum} bytes, messageBytes says ${p.messageBytes}`);
+  }
+  if (ids.size === 0) bad.push('no profile');
+  return bad;
+}

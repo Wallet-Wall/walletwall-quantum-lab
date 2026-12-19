@@ -159,10 +159,10 @@ def base_of(profile: dict[str, Any]) -> dict[str, Any]:
     n = int(profile["messageBytes"])
     return {
         "key": profile["signer"],
-        "message": bytes(range(256)) * 2,
+        "message": bytes(range(256)) * 4,
         "context": profile["context"].encode("ascii"),
         "signature": bytes([7]) * cs.SIG_BYTES,
-    } | {"message": (bytes(range(256)) * 2)[:n]}
+    } | {"message": (bytes(range(256)) * 4)[:n]}
 
 
 def test_each_negative_case_is_one_stated_change_from_its_base() -> None:
@@ -534,3 +534,58 @@ def test_a_cost_is_kept_only_beside_an_accepted_signature() -> None:
         an.costs(p, world, table, verdicts)
     with pytest.raises(an.AnalysisError):
         an.stats([])
+
+
+# ---------------------------------------------------------------------------------------------------- a version-2 plan
+
+
+def guardian_plan() -> dict[str, Any]:
+    with open(os.path.join(REPO, "experiments", "g2g01", "plan.json"), encoding="ascii") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def test_profiles_that_share_a_context_are_not_each_others_wrong_context() -> None:
+    p = guardian_plan()
+    # the three seats approving a recovery sign under one context: a seat's signature under that context is no change
+    assert cs.other_contexts(p, "guardian/recover-approval/seat1") == [
+        "guardian/spend",
+        "guardian/recover-possession",
+        "guardian/roster-approval/seat0",
+        "guardian/roster-possession/seat0",
+    ]
+    own = {q["id"]: q["context"] for q in p["profiles"]}
+    for pid, context in own.items():
+        others = cs.other_contexts(p, pid)
+        assert context not in {own[o] for o in others}
+        assert len({own[o] for o in others}) == len(others) == len(set(own.values())) - 1
+    # in the first plan every context is its own, so nothing changes there
+    first = plan()
+    for q in first["profiles"]:
+        assert cs.other_contexts(first, q["id"]) == [o["id"] for o in first["profiles"] if o["id"] != q["id"]]
+
+
+def test_the_cases_a_version_2_plan_calls_for() -> None:
+    p = guardian_plan()
+    want = cs.expected_case_ids(p)
+    assert sum(1 for i in want if i.startswith("P/")) == 2 * len(p["acts"]) * len(p["profiles"])
+    for profile in p["profiles"]:
+        pid = profile["id"]
+        mine = {i for i in want if i.startswith(f"N/{pid}/")}
+        # every other profile's signature, but only the contexts that are not this profile's own
+        assert sum(1 for i in mine if "/SIGNATURE-OF-" in i) == len(p["profiles"]) - 1
+        assert sum(1 for i in mine if "/CONTEXT-OF-" in i) == 4
+        assert sum(1 for i in mine if "/FIELD-" in i) == len(profile["layout"])
+        material_ = material() | {
+            "crossContexts": dict.fromkeys(cs.other_contexts(p, pid), b"c"),
+            "crossSignatures": dict.fromkeys([q["id"] for q in p["profiles"] if q["id"] != pid], b"s" * cs.SIG_BYTES),
+        }
+        assert {c["id"] for c in cs.negatives(profile, base_of(profile), material_)} == mine
+
+
+def test_a_plan_that_states_no_length_reports_none_as_failing() -> None:
+    p = guardian_plan()
+    m = an.messages(p, fake_world(p))
+    assert m["statedLengthsThatDoNotHold"] == []
+    assert all("statedInSource" not in r and r["statedLengthHolds"] is True for r in m["profiles"])
+    assert [r["messageBytes"] for r in m["profiles"]] == [452, 629, 629, 629, 504, 753, 753, 753, 753, 753, 753]

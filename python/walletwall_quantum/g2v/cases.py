@@ -120,6 +120,20 @@ FIXED_CHANGES = (
 VARIANTS = ("deterministic", "hedged")
 
 
+def other_contexts(plan: Mapping[str, Any], pid: str) -> list[str]:
+    """The profiles whose context a signature of ``pid`` is checked under as an invalid case: one profile for each
+    context that is not its own. Profiles that share a context (the same act signed from different seats) are told
+    apart by their signer and their message, not by the context, so the shared context is no change at all."""
+    own = next(p["context"] for p in plan["profiles"] if p["id"] == pid)
+    seen = {own}
+    out = []
+    for other in plan["profiles"]:
+        if other["context"] not in seen:
+            seen.add(other["context"])
+            out.append(other["id"])
+    return out
+
+
 def expected_case_ids(plan: Mapping[str, Any]) -> set[str]:
     """Every case a run of the plan must hold: two valid cases per profile and act, and per profile one negative
     case for each field, each fixed change and each other profile's context and signature. A run that holds other
@@ -130,9 +144,8 @@ def expected_case_ids(plan: Mapping[str, Any]) -> set[str]:
         ids.update(f"P/{pid}/{a['id']}/{v}" for a in plan["acts"] for v in VARIANTS)
         ids.update(f"N/{pid}/FIELD-{name}" for name, _w in p["layout"])
         ids.update(f"N/{pid}/{c}" for c in FIXED_CHANGES)
-        for other in plan["profiles"]:
-            if other["id"] != pid:
-                ids.update((f"N/{pid}/CONTEXT-OF-{other['id']}", f"N/{pid}/SIGNATURE-OF-{other['id']}"))
+        ids.update(f"N/{pid}/SIGNATURE-OF-{other['id']}" for other in plan["profiles"] if other["id"] != pid)
+        ids.update(f"N/{pid}/CONTEXT-OF-{other}" for other in other_contexts(plan, pid))
     return ids
 
 
@@ -341,7 +354,7 @@ def build(plan: Mapping[str, Any], world: Mapping[str, Any], oracles: Mapping[st
             "otherKeySignature": material_sigs[f"X/{pid}/other-key"],
             "digestSignature": material_sigs[f"X/{pid}/digest"],
             "otherActSignature": signatures[f"P/{pid}/{other_act}/deterministic"],
-            "crossContexts": {o: bases[o]["context"] for o in others},
+            "crossContexts": {o: bases[o]["context"] for o in other_contexts(plan, pid)},
             "crossSignatures": {o: signatures[f"P/{o}/{base_act}/deterministic"] for o in others},
             "prehashSignature": material_sigs[f"X/{pid}/prehash"],
             "internalSignature": material_sigs[f"X/{pid}/internal"],

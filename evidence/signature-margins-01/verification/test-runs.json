@@ -1,0 +1,9 @@
+{
+  "commit": "534f7b1215fa476b0a96f72d7b45bf21ee3971b8",
+  "lint": "ruff check, ruff format --check and mypy (strict) passed at the same commit",
+  "passed": "1050",
+  "studySuite": "python -m pytest python/tests/test_signature_margins.py",
+  "studySummary": "63 passed in 24.96s",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1)",
+  "summary": "1050 passed in 79.76s (0:01:19)"
+}

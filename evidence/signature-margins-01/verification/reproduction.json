@@ -1,0 +1,42 @@
+{
+  "artifacts": {
+    "ql04-few-time-validation-01.json": {
+      "fileSha512Run1": "668fd75b7a7f0e8595ea342db3564f11c799f1fd1aa335e66999d44287766197b3049177fb16f7858fde95f604a55f609a9f0b072e7ff5fe0c86429edcbf9ac9",
+      "fileSha512Run2": "0ce0348bfa40b2aab3360d2ab2f1de0c51291d8b69fb8f96c3e233c1ff9aa415fb4b8a52f9363171a4f4a15e107b68473b0b8b2991b4d4f07f5d30ef42ca40b0",
+      "inputsCommitment": "4ccef01d2cba79d97ff0a4a31f0a3c4c443fc11be97280b005ae2b0cd7f1c0ae9c125871f7f68ababd480917d6421671f16423689c7a66c19b07a0942615a51f",
+      "inputsIdentical": true,
+      "resultsCommitmentRun1": "244128b7707b7faf2266a0a387a43e3adb22abc06fd80e4736f29b01a5f2dad5f61f8f8bed57aaa9f83980fb82fbd81c66ae36167a769839f098f82be998ddfe",
+      "resultsCommitmentRun2": "244128b7707b7faf2266a0a387a43e3adb22abc06fd80e4736f29b01a5f2dad5f61f8f8bed57aaa9f83980fb82fbd81c66ae36167a769839f098f82be998ddfe",
+      "resultsIdentical": true,
+      "runIds": [
+        "e2-run-1",
+        "e2-run-2"
+      ],
+      "sourceCommit": "534f7b1215fa476b0a96f72d7b45bf21ee3971b8",
+      "sourceDirty": false
+    },
+    "ql04-signature-margins-01.json": {
+      "fileSha512Run1": "7c9ae6bda0afed227d1cd4f9e4537efb6202bef8b2c44eb6d4be2b1565c3dd6b80fb18be0fd31263a6960d5d3f2b9b1fd5f6b182b3fdf09dec318cb0fe98f8ac",
+      "fileSha512Run2": "a7ccf398162449984f823694423d6b8e827963dc2be5ad553a902952367acd6deca9aa0b39db342eed35f711e59beb5a38898a552c72c345c79702ba4b94966a",
+      "inputsCommitment": "7657a4856a2d98a4ddf0331a371cae50f83385a7cf71561442dbe32527188dc7130bac2d06d16e49db41e50ccc8e1ca3cb527d8885bdc5bc7e9f523b26ff53f0",
+      "inputsIdentical": true,
+      "resultsCommitmentRun1": "1b96cab914a1939a0a341cecc0922e13bda677cda071aa08f631805e6e610d4394497759f51c03a42989ccb7902429cf31a276bf3ef1545600eb5851349c725d",
+      "resultsCommitmentRun2": "1b96cab914a1939a0a341cecc0922e13bda677cda071aa08f631805e6e610d4394497759f51c03a42989ccb7902429cf31a276bf3ef1545600eb5851349c725d",
+      "resultsIdentical": true,
+      "runIds": [
+        "e2-run-1",
+        "e2-run-2"
+      ],
+      "sourceCommit": "534f7b1215fa476b0a96f72d7b45bf21ee3971b8",
+      "sourceDirty": false
+    }
+  },
+  "producedFrom": "534f7b1215fa476b0a96f72d7b45bf21ee3971b8",
+  "recomputeCheck": [
+    "  recomputed results IDENTICAL",
+    "  recomputed results IDENTICAL",
+    "  recomputed results IDENTICAL",
+    "  recomputed results IDENTICAL"
+  ],
+  "statement": "Each artifact was produced twice, in separate processes, from the same clean checkout of the producing commit. The files differ only in their run ids; inputs and results are identical. The recomputation check (python -m walletwall_quantum.margins check) reported every one of the four files as recomputing to its own results."
+}

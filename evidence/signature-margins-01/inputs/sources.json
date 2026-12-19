@@ -1,0 +1,105 @@
+{
+  "note": "Sources of signature margins 01, retrieved or reused on 2026-12-19 (UTC). copySha512 is the SHA-512 of the copy that was read; a source without one was not retrieved and not read. Nothing listed here is carried in the repository.",
+  "sources": [
+    {
+      "copyBytes": "1055752",
+      "copySha512": "87e59e355b82f77c115ef64537f5ebf664fb7e2a6bb409dca363b3eca14f044ed7c22cbc7eb84b8b50927efccae9903770ad5c5b459ac6201eb961a1130e2c60",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "kind": "normative",
+      "status": "read-in-part (sections 8, 9 and 11, Table 2); the copy read by earlier studies",
+      "title": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205",
+      "usedFor": "parameter sets; the few-time construction; the bits of the digest signing uses; the 2^64 bound; the digest length formula; message-bound signatures and the sets named as exceptions"
+    },
+    {
+      "copyBytes": "282069",
+      "copySha512": "d0dabed78cd696b3cef044f94ecb058bbab5d91e3b302926551f5d82746cd2cfb94dcb75863337dc2d99e17837c13f3399a54a314c8256369cf1984ff3e86c2a",
+      "date": "2026-04",
+      "id": "S-02",
+      "kind": "draft standard",
+      "status": "read; the copy read by hash-based feasibility 01",
+      "title": "NIST SP 800-230 (initial public draft), Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases",
+      "url": "https://doi.org/10.6028/NIST.SP.800-230.ipd",
+      "usedFor": "Table 1; the limit of 2^24 signatures per key as a strict requirement on the holder; its references 3 and 5"
+    },
+    {
+      "copyBytes": "17398",
+      "copySha512": "62fbf25ca497c8cefa897714286f77ec0cb66d36a96048cf8e328d0af2323cf5d24f9dab781d59fe97f2f0cfbf490f96a5d3153a57415537e3fc6fa526db0615",
+      "date": "2026-06-24 (the commit read; the draft, of April 2026, gives 2026-03-16 as its date of access, so this is not shown to be the revision the draft cited)",
+      "id": "S-03",
+      "kind": "implementation and published figures (Apache-2.0)",
+      "status": "read; git blob b1e7118ec3321464cd594f5543108d02e51ed82d",
+      "title": "chrisfenner/slh-dsa-rls, README.md at commit 375c69e638b079fdf4bb8ef10c9c3549f08e05f9",
+      "url": "https://github.com/chrisfenner/slh-dsa-rls",
+      "usedFor": "120 published figures (sigs at 112, 128 and 192 bits for sets sized to 2^24 and 2^30 signatures)"
+    },
+    {
+      "copyBytes": "4874",
+      "copySha512": "1968e82606176c6fd51e56e4042521ef7ef1d2c082603a96fe2f8a64d821ecd971d3c277d32717d3d8a19ab8282acd4d4b9e6fddad46fb3503b0851bf5f1805f",
+      "date": "2026-06-24 (the commit read; the draft, of April 2026, gives 2026-03-16 as its date of access, so this is not shown to be the revision the draft cited)",
+      "id": "S-04",
+      "kind": "implementation and published figures (Apache-2.0)",
+      "status": "read; git blob 4ff6ef67d79b8a2278d3b1869a159e1be9e0bbe3",
+      "title": "chrisfenner/slh-dsa-rls, pkg/slhdsa/param_test.go at the same commit",
+      "url": "https://github.com/chrisfenner/slh-dsa-rls",
+      "usedFor": "12 published figures (the expectations of the tool's own test; the repository says it is based on and tested against Fluhrer's parameter search and Fluhrer and Dang's paper)"
+    },
+    {
+      "copyBytes": "8896",
+      "copySha512": "17efdf348ff492284a7ecd243f845df1a04f2ce49b690301ccd45c66bdf25ef229a0117a5f69e0c9a5ac374eab93b42ae2dae786588b0bd9138de0dc356b5fa1",
+      "date": "2026-06-24 (the commit read; the draft, of April 2026, gives 2026-03-16 as its date of access, so this is not shown to be the revision the draft cited)",
+      "id": "S-05",
+      "kind": "implementation (Apache-2.0)",
+      "status": "read; git blob b3c715f752ab8d82527e3208973ed90dd9c4d6ac; pinned, not run and not carried",
+      "title": "chrisfenner/slh-dsa-rls, pkg/slhdsa/param.go at the same commit",
+      "url": "https://github.com/chrisfenner/slh-dsa-rls",
+      "usedFor": "the formula as the tool computes it (Poisson form, level capped at the target) and how it rounds the signature count it prints"
+    },
+    {
+      "date": "1998",
+      "id": "S-06",
+      "kind": "published result",
+      "status": "as used by security margins 01; not retrieved again",
+      "title": "Boyer, Brassard, Hoyer, Tapp, Tight bounds on quantum searching (arXiv:quant-ph/9605034)",
+      "url": "https://arxiv.org/abs/quant-ph/9605034",
+      "usedFor": "the iteration count of an ideal Grover search"
+    },
+    {
+      "date": "2024",
+      "id": "S-07",
+      "kind": "paper",
+      "status": "not read: HTTP 403 to a scripted request on 2026-12-19",
+      "title": "Fluhrer and Dang, Smaller SPHINCS+ (IACR ePrint 2024/018)",
+      "url": "https://eprint.iacr.org/2024/018",
+      "usedFor": "nothing depends on it directly; reference 3 of the draft, and a work the cited tool says it is tested against"
+    },
+    {
+      "date": "2022",
+      "id": "S-08",
+      "kind": "paper",
+      "status": "not read: HTTP 403 to a scripted request on 2026-12-19",
+      "title": "Kolbl and Philipoom, A note on SPHINCS+ parameter sets (IACR ePrint 2022/1725)",
+      "url": "https://eprint.iacr.org/2022/1725",
+      "usedFor": "nothing depends on it; reference 2 of the draft"
+    },
+    {
+      "date": "2022",
+      "id": "S-09",
+      "kind": "specification",
+      "status": "not read: the server's response could not be parsed on 2026-12-19",
+      "title": "SPHINCS+ submission to the NIST post-quantum project, round 3.1 specification",
+      "url": "https://sphincs.org/data/sphincs+-r3.1-specification.pdf",
+      "usedFor": "nothing depends on it; would state the formula at its origin"
+    },
+    {
+      "date": "unknown",
+      "id": "S-10",
+      "kind": "implementation",
+      "status": "not read",
+      "title": "sfluhrer/sphincs-param-set-search",
+      "url": "https://github.com/sfluhrer/sphincs-param-set-search",
+      "usedFor": "nothing depends on it; the cited tool states that its computation is a translation of this one"
+    }
+  ]
+}

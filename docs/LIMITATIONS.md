@@ -240,6 +240,26 @@
 - **The replay gates cover the replayed builds and the forwarding probe.** The gas-sweep probe is not gated: a sweep
   is judged on its own stipends, not against a sealed sweep, and the baseline holds none.
 
+## Signatures issued and the few-time component (signature margins 01)
+
+- **One formula under one model.** Every figure follows from the published coverage formula with the message digest
+  treated as a random function. It covers the few-time component of one key: attacks on the hash functions, the
+  one-time signatures, the hypertree or an implementation, and any multi-key setting, are outside it.
+- **The exponent is not the security of SLH-DSA.** Above 8n it says only that the few-time component is not the
+  smaller one; below 8n it bounds that set from above in this model. 8n is the scale of a set and never an attack cost.
+- **Quantum rows are ideal query counts.** No circuit, logical or physical resource, depth limit or run time is
+  estimated, and no observed capability is described.
+- **The 2^24 sets are a draft's.** They are those of the initial public draft of NIST SP 800-230 and may change.
+- **Agreement is not proof.** Reproducing 132 published figures shows that the same formula is computed. The papers
+  that state it at its origin were not retrieved and not read; the formula is taken from a third party's
+  parameter-search tool the draft cites, at a commit later than the draft's date of access.
+- **The checks of the formula run at toy sizes** and may not be extrapolated; no signature scheme was run and no
+  signature, key or forgery was made.
+- **A signature count is whatever was actually signed.** The model cannot see how a limit is kept, and nothing on a
+  chain can: a signature made after a limit verifies like one made before it.
+- **The second implementation confirms thresholds, it does not search for them**: it checks that a level holds at the
+  sealed value and fails one hundredth on. The collision comparison uses 8n as a stand-in for the claimed category.
+
 ## Platform
 
 - Developed and measured on Windows 11 (x86_64, MSVC toolchain, Rust 1.96.0, CPython 3.13.14).

@@ -375,3 +375,20 @@ independently measured, disclosure, battery or research claim.
 | On-chain verifiers published in the window (mldsa-evm, clavys-contracts, vantyx-contracts, pq-verify); SKALE and Fireblocks repositories | implementation claim | 2026-12 | candidates for later suites; the baseline's second verifier is unchanged | read-in-part |
 | anthropics/formal-math lattices README; Cryptography Incident Review Group, statement 1 | research claim | 2026-11-30 | the result EIP-8051's revised rationale mentions; an expert group's first assessment | read-in-part; read |
 | Open Quantum Safe liboqs GHSA-4v62-6gqr-8xw7 and GHSA-xv6c-h66p-6mfq; RatioLabsEU SLH-DSA interoperability note | disclosure; independently measured | 2026-10 to 2026-12 | fixture classes for later SLH-DSA and LMS suites | read; read-in-part |
+
+## Signature margins 01
+
+Retrieved or reused on 2026-12-19 (UTC); ids and SHA-512 digests are in the package
+(`evidence/signature-margins-01/inputs/sources.json`). Prose that cites them is in
+`research/SIGNATURE-MARGINS-01.md`.
+
+| Source | Kind | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 205, Stateless Hash-Based Digital Signature Standard | normative | 2024-08-13 | Table 2; the few-time construction (section 8); the bits of the digest signing uses (section 9); the 2^64 bound, the digest length formula and message-bound signatures with the sets named as exceptions (section 11) | read-in-part, in the copy read by earlier studies |
+| NIST SP 800-230 (initial public draft), Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases | draft standard | 2026-04 | Table 1; the limit of 2^24 signatures per key as a strict requirement on the holder; references 3 and 5 | read, in the copy read by hash-based feasibility 01 |
+| chrisfenner/slh-dsa-rls at 375c69e6 (Apache-2.0): README.md, pkg/slhdsa/param_test.go, pkg/slhdsa/param.go | implementation and published figures | 2026-06-24 (the draft gives 2026-03-16 as its date of access, so this is not shown to be the revision it cited) | 132 published figures; the formula as the tool computes it and how it rounds | read; pinned by commit, git blob and SHA-512; not run, not carried |
+| Boyer, Brassard, Hoyer, Tapp, Tight bounds on quantum searching | published result | 1998 | the iteration count of an ideal Grover search | as used by security margins 01 |
+| Fluhrer and Dang, Smaller SPHINCS+ (IACR ePrint 2024/018) | paper | 2024 | nothing depends on it directly; reference 3 of the draft, and a work the cited tool says it is tested against | not read (HTTP 403 to a scripted request) |
+| Kolbl and Philipoom, A note on SPHINCS+ parameter sets (IACR ePrint 2022/1725) | paper | 2022 | nothing depends on it; reference 2 of the draft | not read (HTTP 403 to a scripted request) |
+| SPHINCS+ submission, round 3.1 specification | specification | 2022 | nothing depends on it; would state the formula at its origin | not read (the server's response could not be parsed) |
+| sfluhrer/sphincs-param-set-search | implementation | unknown | nothing depends on it; the cited tool states its computation is a translation of this one | not read |

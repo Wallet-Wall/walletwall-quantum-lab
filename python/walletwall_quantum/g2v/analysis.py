@@ -189,7 +189,192 @@ def keygen(world: Mapping[str, Any], native: Mapping[str, Any]) -> dict[str, Any
 
 
 def is_version2(plan: Mapping[str, Any]) -> bool:
-    return str(plan.get("schema", "")).endswith("/plan.v2")
+    """A plan that states its closures (version 2 or later)."""
+    return str(plan.get("schema", "")).endswith(("/plan.v2", "/plan.v3"))
+
+
+def is_version3(plan: Mapping[str, Any]) -> bool:
+    """A plan whose closures carry a script of state transitions."""
+    return str(plan.get("schema", "")).endswith("/plan.v3")
+
+
+PERMITS = "permits"
+TIMING_REFUSALS = ("Expired", "TooEarly", "RecoveryExpired", "RecoveryLive", "NoRecovery")
+GENERATION_FIELDS = ("credentialGeneration", "guardianGeneration", "boundGuardianGeneration")
+
+
+def timing_refusals_of(plan: Mapping[str, Any]) -> set[str]:
+    """The timing refusals the functions a plan scripts can give: each must be required of at least one step."""
+    acts = {s["act"] for c in plan["closures"] for s in c["script"]}
+    out = {"Expired"} if any("deadline" in s for c in plan["closures"] for s in c["script"]) else set()
+    if "executeRecovery" in acts:
+        out |= {"TooEarly", "RecoveryExpired", "NoRecovery"}
+    if "initiateRecovery" in acts:
+        out |= {"RecoveryLive"}
+    if "cancelRecoveryByQuorum" in acts:
+        out |= {"NoRecovery"}
+    return out
+
+
+def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any]:
+    """The scripted steps of a version-3 plan: authorization behaviour of the closures, observed, kept apart from the
+    conformance of the verifier.
+
+    Every step the plan states must have been made, in order, at its pinned block time, with the outcome the plan
+    expects. Three things are derived again here, from the plan's steps alone and without the closures: the
+    generations after each accepted step of the main line (a recovery advances the credential generation, a roster
+    replacement the guardian generation); the window of each recorded request (the initiation's block time plus the
+    delay, then plus the expiry); and what the timing rules read from the pinned sources say of each step. Those
+    rules: a call is refused after its deadline and not in the second of it; a request is executable from its first
+    second and no longer in the second it expires, and not at all when none is recorded; while a request has not
+    expired another cannot be initiated; and a request can be cancelled only while it is recorded and has not expired. A rule either names the refusal it
+    requires, or permits the step (then no timing refusal may be the outcome), or does not apply.
+    """
+    made = world.get("transitions", [])
+    rows = []
+    stages: dict[str, dict[str, Any]] = {}
+    at_stage: dict[str, Any] = {}
+    i = 0
+    for c in plan["closures"]:
+        cred = guard = 0
+        request: dict[str, int] | None = None
+        for s in c["script"]:
+            if i >= len(made):
+                raise AnalysisError("fewer steps were made than the plan states")
+            m = made[i]
+            i += 1
+            if (m["closure"], m["id"], m["act"], m["at"], m["minedAt"], m["expect"], m["trial"]) != (
+                c["id"],
+                s["id"],
+                s["act"],
+                s["at"],
+                s["at"],
+                s["expect"],
+                s.get("trial", False),
+            ):
+                raise AnalysisError(f"{c['id']}/{s['id']}: the step made is not the step the plan states")
+            at = int(s["at"])
+            # what the timing rules say of this step, whatever else may refuse it
+            timing = None
+            live = request is not None and at < request["expiresAt"]
+            # a replay is judged as the call it sends again
+            call = next(x for x in c["script"] if x["id"] == s["of"]) if s["act"] == "replay" else s
+            if "deadline" in call:
+                timing = "Expired" if at > int(call["deadline"]) else PERMITS
+            if timing in (None, PERMITS):
+                if call["act"] == "executeRecovery":
+                    if request is None:
+                        timing = "NoRecovery"
+                    else:
+                        timing = (
+                            "TooEarly" if at < request["executableAt"] else "RecoveryExpired" if at >= request["expiresAt"] else PERMITS
+                        )
+                elif call["act"] == "initiateRecovery" and request is not None:
+                    timing = "RecoveryLive" if live else PERMITS
+                elif call["act"] == "cancelRecoveryByQuorum":
+                    timing = PERMITS if live else "NoRecovery"
+            timing_holds = (m["outcome"] not in TIMING_REFUSALS) if timing in (None, PERMITS) else m["outcome"] == timing
+            row = {
+                "closure": c["id"],
+                "id": s["id"],
+                "act": s["act"],
+                "trial": s.get("trial", False),
+                "what": s["what"],
+                "at": at,
+                "expect": s["expect"],
+                "outcome": m["outcome"],
+                "asExpected": m["outcome"] == s["expect"],
+                "timingRule": timing or "none applies",
+                "minedAt": int(m["minedAt"]),
+                "blockNumber": int(m["blockNumber"]),
+                "timingHolds": timing_holds,
+                "gasUsed": int(m["gasUsed"]),
+            }
+            if not s.get("trial", False):
+                if m["outcome"] != "ACCEPT":
+                    raise AnalysisError(f"{c['id']}/{s['id']}: a step of the main line was not accepted")
+                if s["act"] in ("recover", "executeRecovery"):
+                    cred += 1
+                if s["act"] == "rotateGuardians":
+                    guard += 1
+                if s["act"] == "initiateRecovery":
+                    executable = at + int(c["parameters"]["recoveryDelay"]["value"])
+                    request = {
+                        "requestNonce": int(s["nonce"]),
+                        "executableAt": executable,
+                        "expiresAt": executable + int(c["parameters"]["recoveryExpiry"]["value"]),
+                        "boundGuardianGeneration": guard,
+                    }
+                if s["act"] in ("executeRecovery", "cancelRecoveryByQuorum"):
+                    request = None
+                reported = m["after"]["closureReports"].get("request")
+                row["requestHolds"] = (
+                    reported is None if request is None else reported is not None and all(int(reported[k]) == v for k, v in request.items())
+                )
+                derived = {"credentialGeneration": cred, "guardianGeneration": guard}
+                after = m["after"]["closureReports"]
+                row["generationsAfter"] = derived
+                row["generationsHold"] = (int(after["credentialGeneration"]), int(after["guardianGeneration"])) == (cred, guard)
+                at_stage[f"{c['id']}:{s['id']}"] = {**derived, **(request or {})}
+            rows.append(row)
+    if i != len(made):
+        raise AnalysisError("more steps were made than the plan states")
+    # every profile's expectations against what is derived here for its stage; and, for each message function of
+    # each closure, the profiles in whose message every generation is nonzero and no two are the same: only there
+    # would a message that carried one generation in another's slot differ from the expected one. A generation
+    # bound to a request must also differ from the closure's current one, which the message does not carry.
+    functions: dict[tuple[str, str], list[str]] = {}
+    for p in plan["profiles"]:
+        want = at_stage.get(p["stage"])
+        if want is None:
+            raise AnalysisError(f"{p['id']}: its stage is no accepted step of the main line")
+        holds = all(str(want.get(k)) == v for k, v in p["expect"].items())
+        carried = [want.get(name) for name, _ in p["layout"] if name in GENERATION_FIELDS]
+        if len(carried) != 2:
+            raise AnalysisError(f"{p['id']}: a message carries two generations, its layout names {len(carried)}")
+        apart = all(carried) and carried[0] != carried[1]
+        if len(carried) == 2 and "boundGuardianGeneration" not in want and any(n == "boundGuardianGeneration" for n, _ in p["layout"]):
+            raise AnalysisError(f"{p['id']}: its message names a request, and none is recorded at its stage")
+        if any(name == "boundGuardianGeneration" for name, _ in p["layout"]):
+            apart = apart and want["boundGuardianGeneration"] != want["guardianGeneration"]
+        told = functions.setdefault((p["stage"].split(":")[0], p["messageFunction"]), [])
+        if apart:
+            told.append(p["id"])
+        st = stages.setdefault(
+            p["stage"],
+            {
+                "stage": p["stage"],
+                "credentialGeneration": want["credentialGeneration"],
+                "guardianGeneration": want["guardianGeneration"],
+                "boundGuardianGeneration": want.get("boundGuardianGeneration"),
+                "profiles": 0,
+                "expectationsHold": True,
+            },
+        )
+        st["profiles"] += 1
+        st["expectationsHold"] = st["expectationsHold"] and holds
+    main = [r for r in rows if not r["trial"]]
+    trials = [r for r in rows if r["trial"]]
+    return {
+        "steps": rows,
+        "stages": sorted(stages.values(), key=lambda x: x["stage"]),
+        "mainLine": len(main),
+        "trials": len(trials),
+        "trialsAccepted": sum(1 for r in trials if r["outcome"] == "ACCEPT"),
+        "trialsRefused": sum(1 for r in trials if r["outcome"] != "ACCEPT"),
+        "refusalsByError": dict(sorted(Counter(r["outcome"] for r in trials if r["outcome"] != "ACCEPT").items())),
+        "everyStepAsExpected": all(r["asExpected"] for r in rows) and bool(rows),
+        "everyTimingRuleHolds": all(r["timingHolds"] for r in rows),
+        "stepsUnderATimingRule": sum(1 for r in rows if r["timingRule"] != "none applies"),
+        "stepsATimingRuleRefuses": sum(1 for r in rows if r["timingRule"] not in ("none applies", PERMITS)),
+        "timingRefusalsRequired": sorted({r["timingRule"] for r in rows if r["timingRule"] not in ("none applies", PERMITS)}),
+        "generationsHold": all(r["generationsHold"] and r["requestHolds"] for r in main)
+        and all(st["expectationsHold"] for st in stages.values()),
+        "messageFunctions": [
+            {"closure": c, "messageFunction": f, "profilesThatTellTheSlotsApart": ids} for (c, f), ids in sorted(functions.items())
+        ],
+        "everyMessageFunctionTellsTheSlotsApart": all(functions.values()) and bool(functions),
+    }
 
 
 def requests(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any]:
@@ -394,7 +579,21 @@ def analyze(
         and bat["sameGas"] == bat["cases"],
     }
     extra: dict[str, Any] = {}
-    if is_version2(plan):
+    if is_version3(plan):
+        # a version-3 plan: the head length, and the scripted transitions (authorization behaviour, kept apart)
+        tr = transitions(plan, world)
+        ok["everyStatedHeadLengthHolds"] = not msgs["statedLengthsThatDoNotHold"]
+        ok["generationsAreAsDerived"] = tr["generationsHold"]
+        ok["generationSlotsAreToldApart"] = tr["everyMessageFunctionTellsTheSlotsApart"]
+        extra["transitions"] = tr
+        # authorization behaviour of the closures, observed: a verdict of its own, no part of the conformance verdict
+        behaviour = {
+            "everyStepIsAsThePlanExpects": tr["everyStepAsExpected"],
+            # and every timing refusal the scripted functions can give was required at least once
+            "everyTimingRuleHolds": tr["everyTimingRuleHolds"] and set(tr["timingRefusalsRequired"]) >= timing_refusals_of(plan),
+        }
+        extra["behaviourObserved"] = {**behaviour, "all": all(behaviour.values())}
+    elif is_version2(plan):
         # what only a version-2 plan has: the head length its sources state, and the requests it makes
         reqs = requests(plan, world)
         ok["everyStatedHeadLengthHolds"] = not msgs["statedLengthsThatDoNotHold"]
@@ -484,4 +683,4 @@ def run(plan: Path, world: Path, cases: Path, native: Path, evm: Path, emc_cases
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "analysis.json").write_text(record_text(result), encoding="ascii", newline="\n")
-    return 0 if result["ok"]["all"] else 1
+    return 0 if result["ok"]["all"] and result.get("behaviourObserved", {"all": True})["all"] else 1

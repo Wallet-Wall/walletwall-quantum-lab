@@ -211,3 +211,153 @@ export function planProblemsV2(plan) {
   if (ids.size === 0) bad.push('no profile');
   return bad;
 }
+
+// ------------------------------------------------------------------------------------------------ plan version 3
+
+const ACTS = {
+  spend: ['to', 'amount', 'nonce', 'deadline', 'ecdsaBy', 'pqBy'],
+  recover: ['incoming', 'nonce', 'deadline', 'seats'],
+  initiateRecovery: ['incoming', 'nonce', 'deadline', 'seats'],
+  rotateGuardians: ['roster', 'nonce', 'deadline', 'seats'],
+  executeRecovery: ['ecdsaBy', 'pqBy'],
+  cancelRecoveryByQuorum: ['nonce', 'deadline', 'seats'],
+  // the very calldata of an earlier step of the main line, sent again
+  replay: ['of'],
+};
+const REQUEST_FIELDS = ['requestNonce', 'executableAt', 'expiresAt', 'boundGuardianGeneration'];
+const DECIMAL = /^(0|[1-9][0-9]*)$/;
+
+/**
+ * Everything wrong with a version-3 plan. Its closures carry a script instead of one request: every step has a known
+ * act with the arguments that act needs, a pinned block time, and an expected outcome; block times never go back
+ * along the main line, and a trial is made after the step it follows; a step of the main line must expect to be
+ * accepted. A profile is read after a step of the main line of its own closure, binds every role its layout names
+ * to a principal, and states the generations it expects.
+ */
+export function planProblemsV3(plan) {
+  const bad = [];
+  const keyIds = (plan.keys ?? []).map((k) => k.id);
+  if (new Set(keyIds).size !== keyIds.length) bad.push('keys: distinct ids');
+  const principals = plan.principals ?? {};
+  const used = Object.values(principals);
+  for (const [name, key] of Object.entries(principals)) if (!keyIds.includes(key)) bad.push(`principal ${name}: ${key} is no key`);
+  if (new Set(used).size !== used.length) bad.push('principals: one key serves two principals');
+  if (keyIds.filter((k) => !used.includes(k)).length !== 1) bad.push('keys: exactly one key must serve no principal');
+  const actIds = (plan.acts ?? []).map((a) => a.id);
+  if (new Set(actIds).size !== actIds.length || actIds.length < 2) bad.push('acts: at least two, with distinct ids');
+  if (!actIds.includes(plan.negativeBaseAct)) bad.push('negativeBaseAct names no act');
+  const commits = Object.keys(plan.vault?.commits ?? {});
+  if (!commits.includes(plan.vault?.spikeFrom)) bad.push('vault.spikeFrom names no commit');
+  if (plan.vault?.spike !== SPIKE) bad.push('vault.spike is not the verifier spike the runner reads');
+  for (const [name, c] of Object.entries(plan.vault?.commits ?? {})) if (!/^[0-9a-f]{40}$/.test(c.commit ?? '')) bad.push(`vault commit ${name}: not a full commit hash`);
+  const who = (name) => typeof name === 'string' && name in principals;
+  const closures = Object.fromEntries((plan.closures ?? []).map((c) => [c.contract, c]));
+  const stages = new Set();
+  // who held each role before its last change, at each stage: the key a profile must name as superseded
+  const before = new Map();
+  if (!/^[1-9][0-9]{9}$/.test(String(plan.firstBlockTime ?? ''))) bad.push('firstBlockTime: the time of the chain\'s first block is not pinned');
+  let clock = /^[0-9]+$/.test(String(plan.firstBlockTime ?? '')) ? BigInt(plan.firstBlockTime) : 0n;
+  for (const c of plan.closures ?? []) {
+    if (!commits.includes(c.commit)) bad.push(`closure ${c.id}: commit ${c.commit} is not named`);
+    if (!(c.records ?? []).includes('MEASUREMENTS.json')) bad.push(`closure ${c.id}: its measurement record is not read`);
+    if (!who(c.initial?.credential) || (c.initial?.roster ?? []).length !== 3 || !(c.initial?.roster ?? []).every(who)) bad.push(`closure ${c.id}: its initial credential and roster must be principals`);
+    if (!DECIMAL.test(String(c.mint ?? ''))) bad.push(`closure ${c.id}: the amount minted to it is not stated`);
+    const ids = new Set();
+    const made = new Set();
+    const holder = { credential: c.initial?.credential, roster: [...(c.initial?.roster ?? [])], credentialBefore: undefined, rosterBefore: [] };
+    for (const s of c.script ?? []) {
+      const at = `closure ${c.id}, step ${s.id}`;
+      if (ids.has(s.id)) bad.push(`${at}: duplicate id`);
+      ids.add(s.id);
+      if (!(s.act in ACTS)) {
+        bad.push(`${at}: unknown act`);
+        continue;
+      }
+      for (const f of ACTS[s.act]) if (!(f in s)) bad.push(`${at}: ${s.act} needs ${f}`);
+      if (s.act === 'replay' && (!made.has(s.of) || !s.trial)) bad.push(`${at}: a replay is a trial of an earlier step of the main line`);
+      for (const f of ['nonce', 'deadline', 'amount']) if (f in s && !DECIMAL.test(String(s[f]))) bad.push(`${at}: ${f} is not a number`);
+      for (const f of ['incoming', 'ecdsaBy', 'pqBy', 'possessionBy']) if (f in s && !who(s[f])) bad.push(`${at}: ${f} names no principal`);
+      if ('roster' in s && (s.roster.length !== 3 || !s.roster.every(who))) bad.push(`${at}: a roster is three principals`);
+      if ('seats' in s) {
+        const seats = s.seats.map(([seat]) => Number(seat));
+        if (seats.length !== 2 || !(seats[0] < seats[1]) || seats[1] > 2) bad.push(`${at}: two different seats in increasing order`);
+        if (!s.seats.every(([, e, p]) => who(e) && (p === undefined || who(p)))) bad.push(`${at}: a seat is signed by no principal`);
+      }
+      // every transaction is mined at a time the plan pins, and time never goes back
+      if (!/^[1-9][0-9]{9}$/.test(String(s.at ?? ''))) {
+        bad.push(`${at}: no pinned block time`);
+        continue;
+      }
+      if (BigInt(s.at) <= clock) bad.push(`${at}: its block time is not after the chain's`);
+      if (!s.trial) clock = BigInt(s.at);
+      if (typeof s.expect !== 'string' || s.expect === '') bad.push(`${at}: no expected outcome`);
+      if (!s.trial && s.expect !== 'ACCEPT') bad.push(`${at}: a step of the main line must be accepted`);
+      if (typeof s.what !== 'string' || s.what === '') bad.push(`${at}: it does not say what it shows`);
+      if (!s.trial) {
+        stages.add(`${c.id}:${s.id}`);
+        made.add(s.id);
+        const pending = holder.pending;
+        if (s.act === 'recover') Object.assign(holder, { credentialBefore: holder.credential, credential: s.incoming });
+        if (s.act === 'initiateRecovery') holder.pending = s.incoming;
+        if (s.act === 'executeRecovery') Object.assign(holder, { credentialBefore: holder.credential, credential: pending, pending: undefined });
+        if (s.act === 'cancelRecoveryByQuorum') holder.pending = undefined;
+        if (s.act === 'rotateGuardians') Object.assign(holder, { rosterBefore: holder.roster, roster: [...(s.roster ?? [])] });
+        before.set(`${c.id}:${s.id}`, { credential: holder.credentialBefore, roster: [...holder.rosterBefore] });
+      }
+    }
+    if (ids.size === 0) bad.push(`closure ${c.id}: no script`);
+    if ((c.script ?? []).some((x) => x.act === 'initiateRecovery') !== (typeof c.requestGetter === 'string')) bad.push(`closure ${c.id}: the getter of its recorded request is stated exactly when its script initiates one`);
+  }
+  const ids = new Set();
+  const byContext = new Map();
+  for (const p of plan.profiles ?? []) {
+    if (ids.has(p.id)) bad.push(`profile ${p.id}: duplicate id`);
+    ids.add(p.id);
+    const c = closures[p.contract];
+    if (!c) bad.push(`profile ${p.id}: unknown contract`);
+    else if (c.commit !== p.source) bad.push(`profile ${p.id}: its source is not its closure's commit`);
+    if (!stages.has(p.stage) || (c && !String(p.stage).startsWith(`${c.id}:`))) bad.push(`profile ${p.id}: its stage is no step of the main line of its closure`);
+    const bind = p.bind ?? {};
+    if (!who(bind.signer) || principals[bind.signer] !== p.signer) bad.push(`profile ${p.id}: signer ${p.signer} is not the key of its signing principal`);
+    for (const [role, name] of Object.entries(bind)) if (!who(name)) bad.push(`profile ${p.id}: role ${role} is bound to no principal`);
+    for (const g of ['credentialGeneration', 'guardianGeneration']) if (!DECIMAL.test(String(p.expect?.[g] ?? ''))) bad.push(`profile ${p.id}: it does not state the ${g} it expects`);
+    if (!/^[\x20-\x7e]{1,255}$/.test(p.context ?? '')) bad.push(`profile ${p.id}: the context must be 1 to 255 printable ASCII bytes`);
+    // a context may be shared only by one message function of one closure: from different seats, or at different stages
+    const sharing = byContext.get(p.context) ?? [];
+    if (sharing.some((q) => q.messageFunction !== p.messageFunction || q.contract !== p.contract || (q.stage === p.stage && (q.seat === undefined || q.seat === p.seat)))) bad.push(`profile ${p.id}: its context is another profile's`);
+    byContext.set(p.context, [...sharing, p]);
+    const argOk = (t) => ['$to', '$amount', '$nonce', '$deadline', '$seat'].includes(t) || (t.startsWith('role:') && t.slice(5) in bind) || (t.startsWith('roster:') && [0, 1, 2].every((i) => `${t.slice(7)}${i}` in bind));
+    if (!Array.isArray(p.args) || !p.args.every(argOk)) bad.push(`profile ${p.id}: an argument is not one the runner can supply`);
+    for (const a of p.acts ?? []) if (!actIds.includes(a)) bad.push(`profile ${p.id}: act ${a} is no act`);
+    if (p.acts && !p.acts.includes(plan.negativeBaseAct)) bad.push(`profile ${p.id}: its acts leave out the base act of the invalid cases`);
+    const usesSeat = (p.args ?? []).includes('$seat');
+    if (usesSeat !== /^[0-9]+$/.test(String(p.seat ?? ''))) bad.push(`profile ${p.id}: a seat is stated exactly when the message function takes one`);
+    const names = new Set();
+    let sum = 0;
+    let recorded = false;
+    for (const [name, width] of p.layout ?? []) {
+      if (names.has(name)) bad.push(`profile ${p.id}: duplicate field ${name}`);
+      names.add(name);
+      const [role, part] = name.split('.');
+      recorded ||= REQUEST_FIELDS.includes(name);
+      const want = part === undefined ? (SCALAR_WIDTH[name] ?? (['credentialGeneration', 'guardianGeneration'].includes(name) || name in (c?.parameters ?? {}) ? 8 : undefined)) : PRINCIPAL_PARTS.includes(part) && role in bind ? PART_WIDTH[part] : undefined;
+      if (want === undefined) bad.push(`profile ${p.id}: field ${name} is not one the runner can obtain`);
+      else if (String(want) !== String(width)) bad.push(`profile ${p.id}: field ${name} is ${want} bytes, the layout says ${width}`);
+      sum += Number(width);
+    }
+    // a field of a recorded request needs the request the profile expects, whole
+    if (recorded ? !REQUEST_FIELDS.every((f) => DECIMAL.test(String(p.expect?.[f] ?? ''))) : REQUEST_FIELDS.some((f) => f in (p.expect ?? {}))) bad.push(`profile ${p.id}: the fields of a request are expected exactly when its layout names one`);
+    if (String(sum) !== p.messageBytes) bad.push(`profile ${p.id}: the layout is ${sum} bytes, messageBytes says ${p.messageBytes}`);
+    if ('superseded' in p && !keyIds.includes(p.superseded)) bad.push(`profile ${p.id}: the superseded key is no key`);
+    if ('superseded' in p && p.superseded === p.signer) bad.push(`profile ${p.id}: the superseded key is the signer's`);
+    // a message that names a request and an act's nonce side by side: the two must differ, or the slots are not told apart
+    if ((p.layout ?? []).some(([n]) => n === 'requestNonce') && (p.layout ?? []).some(([n]) => n === 'nonce') && (plan.acts ?? []).some((a) => String(a.nonce) === String(p.expect?.requestNonce))) bad.push(`profile ${p.id}: an act's nonce equals the request's nonce`);
+    // the superseded key is derived from the script: the holder of this role (and seat) before its last change
+    const was = before.get(p.stage);
+    const role = String(p.roleString ?? '');
+    const previous = !was ? undefined : role.endsWith('.Credential') ? was.credential : role.endsWith('.Guardian') ? was.roster[Number(p.seat)] : undefined;
+    if (principals[previous] !== p.superseded) bad.push(`profile ${p.id}: its superseded key must be ${principals[previous] ?? 'absent'}, the holder of its role before the last change`);
+  }
+  if (ids.size === 0) bad.push('no profile');
+  return bad;
+}

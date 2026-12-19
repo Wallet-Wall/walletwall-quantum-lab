@@ -12,7 +12,8 @@
 //        --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 //        --solc-zknox DIR --solc-vault DIR --solc-probe DIR --out DIR
 //   (a plan of version 2 names its Vault commits: --vault NAME=DIR for each, in place of the two --vault-... arguments;
-//    it may also state one request, the only state-changing call of a closure the runner ever makes: src/g2v_v2.mjs)
+//    it may also state one request, the only state-changing call of a closure the runner ever makes: src/g2v_v2.mjs;
+//    a plan of version 3 states a script of state-changing calls per closure, each at a pinned block time: src/g2v_v3.mjs)
 //   node src/g2v.mjs --phase run   (the same arguments) --world WORLD.json --cases CASES.json --battery EMC-CASES.json
 //   node src/g2v.mjs --write-pins --plan PLAN --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,9 +31,10 @@ import { ascii, byteLength, calldataGas, hex, keccakHex, sha256Hex, sha512Hex, u
 import { EMC_REMAPPINGS, EMC_VENDOR_COMPILER, EMC_VENDOR_SETTINGS } from './emc_upstream.mjs';
 import {
   CREDENTIAL_RECORDS, CREDENTIAL_UNITS, SPEND_RECORDS, SPEND_UNITS, SPIKE_BUILD_RECORD, SPIKE_SOURCE_PINS, VAULT_FILES,
-  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, planProblemsV2, readForward,
+  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, readForward,
 } from './g2v_rules.mjs';
 import { closuresAndMessagesV2, vaultFilesV2 } from './g2v_v2.mjs';
+import { closuresAndMessagesV3 } from './g2v_v3.mjs';
 import { addr, buildIdentity, keccakPlain, plain, settingsOf, solcPathIn, u64, vaultSources, word } from './g2v_build.mjs';
 
 const has = (name) => process.argv.includes(name);
@@ -52,7 +54,8 @@ const CALL_GAS = 16_777_216;
 // ------------------------------------------------------------------------------------------------ Vault pins
 
 /** A plan of version 2 names its Vault commits and is given one checkout per name: --vault NAME=DIR, repeated. */
-const isV2 = (plan) => String(plan.schema).endsWith('/plan.v2');
+const isV2 = (plan) => /\/plan\.v[23]$/.test(String(plan.schema));
+const isV3 = (plan) => String(plan.schema).endsWith('/plan.v3');
 function vaultRoots(plan) {
   if (!isV2(plan)) return { published: arg('--vault-published'), unpublished: arg('--vault-unpublished') };
   const given = Object.fromEntries(process.argv.flatMap((a, i) => (a === '--vault' ? [process.argv[i + 1].split('=')] : [])));
@@ -105,6 +108,9 @@ async function buildWorld(A, plan) {
   const deployments = [];
   const note = (id, c, d) => deployments.push({ id, address: d.address.toLowerCase(), compiler: c?.compilerVersion ?? '', runtimeBytes: d.runtimeBytes, runtimeSha512: sha512Hex(unhex(d.code)), deployGas: d.gasUsed });
 
+  // a version-3 plan pins every block time it depends on, and so the chain's first: its scripts then do not depend on
+  // the day they are run
+  if (isV3(plan)) await world.rpc('evm_setNextBlockTimestamp', [ethers.toQuantity(BigInt(plan.firstBlockTime))]);
   // the verifier: the helper first, then the build, then the probe
   const zRoot = worktreeOf(A.zknox, IMPL);
   const zSolc = solcPathIn(A.solcZknox, VENDOR_COMPILER);
@@ -231,7 +237,8 @@ async function buildWorld(A, plan) {
   }
   return { signers, closures, profiles, messages };
   };
-  const { signers, closures, profiles, messages, principals, requests } = v2 ? await closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) : await legacy();
+  const ctx = { plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic };
+  const { signers, closures, profiles, messages, principals, requests, transitions, firstBlockTime } = isV3(plan) ? await closuresAndMessagesV3(ctx) : v2 ? await closuresAndMessagesV2(ctx) : await legacy();
 
   const record = {
     schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/world.v1`,
@@ -245,6 +252,7 @@ async function buildWorld(A, plan) {
     profiles,
     messages,
     ...(principals ? { principals, requests } : {}),
+    ...(transitions ? { firstBlockTime, transitions } : {}),
   };
   return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }
@@ -259,7 +267,7 @@ function common() {
   mkdirSync(A.out, { recursive: true });
   const planText = readFileSync(A.plan);
   const plan = JSON.parse(planText.toString('utf8'));
-  const bad = isV2(plan) ? planProblemsV2(plan) : planProblems(plan);
+  const bad = isV3(plan) ? planProblemsV3(plan) : isV2(plan) ? planProblemsV2(plan) : planProblems(plan);
   if (bad.length) throw new Error(`plan: ${bad.join('; ')}`);
   const zLock = checkPins(A.zknox, A.zknoxPins);
   const vLock = checkVaultPins(plan, vaultRoots(plan), A.pins);

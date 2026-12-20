@@ -373,6 +373,26 @@ scripted calls); it exits nonzero if either fails. One run takes about two and a
 earlier studies' commands again with this code must give their sealed records byte for byte; the sealing run does so
 and refuses to seal otherwise.
 
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+The same runner and the same plan format with `../experiments/g2s02/plan.json`, whose scripts begin with those of the
+section above and go on. What only this plan uses:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `storageSlots` | plan | the closure's first slots are hashed before and after every call: unchanged after a refusal, changed after an accepted call, or the run stops |
+| `observe`, `boundGetter` | closure | counters and the bound read through the closure's getters after every call, with its asset balance, and held to the runner's model |
+| `cancelRecovery` | step `act` | the classical cancellation: `nonce`, `deadline`, `ecdsaBy` |
+| `unsigned` | trial expecting `BadSeats` | no signatures are built (a seat outside the roster has no message) |
+| `alsoBadSeats` | trial | the seats are improper and something checked earlier is expected to refuse first |
+| `keep` | accepted trial | its calldata is kept and can be sent later with `replay` |
+
+After a refused trial the closure's state is read before the snapshot is restored. The analysis derives the state,
+the refusal the order of checks gives before a signature is read, and the classical accounting from the plan alone,
+and reports them under `behaviourObserved`. The commands are those of the section above with this plan; one run
+takes about three minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-02.md`,
+`research/gen2-stateful-conformance-02-results.md`, `evidence/gen2-stateful-conformance-02`.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

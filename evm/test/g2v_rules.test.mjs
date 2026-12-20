@@ -247,3 +247,58 @@ test('the version-3 plan reads the commits and files the version-2 plan pinned, 
   const trials = p.closures.flatMap((c) => c.script.filter((s) => s.trial));
   assert.ok(trials.filter((s) => s.expect === 'ACCEPT').length >= 8 && trials.filter((s) => s.expect !== 'ACCEPT').length >= 15);
 });
+
+// ---- a version-3 plan that watches the closures' state (Gen-2 stateful conformance 02)
+const plan4 = () => JSON.parse(readFileSync(here('../../experiments/g2s02/plan.json'), 'utf8'));
+
+test('the committed watching plan can be run, and each kind of defect in it is named', () => {
+  assert.deepEqual(planProblemsV3(plan4()), []);
+  const broken = [
+    [(p) => delete step(p, 1, 'r7').ecdsaBy, /cancelRecovery needs ecdsaBy/],
+    [(p) => (step(p, 1, 'r7').ecdsaBy = 'nobody'), /ecdsaBy names no principal/],
+    [(p) => (step(p, 1, 'r7').expect = 'BadSignature'), /a step of the main line must be accepted/],
+    [(p) => delete p.closures[1].observe, /a script with the classical cancellation watches its counters and states its limit/],
+    [(p) => p.closures[1].observe.pop(), /watches its counters and states its limit/],
+    [(p) => delete p.closures[1].parameters.challengeLimit, /watches its counters and states its limit/],
+    [(p) => p.closures[0].observe.push('owner'), /observe names something that is no counter/],
+    [(p) => delete p.storageSlots, /a plan that watches counters also reads the storage around every step/],
+    [(p) => (p.storageSlots = '32'), /storageSlots: from 33 to 256 slots/],
+    [(p) => (p.storageSlots = '257'), /storageSlots: from 33 to 256 slots/],
+    [(p) => delete p.closures[0].observe, /and watches every closure/],
+    [(p) => delete p.closures[1].boundGetter, /watches its counters and states its limit/],
+    [(p) => (step(p, 0, 'g4-seats-0-and-2').alsoBadSeats = true), /alsoBadSeats marks a trial refused for something checked before its seats/],
+    [(p) => (step(p, 0, 'g4-one-seat-twice').alsoBadSeats = true), /alsoBadSeats marks a trial refused/],
+    [(p) => (step(p, 0, 'g4-nonce-before-seats').seats = [['0', 'h0'], ['1', 'h1']]), /a trial of bad seats gives seats that are in order/],
+    [(p) => (step(p, 1, 'r7').keep = true), /only an accepted trial keeps its calldata/],
+    [(p) => (step(p, 1, 'r6-classical-cancel-nonce-ahead').keep = true), /only an accepted trial keeps its calldata/],
+    [(p) => delete step(p, 1, 'r14-classical-cancel-kept').keep, /a replay is a trial of an earlier step of the main line/],
+    [(p) => (step(p, 0, 'g4-one-seat-twice').seats = [['0', 'h0'], ['1', 'h1']]), /a trial of bad seats gives seats that are in order/],
+    [(p) => (step(p, 0, 'g4-seats-0-and-2').seats = [['2', 'h2'], ['0', 'h0']]), /two different seats in increasing order/],
+    [(p) => (step(p, 0, 'g4-seats-0-and-2').unsigned = true), /only a trial of bad seats may go unsigned/],
+    [(p) => (step(p, 0, 'g4-seat-outside-the-roster').unsigned = false), /only a trial of bad seats may go unsigned/],
+    [(p) => (step(p, 0, 'g4').seats = [['1', 'h1'], ['1', 'h1']]), /two different seats in increasing order/],
+    [(p) => step(p, 0, 'g4-one-seat-twice').seats.pop(), /a trial of bad seats gives seats that are in order|two different seats/],
+    [(p) => (step(p, 1, 'r8-cancellation-of-the-earlier-request-replayed').of = 'r9'), /a replay is a trial of an earlier step of the main line/],
+  ];
+  for (const [edit, want] of broken) {
+    const p = plan4();
+    edit(p);
+    assert.match(planProblemsV3(p).join('; '), want);
+  }
+});
+
+test('the watching plan keeps the first stateful plan as its beginning, on the same commits', () => {
+  const [a, b] = [plan3(), plan4()];
+  assert.deepEqual(b.vault.commits, a.vault.commits);
+  a.closures.forEach((c, i) => assert.deepEqual(b.closures[i].script.slice(0, c.script.length), c.script));
+  assert.deepEqual(b.profiles, a.profiles);
+  assert.notDeepEqual(b.labels, a.labels);
+  // every function that takes a deadline has a trial in the second of it and one a second after, in each closure
+  for (const [i, acts] of [[0, ['spend', 'recover', 'rotateGuardians']], [1, ['spend', 'initiateRecovery', 'rotateGuardians', 'cancelRecovery', 'cancelRecoveryByQuorum']]]) {
+    for (const act of acts) {
+      const of = b.closures[i].script.filter((s) => s.act === act && s.trial);
+      assert.ok(of.some((s) => s.at === s.deadline && s.expect === 'ACCEPT'), `${act} in the second of its deadline`);
+      assert.ok(of.some((s) => BigInt(s.at) === BigInt(s.deadline) + 1n && s.expect === 'Expired'), `${act} a second after`);
+    }
+  }
+});

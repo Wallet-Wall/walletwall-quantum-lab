@@ -399,6 +399,21 @@ Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
 | usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
 | `evidence/evm-mldsa-conformance-01`; `evidence/gen2-verifier-conformance-01`; `evidence/gen2-guardian-conformance-01` | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the extended harness must reproduce; the open question answered here | read |
 
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-stateful-conformance-02/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-STATEFUL-CONFORMANCE-02.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 9891c747 | implementation | 2026-12-19 | the guardian closure: its three state-changing functions, their checks and the order of them; what its README states as intended | read-in-part (the closure and its README in full); compiled and run locally |
+| Wallet-Wall/walletwall-vault at 829f7fa1 | implementation | 2026-12-19 | the delayed recovery closure: its six state-changing functions, their checks and the order of them; what its README and comments state as intended | read-in-part (the closure and its README in full); compiled and run locally |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; `evidence/gen2-verifier-conformance-01`; `evidence/gen2-guardian-conformance-01`; `evidence/gen2-stateful-conformance-01` | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the extended harness must reproduce; the list of what was left unexercised | read |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

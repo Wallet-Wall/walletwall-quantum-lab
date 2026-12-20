@@ -300,6 +300,12 @@ compilers, the batteries, the six implementations and the harness's packages are
 conformance 01, and no package was installed. The script uses four JSON-RPC methods of the simulated EVM the harness
 already ran: `evm_setNextBlockTimestamp`, `evm_snapshot`, `evm_revert` and `eth_call` against a named block.
 
+## The inputs of Gen-2 stateful conformance 02
+
+Nothing new. The two Vault commits, the lock file, the compilers, the batteries, the six implementations and the
+harness's packages are those of the earlier studies, and no package was installed. One more JSON-RPC method of the
+simulated EVM is used, `eth_getStorageAt`.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

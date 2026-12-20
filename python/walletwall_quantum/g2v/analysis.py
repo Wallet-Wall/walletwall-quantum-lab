@@ -203,6 +203,123 @@ TIMING_REFUSALS = ("Expired", "TooEarly", "RecoveryExpired", "RecoveryLive", "No
 GENERATION_FIELDS = ("credentialGeneration", "guardianGeneration", "boundGuardianGeneration")
 
 
+STRUCTURAL_REFUSALS = ("Expired", "RecoveryLive", "NoRecovery", "ChallengeExhausted", "TooEarly", "RecoveryExpired", "BadNonce", "BadSeats")
+COUNTERS = ("cancelNonce", "challengesUsed", "classicalCancellationSecondsUsed")
+
+
+def watches_state(plan: Mapping[str, Any]) -> bool:
+    """A plan that has the closure's storage read around every step, and its balance and counters after it."""
+    return "storageSlots" in plan
+
+
+def initial_state(c: Mapping[str, Any]) -> dict[str, Any]:
+    """A closure as deployed, as far as the plan alone says: nothing done, nothing recorded, the minted balance."""
+    return {
+        "credentialGeneration": 0,
+        "guardianGeneration": 0,
+        "spendNonce": 0,
+        "guardianNonce": 0,
+        "cancelNonce": 0,
+        "challengesUsed": 0,
+        "classicalCancellationSecondsUsed": 0,
+        "assetBalance": int(c["mint"]),
+        "request": None,
+    }
+
+
+def applied(st: Mapping[str, Any], call: Mapping[str, Any], at: int, c: Mapping[str, Any]) -> dict[str, Any]:
+    """The state an accepted call leaves, derived from the plan alone. What each function changes is read from the
+    pinned sources: a spend uses its nonce and moves the amount; every guardian act but the execution uses the
+    guardians' nonce; a classical cancellation uses its own nonce, is counted, and is accounted in the seconds the
+    request had waited; an execution returns that count and those seconds to zero, and nothing else does."""
+    out = {**st, "request": dict(st["request"]) if st["request"] else None}
+    act = call["act"]
+    if act == "spend":
+        out["spendNonce"] += 1
+        out["assetBalance"] -= int(call["amount"])
+    elif act == "cancelRecovery":
+        out["cancelNonce"] += 1
+        out["challengesUsed"] += 1
+        out["classicalCancellationSecondsUsed"] += at - st["request"]["initiatedAt"]
+        out["request"] = None
+    elif act == "executeRecovery":
+        out["credentialGeneration"] += 1
+        out["challengesUsed"] = 0
+        out["classicalCancellationSecondsUsed"] = 0
+        out["request"] = None
+    else:
+        out["guardianNonce"] += 1
+        if act == "recover":
+            out["credentialGeneration"] += 1
+        elif act == "rotateGuardians":
+            out["guardianGeneration"] += 1
+        elif act == "cancelRecoveryByQuorum":
+            out["request"] = None
+        elif act == "initiateRecovery":
+            executable = at + int(c["parameters"]["recoveryDelay"]["value"])
+            out["request"] = {
+                "requestNonce": int(call["nonce"]),
+                "initiatedAt": at,
+                "executableAt": executable,
+                "expiresAt": executable + int(c["parameters"]["recoveryExpiry"]["value"]),
+                "boundGuardianGeneration": st["guardianGeneration"],
+            }
+    return out
+
+
+def structural_rule(st: Mapping[str, Any], call: Mapping[str, Any], at: int, c: Mapping[str, Any]) -> str | None:
+    """The refusal a call must meet before any signature is read, or None: derived from the plan alone, in the
+    order the pinned sources check (deadline; whether a request is live, counted out, early or expired; the nonce;
+    the seats). A call it does not refuse may still be refused for its parties or its signatures."""
+    act = call["act"]
+    request = st["request"]
+    live = request is not None and at < request["expiresAt"]
+    if "deadline" in call and at > int(call["deadline"]):
+        return "Expired"
+    if act == "initiateRecovery" and live:
+        return "RecoveryLive"
+    if act in ("cancelRecovery", "cancelRecoveryByQuorum") and not live:
+        return "NoRecovery"
+    if act == "cancelRecovery" and st["challengesUsed"] >= int(c["parameters"]["challengeLimit"]["value"]):
+        return "ChallengeExhausted"
+    if act == "executeRecovery":
+        if request is None:
+            return "NoRecovery"
+        if at < request["executableAt"]:
+            return "TooEarly"
+        if at >= request["expiresAt"]:
+            return "RecoveryExpired"
+    nonce = {"spend": "spendNonce", "cancelRecovery": "cancelNonce", "executeRecovery": None}.get(act, "guardianNonce")
+    if nonce is not None and int(call["nonce"]) != st[nonce]:
+        return "BadNonce"
+    if "seats" in call:
+        seats = [int(x[0]) for x in call["seats"]]
+        if not (len(seats) == 2 and seats[0] < seats[1] <= 2):
+            return "BadSeats"
+    return None
+
+
+def state_matches(reports: Mapping[str, Any] | None, st: Mapping[str, Any], c: Mapping[str, Any]) -> bool:
+    """What a closure reported through its getters against a derived state: generations, nonces, balance, the
+    counters the plan watches and the recorded request."""
+    if reports is None:
+        return False
+    names = ["credentialGeneration", "guardianGeneration", "spendNonce", "guardianNonce", "assetBalance", *c.get("observe", [])]
+    if any(int(reports[n]) != st[n] for n in names):
+        return False
+    if not (reports.get("credentialIsTheModels") is True and reports.get("rosterIsTheModels") is True):
+        return False
+    reported = reports.get("request")
+    if st["request"] is None or "requestGetter" not in c:
+        return reported is None
+    # who the request names is the runner's comparison of the closure's record with the party the plan names
+    return (
+        reported is not None
+        and reported.get("incomingIsTheModels") is True
+        and all(int(reported[k]) == v for k, v in st["request"].items())
+    )
+
+
 def timing_refusals_of(plan: Mapping[str, Any]) -> set[str]:
     """The timing refusals the functions a plan scripts can give: each must be required of at least one step."""
     acts = {s["act"] for c in plan["closures"] for s in c["script"]}
@@ -211,7 +328,7 @@ def timing_refusals_of(plan: Mapping[str, Any]) -> set[str]:
         out |= {"TooEarly", "RecoveryExpired", "NoRecovery"}
     if "initiateRecovery" in acts:
         out |= {"RecoveryLive"}
-    if "cancelRecoveryByQuorum" in acts:
+    if "cancelRecoveryByQuorum" in acts or "cancelRecovery" in acts:
         out |= {"NoRecovery"}
     return out
 
@@ -232,11 +349,14 @@ def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, 
     """
     made = world.get("transitions", [])
     rows = []
+    watch = watches_state(plan)
+    classical: list[dict[str, Any]] = []
     stages: dict[str, dict[str, Any]] = {}
     at_stage: dict[str, Any] = {}
     i = 0
     for c in plan["closures"]:
         cred = guard = 0
+        st = initial_state(c)
         request: dict[str, int] | None = None
         for s in c["script"]:
             if i >= len(made):
@@ -271,7 +391,7 @@ def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, 
                         )
                 elif call["act"] == "initiateRecovery" and request is not None:
                     timing = "RecoveryLive" if live else PERMITS
-                elif call["act"] == "cancelRecoveryByQuorum":
+                elif call["act"] in ("cancelRecoveryByQuorum", "cancelRecovery"):
                     timing = PERMITS if live else "NoRecovery"
             timing_holds = (m["outcome"] not in TIMING_REFUSALS) if timing in (None, PERMITS) else m["outcome"] == timing
             row = {
@@ -305,7 +425,7 @@ def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, 
                         "expiresAt": executable + int(c["parameters"]["recoveryExpiry"]["value"]),
                         "boundGuardianGeneration": guard,
                     }
-                if s["act"] in ("executeRecovery", "cancelRecoveryByQuorum"):
+                if s["act"] in ("executeRecovery", "cancelRecoveryByQuorum", "cancelRecovery"):
                     request = None
                 reported = m["after"]["closureReports"].get("request")
                 row["requestHolds"] = (
@@ -316,6 +436,51 @@ def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, 
                 row["generationsAfter"] = derived
                 row["generationsHold"] = (int(after["credentialGeneration"]), int(after["guardianGeneration"])) == (cred, guard)
                 at_stage[f"{c['id']}:{s['id']}"] = {**derived, **(request or {})}
+            if watch:
+                # the state, derived a second way and in full: before the call, what must refuse it before any
+                # signature is read; after it, what the closure must report, and whether its storage may have moved
+                rule = structural_rule(st, call, at, c)
+                accepted = m["outcome"] == "ACCEPT"
+                row["structuralRule"] = rule or "none requires a refusal"
+                row["structuralHolds"] = m["outcome"] == rule if rule else m["outcome"] not in STRUCTURAL_REFUSALS
+                after = applied(st, call, at, c) if accepted else st
+                if not row["trial"]:
+                    reported = m["after"]["closureReports"]
+                else:
+                    reported = m.get("afterTrial") if accepted else m.get("afterRefusal")
+                row["storageUnchanged"] = m["storageUnchanged"]
+                row["stateHolds"] = (
+                    state_matches(reported, after, c)
+                    and m["storageUnchanged"] is (not accepted)
+                    and (not row["trial"] or state_matches(m["restored"], st, c))
+                )
+                if accepted and call["act"] == "cancelRecovery":
+                    # the accounting, from what the closure itself reported after the cancellation: its count against
+                    # its limit, its seconds against the bound it reports, and that bound against the plan's arithmetic
+                    limit = int(c["parameters"]["challengeLimit"]["value"])
+                    bound = limit * (int(c["parameters"]["recoveryDelay"]["value"]) + int(c["parameters"]["recoveryExpiry"]["value"]))
+                    said = reported or {}
+                    count, seconds = int(said.get("challengesUsed", -1)), int(said.get("classicalCancellationSecondsUsed", -1))
+                    said_bound = int(said.get(c["boundGetter"], -1))
+                    classical.append(
+                        {
+                            "closure": c["id"],
+                            "id": s["id"],
+                            "trial": row["trial"],
+                            "at": at,
+                            "requestInitiatedAt": st["request"]["initiatedAt"],
+                            "secondsOfThisRequest": at - st["request"]["initiatedAt"],
+                            "countReported": count,
+                            "limit": limit,
+                            "secondsReported": seconds,
+                            "boundReported": said_bound,
+                            "boundIsThePlansArithmetic": said_bound == bound,
+                            "asDerived": (count, seconds) == (after["challengesUsed"], after["classicalCancellationSecondsUsed"]),
+                            "withinBound": 0 <= count <= limit and 0 <= seconds <= said_bound == bound,
+                        }
+                    )
+                if not row["trial"]:
+                    st = after
             rows.append(row)
     if i != len(made):
         raise AnalysisError("more steps were made than the plan states")
@@ -354,9 +519,26 @@ def transitions(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, 
         st["profiles"] += 1
         st["expectationsHold"] = st["expectationsHold"] and holds
     main = [r for r in rows if not r["trial"]]
+    watched: dict[str, Any] = {}
+    if watch:
+        refused = [r for r in rows if r["outcome"] != "ACCEPT"]
+        watched = {
+            "everyStructuralRuleHolds": all(r["structuralHolds"] for r in rows),
+            "structuralRefusalsRequired": dict(
+                sorted(Counter(r["structuralRule"] for r in rows if r["structuralRule"] in STRUCTURAL_REFUSALS).items())
+            ),
+            "refusedSteps": len(refused),
+            "refusedStepsThatLeftTheStateAndStorageAsTheyWere": sum(1 for r in refused if r["stateHolds"] and r["storageUnchanged"]),
+            "acceptedSteps": len(rows) - len(refused),
+            "acceptedStepsThatLeftTheDerivedState": sum(1 for r in rows if r["outcome"] == "ACCEPT" and r["stateHolds"]),
+            "everyStateHolds": all(r["stateHolds"] for r in rows),
+            "classicalCancellations": classical,
+            "classicalAccountingWithinItsBound": all(x["withinBound"] and x["asDerived"] for x in classical),
+        }
     trials = [r for r in rows if r["trial"]]
     return {
         "steps": rows,
+        **watched,
         "stages": sorted(stages.values(), key=lambda x: x["stage"]),
         "mainLine": len(main),
         "trials": len(trials),
@@ -592,6 +774,16 @@ def analyze(
             # and every timing refusal the scripted functions can give was required at least once
             "everyTimingRuleHolds": tr["everyTimingRuleHolds"] and set(tr["timingRefusalsRequired"]) >= timing_refusals_of(plan),
         }
+        if watches_state(plan):
+            # a plan that watches the state: every refusal the structural rules can require was required of a step
+            behaviour["everyStructuralRuleHolds"] = tr["everyStructuralRuleHolds"] and set(tr["structuralRefusalsRequired"]) == set(
+                STRUCTURAL_REFUSALS
+            )
+            behaviour["everyRefusalLeavesTheStateAsItWas"] = (
+                tr["refusedStepsThatLeftTheStateAndStorageAsTheyWere"] == tr["refusedSteps"] > 0
+            )
+            behaviour["everyAcceptedCallLeavesTheDerivedState"] = tr["acceptedStepsThatLeftTheDerivedState"] == tr["acceptedSteps"] > 0
+            behaviour["classicalAccountingWithinItsBound"] = tr["classicalAccountingWithinItsBound"] and bool(tr["classicalCancellations"])
         extra["behaviourObserved"] = {**behaviour, "all": all(behaviour.values())}
     elif is_version2(plan):
         # what only a version-2 plan has: the head length its sources state, and the requests it makes

@@ -252,7 +252,7 @@ async function buildWorld(A, plan) {
     profiles,
     messages,
     ...(principals ? { principals, requests } : {}),
-    ...(transitions ? { firstBlockTime, transitions } : {}),
+    ...(transitions ? { firstBlockTime, ...(plan.storageSlots ? { storageSlots: plan.storageSlots } : {}), transitions } : {}),
   };
   return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }

@@ -223,7 +223,10 @@ const ACTS = {
   cancelRecoveryByQuorum: ['nonce', 'deadline', 'seats'],
   // the very calldata of an earlier step of the main line, sent again
   replay: ['of'],
+  // the classical refusal: the credential's ECDSA signature alone
+  cancelRecovery: ['nonce', 'deadline', 'ecdsaBy'],
 };
+const COUNTERS = ['cancelNonce', 'challengesUsed', 'classicalCancellationSecondsUsed'];
 const REQUEST_FIELDS = ['requestNonce', 'executableAt', 'expiresAt', 'boundGuardianGeneration'];
 const DECIMAL = /^(0|[1-9][0-9]*)$/;
 
@@ -257,6 +260,8 @@ export function planProblemsV3(plan) {
   const before = new Map();
   if (!/^[1-9][0-9]{9}$/.test(String(plan.firstBlockTime ?? ''))) bad.push('firstBlockTime: the time of the chain\'s first block is not pinned');
   let clock = /^[0-9]+$/.test(String(plan.firstBlockTime ?? '')) ? BigInt(plan.firstBlockTime) : 0n;
+  if (plan.storageSlots !== undefined && !(DECIMAL.test(String(plan.storageSlots)) && Number(plan.storageSlots) >= 33 && Number(plan.storageSlots) <= 256)) bad.push('storageSlots: from 33 to 256 slots (the recovery closure declares 33)');
+  if ((plan.closures ?? []).some((c) => c.observe !== undefined) !== (plan.storageSlots !== undefined) || ((plan.closures ?? []).some((c) => c.observe !== undefined) && !(plan.closures ?? []).every((c) => c.observe !== undefined))) bad.push('storageSlots: a plan that watches counters also reads the storage around every step, and watches every closure');
   for (const c of plan.closures ?? []) {
     if (!commits.includes(c.commit)) bad.push(`closure ${c.id}: commit ${c.commit} is not named`);
     if (!(c.records ?? []).includes('MEASUREMENTS.json')) bad.push(`closure ${c.id}: its measurement record is not read`);
@@ -275,12 +280,21 @@ export function planProblemsV3(plan) {
       }
       for (const f of ACTS[s.act]) if (!(f in s)) bad.push(`${at}: ${s.act} needs ${f}`);
       if (s.act === 'replay' && (!made.has(s.of) || !s.trial)) bad.push(`${at}: a replay is a trial of an earlier step of the main line`);
+      // an accepted trial may keep its calldata, to be sent again later as if it were a step made
+      if (s.keep !== undefined && !(s.keep === true && s.trial === true && s.expect === 'ACCEPT')) bad.push(`${at}: only an accepted trial keeps its calldata`);
+      if (s.keep === true) made.add(s.id);
       for (const f of ['nonce', 'deadline', 'amount']) if (f in s && !DECIMAL.test(String(s[f]))) bad.push(`${at}: ${f} is not a number`);
       for (const f of ['incoming', 'ecdsaBy', 'pqBy', 'possessionBy']) if (f in s && !who(s[f])) bad.push(`${at}: ${f} names no principal`);
       if ('roster' in s && (s.roster.length !== 3 || !s.roster.every(who))) bad.push(`${at}: a roster is three principals`);
       if ('seats' in s) {
         const seats = s.seats.map(([seat]) => Number(seat));
-        if (seats.length !== 2 || !(seats[0] < seats[1]) || seats[1] > 2) bad.push(`${at}: two different seats in increasing order`);
+        // two different seats in increasing order, except in a trial made to show that anything else is refused
+        const proper = seats.length === 2 && seats[0] < seats[1] && seats[1] <= 2;
+        // (or, with `alsoBadSeats`, that something checked earlier refuses first)
+        const shown = s.trial === true && (s.expect === 'BadSeats' || s.alsoBadSeats === true);
+        if (seats.length !== 2 || proper === shown) bad.push(shown ? `${at}: a trial of bad seats gives seats that are in order` : `${at}: two different seats in increasing order`);
+        if (s.alsoBadSeats !== undefined && !(s.trial === true && s.alsoBadSeats === true && s.expect !== 'BadSeats' && s.expect !== 'ACCEPT')) bad.push(`${at}: alsoBadSeats marks a trial refused for something checked before its seats`);
+        if (s.unsigned !== undefined && !(shown && s.unsigned === true)) bad.push(`${at}: only a trial of bad seats may go unsigned`);
         if (!s.seats.every(([, e, p]) => who(e) && (p === undefined || who(p)))) bad.push(`${at}: a seat is signed by no principal`);
       }
       // every transaction is mined at a time the plan pins, and time never goes back
@@ -300,12 +314,16 @@ export function planProblemsV3(plan) {
         if (s.act === 'recover') Object.assign(holder, { credentialBefore: holder.credential, credential: s.incoming });
         if (s.act === 'initiateRecovery') holder.pending = s.incoming;
         if (s.act === 'executeRecovery') Object.assign(holder, { credentialBefore: holder.credential, credential: pending, pending: undefined });
-        if (s.act === 'cancelRecoveryByQuorum') holder.pending = undefined;
+        if (s.act === 'cancelRecoveryByQuorum' || s.act === 'cancelRecovery') holder.pending = undefined;
         if (s.act === 'rotateGuardians') Object.assign(holder, { rosterBefore: holder.roster, roster: [...(s.roster ?? [])] });
         before.set(`${c.id}:${s.id}`, { credential: holder.credentialBefore, roster: [...holder.rosterBefore] });
       }
     }
     if (ids.size === 0) bad.push(`closure ${c.id}: no script`);
+    // a script with the classical cancellation watches its three counters and states the limit
+    const classical = (c.script ?? []).some((x) => x.act === 'cancelRecovery');
+    if (classical && !(COUNTERS.every((g) => (c.observe ?? []).includes(g)) && DECIMAL.test(String(c.parameters?.challengeLimit?.value ?? '')) && typeof c.boundGetter === 'string')) bad.push(`closure ${c.id}: a script with the classical cancellation watches its counters and states its limit`);
+    if (c.observe !== undefined && !(Array.isArray(c.observe) && c.observe.every((g) => COUNTERS.includes(g)))) bad.push(`closure ${c.id}: observe names something that is no counter`);
     if ((c.script ?? []).some((x) => x.act === 'initiateRecovery') !== (typeof c.requestGetter === 'string')) bad.push(`closure ${c.id}: the getter of its recorded request is stated exactly when its script initiates one`);
   }
   const ids = new Set();

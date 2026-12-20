@@ -271,6 +271,25 @@
   independent of the key expansion, two libcrux builds of one code base, commits that were heads of draft pull
   requests).
 
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+- **Behaviour observed on 162 calls, in one order, with one delay, one expiry and one limit.** It is not end-to-end
+  authorization assurance and not a review of the closures. A limit of zero and other parameters were not tried.
+- **"Intended" is what the prototype's own README and comments say** at the pinned commits (Read). It is not a
+  requirement, and the lab neither sets nor assesses one. Agreement between Read and Measured is agreement on the
+  calls made.
+- **A refused call leaving the state unchanged is the EVM's doing, not a finding.** What is observed is that each
+  scripted refusal was a revert with the expected error. The storage hash around each call is a check on the harness;
+  it reads 64 slots, which cover every state variable the two sources declare.
+- **An order of checks is observed only where a call carries two faults,** for the ten pairs the record lists.
+- **Not rebuilt independently:** the classical cancellation's message and digest are the closure's own. The
+  recipient's balance after a spend is not read.
+- **Not exercised:** a spend to the zero address; an asset that misreports a transfer; a key blob or a verifier
+  whose code changes; a wrong proof of possession of an incoming guardian; a party sharing one key with a seated one;
+  a classical cancellation in the second of its request's initiation; malformed cancellation signatures.
+- **The ambiguities reported are questions.** The lab changed no contract and proposes no change.
+- **The other limits of Gen-2 stateful conformance 01 apply unchanged.**
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

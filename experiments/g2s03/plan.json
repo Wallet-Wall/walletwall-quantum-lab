@@ -1,0 +1,8376 @@
+{
+ "schema": "walletwall.quantum-lab/gen2-verifier-conformance/plan.v3",
+ "id": "g2s03",
+ "evidenceId": "gen2-stateful-conformance-03",
+ "title": "Gen-2 stateful conformance 03: the revised delayed recovery closure of the public Vault repository, verified against the engineering response to the findings of Gen-2 stateful conformance 02",
+ "note": "The scripts of Gen-2 stateful conformance 02 run against one later commit of the public Vault repository, in which the delayed recovery closure was changed in answer to that study's findings. The labels are those of that study on purpose: the same keys, parties and addresses, so that a step or a message that differs from that study's differs because the contract does. One step is expected to differ and two that depended on it are gone; the scenarios the revision calls for are added. Quotations from the revised sources are looked for in the pinned files. Behaviour is observed on these inputs and judged apart from the conformance of the verifier; what engineering intends is quoted, not assessed.",
+ "parameterSet": "ML-DSA-65",
+ "verifier": {
+  "implementation": "zknox-65-code",
+  "repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+  "commit": "4c370bb5ff90d98e1ce8fb96f867126f0fbb9046",
+  "entry": "verify(bytes,bytes,bytes,bytes)",
+  "keyArgument": "the 40-byte handle setKey returns for the vendor's expanded key",
+  "acceptance": "the call succeeds and returns exactly 32 bytes holding 1 (the rule both closures apply)"
+ },
+ "vault": {
+  "repository": "https://github.com/Wallet-Wall/walletwall-vault",
+  "spike": "prototype/vnext-kernel/pq-verifier-spike",
+  "spikeFrom": "guardian",
+  "commits": {
+   "guardian": {
+    "commit": "0d4f53364e200eafa970dacf07418bf1f9ab1d23",
+    "status": "head of the Vault repository's public draft pull request 267 when this plan was written; both closures and the verifier's vendored sources are read from it"
+   },
+   "recovery": {
+    "commit": "0d4f53364e200eafa970dacf07418bf1f9ab1d23",
+    "status": "head of the Vault repository's public draft pull request 267 when this plan was written; both closures and the verifier's vendored sources are read from it"
+   }
+  },
+  "compiler": "0.8.24",
+  "settings": {
+   "evmVersion": "cancun",
+   "optimizer": {
+    "enabled": "true",
+    "runs": "200"
+   }
+  },
+  "documents": [
+   {
+    "commit": "recovery",
+    "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md"
+   },
+   {
+    "commit": "recovery",
+    "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md"
+   }
+  ]
+ },
+ "labels": {
+  "seed": "walletwall.quantum-lab/gen2-stateful-conformance-02/synthetic-key/",
+  "address": "walletwall.quantum-lab/gen2-stateful-conformance-02/synthetic-address/",
+  "rnd": "walletwall.quantum-lab/gen2-stateful-conformance-02/rnd/"
+ },
+ "keys": [
+  {
+   "id": "C0",
+   "role": "the credential each closure is deployed with"
+  },
+  {
+   "id": "C1",
+   "role": "the second credential"
+  },
+  {
+   "id": "C2",
+   "role": "the third credential"
+  },
+  {
+   "id": "C3",
+   "role": "a credential that is never installed: the incoming credential of the messages read last"
+  },
+  {
+   "id": "G0",
+   "role": "the guardian in seat 0 of the roster each closure is deployed with, superseded by the first roster replacement"
+  },
+  {
+   "id": "G1",
+   "role": "the guardian in seat 1 of the roster each closure is deployed with, superseded by the first roster replacement"
+  },
+  {
+   "id": "G2",
+   "role": "the guardian in seat 2 of the roster each closure is deployed with, superseded by the first roster replacement"
+  },
+  {
+   "id": "H0",
+   "role": "the guardian in seat 0 of the second roster"
+  },
+  {
+   "id": "H1",
+   "role": "the guardian in seat 1 of the second roster"
+  },
+  {
+   "id": "H2",
+   "role": "the guardian in seat 2 of the second roster"
+  },
+  {
+   "id": "I0",
+   "role": "the guardian in seat 0 of the third roster of the recovery closure"
+  },
+  {
+   "id": "I1",
+   "role": "the guardian in seat 1 of the third roster of the recovery closure"
+  },
+  {
+   "id": "I2",
+   "role": "the guardian in seat 2 of the third roster of the recovery closure"
+  },
+  {
+   "id": "J0",
+   "role": "the guardian in seat 0 of the fourth roster of the recovery closure"
+  },
+  {
+   "id": "J1",
+   "role": "the guardian in seat 1 of the fourth roster of the recovery closure"
+  },
+  {
+   "id": "J2",
+   "role": "the guardian in seat 2 of the fourth roster of the recovery closure"
+  },
+  {
+   "id": "KX",
+   "role": "a key that holds no role: the other-key cases"
+  }
+ ],
+ "principals": {
+  "c0": "C0",
+  "c1": "C1",
+  "c2": "C2",
+  "c3": "C3",
+  "g0": "G0",
+  "g1": "G1",
+  "g2": "G2",
+  "h0": "H0",
+  "h1": "H1",
+  "h2": "H2",
+  "i0": "I0",
+  "i1": "I1",
+  "i2": "I2",
+  "j0": "J0",
+  "j1": "J1",
+  "j2": "J2"
+ },
+ "closures": [
+  {
+   "id": "guardian",
+   "commit": "guardian",
+   "dir": "prototype/vnext-kernel/generation-2-pq-guardian-closure",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "contractFile": "contracts/VaultPqGuardianClosurePrototype.sol",
+   "asset": "GuardianClosureMockAsset",
+   "assetFile": "contracts/GuardianClosureMockAsset.sol",
+   "records": [
+    "MEASUREMENTS.json",
+    "README.md",
+    "hardhat.config.ts"
+   ],
+   "constructor": [
+    "$asset",
+    "$verifier",
+    "signer:c0",
+    "handle:c0",
+    [
+     "signer:g0",
+     "signer:g1",
+     "signer:g2"
+    ],
+    [
+     "handle:g0",
+     "handle:g1",
+     "handle:g2"
+    ]
+   ],
+   "generations": [
+    "credentialGeneration",
+    "guardianGeneration"
+   ],
+   "principalGetter": "principalOf",
+   "headStatedInSource": "340",
+   "initial": {
+    "credential": "c0",
+    "roster": [
+     "g0",
+     "g1",
+     "g2"
+    ]
+   },
+   "observe": [],
+   "mint": "1000000000",
+   "script": [
+    {
+     "id": "g0-credential-spends",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000010",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "ACCEPT",
+     "what": "control: the credential the closure was deployed with spends"
+    },
+    {
+     "id": "g1",
+     "act": "recover",
+     "at": "2100000100",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum of the first roster recovers to a second credential: the credential generation becomes 1"
+    },
+    {
+     "id": "g1-superseded-credential-pq",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000110",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "pqBy": "c0",
+     "expect": "PqRejected",
+     "what": "the new credential's ECDSA signature with the superseded credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "g1-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000120",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "BadSignature",
+     "what": "both signatures by the superseded credential"
+    },
+    {
+     "id": "g1-credential-spends",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000130",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "ACCEPT",
+     "what": "control: the credential now in place spends"
+    },
+    {
+     "id": "g1-recovery-replayed",
+     "act": "replay",
+     "of": "g1",
+     "trial": true,
+     "at": "2100000140",
+     "expect": "BadNonce",
+     "what": "the very calldata of step g1, sent again: its guardian nonce is spent"
+    },
+    {
+     "id": "g2",
+     "act": "rotateGuardians",
+     "at": "2100000200",
+     "roster": [
+      "h0",
+      "h1",
+      "h2"
+     ],
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum of the first roster replaces the roster: the guardian generation becomes 1"
+    },
+    {
+     "id": "g2-superseded-guardians",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000210",
+     "incoming": "c2",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "a recovery approved by two guardians of the superseded roster with both of their signatures"
+    },
+    {
+     "id": "g2-superseded-guardians-pq",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000220",
+     "incoming": "c2",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0",
+       "g0"
+      ],
+      [
+       "1",
+       "h1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "a recovery with the seated guardians' ECDSA signatures and the superseded guardians' ML-DSA-65 signatures"
+    },
+    {
+     "id": "g2-guardians-recover",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000230",
+     "incoming": "c2",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "control: the same recovery approved by two guardians of the roster now seated"
+    },
+    {
+     "id": "g2-superseded-guardians-roster",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000240",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "the superseded roster approving its own return"
+    },
+    {
+     "id": "g3",
+     "act": "recover",
+     "at": "2100000300",
+     "incoming": "c2",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "h1"
+      ],
+      [
+       "2",
+       "h2"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum of the second roster recovers to a third credential: the generations are now 2 and 1"
+    },
+    {
+     "id": "g3-superseded-credential-pq",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000310",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c1",
+     "expect": "PqRejected",
+     "what": "the credential's ECDSA signature with the second, superseded credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "g3-first-credential-pq",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000320",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c0",
+     "expect": "PqRejected",
+     "what": "the credential's ECDSA signature with the first credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "g3-credential-spends",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000330",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "control: the third credential spends"
+    },
+    {
+     "id": "g4-spend-in-the-second-of-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000400",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2100000400",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "a spend mined in the second of its own deadline"
+    },
+    {
+     "id": "g4-spend-after-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000401",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2100000400",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "Expired",
+     "what": "the same spend mined one second after its deadline"
+    },
+    {
+     "id": "g4-recovery-in-the-second-of-its-deadline",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000410",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "2100000410",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a recovery mined in the second of its own deadline"
+    },
+    {
+     "id": "g4-recovery-after-its-deadline",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000411",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "2100000410",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same recovery mined one second after its deadline"
+    },
+    {
+     "id": "g4-roster-in-the-second-of-its-deadline",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000420",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "2100000420",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a roster replacement mined in the second of its own deadline"
+    },
+    {
+     "id": "g4-roster-after-its-deadline",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000421",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "2100000420",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same roster replacement mined one second after its deadline"
+    },
+    {
+     "id": "g4-one-seat-twice",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000430",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "h1"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a recovery approved by seat 1 twice, with that guardian's valid signatures both times"
+    },
+    {
+     "id": "g4-seats-out-of-order",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000431",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "h1"
+      ],
+      [
+       "0",
+       "h0"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a recovery approved by seats 1 and 0 in that order, each with its guardian's valid signatures"
+    },
+    {
+     "id": "g4-seat-outside-the-roster",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000432",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "3",
+       "h0"
+      ]
+     ],
+     "unsigned": true,
+     "expect": "BadSeats",
+     "what": "a recovery naming seats 0 and 3, with no signatures (seat 3 has no message)"
+    },
+    {
+     "id": "g4-seat-at-the-greatest-value",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000433",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "2",
+       "h2"
+      ],
+      [
+       "255",
+       "h2"
+      ]
+     ],
+     "unsigned": true,
+     "expect": "BadSeats",
+     "what": "a recovery naming seats 2 and 255, with no signatures"
+    },
+    {
+     "id": "g4-roster-one-seat-twice",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000434",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "2",
+       "h2"
+      ],
+      [
+       "2",
+       "h2"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a roster replacement approved by seat 2 twice"
+    },
+    {
+     "id": "g4-one-guardian-for-two-seats",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000440",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h0"
+      ]
+     ],
+     "expect": "BadGuardianSignature(1)",
+     "what": "a recovery with seat 0 validly approved and seat 1 signed by the guardian of seat 0"
+    },
+    {
+     "id": "g4-second-approval-pq-by-another",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000441",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1",
+       "h0"
+      ]
+     ],
+     "expect": "GuardianPqRejected(1)",
+     "what": "a recovery with seat 0 validly approved and, for seat 1, its guardian's ECDSA signature beside another guardian's ML-DSA-65 signature"
+    },
+    {
+     "id": "g4-guardian-in-the-wrong-seat",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000442",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "2",
+       "h1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(2)",
+     "what": "a recovery with seat 0 validly approved and seat 2 signed by the guardian of seat 1"
+    },
+    {
+     "id": "g4-credential-as-second-approval",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000443",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "c2"
+      ]
+     ],
+     "expect": "BadGuardianSignature(1)",
+     "what": "a recovery with seat 0 validly approved and seat 1 signed by the credential"
+    },
+    {
+     "id": "g4-first-approval-invalid",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000444",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "c1"
+      ],
+      [
+       "2",
+       "h2"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "a recovery with seat 0 signed by an outsider and seat 2 validly approved"
+    },
+    {
+     "id": "g4-seats-0-and-2",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000445",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "2",
+       "h2"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a recovery validly approved by seats 0 and 2"
+    },
+    {
+     "id": "g4-nonce-ahead",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000450",
+     "incoming": "c3",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "a validly signed recovery whose nonce is one ahead"
+    },
+    {
+     "id": "g4-nonce-behind",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000451",
+     "incoming": "c3",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "a validly signed recovery whose nonce is one behind"
+    },
+    {
+     "id": "g4-spend-nonce-ahead",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000452",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "BadNonce",
+     "what": "a validly signed spend whose nonce is one ahead"
+    },
+    {
+     "id": "g4-recover-to-the-credential",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000460",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "SameCredential",
+     "what": "a recovery, validly approved, to the credential that already holds the vault"
+    },
+    {
+     "id": "g4-recover-to-a-guardian",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000461",
+     "incoming": "h2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "a recovery, validly approved, to a seated guardian"
+    },
+    {
+     "id": "g4-roster-with-one-party-twice",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000462",
+     "roster": [
+      "g0",
+      "g0",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "a roster replacement, validly approved, whose incoming roster names one party in two seats"
+    },
+    {
+     "id": "g4-roster-with-the-credential",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000463",
+     "roster": [
+      "g0",
+      "c2",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "a roster replacement, validly approved, whose incoming roster seats the credential"
+    },
+    {
+     "id": "g4-possession-by-another",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000464",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "possessionBy": "c1",
+     "expect": "BadIncomingSignature(0)",
+     "what": "a recovery, validly approved, whose proof of possession is signed by another party"
+    },
+    {
+     "id": "g4-deadline-before-nonce",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000481",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "5",
+     "deadline": "2100000480",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "Expired",
+     "what": "a spend one second after its deadline whose nonce is also wrong: the deadline refuses first"
+    },
+    {
+     "id": "g4-nonce-before-seats",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000482",
+     "incoming": "c3",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "h1"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "alsoBadSeats": true,
+     "expect": "BadNonce",
+     "what": "a recovery whose nonce is one ahead and which gives one seat twice: the nonce refuses first"
+    },
+    {
+     "id": "g4-seats-before-the-incoming-party",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000483",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "h1"
+      ],
+      [
+       "0",
+       "h0"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a recovery to the credential in place whose seats are out of order: the seats refuse first"
+    },
+    {
+     "id": "g4-incoming-party-before-signatures",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000484",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "c1"
+      ],
+      [
+       "1",
+       "c1"
+      ]
+     ],
+     "expect": "SameCredential",
+     "what": "a recovery to the credential in place, approved by an outsider in both seats: the incoming party refuses before any signature"
+    },
+    {
+     "id": "g4-spend-more-than-held",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000470",
+     "to": "recipient-1",
+     "amount": "1000000001",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "TransferFailed",
+     "what": "a validly signed spend of one unit more than the closure holds"
+    },
+    {
+     "id": "g4",
+     "act": "spend",
+     "at": "2100000500",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential spends: the spend nonce becomes 1 and the balance falls"
+    },
+    {
+     "id": "g4-spend-replayed",
+     "act": "replay",
+     "trial": true,
+     "at": "2100000510",
+     "of": "g4",
+     "expect": "BadNonce",
+     "what": "the very calldata of step g4, sent again"
+    },
+    {
+     "id": "g4-next-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2100000520",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the next spend, with the next nonce"
+    },
+    {
+     "id": "g4-recovery-after-the-spend",
+     "act": "recover",
+     "trial": true,
+     "at": "2100000530",
+     "incoming": "c3",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a recovery after the spend: the guardian nonce is as it was"
+    },
+    {
+     "id": "g4-roster-incoming-seat-proved-by-another",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000640",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "rosterBy": [
+      "g0",
+      "g1",
+      "g1"
+     ],
+     "expect": "BadIncomingSignature(2)",
+     "what": "a roster replacement, validly approved, in which the proof of possession of incoming seat 2 is signed by the party of incoming seat 1"
+    },
+    {
+     "id": "g4-roster-incoming-seat-pq-by-another",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2100000641",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "rosterBy": [
+      "g0",
+      "g1",
+      [
+       "g2",
+       "g1"
+      ]
+     ],
+     "expect": "IncomingPqRejected(2)",
+     "what": "a roster replacement, validly approved, in which incoming seat 2 proves possession with its own ECDSA signature beside the ML-DSA-65 signature of the party of incoming seat 1"
+    }
+   ]
+  },
+  {
+   "id": "recovery",
+   "commit": "recovery",
+   "dir": "prototype/vnext-kernel/generation-2-pq-recovery-closure",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "contractFile": "contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "asset": "RecoveryClosureMockAsset",
+   "assetFile": "contracts/RecoveryClosureMockAsset.sol",
+   "records": [
+    "MEASUREMENTS.json",
+    "README.md",
+    "hardhat.config.ts"
+   ],
+   "constructor": [
+    "$asset",
+    "$verifier",
+    "signer:c0",
+    "handle:c0",
+    [
+     "signer:g0",
+     "signer:g1",
+     "signer:g2"
+    ],
+    [
+     "handle:g0",
+     "handle:g1",
+     "handle:g2"
+    ],
+    "parameter:recoveryDelay",
+    "parameter:recoveryExpiry",
+    "parameter:challengeLimit"
+   ],
+   "constructorNote": "the delay, the expiry and the challenge limit are the values the Vault's own measurement record states for its deployment; experimental parameters, admitted nowhere",
+   "generations": [
+    "credentialGeneration",
+    "guardianGeneration"
+   ],
+   "parameters": {
+    "recoveryDelay": {
+     "getter": "recoveryDelay",
+     "value": "604800"
+    },
+    "recoveryExpiry": {
+     "getter": "recoveryExpiry",
+     "value": "1209600"
+    },
+    "challengeLimit": {
+     "getter": "challengeLimit",
+     "value": "2"
+    }
+   },
+   "principalGetter": "principalOf",
+   "requestGetter": "recovery",
+   "headStatedInSource": "340",
+   "initial": {
+    "credential": "c0",
+    "roster": [
+     "g0",
+     "g1",
+     "g2"
+    ]
+   },
+   "observe": [
+    "cancelNonce",
+    "challengesUsed",
+    "classicalCancellationSecondsUsed"
+   ],
+   "boundGetter": "classicalCancellationSecondsBound",
+   "mint": "1000000000",
+   "script": [
+    {
+     "id": "r0-deadline-reached",
+     "act": "initiateRecovery",
+     "at": "2200000005",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "2200000005",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation mined in the second of its own deadline",
+     "trial": true
+    },
+    {
+     "id": "r0-deadline-passed",
+     "act": "initiateRecovery",
+     "at": "2200000006",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "2200000005",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same initiation mined one second after its deadline",
+     "trial": true
+    },
+    {
+     "id": "r1",
+     "act": "initiateRecovery",
+     "at": "2200000010",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum initiates a recovery: executable after the delay, expiring after the further window"
+    },
+    {
+     "id": "r1-one-second-early",
+     "act": "executeRecovery",
+     "at": "2200604809",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "TooEarly",
+     "what": "the request of r1 executed one second before it becomes executable",
+     "trial": true
+    },
+    {
+     "id": "r1-first-second",
+     "act": "executeRecovery",
+     "at": "2200604810",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the request of r1 executed in the second it becomes executable",
+     "trial": true
+    },
+    {
+     "id": "r1-last-second",
+     "act": "executeRecovery",
+     "at": "2201814409",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the request of r1 executed one second before it expires",
+     "trial": true
+    },
+    {
+     "id": "r1-expired",
+     "act": "executeRecovery",
+     "at": "2201814410",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "RecoveryExpired",
+     "what": "the request of r1 executed in the second it expires",
+     "trial": true
+    },
+    {
+     "id": "r1-other-possession",
+     "act": "executeRecovery",
+     "at": "2200604810",
+     "ecdsaBy": "c1",
+     "pqBy": "c2",
+     "expect": "IncomingPqRejected(0)",
+     "what": "execution with the incoming credential's ECDSA signature and another key's ML-DSA-65 signature",
+     "trial": true
+    },
+    {
+     "id": "r1-second-request",
+     "act": "initiateRecovery",
+     "at": "2200000020",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second initiation while the first request is live",
+     "trial": true
+    },
+    {
+     "id": "r1-request-after-expiry",
+     "act": "initiateRecovery",
+     "at": "2201814410",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation in the second the first request expires: an expired request blocks nothing",
+     "trial": true
+    },
+    {
+     "id": "r1-quorum-cancels",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200000030",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "2",
+       "g2"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "control: a quorum withdraws the request"
+    },
+    {
+     "id": "r2",
+     "act": "rotateGuardians",
+     "at": "2200000100",
+     "roster": [
+      "h0",
+      "h1",
+      "h2"
+     ],
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the roster is replaced while the request is live: the guardian generation becomes 1, and the request stays bound to generation 0"
+    },
+    {
+     "id": "r2-superseded-guardians-cancel",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200000110",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "the superseded roster withdrawing the request it approved"
+    },
+    {
+     "id": "r2-guardians-cancel",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200000120",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "control: the roster now seated withdraws the request"
+    },
+    {
+     "id": "r3",
+     "act": "executeRecovery",
+     "at": "2200604810",
+     "ecdsaBy": "c1",
+     "pqBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the incoming credential executes the request approved by the superseded roster: the credential generation becomes 1"
+    },
+    {
+     "id": "r3-superseded-credential-pq",
+     "act": "spend",
+     "trial": true,
+     "at": "2200604820",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "pqBy": "c0",
+     "expect": "PqRejected",
+     "what": "the new credential's ECDSA signature with the superseded credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "r3-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2200604825",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "BadSignature",
+     "what": "both signatures by the superseded credential"
+    },
+    {
+     "id": "r3-executed-again",
+     "act": "replay",
+     "of": "r3",
+     "trial": true,
+     "at": "2200604830",
+     "expect": "NoRecovery",
+     "what": "the very calldata of step r3, sent again: the request it executed is no longer recorded as active"
+    },
+    {
+     "id": "r3b",
+     "act": "rotateGuardians",
+     "at": "2200604900",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "h0"
+      ],
+      [
+       "1",
+       "h1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the second roster replaces itself by a third: the guardian generation becomes 2"
+    },
+    {
+     "id": "r3b-superseded-guardians-pq",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200604905",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0",
+       "h0"
+      ],
+      [
+       "1",
+       "i1",
+       "h1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "an initiation with the seated guardians' ECDSA signatures and the superseded guardians' ML-DSA-65 signatures"
+    },
+    {
+     "id": "r4",
+     "act": "initiateRecovery",
+     "at": "2200604910",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the third roster approves a second request while the guardian generation is 2: the request is bound to 2"
+    },
+    {
+     "id": "r4b",
+     "act": "rotateGuardians",
+     "at": "2200605000",
+     "roster": [
+      "j0",
+      "j1",
+      "j2"
+     ],
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the third roster replaces itself by a fourth while the request is recorded: the guardian generation becomes 3, the request stays bound to 2"
+    },
+    {
+     "id": "r4b-superseded-guardians-cancel",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200605010",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "a cancellation by two guardians of the superseded roster that approved the request"
+    },
+    {
+     "id": "r4b-guardians-cancel",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200605020",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a cancellation by two guardians of the seated roster"
+    },
+    {
+     "id": "r4-second-request-last-second",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2202419309",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "another initiation one second before the recorded request expires"
+    },
+    {
+     "id": "r4-cancel-last-second",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2202419309",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a cancellation one second before the recorded request expires"
+    },
+    {
+     "id": "r4-cancel-expired",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2202419310",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "the same cancellation in the second the recorded request expires"
+    },
+    {
+     "id": "r4-one-second-early",
+     "act": "executeRecovery",
+     "at": "2201209709",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "TooEarly",
+     "what": "execution of the second request one second early",
+     "trial": true
+    },
+    {
+     "id": "r5",
+     "act": "executeRecovery",
+     "at": "2201209715",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the second request executed: the credential generation becomes 2 while the guardian generation is 3"
+    },
+    {
+     "id": "r5-superseded-credential-pq",
+     "act": "spend",
+     "trial": true,
+     "at": "2201209725",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c1",
+     "expect": "PqRejected",
+     "what": "the credential's ECDSA signature with the superseded credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "r5-credential-spends",
+     "act": "spend",
+     "trial": true,
+     "at": "2201209735",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "control: the third credential spends"
+    },
+    {
+     "id": "r5-initiation-seats-out-of-order",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209800",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "2",
+       "j2"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "an initiation approved by seats 2 and 1 in that order, each with its guardian's valid signatures"
+    },
+    {
+     "id": "r5-initiation-one-seat-twice",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209801",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "0",
+       "j0"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "an initiation approved by seat 0 twice"
+    },
+    {
+     "id": "r5-initiation-seat-outside-the-roster",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209802",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "3",
+       "j1"
+      ]
+     ],
+     "unsigned": true,
+     "expect": "BadSeats",
+     "what": "an initiation naming seats 1 and 3, with no signatures"
+    },
+    {
+     "id": "r5-initiation-guardian-in-the-wrong-seat",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209803",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "2",
+       "j1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(2)",
+     "what": "an initiation with seat 0 validly approved and seat 2 signed by the guardian of seat 1"
+    },
+    {
+     "id": "r5-initiation-one-guardian-for-two-seats",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209804",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j0"
+      ]
+     ],
+     "expect": "BadGuardianSignature(1)",
+     "what": "an initiation with seat 0 validly approved and seat 1 signed by the guardian of seat 0"
+    },
+    {
+     "id": "r5-initiation-seats-1-and-2",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209805",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "2",
+       "j2"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation validly approved by seats 1 and 2"
+    },
+    {
+     "id": "r5-initiation-to-the-credential",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209806",
+     "incoming": "c2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "SameCredential",
+     "what": "an initiation to the credential that already holds the vault, with the approvals of two seated guardians"
+    },
+    {
+     "id": "r5-initiation-to-a-guardian",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209807",
+     "incoming": "j2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "an initiation to a seated guardian, with the approvals of two seated guardians"
+    },
+    {
+     "id": "r5-initiation-nonce-ahead",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209808",
+     "incoming": "c3",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "an initiation, signed by two seated guardians, whose nonce is one ahead"
+    },
+    {
+     "id": "r5-initiation-nonce-behind",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209809",
+     "incoming": "c3",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "an initiation, signed by two seated guardians, whose nonce is one behind"
+    },
+    {
+     "id": "r5-initiation-nonce-before-seats",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209810",
+     "incoming": "c3",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "alsoBadSeats": true,
+     "expect": "BadNonce",
+     "what": "an initiation whose nonce is one ahead and which gives one seat twice: the nonce refuses first"
+    },
+    {
+     "id": "r5-initiation-seats-before-the-incoming-party",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209811",
+     "incoming": "c2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "2",
+       "j2"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "an initiation to the credential in place whose seats are out of order: the seats refuse first"
+    },
+    {
+     "id": "r5-initiation-incoming-party-before-signatures",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201209812",
+     "incoming": "c2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "c1"
+      ],
+      [
+       "1",
+       "c1"
+      ]
+     ],
+     "expect": "SameCredential",
+     "what": "an initiation to the credential in place, approved by an outsider in both seats: the incoming party refuses before any signature"
+    },
+    {
+     "id": "r5-roster-seats-out-of-order",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2201209813",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "0",
+       "j0"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a roster replacement approved by seats 1 and 0 in that order"
+    },
+    {
+     "id": "r5-classical-cancel-with-nothing-recorded",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201209814",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "NoRecovery",
+     "what": "the credential's classical cancellation when no request is recorded"
+    },
+    {
+     "id": "r5-classical-cancel-deadline-before-liveness",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201209816",
+     "nonce": "0",
+     "deadline": "2201209815",
+     "ecdsaBy": "c2",
+     "expect": "Expired",
+     "what": "a classical cancellation one second after its deadline when no request is recorded: the deadline refuses first"
+    },
+    {
+     "id": "r5-quorum-cancel-with-nothing-recorded",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201209817",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "a quorum's cancellation when no request is recorded"
+    },
+    {
+     "id": "r5-execution-with-nothing-recorded",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201209818",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "NoRecovery",
+     "what": "an execution when no request is recorded"
+    },
+    {
+     "id": "r6",
+     "act": "initiateRecovery",
+     "at": "2201210000",
+     "incoming": "c3",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the seated roster records a request to a fourth credential"
+    },
+    {
+     "id": "r6-classical-cancel-in-the-second-of-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210010",
+     "nonce": "0",
+     "deadline": "2201210010",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential's classical cancellation mined in the second of its own deadline"
+    },
+    {
+     "id": "r6-classical-cancel-after-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210011",
+     "nonce": "0",
+     "deadline": "2201210010",
+     "ecdsaBy": "c2",
+     "expect": "Expired",
+     "what": "the same cancellation mined one second after its deadline"
+    },
+    {
+     "id": "r6-classical-cancel-by-the-superseded-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210020",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "BadSignature",
+     "what": "a classical cancellation signed by the credential that held the vault before"
+    },
+    {
+     "id": "r6-classical-cancel-by-a-guardian",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210021",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "j0",
+     "expect": "BadSignature",
+     "what": "a classical cancellation signed by a seated guardian"
+    },
+    {
+     "id": "r6-classical-cancel-by-the-incoming-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210022",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "expect": "BadSignature",
+     "what": "a classical cancellation signed by the incoming credential of the request"
+    },
+    {
+     "id": "r6-classical-cancel-nonce-ahead",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201210023",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "BadNonce",
+     "what": "a classical cancellation, signed by the credential, whose nonce is one ahead"
+    },
+    {
+     "id": "r6-quorum-cancel-in-the-second-of-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210030",
+     "nonce": "6",
+     "deadline": "2201210030",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum's cancellation mined in the second of its own deadline"
+    },
+    {
+     "id": "r6-quorum-cancel-after-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210031",
+     "nonce": "6",
+     "deadline": "2201210030",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same cancellation mined one second after its deadline"
+    },
+    {
+     "id": "r6-quorum-cancel-one-seat-twice",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210032",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "a quorum's cancellation approved by seat 1 twice"
+    },
+    {
+     "id": "r6-quorum-cancel-seat-outside-the-roster",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210033",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "3",
+       "j0"
+      ]
+     ],
+     "unsigned": true,
+     "expect": "BadSeats",
+     "what": "a quorum's cancellation naming seats 0 and 3, with no signatures"
+    },
+    {
+     "id": "r6-quorum-cancel-one-guardian-for-two-seats",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210034",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j0"
+      ]
+     ],
+     "expect": "BadGuardianSignature(1)",
+     "what": "a quorum's cancellation with seat 0 validly approved and seat 1 signed by the guardian of seat 0"
+    },
+    {
+     "id": "r6-quorum-cancel-second-approval-pq-by-another",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210035",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "j1"
+      ],
+      [
+       "2",
+       "j2",
+       "j1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(2)",
+     "what": "a quorum's cancellation with seat 1 validly approved and, for seat 2, its guardian's ECDSA signature beside another guardian's ML-DSA-65 signature"
+    },
+    {
+     "id": "r6-quorum-cancel-nonce-behind",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201210036",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "a quorum's cancellation, signed by two seated guardians, whose nonce is one behind"
+    },
+    {
+     "id": "r6-spend-in-the-second-of-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2201210040",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2201210040",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "ACCEPT",
+     "what": "a spend mined in the second of its own deadline, while a request is recorded"
+    },
+    {
+     "id": "r6-spend-after-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2201210041",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2201210040",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "Expired",
+     "what": "the same spend mined one second after its deadline"
+    },
+    {
+     "id": "r6-roster-in-the-second-of-its-deadline",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2201210050",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "6",
+     "deadline": "2201210050",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a roster replacement mined in the second of its own deadline"
+    },
+    {
+     "id": "r6-roster-after-its-deadline",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2201210051",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "6",
+     "deadline": "2201210050",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same roster replacement mined one second after its deadline"
+    },
+    {
+     "id": "r6-initiation-deadline-before-liveness",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201210061",
+     "incoming": "c0",
+     "nonce": "6",
+     "deadline": "2201210060",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "an initiation one second after its deadline while a request is live: the deadline refuses first"
+    },
+    {
+     "id": "r6-execution-ecdsa-by-another",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201814800",
+     "ecdsaBy": "c2",
+     "pqBy": "c3",
+     "expect": "BadIncomingSignature(0)",
+     "what": "an execution in the window with the credential's ECDSA signature beside the incoming credential's ML-DSA-65 signature"
+    },
+    {
+     "id": "r6-execution-kept",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201814800",
+     "keep": true,
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the request executed in the second it becomes executable; its calldata is kept, a proof of possession made for this request"
+    },
+    {
+     "id": "r6-classical-cancel-in-the-window",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201814800",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the classical cancellation in the second the request becomes executable"
+    },
+    {
+     "id": "r6-classical-cancel-in-the-last-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203024399",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the classical cancellation one second before the request expires"
+    },
+    {
+     "id": "r6-classical-cancel-at-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203024400",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "NoRecovery",
+     "what": "the same cancellation in the second the request expires"
+    },
+    {
+     "id": "r7",
+     "act": "cancelRecovery",
+     "at": "2201211000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential cancels the request with its ECDSA signature alone: one cancellation counted, and the seconds since the request was initiated"
+    },
+    {
+     "id": "r7-execution-after-the-classical-cancel",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201814800",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "NoRecovery",
+     "what": "the cancelled request executed in what would have been its window, with the incoming credential's proof"
+    },
+    {
+     "id": "r7-classical-cancel-again",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201211010",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "NoRecovery",
+     "what": "a second classical cancellation of the cancelled request, with the next nonce"
+    },
+    {
+     "id": "r7-quorum-cancel-after-the-classical-cancel",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201211020",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "a quorum's cancellation of the request the credential cancelled"
+    },
+    {
+     "id": "r8",
+     "act": "initiateRecovery",
+     "at": "2201212000",
+     "incoming": "c3",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation after the classical cancellation: a second request, to the same credential"
+    },
+    {
+     "id": "r8-cancellation-of-the-earlier-request-replayed",
+     "act": "replay",
+     "trial": true,
+     "at": "2201212010",
+     "of": "r7",
+     "expect": "BadNonce",
+     "what": "the very calldata of step r7, sent against the new request: its cancellation nonce is spent"
+    },
+    {
+     "id": "r8-classical-cancel-nonce-behind",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201212011",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "BadNonce",
+     "what": "a classical cancellation of the new request, signed by the credential, whose nonce is one behind"
+    },
+    {
+     "id": "r8-execution-one-second-early",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201816799",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "TooEarly",
+     "what": "the second request executed one second before it becomes executable"
+    },
+    {
+     "id": "r8-possession-made-for-the-earlier-request",
+     "act": "replay",
+     "trial": true,
+     "at": "2201816800",
+     "of": "r6-execution-kept",
+     "expect": "BadIncomingSignature(0)",
+     "what": "the calldata kept from the first request's execution, sent in the window of the second request to the same credential"
+    },
+    {
+     "id": "r9",
+     "act": "cancelRecovery",
+     "at": "2203026399",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential cancels the second request in the last second it can: the count reaches the limit"
+    },
+    {
+     "id": "r10",
+     "act": "initiateRecovery",
+     "at": "2203027000",
+     "incoming": "c3",
+     "nonce": "7",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a third request"
+    },
+    {
+     "id": "r10-classical-cancel-beyond-the-limit",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203027010",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ChallengeExhausted",
+     "what": "a third classical cancellation in the epoch, signed by the credential with the current nonce"
+    },
+    {
+     "id": "r10-count-before-nonce",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203027011",
+     "nonce": "9",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ChallengeExhausted",
+     "what": "the same with a wrong nonce: the spent count refuses first"
+    },
+    {
+     "id": "r10-count-before-signature",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203027012",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "j0",
+     "expect": "ChallengeExhausted",
+     "what": "the same signed by a guardian: the spent count refuses before the signature is read"
+    },
+    {
+     "id": "r10-quorum-cancel-when-the-count-is-spent",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2203027020",
+     "nonce": "8",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a quorum's cancellation while the credential's count is spent"
+    },
+    {
+     "id": "r11",
+     "act": "cancelRecoveryByQuorum",
+     "at": "2203027100",
+     "nonce": "8",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the seated roster withdraws the third request"
+    },
+    {
+     "id": "r11-execution-after-the-quorum-cancel",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2203631800",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "NoRecovery",
+     "what": "the withdrawn request executed in what would have been its window, with the incoming credential's proof"
+    },
+    {
+     "id": "r11-classical-cancel-after-the-quorum-cancel",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203027110",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "NoRecovery",
+     "what": "a classical cancellation of the request the quorum withdrew, with the count spent: no live request refuses first"
+    },
+    {
+     "id": "r11-quorum-cancel-replayed",
+     "act": "replay",
+     "trial": true,
+     "at": "2203027120",
+     "of": "r11",
+     "expect": "NoRecovery",
+     "what": "the very calldata of step r11, sent again"
+    },
+    {
+     "id": "r11b",
+     "act": "rotateGuardians",
+     "at": "2203027150",
+     "roster": [
+      "g0",
+      "g1",
+      "g2"
+     ],
+     "nonce": "9",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "j0"
+      ],
+      [
+       "1",
+       "j1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the roster is replaced a fourth time: the guardian generation becomes 4"
+    },
+    {
+     "id": "r12",
+     "act": "initiateRecovery",
+     "at": "2203027200",
+     "incoming": "c3",
+     "nonce": "10",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation after the quorum's cancellation and the roster replacement: a fourth request"
+    },
+    {
+     "id": "r12-classical-cancel-still-beyond-the-limit",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2203027210",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ChallengeExhausted",
+     "what": "a classical cancellation after a quorum's cancellation, a roster replacement and a new initiation: the count is still spent"
+    },
+    {
+     "id": "r12-initiation-replayed",
+     "act": "replay",
+     "trial": true,
+     "at": "2203027220",
+     "of": "r12",
+     "expect": "RecoveryLive",
+     "what": "the very calldata of step r12, sent again while its request is live: a live request refuses before the spent nonce"
+    },
+    {
+     "id": "r12b",
+     "act": "initiateRecovery",
+     "at": "2204841700",
+     "incoming": "c3",
+     "nonce": "11",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the fourth request has expired unexecuted; a fifth is recorded over it"
+    },
+    {
+     "id": "r12b-classical-cancel-after-an-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2204841710",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ChallengeExhausted",
+     "what": "a classical cancellation after a request expired and another was recorded: the count is still spent"
+    },
+    {
+     "id": "r13",
+     "act": "executeRecovery",
+     "at": "2205446500",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the fifth request executed in the second it becomes executable: the credential generation becomes 3 and the classical count returns to zero"
+    },
+    {
+     "id": "r13-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2205446510",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the new credential spends"
+    },
+    {
+     "id": "r13-spend-by-the-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2205446511",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "pqBy": "c2",
+     "expect": "BadSignature",
+     "what": "the credential superseded by the execution spends"
+    },
+    {
+     "id": "r14",
+     "act": "initiateRecovery",
+     "at": "2205446600",
+     "incoming": "c0",
+     "nonce": "12",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a sixth request, to the first credential"
+    },
+    {
+     "id": "r14-classical-cancel-by-the-superseded-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2205446610",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "BadSignature",
+     "what": "a classical cancellation signed by the credential superseded by the execution"
+    },
+    {
+     "id": "r14-classical-cancel-kept",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2205446620",
+     "keep": true,
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the new credential's classical cancellation of the sixth request; its calldata is kept"
+    },
+    {
+     "id": "r14-classical-cancel-nonce-zero",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2205446625",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "expect": "BadNonce",
+     "what": "the new credential's classical cancellation with nonce 0: the cancellation nonce did not start again"
+    },
+    {
+     "id": "r14b",
+     "act": "cancelRecoveryByQuorum",
+     "at": "2205446650",
+     "nonce": "13",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the seated roster withdraws the sixth request"
+    },
+    {
+     "id": "r14b-roster-seating-the-withdrawn-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205446655",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "14",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the quorum withdrew the request, a roster replacement that seats the credential it named"
+    },
+    {
+     "id": "r14c",
+     "act": "initiateRecovery",
+     "at": "2205446660",
+     "incoming": "c1",
+     "nonce": "14",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a seventh request, to the second credential"
+    },
+    {
+     "id": "r14c-cancellation-signed-for-the-withdrawn-request",
+     "act": "replay",
+     "trial": true,
+     "at": "2205446670",
+     "of": "r14-classical-cancel-kept",
+     "expect": "BadSignature",
+     "what": "the cancellation kept from the sixth request, sent against the seventh while its cancellation nonce is still current: the message names another request"
+    },
+    {
+     "id": "r15",
+     "act": "cancelRecovery",
+     "at": "2205446760",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the new credential cancels the seventh request: the count that returned to zero becomes 1, and the cancellation nonce goes on from 2"
+    },
+    {
+     "id": "r16",
+     "act": "spend",
+     "at": "2205446800",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "ACCEPT",
+     "what": "the new credential spends on the main line: the spend nonce becomes 1 and the balance falls"
+    },
+    {
+     "id": "r16-roster-seating-the-cancelled-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205446850",
+     "roster": [
+      "c1",
+      "i1",
+      "i2"
+     ],
+     "nonce": "15",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the credential cancelled the request, a roster replacement that seats the credential it named"
+    },
+    {
+     "id": "r16-roster-incoming-seat-proved-by-another",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205446851",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "15",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "rosterBy": [
+      "i0",
+      "i0",
+      "i2"
+     ],
+     "expect": "BadIncomingSignature(1)",
+     "what": "a roster replacement, validly approved, in which the proof of possession of incoming seat 1 is signed by the party of incoming seat 0"
+    },
+    {
+     "id": "r16-roster-incoming-seat-pq-by-another",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205446852",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "15",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "rosterBy": [
+      "i0",
+      [
+       "i1",
+       "i0"
+      ],
+      "i2"
+     ],
+     "expect": "IncomingPqRejected(1)",
+     "what": "a roster replacement, validly approved, in which incoming seat 1 proves possession with its own ECDSA signature beside the ML-DSA-65 signature of the party of incoming seat 0"
+    },
+    {
+     "id": "r17",
+     "act": "initiateRecovery",
+     "at": "2205446900",
+     "incoming": "c0",
+     "nonce": "15",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an eighth request, to the first credential"
+    },
+    {
+     "id": "r18",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447000",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "while the request is live, a roster replacement that seats its incoming credential in seat 0, fully signed, that credential's own proof of possession included"
+    },
+    {
+     "id": "r17-roster-seating-the-incoming-in-seat-1",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447001",
+     "roster": [
+      "i0",
+      "c0",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "the same with the incoming credential in seat 1"
+    },
+    {
+     "id": "r17-roster-seating-the-incoming-in-seat-2",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447002",
+     "roster": [
+      "i0",
+      "i1",
+      "c0"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "the same with the incoming credential in seat 2"
+    },
+    {
+     "id": "r17-roster-sharing-the-incoming-ecdsa-key",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447003",
+     "roster": [
+      "m-ecdsa-of-c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "a roster whose seat 0 shares only its ECDSA signer with the live request's incoming credential"
+    },
+    {
+     "id": "r17-roster-sharing-the-incoming-pq-key",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447004",
+     "roster": [
+      "m-pq-of-c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "a roster whose seat 0 shares only its ML-DSA-65 key handles and hashes with the live request's incoming credential"
+    },
+    {
+     "id": "r17-overlap-before-signatures",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447005",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "c1"
+      ],
+      [
+       "1",
+       "c1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "the roster of step r18 approved by an outsider in both seats: the overlap refuses before any signature"
+    },
+    {
+     "id": "r17-seats-before-overlap",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447006",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "1",
+       "g1"
+      ],
+      [
+       "0",
+       "g0"
+      ]
+     ],
+     "expect": "BadSeats",
+     "what": "the roster of step r18 with its approving seats out of order: the seats refuse first"
+    },
+    {
+     "id": "r17-nonce-before-overlap",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447007",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "BadNonce",
+     "what": "the roster of step r18 with a nonce one ahead: the nonce refuses first"
+    },
+    {
+     "id": "r17-deadline-before-overlap",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447009",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "2205447008",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the roster of step r18 one second after its deadline: the deadline refuses first"
+    },
+    {
+     "id": "r17-outsider-approvals-alone",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447011",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "c1"
+      ],
+      [
+       "1",
+       "c1"
+      ]
+     ],
+     "expect": "BadGuardianSignature(0)",
+     "what": "a roster that seats nobody the request names, approved by an outsider in both seats: with no overlap, the signatures refuse"
+    },
+    {
+     "id": "r17-roster-not-seating-the-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447010",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "while the request is live, a roster replacement that seats nobody the request names"
+    },
+    {
+     "id": "r17-execution-before-any-roster-change",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2206051700",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the request executed in the second it becomes executable, the roster unchanged"
+    },
+    {
+     "id": "r17-roster-seating-the-incoming-in-the-last-live-second",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2207261299",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "the roster of step r18 one second before the request expires"
+    },
+    {
+     "id": "r17-roster-seating-the-incoming-at-expiry",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2207261300",
+     "roster": [
+      "c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the roster of step r18 in the second the request expires"
+    },
+    {
+     "id": "r17-roster-sharing-the-ecdsa-key-at-expiry",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2207261300",
+     "roster": [
+      "m-ecdsa-of-c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the roster sharing only an ECDSA signer with the request's incoming credential, in the second the request expires"
+    },
+    {
+     "id": "r17-roster-sharing-the-pq-key-at-expiry",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2207261300",
+     "roster": [
+      "m-pq-of-c0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the roster sharing only ML-DSA-65 keys with the request's incoming credential, in the second the request expires"
+    },
+    {
+     "id": "r19",
+     "act": "rotateGuardians",
+     "at": "2205447100",
+     "roster": [
+      "i0",
+      "i1",
+      "i2"
+     ],
+     "nonce": "16",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a permitted roster replacement while the request is recorded: the guardian generation becomes 5 and the request stays bound to 4"
+    },
+    {
+     "id": "r19-new-roster-seating-the-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2205447110",
+     "roster": [
+      "c0",
+      "j1",
+      "j2"
+     ],
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "the new roster, in its turn, replaces itself by a roster that seats the live request's incoming credential"
+    },
+    {
+     "id": "r19-new-roster-withdraws",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2205447120",
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the new roster withdraws the request the superseded roster approved"
+    },
+    {
+     "id": "r20",
+     "act": "executeRecovery",
+     "at": "2206051700",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the request executed after the permitted roster replacement, in the second it becomes executable: the credential generation becomes 4"
+    },
+    {
+     "id": "r20-roster-seating-the-credential",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2206051710",
+     "roster": [
+      "c0",
+      "j1",
+      "j2"
+     ],
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "after the execution, a roster replacement that seats the credential now in place"
+    },
+    {
+     "id": "r20-roster-seating-the-superseded-credential",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2206051711",
+     "roster": [
+      "c3",
+      "j1",
+      "j2"
+     ],
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the execution, a roster replacement by the seated quorum that seats the superseded credential, on its own proof of possession"
+    },
+    {
+     "id": "r20-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2206051712",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "pqBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the new credential spends"
+    },
+    {
+     "id": "r20-spend-by-the-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2206051713",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c3",
+     "pqBy": "c3",
+     "expect": "BadSignature",
+     "what": "the credential superseded by the execution spends"
+    },
+    {
+     "id": "r20-execution-replayed",
+     "act": "replay",
+     "trial": true,
+     "at": "2206051714",
+     "of": "r20",
+     "expect": "NoRecovery",
+     "what": "the very calldata of step r20, sent again"
+    },
+    {
+     "id": "r21",
+     "act": "initiateRecovery",
+     "at": "2206051800",
+     "incoming": "c1",
+     "nonce": "17",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the seated roster records a request to the second credential"
+    },
+    {
+     "id": "r21-roster-seating-the-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2206051810",
+     "roster": [
+      "c1",
+      "j1",
+      "j2"
+     ],
+     "nonce": "18",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "PrincipalReused",
+     "what": "while that request is live, a roster replacement that seats its incoming credential"
+    },
+    {
+     "id": "r22",
+     "act": "cancelRecoveryByQuorum",
+     "at": "2206051850",
+     "nonce": "18",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the seated roster withdraws the request"
+    },
+    {
+     "id": "r22-roster-seating-the-withdrawn-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2206051855",
+     "roster": [
+      "c1",
+      "j1",
+      "j2"
+     ],
+     "nonce": "19",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the withdrawal, the roster that was refused at step r21's trial"
+    },
+    {
+     "id": "r23",
+     "act": "initiateRecovery",
+     "at": "2206051900",
+     "incoming": "c1",
+     "nonce": "19",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "another request to the second credential"
+    },
+    {
+     "id": "r24",
+     "act": "cancelRecovery",
+     "at": "2206051950",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential in place cancels it classically: the count that returned to zero at step r20 becomes 1, and the cancellation nonce goes on from 3"
+    },
+    {
+     "id": "r24-roster-seating-the-cancelled-incoming",
+     "act": "rotateGuardians",
+     "trial": true,
+     "at": "2206051960",
+     "roster": [
+      "c1",
+      "j1",
+      "j2"
+     ],
+     "nonce": "20",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the classical cancellation, a roster replacement that seats the credential the request named"
+    },
+    {
+     "id": "r24-initiation-after-everything",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2206051970",
+     "incoming": "c1",
+     "nonce": "20",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "i0"
+      ],
+      [
+       "1",
+       "i1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an initiation by the seated roster after all of the above"
+    }
+   ]
+  }
+ ],
+ "acts": [
+  {
+   "id": "A1",
+   "what": "ordinary values",
+   "to": "recipient-1",
+   "amount": "1000000000000000000",
+   "nonce": "7",
+   "deadline": "1893456000"
+  },
+  {
+   "id": "A2",
+   "what": "every numeric field zero",
+   "to": "recipient-2",
+   "amount": "0",
+   "nonce": "0",
+   "deadline": "0"
+  },
+  {
+   "id": "A3",
+   "what": "every numeric field at its greatest value",
+   "to": "recipient-3",
+   "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "nonce": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "deadline": "18446744073709551615"
+  }
+ ],
+ "profiles": [
+  {
+   "id": "guardian@g1/spend",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g1",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/guardian-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c1"
+   },
+   "signer": "C1",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "0"
+   },
+   "superseded": "C0",
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/spend",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/guardian-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c2"
+   },
+   "signer": "C2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "superseded": "C1",
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/recover-approval/seat0",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Recover.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h0",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "H0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "0",
+   "superseded": "G0",
+   "messageBytes": "629",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/recover-approval/seat1",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Recover.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h1",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "H1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "1",
+   "superseded": "G1",
+   "messageBytes": "629",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/recover-approval/seat2",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Recover.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h2",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "H2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "2",
+   "superseded": "G2",
+   "messageBytes": "629",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/recover-possession",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "recoveryPossessionMessage",
+   "args": [
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER_POSSESSION",
+   "typeGetter": "TYPE_RECOVER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_CREDENTIAL",
+   "context": "WalletWall/Gen2/guardian-closure/1/recover/incoming-credential/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.Recover.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingCredential",
+   "bind": {
+    "signer": "c3",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "C3",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "messageBytes": "504",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-approval/seat0",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h0",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "H0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "0",
+   "superseded": "G0",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-approval/seat1",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h1",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "H1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "1",
+   "superseded": "G1",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-approval/seat2",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "h2",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "H2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "2",
+   "superseded": "G2",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-possession/seat0",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g0",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "0",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-possession/seat1",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g1",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "1",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "guardian@g3/roster-possession/seat2",
+   "source": "guardian",
+   "contract": "VaultPqGuardianClosurePrototype",
+   "stage": "guardian:g3",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/guardian-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.GuardianClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g2",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "1"
+   },
+   "seat": "2",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r2/spend",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r2",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/recovery-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c0"
+   },
+   "signer": "C0",
+   "expect": {
+    "credentialGeneration": "0",
+    "guardianGeneration": "1"
+   },
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r2/recover-possession",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r2",
+   "messageFunction": "recoveryPossessionMessage",
+   "args": [],
+   "contextGetter": "CONTEXT_RECOVER_POSSESSION",
+   "typeGetter": "TYPE_RECOVER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_CREDENTIAL",
+   "context": "WalletWall/Gen2/recovery-closure/1/recover/incoming-credential/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.ExecuteRecovery.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingCredential",
+   "bind": {
+    "signer": "c1",
+    "credential": "c0"
+   },
+   "signer": "C1",
+   "expect": {
+    "credentialGeneration": "0",
+    "guardianGeneration": "1",
+    "requestNonce": "0",
+    "executableAt": "2200604810",
+    "expiresAt": "2201814410",
+    "boundGuardianGeneration": "0"
+   },
+   "acts": [
+    "A1"
+   ],
+   "messageBytes": "512",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "boundGuardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "executableAt",
+     "8"
+    ],
+    [
+     "expiresAt",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r4b/quorum-cancel/seat0",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r4b",
+   "messageFunction": "quorumCancelMessage",
+   "args": [
+    "$seat",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_CANCEL_QUORUM",
+   "typeGetter": "TYPE_CANCEL_QUORUM",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/cancel-recovery/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.CancelRecoveryByQuorum.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j0"
+   },
+   "signer": "J0",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "3",
+    "requestNonce": "3",
+    "executableAt": "2201209710",
+    "expiresAt": "2202419310",
+    "boundGuardianGeneration": "2"
+   },
+   "seat": "0",
+   "superseded": "I0",
+   "messageBytes": "413",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r4b/quorum-cancel/seat1",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r4b",
+   "messageFunction": "quorumCancelMessage",
+   "args": [
+    "$seat",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_CANCEL_QUORUM",
+   "typeGetter": "TYPE_CANCEL_QUORUM",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/cancel-recovery/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.CancelRecoveryByQuorum.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j1"
+   },
+   "signer": "J1",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "3",
+    "requestNonce": "3",
+    "executableAt": "2201209710",
+    "expiresAt": "2202419310",
+    "boundGuardianGeneration": "2"
+   },
+   "seat": "1",
+   "superseded": "I1",
+   "messageBytes": "413",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r4b/quorum-cancel/seat2",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r4b",
+   "messageFunction": "quorumCancelMessage",
+   "args": [
+    "$seat",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_CANCEL_QUORUM",
+   "typeGetter": "TYPE_CANCEL_QUORUM",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/cancel-recovery/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.CancelRecoveryByQuorum.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j2"
+   },
+   "signer": "J2",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "3",
+    "requestNonce": "3",
+    "executableAt": "2201209710",
+    "expiresAt": "2202419310",
+    "boundGuardianGeneration": "2"
+   },
+   "seat": "2",
+   "superseded": "I2",
+   "messageBytes": "413",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r4b/recover-possession",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r4b",
+   "messageFunction": "recoveryPossessionMessage",
+   "args": [],
+   "contextGetter": "CONTEXT_RECOVER_POSSESSION",
+   "typeGetter": "TYPE_RECOVER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_CREDENTIAL",
+   "context": "WalletWall/Gen2/recovery-closure/1/recover/incoming-credential/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.ExecuteRecovery.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingCredential",
+   "bind": {
+    "signer": "c2",
+    "credential": "c1"
+   },
+   "signer": "C2",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "3",
+    "requestNonce": "3",
+    "executableAt": "2201209710",
+    "expiresAt": "2202419310",
+    "boundGuardianGeneration": "2"
+   },
+   "acts": [
+    "A1"
+   ],
+   "messageBytes": "512",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "boundGuardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "executableAt",
+     "8"
+    ],
+    [
+     "expiresAt",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r4b/spend",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r4b",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/recovery-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c1"
+   },
+   "signer": "C1",
+   "expect": {
+    "credentialGeneration": "1",
+    "guardianGeneration": "3"
+   },
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ],
+   "superseded": "C0"
+  },
+  {
+   "id": "recovery@r5/spend",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/recovery-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c2"
+   },
+   "signer": "C2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "superseded": "C1",
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/recover-approval/seat0",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.InitiateRecovery.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j0",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "J0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "0",
+   "superseded": "I0",
+   "messageBytes": "645",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ],
+    [
+     "recoveryDelay",
+     "8"
+    ],
+    [
+     "recoveryExpiry",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/recover-approval/seat1",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.InitiateRecovery.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j1",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "J1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "1",
+   "superseded": "I1",
+   "messageBytes": "645",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ],
+    [
+     "recoveryDelay",
+     "8"
+    ],
+    [
+     "recoveryExpiry",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/recover-approval/seat2",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "recoveryApprovalMessage",
+   "args": [
+    "$seat",
+    "role:incoming",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_RECOVER",
+   "typeGetter": "TYPE_RECOVER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/recover/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.InitiateRecovery.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j2",
+    "credential": "c2",
+    "incoming": "c3"
+   },
+   "signer": "J2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "2",
+   "superseded": "I2",
+   "messageBytes": "645",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "credential.ecdsaSigner",
+     "20"
+    ],
+    [
+     "credential.keyHandle0",
+     "20"
+    ],
+    [
+     "credential.keyHandle1",
+     "20"
+    ],
+    [
+     "credential.keyBlobHash0",
+     "32"
+    ],
+    [
+     "credential.keyBlobHash1",
+     "32"
+    ],
+    [
+     "incoming.ecdsaSigner",
+     "20"
+    ],
+    [
+     "incoming.keyHandle0",
+     "20"
+    ],
+    [
+     "incoming.keyHandle1",
+     "20"
+    ],
+    [
+     "incoming.keyBlobHash0",
+     "32"
+    ],
+    [
+     "incoming.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ],
+    [
+     "recoveryDelay",
+     "8"
+    ],
+    [
+     "recoveryExpiry",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-approval/seat0",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j0",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "J0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "0",
+   "superseded": "I0",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-approval/seat1",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j1",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "J1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "1",
+   "superseded": "I1",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-approval/seat2",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterApprovalMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER",
+   "typeGetter": "TYPE_ROSTER",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "j2",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "J2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "2",
+   "superseded": "I2",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-possession/seat0",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g0",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G0",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "0",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-possession/seat1",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g1",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G1",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "1",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "recovery@r5/roster-possession/seat2",
+   "source": "recovery",
+   "contract": "VaultPqDelayedRecoveryClosurePrototype",
+   "stage": "recovery:r5",
+   "messageFunction": "rosterPossessionMessage",
+   "args": [
+    "$seat",
+    "roster:roster",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_ROSTER_POSSESSION",
+   "typeGetter": "TYPE_ROSTER_POSSESSION",
+   "roleGetter": "ROLE_INCOMING_GUARDIAN",
+   "context": "WalletWall/Gen2/recovery-closure/1/roster/incoming-guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.RecoveryClosure.RotateGuardians.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingGuardian",
+   "bind": {
+    "signer": "g2",
+    "roster0": "g0",
+    "roster1": "g1",
+    "roster2": "g2"
+   },
+   "signer": "G2",
+   "expect": {
+    "credentialGeneration": "2",
+    "guardianGeneration": "3"
+   },
+   "seat": "2",
+   "messageBytes": "753",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "guardianGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "roster0.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster0.keyHandle0",
+     "20"
+    ],
+    [
+     "roster0.keyHandle1",
+     "20"
+    ],
+    [
+     "roster0.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster0.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster1.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster1.keyHandle0",
+     "20"
+    ],
+    [
+     "roster1.keyHandle1",
+     "20"
+    ],
+    [
+     "roster1.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster1.keyBlobHash1",
+     "32"
+    ],
+    [
+     "roster2.ecdsaSigner",
+     "20"
+    ],
+    [
+     "roster2.keyHandle0",
+     "20"
+    ],
+    [
+     "roster2.keyHandle1",
+     "20"
+    ],
+    [
+     "roster2.keyBlobHash0",
+     "32"
+    ],
+    [
+     "roster2.keyBlobHash1",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  }
+ ],
+ "negativeBaseAct": "A1",
+ "battery": {
+  "baseline": "evidence/evm-mldsa-conformance-01",
+  "baselineIdentity": "61d72f09b2ba5d57aded92057f817fb0808dcd01318f4eda678d98690782c20d542270d7ac8d89729895a676bdc7fc910f6e9734a2ff22c790b357ad0a8c3901",
+  "baselineEntry": "zknox-65-code",
+  "builder": "python -m walletwall_quantum.emc build (EVM ML-DSA conformance 01's case builder, unchanged)",
+  "acvp": {
+   "repository": "https://github.com/usnistgov/ACVP-Server",
+   "commit": "c719d09b",
+   "file": "ML-DSA-sigVer-FIPS204/internalProjection.json"
+  },
+  "wycheproof": {
+   "repository": "https://github.com/C2SP/wycheproof",
+   "commit": "c0cfeee0654850a5f407628a00381e6e685227cd",
+   "file": "testvectors_v1/mldsa_65_verify_test.json"
+  }
+ },
+ "firstBlockTime": "2000000000",
+ "storageSlots": "64",
+ "mixedPrincipals": {
+  "m-ecdsa-of-c0": {
+   "key": "I0",
+   "ecdsaOf": "c0",
+   "what": "the ECDSA key of the first credential with the ML-DSA-65 key of a guardian: shares its ECDSA signer with that credential and nothing else"
+  },
+  "m-pq-of-c0": {
+   "key": "C0",
+   "ecdsaOf": "i0",
+   "what": "the ML-DSA-65 key of the first credential with the ECDSA key of a guardian: shares its key handles and key hashes with that credential and not its ECDSA signer"
+  }
+ },
+ "statements": [
+  {
+   "id": "S-A1",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "It only ever rises. An executed recovery returns the count and the seconds to zero and leaves the nonce where it was"
+  },
+  {
+   "id": "S-A2",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "any time after maturity included"
+  },
+  {
+   "id": "S-A3",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "An upper bound, not an attainable figure."
+  },
+  {
+   "id": "S-A4",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "With the count spent, a classical cancellation is refused before its nonce or signature is read"
+  },
+  {
+   "id": "S-A5",
+   "commit": "guardian",
+   "file": "prototype/vnext-kernel/generation-2-pq-guardian-closure/README.md",
+   "text": "carry the incoming seat in a roster replacement, and a constant 0 for an incoming"
+  },
+  {
+   "id": "S-A5-recovery",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "BadIncomingSignature",
+   "absent": true
+  },
+  {
+   "id": "S-A6",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "Answers `RecoveryExpired` to an execution and `NoRecovery` to either cancellation"
+  },
+  {
+   "id": "S-A7-code",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "text": "if (_shareAKey(incoming[i], recovery.incoming)) revert PrincipalReused();"
+  },
+  {
+   "id": "S-A7",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "A roster replacement may not seat the incoming credential of a live request. After a cancellation or an expiry it may"
+  },
+  {
+   "id": "S-A8",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "It can be appointed again only as any party can: by the current quorum, under the current generations, on its own fresh proof of possession"
+  },
+  {
+   "id": "S-A9",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "Every act is accepted in the second of its deadline and refused one second later"
+  },
+  {
+   "id": "S-A9-guardian",
+   "commit": "guardian",
+   "file": "prototype/vnext-kernel/generation-2-pq-guardian-closure/README.md",
+   "text": "Every act is accepted in the second of its deadline and refused one second later"
+  },
+  {
+   "id": "E-A1",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated. Intended.** Continuity is the safer of the two readings"
+  },
+  {
+   "id": "E-A2",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated. Intended.** The name was looser than the behaviour"
+  },
+  {
+   "id": "E-A3",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated. Intended as an upper bound**"
+  },
+  {
+   "id": "E-A4",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated. Intended, and nothing is disclosed**"
+  },
+  {
+   "id": "E-A5",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated for the delayed-recovery and guardian closures; not repeated in later ones**"
+  },
+  {
+   "id": "E-A6",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "each call is told why it, in particular, cannot proceed"
+  },
+  {
+   "id": "E-A7",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Changed. Not intended.**"
+  },
+  {
+   "id": "E-A8",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "**Stated. Intended, with one sentence that was misleading.**"
+  },
+  {
+   "id": "E-A8-owner",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "May a superseded credential or roster be appointed again?"
+  },
+  {
+   "id": "E-A9",
+   "commit": "recovery",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_STATEFUL_02_DISPOSITION.md",
+   "text": "Deadlines are inclusive and expiries are exclusive"
+  }
+ ],
+ "previous": {
+  "evidence": "gen2-stateful-conformance-02",
+  "lock": "g2g-vault.lock.json",
+  "identity": "50aa477d488b06df9302fe0d3aa8451b084b4d8dbdd5c7cdd6bad36c8c8256dd8eef9618c1cee0da9f8665146b1e1113d23fc7c263608568281836809006634f",
+  "differences": [
+   {
+    "closure": "recovery",
+    "id": "r18",
+    "was": "ACCEPT",
+    "now": "PrincipalReused",
+    "why": "the revision refuses a roster replacement that seats the incoming credential of a live request"
+   }
+  ],
+  "removed": [
+   {
+    "closure": "recovery",
+    "id": "r18-execution-with-the-incoming-credential-seated",
+    "why": "it was made in the state the previous study's step r18 left, which can no longer be reached"
+   },
+   {
+    "closure": "recovery",
+    "id": "r18-quorum-withdraws",
+    "why": "it was made in the state the previous study's step r18 left, which can no longer be reached"
+   }
+  ],
+  "messageFieldsThatDiffer": {
+   "guardian": [],
+   "recovery": [
+    "closureCodeHash"
+   ]
+  },
+  "onTheEarlierSources": {
+   "recovery:r18": "ACCEPT",
+   "recovery:r17-roster-seating-the-incoming-in-seat-1": "ACCEPT",
+   "recovery:r17-roster-seating-the-incoming-in-seat-2": "ACCEPT",
+   "recovery:r17-roster-sharing-the-incoming-ecdsa-key": "ACCEPT",
+   "recovery:r17-roster-sharing-the-incoming-pq-key": "ACCEPT",
+   "recovery:r17-overlap-before-signatures": "BadGuardianSignature(0)",
+   "recovery:r17-roster-seating-the-incoming-in-the-last-live-second": "ACCEPT",
+   "recovery:r19-new-roster-seating-the-incoming": "ACCEPT",
+   "recovery:r21-roster-seating-the-incoming": "ACCEPT"
+  },
+  "closureCodeDiffers": {
+   "guardian": false,
+   "recovery": true
+  }
+ },
+ "dispositions": [
+  {
+   "id": "T-A1",
+   "class": "Documentation clarification confirmed",
+   "finding": "The cancellation nonce is not returned to zero at execution, although the count and the seconds are",
+   "engineering": "Stated as intended: the nonce is continuous",
+   "observed": "Unchanged: after an execution the count and seconds read zero and the next cancellation used the next nonce; a cancellation with nonce 0 by the new credential was refused",
+   "steps": [
+    "recovery:r13",
+    "recovery:r15",
+    "recovery:r14-classical-cancel-nonce-zero",
+    "recovery:r20",
+    "recovery:r24"
+   ],
+   "statements": [
+    "S-A1",
+    "E-A1"
+   ],
+   "parts": []
+  },
+  {
+   "id": "T-A2",
+   "class": "Documentation clarification confirmed",
+   "finding": "The seconds accounted include time inside the request's executable window",
+   "engineering": "Stated as intended: the seconds run from initiation to cancellation, time after maturity included",
+   "observed": "Unchanged: the closure reported the seconds since initiation for cancellations at the first executable second and in the last live second",
+   "steps": [
+    "recovery:r6-classical-cancel-in-the-window",
+    "recovery:r6-classical-cancel-in-the-last-second"
+   ],
+   "statements": [
+    "S-A2",
+    "E-A2"
+   ],
+   "parts": []
+  },
+  {
+   "id": "T-A3",
+   "class": "Documentation clarification confirmed",
+   "finding": "The reported bound cannot be reached",
+   "engineering": "Stated as intended: an upper bound, not an attainable figure",
+   "observed": "Unchanged: the latest accepted cancellation accounted one second less than the delay and the expiry together, and the closure reported the same bound",
+   "steps": [
+    "recovery:r6-classical-cancel-in-the-last-second",
+    "recovery:r6-classical-cancel-at-expiry",
+    "recovery:r9"
+   ],
+   "statements": [
+    "S-A3",
+    "E-A3"
+   ],
+   "parts": [
+    {
+     "class": "Outside measured scope",
+     "what": "the attainable maximum over a whole epoch, which the response derives by arithmetic, was not reached by the script"
+    }
+   ]
+  },
+  {
+   "id": "T-A4",
+   "class": "Independently confirmed",
+   "finding": "With the count spent, a classical cancellation is refused before its nonce or signature is read",
+   "engineering": "Stated as intended; engineering infers that nothing is disclosed, because the count and the limit are public",
+   "observed": "The premise holds: the order of checks is unchanged, and both values were read through the closure's public getters at every step with no key. The inference is engineering's",
+   "steps": [
+    "recovery:r10-count-before-nonce",
+    "recovery:r10-count-before-signature",
+    "recovery:r10-classical-cancel-beyond-the-limit"
+   ],
+   "statements": [
+    "S-A4",
+    "E-A4"
+   ],
+   "parts": []
+  },
+  {
+   "id": "T-A5",
+   "class": "Independently confirmed",
+   "finding": "Error arguments mean different things: a roster seat for a guardian, a constant for the incoming credential at execution",
+   "engineering": "Said to be stated for both closures and left as they are: the incoming seat in a roster replacement, a constant 0 for an incoming credential",
+   "observed": "Both errors of an incoming seat measured for the first time, in both closures: a proof of possession signed by another party, and one with another party's ML-DSA-65 signature, were each refused naming the incoming seat. The constant for an incoming credential is unchanged",
+   "steps": [
+    "recovery:r16-roster-incoming-seat-proved-by-another",
+    "recovery:r16-roster-incoming-seat-pq-by-another",
+    "guardian:g4-roster-incoming-seat-proved-by-another",
+    "guardian:g4-roster-incoming-seat-pq-by-another",
+    "recovery:r6-execution-ecdsa-by-another",
+    "recovery:r1-other-possession",
+    "recovery:r6-quorum-cancel-one-guardian-for-two-seats"
+   ],
+   "statements": [
+    "S-A5",
+    "S-A5-recovery",
+    "E-A5"
+   ],
+   "parts": [
+    {
+     "class": "Unresolved",
+     "what": "the response says the arguments are stated for both closures; they are stated in the guardian closure's README, and the delayed recovery closure's README names none of these errors"
+    },
+    {
+     "class": "Outside measured scope",
+     "what": "what a later closure does with these errors"
+    }
+   ]
+  },
+  {
+   "id": "T-A6",
+   "class": "Documentation clarification confirmed",
+   "finding": "One expired request answers three ways; a cancelled request keeps its fields and an executed one is deleted",
+   "engineering": "Stated as intended: each call is told why it cannot proceed",
+   "observed": "Unchanged: an execution at expiry was refused as expired and a cancellation at expiry as no recovery",
+   "steps": [
+    "recovery:r1-expired",
+    "recovery:r4-cancel-expired",
+    "recovery:r6-classical-cancel-at-expiry"
+   ],
+   "statements": [
+    "S-A6",
+    "E-A6"
+   ],
+   "parts": [
+    {
+     "class": "Outside measured scope",
+     "what": "that a cancelled request keeps its fields was read from the source in the earlier study; the harness does not observe it, and the sources quoted speak of an expired request"
+    }
+   ]
+  },
+  {
+   "id": "T-A7",
+   "class": "Behavior changed and verified",
+   "finding": "A roster replacement that seats the incoming credential of a recorded request is accepted, and the request then cannot be executed",
+   "engineering": "Changed, as not intended: such a roster is refused while the request is live, and accepted after a cancellation or from the second of expiry",
+   "observed": "The call accepted in the previous study is now refused, in each seat and when only one kind of key is shared; accepted one second later than the last live second, after a quorum's withdrawal and after a classical cancellation; a roster seating nobody the request names is accepted and the request then executes",
+   "steps": [
+    "recovery:r18",
+    "recovery:r17-roster-seating-the-incoming-in-seat-1",
+    "recovery:r17-roster-seating-the-incoming-in-seat-2",
+    "recovery:r17-roster-sharing-the-incoming-ecdsa-key",
+    "recovery:r17-roster-sharing-the-incoming-pq-key",
+    "recovery:r17-roster-seating-the-incoming-in-the-last-live-second",
+    "recovery:r17-roster-seating-the-incoming-at-expiry",
+    "recovery:r14b-roster-seating-the-withdrawn-incoming",
+    "recovery:r16-roster-seating-the-cancelled-incoming",
+    "recovery:r19",
+    "recovery:r20"
+   ],
+   "statements": [
+    "S-A7-code",
+    "S-A7",
+    "E-A7"
+   ],
+   "parts": [
+    {
+     "class": "Outside measured scope",
+     "what": "that an execution can no longer be refused for the roster is a statement about every input; only the one path the previous study took to it was tried"
+    },
+    {
+     "class": "Outside measured scope",
+     "what": "a seat that shares only its key hashes, at other key handles, with the incoming credential"
+    }
+   ]
+  },
+  {
+   "id": "T-A8",
+   "class": "Documentation clarification confirmed",
+   "finding": "A superseded credential can be recorded as incoming, and a superseded roster can be seated again",
+   "engineering": "Stated as intended: superseded parties hold no authority and can be appointed again only by the current quorum on fresh proof",
+   "observed": "Unchanged where measured before. New here: the first credential, superseded by the first recovery, was installed again as the credential in place by a re-seated roster on its own proof, and spent; a superseded roster's initiation was refused, and so was a spend by the credential just superseded",
+   "steps": [
+    "recovery:r14",
+    "recovery:r11b",
+    "recovery:r13-spend-by-the-superseded-credential",
+    "recovery:r3b-superseded-guardians-pq",
+    "recovery:r17",
+    "recovery:r20",
+    "recovery:r20-spend-by-the-new-credential",
+    "recovery:r20-roster-seating-the-superseded-credential",
+    "recovery:r20-spend-by-the-superseded-credential"
+   ],
+   "statements": [
+    "S-A8",
+    "E-A8",
+    "E-A8-owner"
+   ],
+   "parts": [
+    {
+     "class": "Unresolved",
+     "what": "whether reappointment should be forbidden: engineering lists it as an owner decision"
+    }
+   ]
+  },
+  {
+   "id": "T-A9",
+   "class": "Documentation clarification confirmed",
+   "finding": "Deadlines are inclusive in all eight functions; neither README says so",
+   "engineering": "Stated as intended, in the READMEs",
+   "observed": "Unchanged for all eight functions, and stated in both READMEs read here",
+   "steps": [
+    "guardian:g4-spend-in-the-second-of-its-deadline",
+    "guardian:g4-spend-after-its-deadline",
+    "guardian:g4-recovery-in-the-second-of-its-deadline",
+    "guardian:g4-recovery-after-its-deadline",
+    "guardian:g4-roster-in-the-second-of-its-deadline",
+    "guardian:g4-roster-after-its-deadline",
+    "recovery:r0-deadline-reached",
+    "recovery:r0-deadline-passed",
+    "recovery:r6-spend-in-the-second-of-its-deadline",
+    "recovery:r6-spend-after-its-deadline",
+    "recovery:r6-roster-in-the-second-of-its-deadline",
+    "recovery:r6-roster-after-its-deadline",
+    "recovery:r6-classical-cancel-in-the-second-of-its-deadline",
+    "recovery:r6-classical-cancel-after-its-deadline",
+    "recovery:r6-quorum-cancel-in-the-second-of-its-deadline",
+    "recovery:r6-quorum-cancel-after-its-deadline"
+   ],
+   "statements": [
+    "S-A9",
+    "S-A9-guardian",
+    "E-A9"
+   ],
+   "parts": [
+    {
+     "class": "Outside measured scope",
+     "what": "a third README the response names"
+    }
+   ]
+  }
+ ]
+}

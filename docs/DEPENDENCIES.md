@@ -306,6 +306,16 @@ Nothing new. The two Vault commits, the lock file, the compilers, the batteries,
 harness's packages are those of the earlier studies, and no package was installed. One more JSON-RPC method of the
 simulated EVM is used, `eth_getStorageAt`.
 
+## The inputs of Gen-2 stateful conformance 03
+
+One more commit of the public Vault repository, read and never carried in this repository:
+`0d4f53364e200eafa970dacf07418bf1f9ab1d23`, the head of a public draft pull request when read, verified against the
+public repository before pinning and fetched by its hash. Both closures, the verifier's vendored sources and the
+engineering response are read from it; `evm/g2s03-vault.lock.json` holds the SHA-512 of each of the 27 files read, and
+the harness refuses to run if any differs. The two commits the earlier studies pinned are still read, unchanged,
+by the replays of those studies and by two crossed controls. Nothing else is new: the compilers, the batteries, the six
+implementations and the harness's packages are those of the earlier studies, and no package was installed.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

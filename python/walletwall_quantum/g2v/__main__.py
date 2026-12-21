@@ -27,12 +27,16 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--emc-cases", required=True, type=Path)
     a.add_argument("--baseline", required=True, type=Path, help="the sealed EVM ML-DSA conformance 01 package")
     a.add_argument("--out", required=True, type=Path)
+    a.add_argument("--previous", type=Path, help="the sealed package of the study this plan follows, where it names one")
+    a.add_argument("--pins", type=Path, help="this study's Vault pin lock, where the plan follows an earlier study")
     args = ap.parse_args(argv)
     if args.cmd == "cases":
         n = cases.run(args.plan, args.world, args.openssl, args.repo, args.out)
         print(f"{n} cases", file=sys.stderr)
         return 0
-    return analysis.run(args.plan, args.world, args.cases, args.native, args.evm, args.emc_cases, args.baseline, args.out)
+    return analysis.run(
+        args.plan, args.world, args.cases, args.native, args.evm, args.emc_cases, args.baseline, args.out, args.previous, args.pins
+    )
 
 
 if __name__ == "__main__":

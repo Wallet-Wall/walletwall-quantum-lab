@@ -253,7 +253,13 @@ export function planProblemsV3(plan) {
   if (!commits.includes(plan.vault?.spikeFrom)) bad.push('vault.spikeFrom names no commit');
   if (plan.vault?.spike !== SPIKE) bad.push('vault.spike is not the verifier spike the runner reads');
   for (const [name, c] of Object.entries(plan.vault?.commits ?? {})) if (!/^[0-9a-f]{40}$/.test(c.commit ?? '')) bad.push(`vault commit ${name}: not a full commit hash`);
+  // mixed parties: the ECDSA key of one principal with the ML-DSA-65 key of a key id, for rosters only
+  const mixed = plan.mixedPrincipals ?? {};
+  for (const [name, m] of Object.entries(mixed)) {
+    if (name in principals || !keyIds.includes(m?.key) || !(m?.ecdsaOf in principals) || principals[m.ecdsaOf] === m.key) bad.push(`mixed principal ${name}: a name of its own, a key, and another principal's ECDSA key`);
+  }
   const who = (name) => typeof name === 'string' && name in principals;
+  const seatable = (name) => who(name) || (typeof name === 'string' && name in mixed);
   const closures = Object.fromEntries((plan.closures ?? []).map((c) => [c.contract, c]));
   const stages = new Set();
   // who held each role before its last change, at each stage: the key a profile must name as superseded
@@ -285,7 +291,10 @@ export function planProblemsV3(plan) {
       if (s.keep === true) made.add(s.id);
       for (const f of ['nonce', 'deadline', 'amount']) if (f in s && !DECIMAL.test(String(s[f]))) bad.push(`${at}: ${f} is not a number`);
       for (const f of ['incoming', 'ecdsaBy', 'pqBy', 'possessionBy']) if (f in s && !who(s[f])) bad.push(`${at}: ${f} names no principal`);
-      if ('roster' in s && (s.roster.length !== 3 || !s.roster.every(who))) bad.push(`${at}: a roster is three principals`);
+      if ('roster' in s && (s.roster.length !== 3 || !s.roster.every(seatable))) bad.push(`${at}: a roster is three principals`);
+      // a mixed party is seated in trials only: the runner's model and the profiles know principals alone
+      if ('roster' in s && !s.trial && s.roster.some((n) => n in mixed)) bad.push(`${at}: a mixed party is seated in a trial only`);
+      if (s.rosterBy !== undefined && !(s.act === 'rotateGuardians' && s.trial === true && Array.isArray(s.rosterBy) && s.rosterBy.length === 3 && s.rosterBy.every((x) => who(x) || (Array.isArray(x) && x.length === 2 && x.every(who))))) bad.push(`${at}: rosterBy names who signs for each incoming seat of a trial roster replacement`);
       if ('seats' in s) {
         const seats = s.seats.map(([seat]) => Number(seat));
         // two different seats in increasing order, except in a trial made to show that anything else is refused
@@ -377,5 +386,38 @@ export function planProblemsV3(plan) {
     if (principals[previous] !== p.superseded) bad.push(`profile ${p.id}: its superseded key must be ${principals[previous] ?? 'absent'}, the holder of its role before the last change`);
   }
   if (ids.size === 0) bad.push('no profile');
+  // documents a plan quotes are pinned under a named commit; a quotation is one line of a pinned file
+  const pinned = new Set((plan.closures ?? []).flatMap((c) => closureFiles(c).map((f) => `${c.commit}/${f}`)));
+  for (const d of plan.vault?.documents ?? []) {
+    if (!commits.includes(d?.commit) || typeof d?.file !== 'string' || d.file === '' || d.file.includes('..')) bad.push(`document ${d?.file}: a file under a named commit`);
+    else pinned.add(`${d.commit}/${d.file}`);
+  }
+  const statementIds = new Set();
+  for (const q of plan.statements ?? []) {
+    if (statementIds.has(q.id)) bad.push(`statement ${q.id}: duplicate id`);
+    statementIds.add(q.id);
+    if (!pinned.has(`${q.commit}/${q.file}`)) bad.push(`statement ${q.id}: its file is not one the plan pins`);
+    if (typeof q.text !== 'string' || q.text.length < 12 || /[^\x20-\x7e]/.test(q.text)) bad.push(`statement ${q.id}: a quotation is at least twelve printable ASCII characters of one line`);
+    if (q.absent !== undefined && q.absent !== true) bad.push(`statement ${q.id}: absent is stated as true or not at all`);
+  }
+  // what a plan says of an earlier study and of the findings it answers is checked by the analysis; here only its shape
+  const CLASSES = ['Independently confirmed', 'Behavior changed and verified', 'Documentation clarification confirmed', 'Unresolved', 'Outside measured scope'];
+  const stepIds = new Set((plan.closures ?? []).flatMap((c) => (c.script ?? []).map((x) => `${c.id}:${x.id}`)));
+  const findingIds = new Set();
+  for (const f of plan.dispositions ?? []) {
+    if (findingIds.has(f.id)) bad.push(`disposition ${f.id}: duplicate id`);
+    findingIds.add(f.id);
+    if (!CLASSES.includes(f.class)) bad.push(`disposition ${f.id}: unknown class`);
+    for (const x of f.steps ?? []) if (!stepIds.has(x)) bad.push(`disposition ${f.id}: ${x} is no step`);
+    for (const x of f.statements ?? []) if (!statementIds.has(x)) bad.push(`disposition ${f.id}: ${x} is no statement`);
+    for (const key of ['finding', 'engineering', 'observed']) if (typeof f[key] !== 'string' || f[key] === '') bad.push(`disposition ${f.id}: no ${key}`);
+    // a part of a finding that the class does not cover is said so: unresolved, or outside what was measured
+    for (const part of f.parts ?? []) if (!CLASSES.slice(3).includes(part?.class) || typeof part?.what !== 'string' || part.what === '') bad.push(`disposition ${f.id}: a part is classed as unresolved or outside measured scope, and says what it is`);
+  }
+  if ((plan.dispositions !== undefined || plan.statements !== undefined) && typeof plan.previous?.evidence !== 'string') bad.push('previous: a plan that answers findings names the study they came from');
+  // what each step that tells the two revisions apart answers on the earlier sources, for the control that runs there
+  for (const [key, outcome] of Object.entries(plan.previous?.onTheEarlierSources ?? {})) if (!stepIds.has(key) || typeof outcome !== 'string' || outcome === '') bad.push(`previous: ${key} names a step and what it answers on the earlier sources`);
+  for (const d of plan.previous?.differences ?? []) if (!stepIds.has(`${d.closure}:${d.id}`) || typeof d.was !== 'string' || typeof d.now !== 'string' || typeof d.why !== 'string') bad.push(`previous: the difference ${d.closure}:${d.id} names a step, what it was, what it is and why`);
+
   return bad;
 }

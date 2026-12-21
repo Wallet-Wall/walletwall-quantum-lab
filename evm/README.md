@@ -393,6 +393,43 @@ and reports them under `behaviourObserved`. The commands are those of the sectio
 takes about three minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-02.md`,
 `research/gen2-stateful-conformance-02-results.md`, `evidence/gen2-stateful-conformance-02`.
 
+## The revised recovery closure (Gen-2 stateful conformance 03)
+
+The same runner with `../experiments/g2s03/plan.json` and `g2s03-vault.lock.json`. Both closures are read from one
+Vault commit, so both `--vault` names point at the same checkout. What only this plan uses:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `previous` | plan | the sealed study this one follows, its identity, and what is declared to differ: steps with another outcome, steps no longer made, message fields, deployed code |
+| `statements` | plan | quotations; the runner looks for each, as written, on one line of the pinned file and records whether it is there; with `absent`, the plan states that it is on no line |
+| `dispositions` | plan | the class given to each finding answered, with the steps and quotations it rests on, and any part classed apart |
+| `vault.documents` | plan | files pinned because they are quoted |
+| `mixedPrincipals` | plan | a party with one principal's ECDSA key and another key id's ML-DSA-65 key, for trial rosters only |
+| `rosterBy` | trial roster replacement | who signs the proof of possession of each incoming seat: one party, or a pair for the ECDSA leg and the ML-DSA-65 leg |
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2s03/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_0D4F5336 --vault recovery=VAULT_0D4F5336 --pins g2s03-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery and the `run` phase are as before. The analysis reads the earlier package and this study's lock
+as well, and reports a third verdict, `revision`, beside `ok` and `behaviourObserved`; it exits nonzero if any fails:
+
+```text
+python -m walletwall_quantum.g2v analyze --plan experiments/g2s03/plan.json ... \
+       --previous evidence/gen2-stateful-conformance-02 --pins evm/g2s03-vault.lock.json --out OUT
+```
+
+The crossed controls: `python -I ../tools/g2v_revision_controls.py ../experiments/g2s03/plan.json
+../experiments/g2s02/plan.json OUT/controls` writes three plans: the earlier script on these sources, this script on
+the earlier sources, and this script on the earlier sources with the expectation of each step listed under
+`previous.onTheEarlierSources` replaced by what the plan states those sources answer. Each is run with a pin lock
+written for it (`--write-pins`). The world phase of the first two must stop at the step the plan declares as
+different, with the line `controls.json` names; the third must run to the end. One run of the study takes about four
+minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-03.md`,
+`research/gen2-stateful-conformance-03-results.md`, `evidence/gen2-stateful-conformance-03`.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

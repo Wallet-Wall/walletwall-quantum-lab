@@ -28,6 +28,14 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
     const ecdsa = new ethers.SigningKey('0x' + keccakPlain(ascii(`${plan.labels.address}ecdsa-key/${name}`)));
     principals[name] = { name, key: keyId, ecdsa, signer: ethers.computeAddress(ecdsa.publicKey).toLowerCase(), handle: k.handle, h0: k.h0, h1: k.h1, blobHash0: k.blobHash0, blobHash1: k.blobHash1, secretKey: k.secretKey };
   }
+  // a mixed party, where a plan asks for one: the ECDSA key of one principal with the ML-DSA-65 key of another key
+  // id, so that it shares exactly one kind of key with each
+  for (const [name, m] of Object.entries(plan.mixedPrincipals ?? {})) {
+    const k = keys[m.key];
+    const e = principals[m.ecdsaOf];
+    if (!k || !e || principals[name]) throw new Error(`mixed principal ${name}: needs a key, a principal for its ECDSA key and a name of its own`);
+    principals[name] = { name, key: m.key, ecdsa: e.ecdsa, signer: e.signer, handle: k.handle, h0: k.h0, h1: k.h1, blobHash0: k.blobHash0, blobHash1: k.blobHash1, secretKey: k.secretKey };
+  }
   const principal = (name) => {
     if (!principals[name]) throw new Error(`no principal ${name}`);
     return principals[name];
@@ -142,7 +150,12 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
       const tuples = roster.map(tuple);
       const sigs = await quorum('rosterApprovalMessage', [tuples, s.nonce, s.deadline], 'CONTEXT_ROSTER');
       const context = await ctx('CONTEXT_ROSTER_POSSESSION');
-      for (let i = 0; i < roster.length; i++) sigs.push(...(await legs((await call(c.address, c.I, 'rosterPossessionMessage', [i, tuples, s.nonce, s.deadline]))[0], context, roster[i].name)));
+      // each incoming seat proves possession itself, unless the step says who signs in its place: one party for
+      // both legs, or a pair, the ECDSA leg's signer and then the ML-DSA-65 leg's
+      for (let i = 0; i < roster.length; i++) {
+        const [ecdsaBy, pqBy] = [s.rosterBy?.[i] ?? roster[i].name].flat();
+        sigs.push(...(await legs((await call(c.address, c.I, 'rosterPossessionMessage', [i, tuples, s.nonce, s.deadline]))[0], context, ecdsaBy, pqBy)));
+      }
       return c.I.encodeFunctionData('rotateGuardians', [roster.map((r) => r.signer), roster.map((r) => r.handle), s.nonce, s.deadline, seats, sigs]);
     }
     if (s.act === 'executeRecovery') {
@@ -366,10 +379,16 @@ export async function closuresAndMessagesV3({ plan, roots, world, call, codeHash
       transitions.push(row);
     }
   }
+  // what a plan quotes from the pinned sources: each quotation is looked for, as written, on one line of its file.
+  // A plan may also state that a text is on no line of a file; the runner records what it finds either way.
+  const statements = (plan.statements ?? []).map((q) => {
+    const lines = readFileSync(join(roots[q.commit], q.file), 'utf8').split(/\r?\n/);
+    return { id: q.id, commit: q.commit, file: q.file, text: q.text, ...(q.absent ? { statedAbsent: true } : {}), found: lines.some((ln) => ln.includes(q.text)) };
+  });
   const order = Object.fromEntries(plan.profiles.map((q, i) => [q.id, i]));
   if (profiles.length !== plan.profiles.length) throw new Error('a profile names a stage that the scripts never reach');
   profiles.sort((x, y) => order[x.id] - order[y.id]);
   messages.sort((x, y) => order[x.profile] - order[y.profile]);
   const signers = Object.fromEntries(Object.values(principals).map((q) => [q.name, q.signer]));
-  return { signers, closures, profiles, messages, requests: {}, transitions, firstBlockTime, principals: Object.fromEntries(Object.values(principals).map((q) => [q.name, { key: q.key, ecdsaSigner: q.signer }])) };
+  return { signers, closures, profiles, messages, requests: {}, transitions, firstBlockTime, ...(plan.statements ? { statements } : {}), principals: Object.fromEntries(Object.values(principals).map((q) => [q.name, { key: q.key, ecdsaSigner: q.signer }])) };
 }

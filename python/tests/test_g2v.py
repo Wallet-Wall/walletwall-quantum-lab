@@ -1180,3 +1180,429 @@ def test_a_watched_step_that_departs_is_seen() -> None:
     q["closures"][1]["parameters"]["challengeLimit"]["value"] = "1"
     t = an.transitions(q, {"transitions": made})
     assert t["classicalAccountingWithinItsBound"] is False and t["everyStructuralRuleHolds"] is False
+
+
+# ------------------------------------------------------------------- a study beside the sealed study it follows
+
+
+def revision_fixture() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Two small studies of two closures: the earlier one, and one on a later revision in which one call of closure b
+    answers differently, the two steps after it are gone and two are new. Returns the later plan and world, the
+    conformance table, the earlier study and the later pin lock."""
+
+    def step(i: str, trial: bool = False, **kw: Any) -> dict[str, Any]:
+        return {
+            "id": i,
+            "act": "rotateGuardians",
+            **({"trial": True} if trial else {}),
+            "at": "5",
+            "nonce": "0",
+            **kw,
+            "expect": "ACCEPT",
+            "what": "w",
+        }
+
+    def made(closure: str, s: dict[str, Any], outcome: str = "ACCEPT", gas: str = "100") -> dict[str, Any]:
+        row = {"closure": closure, "id": s["id"], "trial": s.get("trial", False), "expect": outcome, "outcome": outcome, "gasUsed": gas}
+        state = {"guardianNonce": "1", "spendNonce": "0"}
+        if not row["trial"]:
+            row["after"] = {"closureReports": state}
+        else:
+            row |= {"restored": dict(state), ("afterTrial" if outcome == "ACCEPT" else "afterRefusal"): dict(state)}
+        return row
+
+    def setting(mixed: bool) -> dict[str, Any]:
+        return {
+            "chainId": "31337",
+            "keys": [{"id": "K1", "handle": "h1", "pkSha512": "p1", "blobCodeHash0": "b0", "blobCodeHash1": "b1", "setKeyGas": "9"}],
+            "closures": {"A": {"address": "0xa", "asset": "0xaa"}, "B": {"address": "0xb", "asset": "0xbb"}},
+            "principals": {"p1": {"key": "K1", "ecdsaSigner": "0x1"}} | ({"m1": {"key": "K1", "ecdsaSigner": "0x2"}} if mixed else {}),
+        }
+
+    def message(i: str, profile: str, code: str) -> dict[str, Any]:
+        fields = [["messageType", "aa"], ["closureCodeHash", code], ["nonce", "07"]]
+        return {"id": i, "profile": profile, "fields": fields, "messageBytes": "3", "messageSha512": "".join(v for _, v in fields)}
+
+    a_script = [step("a1"), step("a2", True)]
+    b_then = [step("b1"), step("b2", True), step("b3"), step("b3-after", True), step("b3-also", True)]
+    b_now = [step("b1"), step("b2", True), {**step("b3", True), "expect": "PrincipalReused"}, step("b4"), step("b4-trial", True)]
+    profiles = [{"id": "a@a1/spend", "stage": "a:a1"}, {"id": "b@b1/spend", "stage": "b:b1"}]
+
+    def plan_of(b_script: list[dict[str, Any]]) -> dict[str, Any]:
+        fresh: list[dict[str, Any]] = json.loads(json.dumps(a_script))  # each plan its own steps
+        return {
+            "closures": [{"id": "a", "contract": "A", "script": fresh}, {"id": "b", "contract": "B", "script": b_script}],
+            "profiles": profiles,
+        }
+
+    table = [{"id": "P/1", "classes": {"evm": "accepted"}}, {"id": "N/1", "classes": {"evm": "rejected"}}]
+    earlier = {
+        "plan": plan_of(b_then),
+        "world": setting(False)
+        | {
+            "transitions": [made("a", s) for s in a_script] + [made("b", s) for s in b_then],
+            "messages": [message("a@a1/spend/A1", "a@a1/spend", "11"), message("b@b1/spend/A1", "b@b1/spend", "22")],
+            "deployments": [
+                {"id": "A", "runtimeBytes": "10", "runtimeSha512": "aa"},
+                {"id": "B", "runtimeBytes": "20", "runtimeSha512": "bb"},
+            ],
+        },
+        "analysis": {"conformance": {"table": table}},
+        "lock": {"commits": {"a": "c1", "b": "c2"}, "files": {"c1/x/A.sol": "1", "c2/x/B.sol": "2", "c2/x/README.md": "3"}},
+    }
+    plan = plan_of(b_now) | {
+        "previous": {
+            "evidence": "earlier",
+            "identity": "ee",
+            "lock": "lock.json",
+            "differences": [{"closure": "b", "id": "b3", "was": "ACCEPT", "now": "PrincipalReused", "why": "the revision"}],
+            "removed": [{"closure": "b", "id": "b3-after", "why": "unreachable"}, {"closure": "b", "id": "b3-also", "why": "unreachable"}],
+            "messageFieldsThatDiffer": {"a": [], "b": ["closureCodeHash"]},
+            "closureCodeDiffers": {"a": False, "b": True},
+        },
+        "statements": [{"id": "S1", "commit": "b", "file": "x/README.md", "text": "a roster replacement refuses that"}],
+        "dispositions": [
+            {
+                "id": "F1",
+                "class": "Behavior changed and verified",
+                "finding": "f",
+                "engineering": "e",
+                "observed": "o",
+                "steps": ["b:b3", "b:b4"],
+                "statements": ["S1"],
+            },
+            {
+                "id": "F2",
+                "class": "Documentation clarification confirmed",
+                "finding": "f",
+                "engineering": "e",
+                "observed": "o",
+                "steps": ["b:b2"],
+                "statements": ["S1"],
+            },
+            {
+                "id": "F3",
+                "class": "Independently confirmed",
+                "finding": "f",
+                "engineering": "e",
+                "observed": "o",
+                "steps": ["a:a1", "b:b4-trial"],
+                "statements": [],
+            },
+            {
+                "id": "F4",
+                "class": "Outside measured scope",
+                "finding": "f",
+                "engineering": "e",
+                "observed": "not measured",
+                "steps": [],
+                "statements": [],
+            },
+        ],
+    }
+    world = setting(True) | {
+        "transitions": [made("a", s) for s in a_script]
+        + [
+            made("b", b_now[0], gas="90"),
+            made("b", b_now[1]),
+            made("b", b_now[2], "PrincipalReused"),
+            made("b", b_now[3]),
+            made("b", b_now[4]),
+        ],
+        "messages": [message("a@a1/spend/A1", "a@a1/spend", "11"), message("b@b1/spend/A1", "b@b1/spend", "33")],
+        "deployments": [{"id": "A", "runtimeBytes": "10", "runtimeSha512": "aa"}, {"id": "B", "runtimeBytes": "21", "runtimeSha512": "cc"}],
+        "statements": [{"id": "S1", "found": True}],
+    }
+    lock = {
+        "commits": {"a": "c3", "b": "c3"},
+        "files": {"c3/x/A.sol": "1", "c3/x/B.sol": "9", "c3/x/README.md": "3", "c3/x/DISPOSITION.md": "4"},
+    }
+    return plan, world, {"table": table}, earlier, lock
+
+
+def test_a_study_beside_the_one_it_follows() -> None:
+    plan_, world, conf, earlier, lock = revision_fixture()
+    r = an.revision(plan_, world, conf, earlier, lock)
+    assert r["checks"]["all"] is True and all(r["checks"].values()) and len(r["checks"]) == 15
+    assert r["setting"] == {"keys": 1, "principalsThen": 1, "principalsNow": 2, "theSameKeysPartiesAndAddresses": True}
+    assert r["steps"]["leftTheMainLine"] == ["b:b3"]
+    assert (r["steps"]["trialsWithTheSameOutcomeInBoth"], r["steps"]["ofWhichLeftAndRestoredTheSameStates"]) == (2, 2)
+    assert [(q["id"], q["found"], q["statedAbsent"], q["asStated"]) for q in r["statements"]] == [("S1", True, False, True)]
+    assert r["partsClassedApart"] == {} and all(d["parts"] == [] for d in r["dispositions"])
+    assert r["pins"] | {"commitsThen": 0, "commitsNow": 0} == {
+        "filesPinned": 4,
+        "sameBytes": 2,
+        "changed": ["x/B.sol"],
+        "added": ["x/DISPOSITION.md"],
+        "noLongerRead": [],
+        "commitsThen": 0,
+        "commitsNow": 0,
+    }
+    assert [(x["closure"], x["codeDiffers"], x["runtimeBytesThen"], x["runtimeBytesNow"]) for x in r["closureCode"]] == [
+        ("a", False, 10, 10),
+        ("b", True, 20, 21),
+    ]
+    st = r["steps"]
+    assert (st["inBoth"], st["sameOutcome"], st["notTheSameCall"], st["added"]) == (5, 4, [], ["b:b4", "b:b4-trial"])
+    assert [(d["id"], d["was"], d["now"], d["declared"], d["asDeclared"]) for d in st["differences"]] == [
+        ("b3", "ACCEPT", "PrincipalReused", True, True)
+    ]
+    assert [d["id"] for d in st["removed"]] == ["b3-after", "b3-also"]
+    # b3 moved the closure on then and is a trial now: only a1 and b1 moved a closure on in both
+    assert (st["movedTheClosureOnInBoth"], st["ofWhichLeftTheSameState"]) == (2, 2)
+    by = {x["closure"]: x for x in st["byClosure"]}
+    assert (by["a"]["acceptedInBoth"], by["a"]["acceptedWithTheSameGas"]) == (2, 2)
+    assert (by["b"]["acceptedInBoth"], by["b"]["acceptedWithTheSameGas"], by["b"]["gasDifferenceLeast"], by["b"]["gasDifferenceMost"]) == (
+        2,
+        1,
+        -10,
+        0,
+    )
+    assert [(m["closure"], m["sameBytes"], m["fieldsThatDiffer"], m["asDeclared"]) for m in r["messages"]] == [
+        ("a", 1, {"none": 1}, True),
+        ("b", 0, {"closureCodeHash": 1}, True),
+    ]
+    assert r["conformance"] == {"casesThen": 2, "casesNow": 2, "sameCaseIds": True, "casesWithEveryPartysClassUnchanged": 2}
+    assert [
+        (d["id"], d["holds"], d["stepsAlsoInThePreviousStudy"], d["ofWhichUnchanged"], d["ofWhichChangedAsDeclared"])
+        for d in r["dispositions"]
+    ] == [
+        ("F1", True, 1, 0, 1),
+        ("F2", True, 1, 1, 0),
+        ("F3", True, 1, 1, 0),
+        ("F4", True, 0, 0, 0),
+    ]
+
+
+def test_what_the_comparison_refuses() -> None:
+    def check(edit: Any) -> dict[str, bool]:
+        plan_, world, conf, earlier, lock = revision_fixture()
+        edit(plan_, world, conf, earlier, lock)
+        checks: dict[str, bool] = an.revision(plan_, world, conf, earlier, lock)["checks"]
+        assert checks["all"] is False
+        return checks
+
+    def row(world: dict[str, Any], i: str) -> dict[str, Any]:
+        found: dict[str, Any] = next(m for m in world["transitions"] if m["id"] == i)
+        return found
+
+    # an outcome that changed and was not declared
+    c = check(lambda p, w, *_: row(w, "b2").update(outcome="BadNonce", expect="BadNonce"))
+    assert c["everyUndeclaredStepHasTheSameOutcome"] is False
+    # a declared difference that is not the one observed, or not observed at all
+    c = check(lambda p, w, *_: row(w, "b3").update(outcome="BadSeats", expect="BadSeats"))
+    assert c["everyDeclaredDifferenceIsObserved"] is False and c["everyDispositionIsSupported"] is False
+    c = check(lambda p, w, *_: row(w, "b3").update(outcome="ACCEPT", expect="ACCEPT"))
+    assert c["everyDeclaredDifferenceIsObserved"] is False
+    c = check(
+        lambda p, *_: p["previous"]["differences"].append({"closure": "a", "id": "a2", "was": "ACCEPT", "now": "BadSeats", "why": "x"})
+    )
+    assert c["everyDeclaredDifferenceIsObserved"] is False
+    # a step made before and not now that the plan does not declare, and the other way round
+    c = check(lambda p, *_: p["previous"]["removed"].pop())
+    assert c["theStepsNoLongerMadeAreTheDeclaredOnes"] is False
+    c = check(lambda p, *_: p["previous"]["removed"].append({"closure": "a", "id": "a2", "why": "x"}))
+    assert c["theStepsNoLongerMadeAreTheDeclaredOnes"] is False
+    # other keys, another party under the same name, or a closure at another address
+    c = check(lambda p, w, *_: w["keys"][0].update(pkSha512="other"))
+    assert c["theKeysPartiesAndAddressesAreTheSame"] is False
+    c = check(lambda p, w, *_: w["principals"]["p1"].update(ecdsaSigner="0x9"))
+    assert c["theKeysPartiesAndAddressesAreTheSame"] is False
+    c = check(lambda p, w, *_: w["principals"].pop("p1"))
+    assert c["theKeysPartiesAndAddressesAreTheSame"] is False
+    c = check(lambda p, w, *_: w["closures"]["B"].update(address="0xc"))
+    assert c["theKeysPartiesAndAddressesAreTheSame"] is False
+    # a step that moved the closure on before and is a trial now, undeclared
+    c = check(lambda p, w, *_: (row(w, "a1").update(trial=True, restored={}), row(w, "a1").pop("after")))
+    assert c["onlyTheDeclaredStepsLeftTheMainLine"] is False
+    # a trial with the same outcome that left, or restored, another state
+    c = check(lambda p, w, *_: row(w, "b2")["restored"].update(guardianNonce="2"))
+    assert c["theTrialsLeaveAndRestoreTheSameStates"] is False
+    c = check(lambda p, w, *_: row(w, "a2")["afterTrial"].update(spendNonce="1"))
+    assert c["theTrialsLeaveAndRestoreTheSameStates"] is False
+    # a message read before and not now
+    c = check(lambda p, w, *_: w["messages"].pop())
+    assert c["theSameMessagesAreRead"] is False
+    # a text stated to be on no line of a file and found there
+    c = check(lambda p, w, *_: p["statements"][0].update(absent=True))
+    assert c["everyQuotationIsInThePinnedSources"] is False
+    # a step with the same id that is another call
+    c = check(lambda p, *_: p["closures"][0]["script"][1].update(nonce="1"))
+    assert c["everyCommonStepIsTheSameCall"] is False
+    # a step that moved the closure on in both and left another state
+    c = check(lambda p, w, *_: row(w, "b1")["after"]["closureReports"].update(guardianNonce="2"))
+    assert c["theMainLineLeavesTheSameStateWhereTheCallsAreTheSame"] is False
+    # deployed code that differs where the plan says it does not, and the other way round
+    c = check(lambda p, w, *_: w["deployments"][0].update(runtimeSha512="zz"))
+    assert c["closureCodeDiffersAsDeclared"] is False
+    c = check(lambda p, w, *_: w["deployments"][1].update(runtimeSha512="bb"))
+    assert c["closureCodeDiffersAsDeclared"] is False
+    # a message that differs in a field the plan does not name, or does not differ in the one it names
+    c = check(lambda p, w, *_: w["messages"][0]["fields"][2].__setitem__(1, "08"))
+    assert c["messagesDifferOnlyAsDeclared"] is False
+    c = check(lambda p, w, *_: w["messages"][1]["fields"][1].__setitem__(1, "22"))
+    assert c["messagesDifferOnlyAsDeclared"] is False
+    c = check(lambda p, w, *_: w["messages"][1].update(messageBytes="4"))
+    assert c["messagesDifferOnlyAsDeclared"] is False
+    # a party whose class on a case changed, or a case that is new
+    c = check(lambda p, w, conf, *_: conf.update(table=[{"id": "P/1", "classes": {"evm": "rejected"}}, conf["table"][1]]))
+    assert c["theConformanceCasesAndClassesAreUnchanged"] is False
+    c = check(lambda p, w, conf, *_: conf.update(table=[*conf["table"], {"id": "N/2", "classes": {"evm": "rejected"}}]))
+    assert c["theConformanceCasesAndClassesAreUnchanged"] is False
+    # a quotation that is not in the pinned source
+    c = check(lambda p, w, *_: w["statements"][0].update(found=False))
+    assert c["everyQuotationIsInThePinnedSources"] is False and c["everyDispositionIsSupported"] is False
+    c = check(lambda p, w, *_: w.pop("statements"))
+    assert c["everyQuotationIsInThePinnedSources"] is False
+    # a class the measurement does not bear out
+    c = check(lambda p, *_: p["dispositions"][1].update({"class": "Behavior changed and verified"}))
+    assert c["everyDispositionIsSupported"] is False  # nothing it names answers differently
+    c = check(lambda p, *_: p["dispositions"][0].update({"class": "Documentation clarification confirmed"}))
+    assert c["everyDispositionIsSupported"] is False  # a step it names answers differently
+    c = check(lambda p, *_: p["dispositions"][0].update({"class": "Independently confirmed"}))
+    assert c["everyDispositionIsSupported"] is False
+    c = check(lambda p, *_: p["dispositions"][1].update(statements=[]))
+    assert c["everyDispositionIsSupported"] is False  # a clarification without a quotation
+    c = check(lambda p, *_: p["dispositions"][1].update(steps=["b:b4"]))
+    assert c["everyDispositionIsSupported"] is False  # a clarification of something not measured before
+    c = check(lambda p, *_: p["dispositions"][3].update(observed=""))
+    assert c["everyDispositionIsSupported"] is False
+    c = check(lambda p, w, *_: row(w, "a1").update(expect="BadNonce"))
+    assert c["everyDispositionIsSupported"] is False  # a step it names did not go as the plan expected
+
+
+def test_a_text_stated_absent_and_parts_classed_apart() -> None:
+    plan_, world, conf, earlier, lock = revision_fixture()
+    plan_["statements"].append({"id": "S2", "commit": "b", "file": "x/README.md", "text": "names none of these errors", "absent": True})
+    world["statements"].append({"id": "S2", "found": False, "statedAbsent": True})
+    plan_["dispositions"][2]["statements"] = ["S2"]
+    plan_["dispositions"][2]["parts"] = [{"class": "Unresolved", "what": "u"}, {"class": "Outside measured scope", "what": "o"}]
+    plan_["dispositions"][0]["parts"] = [{"class": "Outside measured scope", "what": "o"}]
+    r = an.revision(plan_, world, conf, earlier, lock)
+    assert r["checks"]["all"] is True
+    assert [(q["id"], q["found"], q["statedAbsent"], q["asStated"]) for q in r["statements"]][1] == ("S2", False, True, True)
+    assert r["partsClassedApart"] == {"Outside measured scope": 2, "Unresolved": 1}
+    assert r["dispositions"][2]["parts"] == plan_["dispositions"][2]["parts"] and r["dispositions"][2]["quotationsFound"] == 1
+
+
+def test_a_comparison_that_cannot_be_made_concludes_nothing() -> None:
+    plan_, world, conf, earlier, lock = revision_fixture()
+    plan_["dispositions"][0]["steps"].append("b:never")
+    with pytest.raises(an.AnalysisError, match="a step that was not made"):
+        an.revision(plan_, world, conf, earlier, lock)
+    plan_, world, conf, earlier, lock = revision_fixture()
+    plan_["dispositions"][0]["class"] = "Resolved"
+    with pytest.raises(an.AnalysisError, match="unknown class"):
+        an.revision(plan_, world, conf, earlier, lock)
+    plan_, world, conf, earlier, lock = revision_fixture()
+    world["messages"].append({"id": "b@b1/spend/A9", "profile": "b@b1/spend", "fields": [], "messageBytes": "0", "messageSha512": ""})
+    with pytest.raises(an.AnalysisError, match="read no such message"):
+        an.revision(plan_, world, conf, earlier, lock)
+
+
+def test_the_committed_plan_of_the_revision_study() -> None:
+    with open(os.path.join(REPO, "experiments", "g2s03", "plan.json"), encoding="ascii") as fh:
+        p = json.load(fh)
+    before = watched_plan()
+    assert p["labels"] == before["labels"]  # the same keys, parties and addresses: differences are the sources'
+    assert {c["commit"] for c in p["vault"]["commits"].values()} == {"0d4f53364e200eafa970dacf07418bf1f9ab1d23"}
+    assert [(f["id"], f["class"]) for f in p["dispositions"]] == [
+        ("T-A1", "Documentation clarification confirmed"),
+        ("T-A2", "Documentation clarification confirmed"),
+        ("T-A3", "Documentation clarification confirmed"),
+        ("T-A4", "Independently confirmed"),
+        ("T-A5", "Independently confirmed"),
+        ("T-A6", "Documentation clarification confirmed"),
+        ("T-A7", "Behavior changed and verified"),
+        ("T-A8", "Documentation clarification confirmed"),
+        ("T-A9", "Documentation clarification confirmed"),
+    ]
+    assert all(f["class"] in an.CLASSES for f in p["dispositions"])
+    # the derived state and rules hold for the new script as for the old one
+    t = an.transitions(p, {"transitions": watched_steps(p)})
+    assert (t["mainLine"], t["trials"], t["trialsAccepted"], t["trialsRefused"]) == (33, 166, 43, 123)
+    assert [f["parts"][0]["class"] for f in p["dispositions"] if f["id"] in ("T-A5", "T-A8")] == ["Unresolved", "Unresolved"]
+    assert sum(1 for f in p["dispositions"] for x in f["parts"] if x["class"] == "Outside measured scope") == 6
+    assert [q["id"] for q in p["statements"] if q.get("absent")] == ["S-A5-recovery"]
+    assert t["everyStructuralRuleHolds"] and t["everyStateHolds"] and t["everyTimingRuleHolds"] and t["generationsHold"]
+    by_id = {(r["closure"], r["id"]): r for r in t["steps"]}
+    # the refusal the revision adds is checked after the deadline, the nonce and the seats, and before any signature
+    for step_, rule in (
+        ("r18", "none requires a refusal"),
+        ("r17-overlap-before-signatures", "none requires a refusal"),
+        ("r17-seats-before-overlap", "BadSeats"),
+        ("r17-nonce-before-overlap", "BadNonce"),
+        ("r17-deadline-before-overlap", "Expired"),
+    ):
+        assert by_id[("recovery", step_)]["structuralRule"] == rule, step_
+    # the same roster one second apart, either side of the request's expiry
+    last, at = (
+        next(s for s in p["closures"][1]["script"] if s["id"] == i)
+        for i in ("r17-roster-seating-the-incoming-in-the-last-live-second", "r17-roster-seating-the-incoming-at-expiry")
+    )
+    r17 = next(s for s in p["closures"][1]["script"] if s["id"] == "r17")
+    expires = int(r17["at"]) + 604800 + 1209600
+    assert (
+        (int(last["at"]), int(at["at"])) == (expires - 1, expires)
+        and last["roster"] == at["roster"]
+        and (last["expect"], at["expect"]) == ("PrincipalReused", "ACCEPT")
+    )
+    # analysing it without the study it follows is refused
+    with pytest.raises(an.AnalysisError, match="exactly when the plan names one"):
+        an.analyze(p, {}, {}, {"implementations": {}}, {}, {}, {})
+    with pytest.raises(an.AnalysisError, match="exactly when the plan names one"):
+        an.analyze(before, {}, {}, {"implementations": {}}, {}, {}, {}, {"plan": {}}, {"files": {}})
+
+
+def test_the_crossed_control_plans() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("g2v_revision_controls", os.path.join(REPO, "tools", "g2v_revision_controls.py"))
+    assert spec is not None and spec.loader is not None
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    with open(os.path.join(REPO, "experiments", "g2s03", "plan.json"), encoding="ascii") as fh:
+        now = json.load(fh)
+    then = watched_plan()
+    (a, b, c), expected = tool.controls(now, then)
+    # the earlier script, unchanged, on these sources: nothing differs from the earlier plan but the commits
+    assert {k: v for k, v in a.items() if k != "vault"} == {k: v for k, v in then.items() if k != "vault"}
+    assert a["vault"]["commits"] == now["vault"]["commits"] and a["vault"]["commits"] != then["vault"]["commits"]
+    assert {k: v for k, v in a["vault"].items() if k != "commits"} == {k: v for k, v in then["vault"].items() if k != "commits"}
+    # this script on the earlier sources: the same scripts, without what is quoted from the later sources
+    assert [x["script"] for x in b["closures"]] == [x["script"] for x in now["closures"]]
+    assert b["vault"]["commits"] == then["vault"]["commits"] and "documents" not in b["vault"]
+    assert not {"statements", "dispositions", "previous"} & set(b) and b["mixedPrincipals"] == now["mixedPrincipals"]
+    # each of those two must stop at the declared step, with the other revision's outcome
+    assert [x.get("mustStopWith") for x in expected] == [
+        "recovery/r18: expected ACCEPT, observed PrincipalReused",
+        "recovery/r18: expected PrincipalReused, observed ACCEPT",
+        None,
+    ]
+    assert expected[0]["commits"] == {k: v["commit"] for k, v in now["vault"]["commits"].items()}
+    assert expected[1]["commits"] == expected[2]["commits"] == {k: v["commit"] for k, v in then["vault"]["commits"].items()}
+    # the third runs to the end: the same calls, and only the listed steps expect something else
+    stated = now["previous"]["onTheEarlierSources"]
+    assert expected[2]["mustRunToTheEnd"] is True and expected[2]["expectationsReplaced"] == len(stated) == 9
+    assert expected[2]["steps"] == sum(len(x["script"]) for x in now["closures"])
+    other = {}
+    for x, y in zip(c["closures"], now["closures"], strict=True):
+        for s1, s2 in zip(x["script"], y["script"], strict=True):
+            assert {k: v for k, v in s1.items() if k != "expect"} == {k: v for k, v in s2.items() if k != "expect"}
+            if s1["expect"] != s2["expect"]:
+                other[f"{x['id']}:{s1['id']}"] = s1["expect"]
+    assert other == stated and "recovery:r18" in stated
+    # neither input is changed; a plan with another number of declared differences, or that lists a step of the main
+    # line, or a step that answers the same on both, has no controls
+    assert "previous" in now and now["vault"]["commits"] != then["vault"]["commits"]
+    for edit, why in (
+        (lambda p: p["previous"]["differences"].append(dict(p["previous"]["differences"][0])), "exactly one step"),
+        (lambda p: p["previous"]["onTheEarlierSources"].update({"recovery:r19": "BadNonce"}), "a trial that answers differently"),
+        (lambda p: p["previous"]["onTheEarlierSources"].update({"recovery:r18": "PrincipalReused"}), "a trial that answers differently"),
+        (lambda p: p["previous"]["onTheEarlierSources"].update({"recovery:never": "ACCEPT"}), "steps of the script"),
+        (lambda p: p["previous"]["onTheEarlierSources"].pop("recovery:r18"), "the declared one among them"),
+    ):
+        q = json.loads(json.dumps(now))
+        edit(q)
+        with pytest.raises(SystemExit, match=why):
+            tool.controls(q, then)

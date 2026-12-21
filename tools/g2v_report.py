@@ -23,6 +23,7 @@ TITLES = {
     "gen2-guardian-conformance-01": "Gen-2 guardian conformance 01",
     "gen2-stateful-conformance-01": "Gen-2 stateful conformance 01",
     "gen2-stateful-conformance-02": "Gen-2 stateful conformance 02",
+    "gen2-stateful-conformance-03": "Gen-2 stateful conformance 03",
 }
 CHECKS = {
     "sourceUnitsSameSet": "the Vault's build record, its vendored sources and the upstream import closure name the same source units",
@@ -111,6 +112,222 @@ NOT_EXERCISED_FIRST = [
 ]
 
 
+NOT_EXERCISED_SECOND = [
+    "Not exercised, and so not observed: a spend to the zero address; an asset that misreports a transfer;",
+    "a key blob or a verifier whose code changes (`IdentityChanged`); a wrong proof of possession of an",
+    "incoming guardian, or of an incoming credential in the guardian closure's ML-DSA-65 leg; a party that",
+    "shares one key and not the others with a seated one; a classical cancellation in the second of its",
+    "request's initiation; a cancellation signature by the right key that is malformed or made for another",
+    "deadline; parameters other than the one delay, expiry and limit of this plan, a limit of zero",
+    "included; orders of the same acts other than the one scripted. The classical cancellation's message",
+    "and digest are the closure's own and were not rebuilt independently. A step that is accepted or",
+    "refused here says nothing of other inputs, and what a refusal is called says what the code does, not",
+    "what was intended.",
+]
+NOT_EXERCISED_THIRD = [
+    "Not exercised, and so not observed: a spend to the zero address; an asset that misreports a transfer;",
+    "a key blob or a verifier whose code changes (`IdentityChanged`); a wrong ML-DSA-65 proof of possession of the",
+    "guardian closure's incoming credential; a party that shares one kind of key and not the others with the",
+    "credential in place or with a seated guardian (the mixed parties are tried against a live request's incoming",
+    "credential only); a party that shares only its key hashes, at other key handles, with another; a classical",
+    "cancellation in the second of its request's initiation; a cancellation signature by the right key that is",
+    "malformed or made for another deadline; parameters other than the one delay, expiry and limit of this plan, a",
+    "limit of zero included; orders of the same acts other than the one scripted. The classical cancellation's",
+    "message and digest are the closure's own and were not rebuilt independently. A step that is accepted or",
+    "refused here says nothing of other inputs, and what a refusal is called says what the code does, not what was",
+    "intended.",
+]
+
+
+def short(path: str) -> str:
+    """A pinned path without the prefix every one of them has."""
+    return path.replace("prototype/vnext-kernel/", "")
+
+
+def revision_sections(r: dict) -> list[str]:
+    """Sections 10 and 11: this study beside the sealed one it follows, and the findings that revision answers."""
+    L = [
+        "## 10. Beside the previous study (not verifier conformance)",
+        "",
+        f"The previous study is `evidence/{r['previous']['evidence']}`, read as sealed. Its plan, its world record, its",
+        "analysis and its pin lock are compared with this study's. The labels, and so the keys, the parties and the",
+        "addresses, are the same in both on purpose: what differs here differs because the pinned sources do. A step is",
+        "the same call when its closure, its id and everything the plan says of the call are the same. Which",
+        "differences are expected is declared in the plan before the run; an undeclared one, or a declared one that is",
+        "not observed, fails the comparison.",
+        "",
+    ]
+    pins = r["pins"]
+    L += table(
+        ["The setting", ""],
+        [
+            ["keys deposited, the same in both studies", g(r["setting"]["keys"])],
+            ["parties then", g(r["setting"]["principalsThen"])],
+            ["parties now (the earlier ones and the mixed ones)", g(r["setting"]["principalsNow"])],
+            ["the same keys, parties, closure and asset addresses and chain in both", yes(r["setting"]["theSameKeysPartiesAndAddresses"])],
+        ],
+    )
+    L += table(
+        ["Pinned Vault files", ""],
+        [
+            ["commits then", ", ".join(f"{k} {v[:8]}" for k, v in pins["commitsThen"].items())],
+            ["commits now", ", ".join(f"{k} {v[:8]}" for k, v in pins["commitsNow"].items())],
+            ["files pinned now", g(pins["filesPinned"])],
+            ["of which the same bytes as then", g(pins["sameBytes"])],
+            ["changed", "; ".join(short(x) for x in pins["changed"]) or "none"],
+            ["read now and not then", "; ".join(short(x) for x in pins["added"]) or "none"],
+            ["read then and not now", "; ".join(short(x) for x in pins["noLongerRead"]) or "none"],
+        ],
+    )
+    L += table(
+        ["Closure", "Runtime bytes then", "Runtime bytes now", "Deployed code", "As declared"],
+        [
+            [
+                x["closure"],
+                g(x["runtimeBytesThen"]),
+                g(x["runtimeBytesNow"]),
+                "differs" if x["codeDiffers"] else "the same bytes",
+                yes(x["asDeclared"]),
+            ]
+            for x in r["closureCode"]
+        ],
+    )
+    st = r["steps"]
+    L += table(
+        ["Scripted steps", "Count"],
+        [
+            ["made in both studies", g(st["inBoth"])],
+            ["of which the same call in both", g(int(st["inBoth"]) - len(st["notTheSameCall"]))],
+            ["of which the same outcome", g(st["sameOutcome"])],
+            ["with another outcome", g(len(st["differences"]))],
+            ["made then and not now", g(len(st["removed"]))],
+            ["made now and not then", g(len(st["added"]))],
+            ["moved a closure on in both", g(st["movedTheClosureOnInBoth"])],
+            ["of which left the same reported state", g(st["ofWhichLeftTheSameState"])],
+            ["on the main line in one study and a trial in the other", ", ".join(st["leftTheMainLine"]) or "none"],
+            ["trials with the same outcome in both", g(st["trialsWithTheSameOutcomeInBoth"])],
+            ["of which left and restored the same reported states", g(st["ofWhichLeftAndRestoredTheSameStates"])],
+        ],
+    )
+    L += table(
+        [
+            "Closure",
+            "Steps then",
+            "Steps now",
+            "In both",
+            "Same outcome",
+            "Accepted in both",
+            "With the same gas",
+            "Gas difference, least to most",
+        ],
+        [
+            [
+                x["closure"],
+                g(x["stepsThen"]),
+                g(x["stepsNow"]),
+                g(x["inBoth"]),
+                g(x["sameOutcome"]),
+                g(x["acceptedInBoth"]),
+                g(x["acceptedWithTheSameGas"]),
+                f"{signed(x['gasDifferenceLeast'])} to {signed(x['gasDifferenceMost'])}",
+            ]
+            for x in st["byClosure"]
+        ],
+    )
+    L += table(
+        ["Step with another outcome", "Then", "Now", "Declared in the plan", "Why (the plan's words)"],
+        [[f"{d['closure']}:{d['id']}", d["was"], d["now"], yes(d["declared"] and d["asDeclared"]), d["why"]] for d in st["differences"]],
+    )
+    L += table(["Step made then and not now", "Why (the plan's words)"], [[f"{d['closure']}:{d['id']}", d["why"]] for d in st["removed"]])
+    L += table(
+        ["Closure", "Messages", "The same bytes as then", "Fields that differ (messages)", "Declared", "As declared"],
+        [
+            [
+                x["closure"],
+                g(x["messages"]),
+                g(x["sameBytes"]),
+                "; ".join(f"{k} ({g(n)})" for k, n in x["fieldsThatDiffer"].items()),
+                x["declared"],
+                yes(x["asDeclared"]),
+            ]
+            for x in r["messages"]
+        ],
+    )
+    c = r["conformance"]
+    L += table(
+        ["Conformance cases", "Count"],
+        [
+            ["cases then", g(c["casesThen"])],
+            ["cases now", g(c["casesNow"])],
+            ["the same case ids", yes(c["sameCaseIds"])],
+            ["cases on which every party's class is unchanged", g(c["casesWithEveryPartysClassUnchanged"])],
+        ],
+    )
+    L += table(["Check of the comparison", "Holds"], [[k, yes(v)] for k, v in r["checks"].items() if k != "all"])
+    L += [
+        "## 11. The handoff findings against the engineering response",
+        "",
+        "Each finding the previous study handed to Vault engineering, with the class this study gives the response.",
+        "\"Engineering says\" is the plan's summary of the response; the response's own words are the quotations below,",
+        'each looked for, as written, on one line of the pinned file. "Observed" is what was measured here. A class is',
+        "held to the steps the plan names under the finding: a changed behaviour needs one of them to be a step of the",
+        "previous study that answers differently now, as declared; a clarification needs its quotations in the pinned",
+        "sources and none of those steps, measured before, to answer differently; a confirmation needs those steps to",
+        "have gone as expected. Beyond the steps a finding names, the comparison of section 10 holds for every step.",
+        "A part of a finding that its class does not cover is classed apart, in the last column. What engineering",
+        "intends is quoted, not assessed.",
+        "",
+    ]
+    L += table(
+        [
+            "Finding",
+            "Class",
+            "The finding",
+            "Engineering says",
+            "Observed here",
+            "Steps (also then / unchanged / changed)",
+            "Quotations as stated",
+            "Parts classed apart",
+        ],
+        [
+            [
+                d["id"],
+                d["class"],
+                d["finding"],
+                d["engineering"],
+                d["observed"],
+                f"{g(d['steps'])} ({g(d['stepsAlsoInThePreviousStudy'])} / {g(d['ofWhichUnchanged'])} / {g(d['ofWhichChangedAsDeclared'])})",
+                f"{g(d['quotationsFound'])} of {g(d['quotations'])}",
+                "; ".join(f"{x['class']}: {x['what']}" for x in d["parts"]) or "none",
+            ]
+            for d in r["dispositions"]
+        ],
+    )
+    L += table(["Class", "Findings"], [[k, g(n)] for k, n in r["dispositionsByClass"].items()])
+    L += table(["Parts classed apart", "Count"], [[k, g(n)] for k, n in r["partsClassedApart"].items()])
+    L += table(
+        ["Quotation", "Pinned file", "Text looked for", "The plan states it is", "Found", "As stated"],
+        [
+            [
+                q["id"],
+                short(q["file"]),
+                q["text"].replace("|", "/"),
+                "on no line of the file" if q["statedAbsent"] else "in the file",
+                yes(q["found"]),
+                yes(q["asStated"]),
+            ]
+            for q in r["statements"]
+        ],
+    )
+    return L
+
+
+def signed(n: str) -> str:
+    """A gas difference with its sign."""
+    v = int(n)
+    return ("+" if v > 0 else "-" if v < 0 else "") + g(str(abs(v)))
+
+
 def render(pkg: str) -> str:
     rec = os.path.join(pkg, "records")
     a = load(os.path.join(rec, "analysis.json"))
@@ -124,6 +341,8 @@ def render(pkg: str) -> str:
         if a["inputs"][f"{name}Sha512"] != sha512_file(os.path.join(rec, rel)):
             raise SystemExit(f"records/{rel} is not the record the analysis read")
     behaviour = a.get("behaviourObserved", {"all": True})
+    if not all(v is True for v in a.get("revision", {"checks": {}})["checks"].values()):
+        raise SystemExit(f"the analysis does not hold: {[k for k, v in a['revision']['checks'].items() if v is not True]}")
     if a["ok"]["all"] is not True or not all(v is True for v in a["ok"].values()) or not all(v is True for v in behaviour.values()):
         raise SystemExit(f"the analysis does not hold: {[k for k, v in a['ok'].items() if v is not True]}")
     world = load(os.path.join(rec, "world.json"))
@@ -470,16 +689,7 @@ def render(pkg: str) -> str:
                     "accounting of the classical cancellation: the count and the seconds the closure reports, against its",
                     "limit and against the bound it reports itself, which must be the plan's arithmetic.",
                     "",
-                    "Not exercised, and so not observed: a spend to the zero address; an asset that misreports a transfer;",
-                    "a key blob or a verifier whose code changes (`IdentityChanged`); a wrong proof of possession of an",
-                    "incoming guardian, or of an incoming credential in the guardian closure's ML-DSA-65 leg; a party that",
-                    "shares one key and not the others with a seated one; a classical cancellation in the second of its",
-                    "request's initiation; a cancellation signature by the right key that is malformed or made for another",
-                    "deadline; parameters other than the one delay, expiry and limit of this plan, a limit of zero",
-                    "included; orders of the same acts other than the one scripted. The classical cancellation's message",
-                    "and digest are the closure's own and were not rebuilt independently. A step that is accepted or",
-                    "refused here says nothing of other inputs, and what a refusal is called says what the code does, not",
-                    "what was intended.",
+                    *(NOT_EXERCISED_THIRD if "revision" in a else NOT_EXERCISED_SECOND),
                 ]
             ),
             "",
@@ -576,6 +786,8 @@ def render(pkg: str) -> str:
                 for r in tr["steps"]
             ],
         )
+    if "revision" in a:
+        L += revision_sections(a["revision"])
     return "\n".join(L).rstrip("\n") + "\n"
 
 

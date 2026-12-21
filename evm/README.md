@@ -430,6 +430,45 @@ different, with the line `controls.json` names; the third must run to the end. O
 minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-03.md`,
 `research/gen2-stateful-conformance-03-results.md`, `evidence/gen2-stateful-conformance-03`.
 
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+The same runner with `../experiments/g2v02/plan.json` and `g2v02-vault.lock.json`: a plan of version 4
+(`src/g2v_v4.mjs`). Both closures, the fixtures and the documents quoted are read from one Vault commit, under one
+`--vault` name. What only this plan format has:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `verifiers` | plan | the verifiers by name: `primary` (the first deployment, where every key is published), `build` (another deployment of the build under test over a named helper: the same helper gives the same code at another address, another helper other code), `raw` (a stand-in given as runtime bytes), `fixture` (compiled from a pinned Vault source; `switchable` with how it starts), `absent` (an address with no code) |
+| `supported` | plan | the deployments every case and the battery are put to, the first being the one the conformance verdict is about |
+| `republished` | plan | a key published a second time at another deployment: a party of its own with another handle and the same keys |
+| `knownAnswer` | plan | the key, the fixed text and the context of the one signature a recovery closure commits to |
+| `vault.fixtures` | plan | the fixture sources, pinned with the rest |
+| `kind`, `initial.verifier`, `eligible`, `knownAnswer` | closure | which contract it is, the verifier it is born over, the two code hashes named at birth (or `none`), and which answer it commits to |
+| `incomingVerifier`, `handle` | step | the verifier a replacement or a replacing recovery names, and the party whose handle a replacement offers |
+| `omit`, `unsigned`, `continuity`, `continuityFor`, `signedFor`, `pqFrom`, `keep` | trial | a leg left out; no signature at all; another continuity leg; the continuity leg made for another verifier; the ML-DSA-65 legs made over the message for another verifier, credential, kind of recovery or vault; the ML-DSA-65 legs of an earlier step that was kept |
+| `knownAnswer`, `gas` | step | which answer a replacing initiation carries; the gas limit of the transaction. The second derivation refuses a limit in the band just above the probe's allowance, and a call that would go on past the probe under a stated limit |
+| `switch` | step of a main line | flips a switchable fixture: no call of the closure |
+| `head`, `verifiers` | profile | which verifier the head of a message names (the one in place, the incoming one, or the one a recorded request names) and every verifier the message carries |
+| `boundaries`, `discrepancies`, `recordedFigures` | plan | what a property rests on (`dependsOn`: varied here; `read`: stated by the sources, not varied), what is handed to engineering, and which scripted call stands beside which figure of the Vault's records, each tied to steps and quotations |
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2v02/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault lifecycle=VAULT_24EC370D --pins g2v02-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases and the battery are as before. The `run` phase puts every case to every deployment under `supported`, and
+every valid case to each of them again under a handle published a second time. The analysis derives every outcome
+and state a second time from the plan alone (`python/walletwall_quantum/g2v/lifecycle.py`) and reports two verdicts
+beside `ok`: `lifecycleObserved` and `interoperability`; it exits nonzero if any fails.
+
+The controls: `python -I ../tools/g2v_lifecycle_controls.py ../experiments/g2v02/plan.json OUT/controls` writes five
+plans, each the committed plan with one expectation replaced, and `controls.json`, which says what each must do. The
+world phase of each, under the committed pin lock, must stop at the step or the profile named, with the committed
+plan's answer observed. One run of the study takes about five minutes. Results and their interpretation:
+`research/GEN2-VERIFIER-CONFORMANCE-02.md`, `research/gen2-verifier-conformance-02-results.md`,
+`evidence/gen2-verifier-conformance-02`.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

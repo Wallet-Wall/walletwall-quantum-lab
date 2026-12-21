@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, closureFiles, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, readForward } from '../src/g2v_rules.mjs';
+import { CREDENTIAL_UNITS, OUT_OF_GAS_MARGIN, SPEND_UNITS, SPIKE_FILES, VAULT_FILES, VENDORED_UNITS, closureFiles, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, planProblemsV4, readForward } from '../src/g2v_rules.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url);
 const plan = () => JSON.parse(readFileSync(here('../../experiments/g2v01/plan.json'), 'utf8'));
@@ -379,4 +379,191 @@ test('the revision plan is the previous plan on one later commit, but for the de
   });
   assert.deepEqual([...declared], ['recovery:r18']);
   assert.deepEqual([step(a, 1, 'r18').expect, step(b, 1, 'r18').expect, step(b, 1, 'r18').trial], ['ACCEPT', 'PrincipalReused', true]);
+});
+
+// ---- a plan that scripts the verifier's own lifecycle (Gen-2 verifier conformance 02)
+const plan6 = () => JSON.parse(readFileSync(here('../../experiments/g2v02/plan.json'), 'utf8'));
+const lock6 = JSON.parse(readFileSync(here('../g2v02-vault.lock.json'), 'utf8'));
+const vault = (p, id) => p.closures.find((c) => c.id === id);
+const call6 = (p, id, name) => vault(p, id).script.find((s) => s.id === name);
+const verifier6 = (p, id) => p.verifiers.find((v) => v.id === id);
+
+test('the committed lifecycle plan can be run, and each kind of defect in it is named', () => {
+  assert.deepEqual(planProblemsV4(plan6()), []);
+  const broken = [
+    // the verifiers
+    [(p) => (verifier6(p, 'v1').kind = 'primary'), /verifier v1: the first verifier, and only the first, is the first deployment/],
+    [(p) => (verifier6(p, 'v0').kind = 'build'), /verifier v0: the first verifier, and only the first, is the first deployment/],
+    [(p) => delete verifier6(p, 'w0').helper, /verifier w0: a build names its helper/],
+    [(p) => (verifier6(p, 'dead').runtime = 'zz'), /verifier dead: a stand-in states its runtime code/],
+    [(p) => (verifier6(p, 'sw').fixture = 'unknown'), /verifier sw: a fixture names a pinned fixture/],
+    [(p) => (verifier6(p, 'sw').args = ['verifier:nowhere']), /verifier sw: a fixture names a pinned fixture and arguments the runner can supply/],
+    [(p) => (verifier6(p, 'v1').switchable = true), /verifier v1: only a fixture can be switched/],
+    [(p) => delete verifier6(p, 'sw').initially, /verifier sw: only a fixture can be switched, and it states how it starts/],
+    [(p) => (verifier6(p, 'true').what = ''), /verifier true: it does not say what it is/],
+    [(p) => p.verifiers.push(structuredClone(verifier6(p, 'v2'))), /verifier v2: an id of its own/],
+    [(p) => (p.vault.fixtures[0].commit = 'elsewhere'), /fixture switchable: an id of its own, a file under a named commit and a contract/],
+    [(p) => (p.vault.fixtures[1].file = '../outside.sol'), /fixture weak/],
+    [(p) => (p.supported = ['v1', 'v0']), /supported: the first deployment and at least one other build/],
+    [(p) => (p.supported = ['v0']), /supported: the first deployment and at least one other build/],
+    [(p) => p.supported.push('dead'), /supported: the first deployment and at least one other build of the code under test/],
+    [(p) => (p.republished.c0r.at = 'v0'), /republished c0r: a name of its own, a principal, and a supported deployment other than the first/],
+    [(p) => (p.republished.c0r.of = 'nobody'), /republished c0r/],
+    [(p) => (p.republished.c1 = { of: 'c0', at: 'v1' }), /republished c1/],
+    [(p) => (p.knownAnswer.principal = 'c0'), /knownAnswer: a key, the principal that holds it, a message and a context/],
+    [(p) => (p.knownAnswer.message = 'short'), /knownAnswer/],
+    // the keys
+    // the invalid cases made with "a key that holds no role" use the first key that signs no profile: it must be the free one
+    [(p) => (p.keys.push(p.keys.shift()), (p.profiles = p.profiles.filter((q) => q.signer !== 'G2'))), /keys: the key that serves no principal must be the first that signs no profile/],
+    [(p) => delete p.principals.ka, /keys: exactly one key must serve no principal/],
+    // the vaults
+    [(p) => (vault(p, 'va').kind = 'other'), /closure va: unknown kind/],
+    [(p) => (vault(p, 'va').eligible = ['w0', 'v0']), /closure va: its eligible set is the verifier it is born over and one other, or none/],
+    [(p) => (vault(p, 'va').eligible = ['v0', 'nowhere']), /closure va: its eligible set/],
+    [(p) => (vault(p, 'va').initial.verifier = 'nowhere'), /closure va: its initial credential is a principal and its initial verifier a verifier/],
+    [(p) => (vault(p, 'va').initial.roster = ['g0', 'g1', 'g2']), /closure va: a recovery closure, and no other, has a roster of three principals/],
+    [(p) => delete vault(p, 'ra').initial.roster, /closure ra: a recovery closure, and no other, has a roster/],
+    [(p) => delete vault(p, 'ra').parameters.probeGas, /closure ra: a recovery closure states its delay, its expiry, its limit, its probe allowance and the known answer/],
+    [(p) => (vault(p, 'rk').knownAnswer = 'empty'), /closure rk: a recovery closure states/],
+    [(p) => (vault(p, 'ra').knownAnswer = 'damaged'), /closure ra: a recovery closure states its delay, its expiry, its limit, its probe allowance and the known answer it commits to/],
+    [(p) => (call6(p, 'va', 'a2').continuityFor = { incomingVerifier: 'v2' }), /closure va, step a2: a continuity leg made for another verifier is offered in a trial replacement only/],
+    [(p) => (call6(p, 'va', 'a1-continuity-signed-for-another-deployment').continuityFor = { incomingVerifier: 'nowhere' }), /a continuity leg made for another verifier is offered in a trial replacement only, and names that verifier/],
+    [(p) => (vault(p, 'ra').constructor[1] = 'verifier:nowhere'), /closure ra: a constructor argument is not one the runner can supply/],
+    [(p) => (vault(p, 'ra').constructor[8] = 'commitment:empty'), /closure ra: a constructor argument/],
+    [(p) => (vault(p, 'ra').initial.credential = 'ka'), /closure ra: the party of the known answer holds a place/],
+    [(p) => (vault(p, 'rb').records = ['README.md']), /closure rb: its measurement record is not read/],
+    [(p) => (vault(p, 'rn').mint = 'much'), /closure rn: the amount minted to it is not stated/],
+    [(p) => p.closures.push(structuredClone(vault(p, 'vs'))), /closures: distinct ids/],
+    // the steps
+    [(p) => (call6(p, 'va', 'a2').act = 'initiateRecovery'), /closure va, step a2: unknown act for a closure of this kind/],
+    [(p) => (call6(p, 'ra', 'b3').act = 'replaceVerifier'), /closure ra, step b3: unknown act for a closure of this kind/],
+    [(p) => delete call6(p, 'va', 'a2').incomingVerifier, /closure va, step a2: replaceVerifier needs incomingVerifier/],
+    [(p) => (call6(p, 'va', 'a2').incomingVerifier = 'nowhere'), /closure va, step a2: it names no verifier/],
+    [(p) => (call6(p, 'va', 'a4').handle = 'nobody'), /closure va, step a4: handle names no party/],
+    [(p) => (call6(p, 'va', 'a2').expect = 'BadNonce'), /closure va, step a2: a step of the main line must be accepted/],
+    [(p) => (call6(p, 'va', 'a2').at = call6(p, 'va', 'a1').at), /closure va, step a2: its block time is not after the chain's/],
+    [(p) => delete call6(p, 'va', 'a2').at, /closure va, step a2: no pinned block time/],
+    [(p) => (call6(p, 'va', 'a2').what = ''), /closure va, step a2: it does not say what it shows/],
+    [(p) => (call6(p, 'va', 'a2').omit = ['pq']), /closure va, step a2: a leg is left out in a trial only/],
+    [(p) => (call6(p, 'va', 'a1-replacement-classical-only').omit = ['everything']), /a leg is left out in a trial only, and it is one of ecdsa, pq, continuity/],
+    [(p) => (call6(p, 'va', 'a2').unsigned = true), /closure va, step a2: only a trial that is refused may go unsigned/],
+    [(p) => (call6(p, 'va', 'a1-replacement-by-the-other-named-code').unsigned = true), /only a trial that is refused may go unsigned/],
+    [(p) => (call6(p, 'va', 'a2').continuity = 'authorization'), /closure va, step a2: another continuity leg is offered in a trial replacement only/],
+    [(p) => (call6(p, 'va', 'a1-replacement-authorization-as-continuity').continuity = 'something'), /another continuity leg is offered in a trial replacement only/],
+    [(p) => (call6(p, 'va', 'a2-earlier-spend-sent-again').of = 'a1-replacement-classical-only'), /a replay is a trial of an earlier step that was kept/],
+    [(p) => (call6(p, 'va', 'a2-earlier-pq-signature-with-a-fresh-ecdsa').pqFrom = 'a5'), /signatures are taken from an earlier step that was kept, in a trial/],
+    [(p) => (call6(p, 'va', 'a0-spend-with-the-next-nonce').keep = false), /keep is stated as true or not at all/],
+    [(p) => (call6(p, 'va', 'a1-replacement-signed-for-another-vault').signedFor = { closure: 'ra' }), /signedFor names, in a trial, another verifier, another incoming credential, the ordinary recovery, or an earlier closure of the same contract/],
+    [(p) => (call6(p, 'va', 'a1-replacement-signed-for-another-vault').signedFor = { closure: 'vt' }), /signedFor names/],
+    [(p) => (call6(p, 'ra', 'b2-approvals-for-another-deployment').signedFor = { closure: 'va' }), /closure ra, step b2-approvals-for-another-deployment: signedFor names/],
+    [(p) => (call6(p, 'va', 'a1-replacement-signed-for-another-deployment').signedFor = { ordinary: true }), /signedFor names/],
+    [(p) => (call6(p, 'va', 'a2').signedFor = { incomingVerifier: 'v2' }), /closure va, step a2: signedFor names, in a trial/],
+    [(p) => (call6(p, 'ra', 'b3').knownAnswer = 'whatever'), /closure ra, step b3: a known answer is offered to a replacing initiation/],
+    [(p) => (call6(p, 'ra', 'b1').knownAnswer = 'committed'), /closure ra, step b1: a known answer is offered to a replacing initiation/],
+    [(p) => (call6(p, 'ra', 'b3').seats = [['1', 'g1'], ['0', 'g0']]), /closure ra, step b3: two different seats in increasing order/],
+    [(p) => (call6(p, 'ra', 'b2-seats-out-of-order').seats = [['0', 'g0'], ['1', 'g1']]), /a trial of bad seats gives seats that are in order/],
+    [(p) => delete call6(p, 'ra', 'b2-seats-out-of-order').unsigned, /a trial of bad seats goes unsigned/],
+    [(p) => (call6(p, 'ra', 'b2-nonce-before-the-seats').expect = 'BadSeats'), /closure ra, step b2-nonce-before-the-seats: alsoBadSeats marks a trial refused for something checked before its seats/],
+    [(p) => (call6(p, 'ra', 'b3').alsoBadSeats = true), /closure ra, step b3: alsoBadSeats marks a trial refused/],
+    [(p) => (call6(p, 'ra', 'b3').seats[1][1] = 'nobody'), /closure ra, step b3: a seat is signed by no principal/],
+    [(p) => (call6(p, 'ra', 'b1-probe-with-a-million-gas').gas = 'little'), /gas is not a number/],
+    [(p) => (call6(p, 'ra', 'b0').trial = true), /closure ra, step b0: a fixture that can be switched is flipped, on the main line/],
+    [(p) => (call6(p, 'ra', 'b0').to = 'off'), /closure ra, step b0: a fixture that can be switched is flipped/],
+    [(p) => (call6(p, 'ra', 'b0').fixture = 'sw2'), /closure ra, step b0: a fixture that can be switched is flipped/],
+    [(p) => (call6(p, 'rs', 's4').to = 'off'), /closure rs, step s4: a fixture that can be switched is flipped/],
+    [(p) => (vault(p, 'rn').script = []), /closure rn: no script/],
+    // the profiles
+    [(p) => (profile(p, 'va@a1/spend').closure = 'nowhere'), /profile va@a1\/spend: unknown closure/],
+    [(p) => (profile(p, 'va@a1/spend').contract = 'Other'), /profile va@a1\/spend: its source and contract are not its closure's/],
+    [(p) => (profile(p, 'va@a1/spend').stage = 'va:a1-replacement-nonce-ahead'), /profile va@a1\/spend: its stage is no step of the main line of its closure/],
+    [(p) => (profile(p, 'va@a1/spend').stage = 'ra:b1'), /profile va@a1\/spend: its stage is no step of the main line of its closure/],
+    [(p) => (profile(p, 'va@a1/spend').signer = 'C1'), /profile va@a1\/spend: signer C1 is not the key of its signing party/],
+    [(p) => (profile(p, 'va@a5/spend').signer = 'C1'), /profile va@a5\/spend: signer C1 is not the key of its signing party/],
+    [(p) => (profile(p, 'va@a3/replace').bind.next = 'nobody'), /profile va@a3\/replace: role next is bound to no party/],
+    [(p) => (profile(p, 'va@a1/replace').verifiers.incomingVerifier = 'nowhere'), /profile va@a1\/replace: incomingVerifier names no verifier/],
+    [(p) => (profile(p, 'va@a1/replace').verifiers.other = 'v1'), /profile va@a1\/replace: other names no verifier/],
+    [(p) => delete profile(p, 'va@a1/replace').verifiers.incomingVerifier, /profile va@a1\/replace: an argument is not one the runner can supply/],
+    [(p) => (profile(p, 'va@a1/spend').head = 'elsewhere'), /profile va@a1\/spend: it does not say which verifier its head names/],
+    [(p) => delete profile(p, 'va@a1/spend').expect.verifierGeneration, /profile va@a1\/spend: it does not state the verifier generation it expects/],
+    [(p) => (profile(p, 'va@a1/spend').expect.credentialGeneration = '0'), /profile va@a1\/spend: a credential generation is expected exactly in a recovery closure/],
+    [(p) => delete profile(p, 'ra@b1/spend').expect.credentialGeneration, /profile ra@b1\/spend: a credential generation is expected exactly in a recovery closure/],
+    [(p) => (profile(p, 'va@a1/spend').layout[7][1] = '32'), /profile va@a1\/spend: field verifierGeneration is 8 bytes, the layout says 32/],
+    [(p) => (profile(p, 'va@a1/spend').layout[5][0] = 'incomingVerifier'), /profile va@a1\/spend: field incomingVerifier is not one the runner can obtain/],
+    [(p) => (profile(p, 'va@a1/spend').layout[0][0] = 'something'), /profile va@a1\/spend: field something is not one the runner can obtain/],
+    [(p) => (profile(p, 'va@a1/spend').messageBytes = '445'), /profile va@a1\/spend: the layout is 444 bytes, messageBytes says 445/],
+    [(p) => (profile(p, 'va@a1/spend').context = profile(p, 'va@a1/replace').context), /profile va@a1\/replace: its context is another profile's/],
+    [(p) => (profile(p, 'ra@b7/recover-possession').head = 'inPlace'), /profile ra@b7\/recover-possession: a head that names the request's verifier belongs to a message that names the whole request/],
+    [(p) => delete profile(p, 'ra@b7/recover-possession').expect.expiresAt, /profile ra@b7\/recover-possession: expiresAt is expected exactly when its layout names it/],
+    [(p) => (profile(p, 'ra@b7/quorum-cancel/seat0').expect.executableAt = '5'), /profile ra@b7\/quorum-cancel\/seat0: executableAt is expected exactly when its layout names it/],
+    [(p) => (profile(p, 'ra@b7/quorum-cancel/seat0').expect.requestNonce = '7'), /profile ra@b7\/quorum-cancel\/seat0: an act's nonce equals the request's nonce/],
+    [(p) => delete profile(p, 'ra@b7/quorum-cancel/seat0').seat, /profile ra@b7\/quorum-cancel\/seat0: a seat is stated exactly when the message function takes one/],
+    [(p) => delete profile(p, 'ra@b13/spend').superseded, /profile ra@b13\/spend: its superseded key must be C0, the holder of its role before the last change/],
+    [(p) => (profile(p, 'ra@b16/spend').superseded = 'C0'), /profile ra@b16\/spend: its superseded key must be C1/],
+    [(p) => (profile(p, 'ra@b1/spend').superseded = 'C1'), /profile ra@b1\/spend: its superseded key must be absent/],
+    [(p) => (profile(p, 'ra@b1/known-answer').layout = [['knownAnswerText', '63']]), /profile ra@b1\/known-answer: a message with no head is the known answer's text/],
+    [(p) => (profile(p, 'ra@b1/known-answer').signer = 'C0'), /profile ra@b1\/known-answer/],
+    [(p) => (p.profiles = []), /no profile/],
+    // the quotations, the boundaries and what is handed over
+    [(p) => p.vault.documents.shift(), /statement T-1: its file is not one the plan pins/],
+    [(p) => (p.statements[0].text = 'too short'), /statement V-1: a quotation is at least twelve printable ASCII characters of one line/],
+    [(p) => p.statements.push(structuredClone(p.statements[0])), /statement V-1: duplicate id/],
+    [(p) => (p.boundaries[0].dependsOn = ['luck']), /boundary TB-1: it depends on one or more of genesis configuration, verifier correctness, verifier availability/],
+    [(p) => (p.boundaries[0].dependsOn = []), /boundary TB-1: it depends on one or more of/],
+    [(p) => (p.boundaries[8].read = ['luck']), /boundary TB-9: it depends on one or more of/],
+    [(p) => (p.boundaries[0].read = ['genesis configuration']), /boundary TB-1: what was varied here is not also given as read/],
+    [(p) => p.boundaries[0].steps.push('va:a99'), /boundary TB-1: va:a99 is no step/],
+    [(p) => (p.boundaries[0].steps = []), /boundary TB-1: no step is named/],
+    [(p) => p.boundaries[0].statements.push('X-9'), /boundary TB-1: X-9 is no statement/],
+    [(p) => delete p.boundaries[0].observed, /boundary TB-1: it states a property and what was observed/],
+    [(p) => p.boundaries.push(structuredClone(p.boundaries[0])), /boundary TB-1: duplicate id/],
+    [(p) => (p.discrepancies[0].kind = 'Opinion'), /discrepancy L-1: unknown kind/],
+    [(p) => delete p.discrepancies[0].action, /discrepancy L-1: no action/],
+    [(p) => (p.discrepancies[0].measured = ''), /discrepancy L-1: no measured/],
+    [(p) => p.discrepancies[0].steps.push('ra:b99'), /discrepancy L-1: ra:b99 is no step/],
+    [(p) => p.discrepancies[0].statements.push('X-9'), /discrepancy L-1: X-9 is no statement/],
+    [(p) => p.discrepancies.push(structuredClone(p.discrepancies[0])), /discrepancy L-1: duplicate id/],
+    // what every plan since the second states
+    [(p) => (p.vault.commits.lifecycle.commit = 'abc'), /vault commit lifecycle: not a full commit hash/],
+    [(p) => (p.vault.spikeFrom = 'elsewhere'), /vault.spikeFrom names no commit/],
+    [(p) => delete p.firstBlockTime, /firstBlockTime: the time of the chain's first block is not pinned/],
+    [(p) => (p.storageSlots = '8'), /storageSlots: from 48 to 256 slots/],
+    [(p) => (p.negativeBaseAct = 'A9'), /negativeBaseAct names no act/],
+  ];
+  for (const [edit, want] of broken) {
+    const p = plan6();
+    edit(p);
+    assert.match(planProblemsV4(p).join('; '), want, String(edit));
+  }
+});
+
+test('the lifecycle plan pins one commit, and its lock lists exactly the files it reads there', () => {
+  const p = plan6();
+  assert.deepEqual(Object.keys(p.vault.commits), ['lifecycle']);
+  const commit = p.vault.commits.lifecycle.commit;
+  assert.deepEqual(lock6.commits, { lifecycle: commit });
+  const read = new Set([...SPIKE_FILES, ...p.closures.flatMap((c) => closureFiles(c)), ...p.vault.documents.map((d) => d.file), ...p.vault.fixtures.map((f) => f.file)]);
+  assert.deepEqual(Object.keys(lock6.files), [...read].sort().map((f) => `${commit}/${f}`));
+  for (const digest of Object.values(lock6.files)) assert.match(digest, /^[0-9a-f]{128}$/);
+  // every closure of one contract is read from the same files, and both contracts are scripted
+  assert.deepEqual([...new Set(p.closures.map((c) => c.contractFile))].length, 2);
+  assert.deepEqual([...new Set(p.closures.map((c) => `${c.kind}:${c.contract}`))].sort(), ['verifier:VaultPqVerifierClosurePrototype', 'verifierRecovery:VaultPqVerifierRecoveryClosurePrototype']);
+});
+
+test('the lifecycle plan scripts what the study is about', () => {
+  const p = plan6();
+  const acts = (kind) => new Set(p.closures.filter((c) => c.kind === kind).flatMap((c) => c.script.map((s) => s.act)));
+  assert.deepEqual([...acts('verifier')].sort(), ['replaceVerifier', 'replay', 'spend']);
+  assert.deepEqual([...acts('verifierRecovery')].sort(), ['cancelRecovery', 'cancelRecoveryByQuorum', 'executeRecovery', 'initiateRecovery', 'initiateVerifierRecovery', 'replay', 'spend', 'switch']);
+  // the verifier in place stops answering and answers again while a request is pending, on the main line
+  const flips = vault(p, 'ra').script.filter((s) => s.act === 'switch').map((s) => s.to);
+  assert.deepEqual(flips, ['on', 'off', 'on', 'off', 'on', 'off']);
+  // and the replacement a request names stops answering, and answers again, between its initiation and its execution
+  assert.deepEqual(vault(p, 'rs').script.filter((s) => s.act === 'switch').map((s) => [s.fixture, s.to]), [['sx', 'on'], ['sx', 'off'], ['sx', 'on']]);
+  // both closures change their verifier on the main line, and one vault of each contract never has a working one
+  assert.ok(vault(p, 'va').script.filter((s) => !s.trial && s.act === 'replaceVerifier').length >= 2);
+  assert.ok(vault(p, 'ra').script.some((s) => !s.trial && s.act === 'executeRecovery'));
+  for (const id of ['vs', 'rn']) assert.ok(vault(p, id).script.every((s) => s.trial && s.expect !== 'ACCEPT'), id);
+  // every other supported deployment is other code or another address of the same code, and both kinds are there
+  const helpers = p.supported.map((id) => verifier6(p, id).helper ?? 'primary');
+  assert.ok(helpers.filter((h) => h === 'primary').length >= 2 && new Set(helpers).size >= 2);
 });

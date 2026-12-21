@@ -290,6 +290,26 @@
 - **The ambiguities reported are questions.** The lab changed no contract and proposes no change.
 - **The other limits of Gen-2 stateful conformance 01 apply unchanged.**
 
+## The revised recovery closure (Gen-2 stateful conformance 03)
+
+- **Behaviour observed on 199 calls at one pinned revision,** in one order, with one delay, one expiry and one limit.
+  Not end-to-end authorization assurance, not a review of the change, and no statement that the change is right.
+- **Intent is quoted, not assessed.** A quotation found in a pinned file shows that the sources say it. A class given
+  to a finding is the lab's reading; the analysis refuses a class the measurement contradicts and cannot show that a
+  class is the best one.
+- **The comparison rests on the same labels in both studies** and compares outcomes, reported states, message fields,
+  deployed code and gas. It does not compare traces.
+- **Of the three kinds of key the revised check compares, two were told apart.** A party sharing only its key hashes,
+  at other key handles, was not built, and the mixed parties were tried against a live request's incoming credential
+  only.
+- **"Unreachable" is not shown.** The one path by which an execution was refused for the roster in the earlier study
+  now stops earlier; no other path was tried.
+- **Not measured:** a classical cancellation in the block of its request's initiation; a limit of zero; the Vault's
+  own suite; any closure other than the two read.
+- **The earlier packages describe the revisions they pinned.** They are unchanged, and are not evidence about this
+  revision.
+- **The other limits of Gen-2 stateful conformance 02 apply unchanged.**
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

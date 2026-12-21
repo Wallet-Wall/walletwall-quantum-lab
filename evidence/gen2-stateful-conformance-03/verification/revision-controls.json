@@ -1,0 +1,60 @@
+{
+  "allAsDeclared": true,
+  "commit": "43230b24b51de1e64f1128a32c2bc4a0518b845e",
+  "controls": [
+    {
+      "commits": {
+        "guardian": "0d4f53364e200eafa970dacf07418bf1f9ab1d23",
+        "recovery": "0d4f53364e200eafa970dacf07418bf1f9ab1d23"
+      },
+      "control": "earlier-script-on-these-sources",
+      "exit": "1",
+      "mustStopWith": "recovery/r18: expected ACCEPT, observed PrincipalReused",
+      "pins": {
+        "filesPinned": "25",
+        "ofWhichTheBytesOfTheCommittedLock": "25"
+      },
+      "pinsAgree": true,
+      "stopped": true,
+      "stoppedWith": "recovery/r18: expected ACCEPT, observed PrincipalReused",
+      "what": "the script of the earlier study, unchanged, on the sources this study pins"
+    },
+    {
+      "commits": {
+        "guardian": "9891c747abc13256dccdf51e50857ef5b2dce7e0",
+        "recovery": "829f7fa1f4d1edae1fda118df8664499571d9be1"
+      },
+      "control": "this-script-on-the-earlier-sources",
+      "exit": "1",
+      "mustStopWith": "recovery/r18: expected PrincipalReused, observed ACCEPT",
+      "pins": {
+        "filesPinned": "40",
+        "ofWhichTheBytesOfTheCommittedLock": "40"
+      },
+      "pinsAgree": true,
+      "stopped": true,
+      "stoppedWith": "recovery/r18: expected PrincipalReused, observed ACCEPT",
+      "what": "the script of this study on the sources the earlier study pinned, without what it quotes from the later ones"
+    },
+    {
+      "commits": {
+        "guardian": "9891c747abc13256dccdf51e50857ef5b2dce7e0",
+        "recovery": "829f7fa1f4d1edae1fda118df8664499571d9be1"
+      },
+      "control": "this-script-on-the-earlier-sources-as-they-answer",
+      "exit": "0",
+      "expectationsReplaced": "9",
+      "mustRunToTheEnd": true,
+      "pins": {
+        "filesPinned": "40",
+        "ofWhichTheBytesOfTheCommittedLock": "40"
+      },
+      "pinsAgree": true,
+      "ranToTheEnd": true,
+      "steps": "199",
+      "stepsMade": "199",
+      "what": "the same, with the expectation of each step that tells the revisions apart replaced by what the plan states the earlier sources answer"
+    }
+  ],
+  "statement": "A difference between two studies could be the sources, or a harness that no longer tells the two revisions apart. Three plans are derived by tools/g2v_revision_controls.py and run with the ordinary runner, each under a pin lock written for it, which agrees file for file with the committed lock of the sources it reads: the earlier study's script, unchanged, on the sources this study pins; this study's script on the sources the earlier study pinned; and that script again with the expectation of each step that tells the revisions apart replaced by what the plan states the earlier sources answer. The first two stopped at the step the plan declares as different, with the outcome of the other revision, and wrote no world record. The third ran to the end."
+}

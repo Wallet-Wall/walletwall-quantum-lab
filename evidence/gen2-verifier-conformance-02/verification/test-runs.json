@@ -1,0 +1,8 @@
+{
+  "commit": "ecfe8f12fed6bb1ff174f87593dec8d676b89a57",
+  "nodeSuite": "node --test evm/test/lock.test.mjs evm/test/slh_rules.test.mjs evm/test/hbf_rules.test.mjs evm/test/shf_rules.test.mjs evm/test/emc_upstream.test.mjs evm/test/vreg_rules.test.mjs evm/test/vreg_gates.test.mjs evm/test/g2v_rules.test.mjs",
+  "nodeSummary": "83 of 83 passed",
+  "passed": "1266",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1; tests that need external batteries skip when the batteries are not named in the environment)",
+  "summary": "1266 passed, 2 skipped in 52.63s"
+}

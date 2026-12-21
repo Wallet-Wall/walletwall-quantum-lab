@@ -316,6 +316,21 @@ the harness refuses to run if any differs. The two commits the earlier studies p
 by the replays of those studies and by two crossed controls. Nothing else is new: the compilers, the batteries, the six
 implementations and the harness's packages are those of the earlier studies, and no package was installed.
 
+## The inputs of Gen-2 verifier conformance 02
+
+One more commit of the public Vault repository, read and never carried in this repository:
+`24ec370dcb5476d4b91914c40389cc17166a779a`, the head of public draft pull request 267 when read, verified against the
+public repository before pinning and fetched by its hash. Both closures, two test fixtures, the trust-boundaries
+document and the verifier's vendored sources are read from it; `evm/g2v02-vault.lock.json` holds the SHA-512 of each of
+the 28 files read, and the harness refuses to run if any differs. The heads of pull requests 264 and 266 were fetched
+as well, only to compare the trees of the directories read; no file of them is compiled or run. After the pin each of
+the three pull requests was moved once more, by a merge of the repository's main; those later heads were fetched by
+hash too, and the directory that holds every file read is the same tree at each as at the head read. The fixtures are
+compiled with the closures' compiler and stand for a verifier that fails; they are test code of the Vault and are
+never called verifiers here. The commits the earlier studies pinned are still read, unchanged, by the replays of
+those studies. Nothing else is new: the compilers, the batteries, the six implementations and the harness's packages
+are those of the earlier studies, and no package was installed.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

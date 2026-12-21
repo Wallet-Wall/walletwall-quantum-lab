@@ -1,0 +1,182 @@
+{
+  "allIdentical": true,
+  "commit": "ecfe8f12fed6bb1ff174f87593dec8d676b89a57",
+  "statement": "The five earlier studies that use this harness were run again with this commit's code (the runner, the case builder and the analysis, which this increment extends), each from its own plan and pins. Each record they produced was compared with the record of the same name in that study's sealed package, byte for byte. Their packages are not touched: they are read.",
+  "studies": {
+    "gen2-guardian-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        },
+        {
+          "identical": true,
+          "record": "records/native.json"
+        },
+        {
+          "identical": true,
+          "record": "records/cases-index.json"
+        },
+        {
+          "identical": true,
+          "record": "records/analysis.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/verdicts.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/battery.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/environment.json"
+        }
+      ],
+      "sealedPackageIdentity": "c2cac32c1104457618fb0d68f1eb9065bda0f8fb38782cdfede6ac4a865f7d285d61aeb239d2d0940a1facc58586f60a46e5ce2287ac6714c4a135b8a0a1ad36",
+      "study": "Gen-2 guardian conformance 01"
+    },
+    "gen2-stateful-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        },
+        {
+          "identical": true,
+          "record": "records/native.json"
+        },
+        {
+          "identical": true,
+          "record": "records/cases-index.json"
+        },
+        {
+          "identical": true,
+          "record": "records/analysis.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/verdicts.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/battery.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/environment.json"
+        }
+      ],
+      "sealedPackageIdentity": "6f343aa86a8fc206c16aa6b52011bbb013130e68cec1965726ba2780ef98abf637ee583b4fef308aa681b3f49f79fc390145115b066aded793ecb49dbd905423",
+      "study": "Gen-2 stateful conformance 01"
+    },
+    "gen2-stateful-conformance-02": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        },
+        {
+          "identical": true,
+          "record": "records/native.json"
+        },
+        {
+          "identical": true,
+          "record": "records/cases-index.json"
+        },
+        {
+          "identical": true,
+          "record": "records/analysis.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/verdicts.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/battery.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/environment.json"
+        }
+      ],
+      "sealedPackageIdentity": "50aa477d488b06df9302fe0d3aa8451b084b4d8dbdd5c7cdd6bad36c8c8256dd8eef9618c1cee0da9f8665146b1e1113d23fc7c263608568281836809006634f",
+      "study": "Gen-2 stateful conformance 02"
+    },
+    "gen2-stateful-conformance-03": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        },
+        {
+          "identical": true,
+          "record": "records/native.json"
+        },
+        {
+          "identical": true,
+          "record": "records/cases-index.json"
+        },
+        {
+          "identical": true,
+          "record": "records/analysis.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/verdicts.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/battery.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/environment.json"
+        }
+      ],
+      "sealedPackageIdentity": "96208bf2f8599ec2f091ba6a11c032c30f2b460ce169c1505adaa3794f232c99775da5031e6b35d6b7f7cc288b1a864c8f5a73c165d786df663b0ea539e44e8f",
+      "study": "Gen-2 stateful conformance 03"
+    },
+    "gen2-verifier-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        },
+        {
+          "identical": true,
+          "record": "records/native.json"
+        },
+        {
+          "identical": true,
+          "record": "records/cases-index.json"
+        },
+        {
+          "identical": true,
+          "record": "records/analysis.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/verdicts.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/battery.json"
+        },
+        {
+          "identical": true,
+          "record": "records/evm/environment.json"
+        }
+      ],
+      "sealedPackageIdentity": "34feefe6a5571b7cd3a03503211ff29dc78221226a92eea8c512b02e976669756f609d4ad6518f6ea63be627bce63f2585ea6ab74cc670577d96c4fc2bdb22e5",
+      "study": "Gen-2 verifier conformance 01"
+    }
+  }
+}

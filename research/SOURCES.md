@@ -430,6 +430,22 @@ Read or reused on 2026-12-20 (UTC); the SHA-512 of each copy is in the package
 | usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
 | `evidence/evm-mldsa-conformance-01`; the four earlier Gen-2 packages | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the harness must reproduce; `evidence/gen2-stateful-conformance-02` as the study compared with, step by step | read |
 
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+Read or reused on 2026-12-21 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-verifier-conformance-02/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-VERIFIER-CONFORMANCE-02.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 24ec370d | implementation | 2026-12-21 | the verifier replacement closure and the verifier-independent recovery closure: their state-changing functions, their checks and the order of them; the two fixtures; what the READMEs state | read-in-part (both closures, their READMEs and both fixtures in full); compiled and run locally; the suites read in part and not run |
+| Wallet-Wall/walletwall-vault at 24ec370d, `VERIFIER_TRUST_BOUNDARIES.md` | implementation | 2026-12-21 | what engineering states of genesis, eligibility, availability and correctness, and the decisions it leaves to the owner | read in full; 30 quotations from it and from the closures' READMEs and sources looked for in the pinned files |
+| Wallet-Wall/walletwall-vault at c8cc933b and 27eb6c0b, and at the later heads c82fc0d9, 7e1b22c6 and 3c15903f | implementation | 2026-12-21 | that the pinned commit describes the closures of all three pull requests, and still does after each was moved by a merge of the repository's main | used as data: trees and one blob compared; nothing compiled or run |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; the five earlier Gen-2 packages | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the harness must reproduce | read, not changed |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

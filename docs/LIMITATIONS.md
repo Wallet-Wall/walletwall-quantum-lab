@@ -310,6 +310,36 @@
   revision.
 - **The other limits of Gen-2 stateful conformance 02 apply unchanged.**
 
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+- **Behaviour observed on 227 calls at one pinned revision,** in one order, with one delay, one window, one limit and
+  two probe allowances. Not end-to-end authorization assurance, not a review of either closure.
+- **Measured interoperability is not implementation assurance.** The four deployments compared are one build: one
+  source, one compiler, one set of settings. That they answer alike on 2,432 cases says nothing of another
+  implementation, of inputs not tried, or of whether the build is correct beyond those cases.
+- **A failing verifier is stood in for.** Stand-ins of a few bytes and two fixtures of the Vault's own sources model
+  ways a verifier can fail. The second derivation takes what each does from what the plan says it is, not from its
+  code. A verifier that answers its known answer and refuses everything else, and one of another key format, were
+  not built.
+- **What a property rests on is the lab's reading** of what was measured, tied to the steps that show it. It is not a
+  proof that the property rests on nothing else. Where the sources state a dependence and nothing here varied it,
+  the row says "read".
+- **What is kept and sent again was shown good for a spend only.** The same bytes were accepted before the change
+  and refused after it, in three vaults. For a kept replacement, kept approvals and a kept proof, that they would
+  have been accepted is derived.
+- **Intent is quoted, not assessed.** A quotation found in a pinned file shows that the sources say it.
+- **Where a refusal is decided is derived,** from the order of the source. It is observed only where a call that
+  carries no signature, or two faults, shows it. A refusal's reason is asked of the node and not traced.
+- **The probe's funding was tried on either side of a band, not in it.** Two gas limits that cannot fund the probe
+  and four that certainly do; between them the source's own comparison decides, and nothing is derived or tried
+  there. That the probe cannot be starved at any limit is not shown.
+- **Not measured:** code that changes after it was pinned; a limit of zero; the least gas of any call; the boundary
+  of the probe allowance; one recovery carried from initiation to execution on ECDSA alone; a spend to the zero
+  address; an asset that misreports a transfer; the Vault's own suites. Five errors each contract declares were met
+  by no scripted call.
+- **The earlier packages describe the closures and revisions they pinned.** They are unchanged.
+- **The other limits of the earlier Gen-2 studies apply unchanged.**
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

@@ -17,7 +17,9 @@ const PARTS = ['ecdsaSigner', 'keyHandle0', 'keyHandle1', 'keyBlobHash0', 'keyBl
 /** Every file read from the commit `name` of a version-2 plan: the verifier spike's files and its closures' files. */
 export function vaultFilesV2(plan, name) {
   const spike = SPIKE_FILES.map((f) => f.replace('prototype/vnext-kernel/pq-verifier-spike', plan.vault.spike));
-  return [...spike, ...plan.closures.filter((c) => c.commit === name).flatMap((c) => closureFiles(c))].sort();
+  // a plan may also name documents it quotes: they are pinned with the rest
+  const documents = (plan.vault.documents ?? []).filter((d) => d.commit === name).map((d) => d.file);
+  return [...new Set([...spike, ...plan.closures.filter((c) => c.commit === name).flatMap((c) => closureFiles(c)), ...documents])].sort();
 }
 
 export async function closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) {

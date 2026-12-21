@@ -238,7 +238,7 @@ async function buildWorld(A, plan) {
   return { signers, closures, profiles, messages };
   };
   const ctx = { plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic };
-  const { signers, closures, profiles, messages, principals, requests, transitions, firstBlockTime } = isV3(plan) ? await closuresAndMessagesV3(ctx) : v2 ? await closuresAndMessagesV2(ctx) : await legacy();
+  const { signers, closures, profiles, messages, principals, requests, transitions, firstBlockTime, statements } = isV3(plan) ? await closuresAndMessagesV3(ctx) : v2 ? await closuresAndMessagesV2(ctx) : await legacy();
 
   const record = {
     schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/world.v1`,
@@ -253,6 +253,7 @@ async function buildWorld(A, plan) {
     messages,
     ...(principals ? { principals, requests } : {}),
     ...(transitions ? { firstBlockTime, ...(plan.storageSlots ? { storageSlots: plan.storageSlots } : {}), transitions } : {}),
+    ...(statements ? { statements } : {}),
   };
   return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }

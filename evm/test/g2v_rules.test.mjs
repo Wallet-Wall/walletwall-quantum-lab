@@ -302,3 +302,81 @@ test('the watching plan keeps the first stateful plan as its beginning, on the s
     }
   }
 });
+
+// ---- a plan that follows an earlier study on a later revision (Gen-2 stateful conformance 03)
+const plan5 = () => JSON.parse(readFileSync(here('../../experiments/g2s03/plan.json'), 'utf8'));
+const finding = (p, id) => p.dispositions.find((f) => f.id === id);
+
+test('the committed revision plan can be run, and each kind of defect in it is named', () => {
+  assert.deepEqual(planProblemsV3(plan5()), []);
+  const broken = [
+    [(p) => (p.mixedPrincipals['m-ecdsa-of-c0'].key = 'ZZ'), /mixed principal m-ecdsa-of-c0: a name of its own, a key, and another principal's ECDSA key/],
+    [(p) => (p.mixedPrincipals['m-ecdsa-of-c0'].ecdsaOf = 'nobody'), /mixed principal m-ecdsa-of-c0/],
+    [(p) => (p.mixedPrincipals['m-ecdsa-of-c0'].ecdsaOf = 'i0'), /mixed principal m-ecdsa-of-c0/],
+    [(p) => (p.mixedPrincipals.c0 = { key: 'I0', ecdsaOf: 'c1' }), /mixed principal c0/],
+    [(p) => (step(p, 1, 'r19').roster = ['m-ecdsa-of-c0', 'i1', 'i2']), /a mixed party is seated in a trial only/],
+    [(p) => (step(p, 1, 'r17-roster-sharing-the-incoming-ecdsa-key').roster = ['m-unknown', 'i1', 'i2']), /a roster is three principals/],
+    [(p) => (step(p, 1, 'r16-roster-incoming-seat-proved-by-another').rosterBy = ['i0', 'i0']), /rosterBy names who signs for each incoming seat/],
+    [(p) => (step(p, 1, 'r16-roster-incoming-seat-proved-by-another').rosterBy = ['i0', 'nobody', 'i2']), /rosterBy names who signs/],
+    [(p) => (step(p, 1, 'r19').rosterBy = ['i0', 'i1', 'i2']), /rosterBy names who signs/],
+    [(p) => (step(p, 1, 'r21').rosterBy = ['i0', 'i1', 'i2']), /rosterBy names who signs/],
+    [(p) => (step(p, 1, 'r16-roster-incoming-seat-pq-by-another').rosterBy[1] = ['i1', 'nobody']), /rosterBy names who signs/],
+    [(p) => (step(p, 1, 'r16-roster-incoming-seat-pq-by-another').rosterBy[1] = ['i1', 'i0', 'i2']), /rosterBy names who signs/],
+    [(p) => (p.statements.find((q) => q.id === 'S-A5-recovery').absent = false), /statement S-A5-recovery: absent is stated as true or not at all/],
+    [(p) => (finding(p, 'T-A5').parts[0].class = 'Independently confirmed'), /disposition T-A5: a part is classed as unresolved or outside measured scope/],
+    [(p) => delete finding(p, 'T-A8').parts[0].what, /disposition T-A8: a part is classed as unresolved or outside measured scope, and says what it is/],
+    [(p) => (p.previous.onTheEarlierSources['recovery:r99'] = 'ACCEPT'), /previous: recovery:r99 names a step and what it answers on the earlier sources/],
+    [(p) => (p.previous.onTheEarlierSources['recovery:r18'] = ''), /previous: recovery:r18 names a step and what it answers on the earlier sources/],
+    [(p) => (p.vault.documents[0].commit = 'elsewhere'), /a file under a named commit/],
+    [(p) => (p.vault.documents[0].file = '../outside.md'), /a file under a named commit/],
+    [(p) => p.vault.documents.shift(), /statement E-A1: its file is not one the plan pins/],
+    [(p) => (p.statements[0].file = 'prototype/elsewhere.md'), /statement S-A1: its file is not one the plan pins/],
+    [(p) => (p.statements[0].text = 'too short'), /statement S-A1: a quotation is at least twelve printable ASCII characters of one line/],
+    [(p) => (p.statements[0].text = 'one line\nand another line'), /statement S-A1: a quotation is at least twelve/],
+    [(p) => p.statements.push(structuredClone(p.statements[0])), /statement S-A1: duplicate id/],
+    [(p) => (finding(p, 'T-A7').class = 'Resolved'), /disposition T-A7: unknown class/],
+    [(p) => finding(p, 'T-A7').steps.push('recovery:r99'), /disposition T-A7: recovery:r99 is no step/],
+    [(p) => finding(p, 'T-A7').statements.push('S-none'), /disposition T-A7: S-none is no statement/],
+    [(p) => delete finding(p, 'T-A7').observed, /disposition T-A7: no observed/],
+    [(p) => (finding(p, 'T-A7').engineering = ''), /disposition T-A7: no engineering/],
+    [(p) => p.dispositions.push(structuredClone(p.dispositions[0])), /disposition T-A1: duplicate id/],
+    [(p) => delete p.previous, /a plan that answers findings names the study they came from/],
+    [(p) => (p.previous.differences[0].id = 'r99'), /the difference recovery:r99 names a step/],
+    [(p) => delete p.previous.differences[0].why, /the difference recovery:r18 names a step, what it was, what it is and why/],
+  ];
+  for (const [edit, want] of broken) {
+    const p = plan5();
+    edit(p);
+    assert.match(planProblemsV3(p).join('; '), want);
+  }
+});
+
+test('the revision plan is the previous plan on one later commit, but for the declared step and what follows it', () => {
+  const [a, b] = [plan4(), plan5()];
+  assert.deepEqual(b.labels, a.labels);
+  assert.deepEqual(b.keys, a.keys);
+  assert.deepEqual(b.principals, a.principals);
+  assert.deepEqual(b.profiles, a.profiles);
+  assert.equal(new Set(Object.values(b.vault.commits).map((c) => c.commit)).size, 1);
+  assert.notDeepEqual(b.vault.commits, a.vault.commits);
+  const call = ({ trial, expect, what, keep, ...rest }) => rest;
+  const declared = new Set(b.previous.differences.map((d) => `${d.closure}:${d.id}`));
+  const removed = new Set(b.previous.removed.map((d) => `${d.closure}:${d.id}`));
+  a.closures.forEach((c, i) => {
+    const now = new Map(b.closures[i].script.map((s) => [s.id, s]));
+    for (const s of c.script) {
+      const key = `${c.id}:${s.id}`;
+      if (removed.has(key)) assert.ok(!now.has(s.id), key);
+      else {
+        // the same call; and, unless declared, the same expectation and the same place on or off the main line
+        assert.deepEqual(call(now.get(s.id)), call(s), key);
+        if (!declared.has(key)) assert.deepEqual([now.get(s.id).expect, now.get(s.id).trial ?? false], [s.expect, s.trial ?? false], key);
+      }
+    }
+    // the main line the two studies share is made in the same order
+    const shared = c.script.filter((s) => !s.trial && !declared.has(`${c.id}:${s.id}`)).map((s) => s.id);
+    assert.deepEqual(b.closures[i].script.filter((s) => !s.trial && shared.includes(s.id)).map((s) => s.id), shared);
+  });
+  assert.deepEqual([...declared], ['recovery:r18']);
+  assert.deepEqual([step(a, 1, 'r18').expect, step(b, 1, 'r18').expect, step(b, 1, 'r18').trial], ['ACCEPT', 'PrincipalReused', true]);
+});

@@ -717,6 +717,296 @@ def costs(
     return out
 
 
+CLASSES = (
+    "Independently confirmed",
+    "Behavior changed and verified",
+    "Documentation clarification confirmed",
+    "Unresolved",
+    "Outside measured scope",
+)
+NOT_THE_CALL = ("trial", "expect", "what", "keep")
+
+
+def revision(
+    plan: Mapping[str, Any],
+    world: Mapping[str, Any],
+    conf: Mapping[str, Any],
+    previous: Mapping[str, Any],
+    lock: Mapping[str, Any],
+) -> dict[str, Any]:
+    """This study beside the sealed study it follows: what a later revision of the sources changed, and what the
+    plan says of the findings that revision answers.
+
+    `previous` is the earlier package's plan, world record, analysis and pin lock. A step is the same call when its
+    closure, its id and everything the plan says of the call are the same; then its outcome must be the same too,
+    unless the plan declares the difference, and a declared difference must be the one observed. A message is
+    compared field by field. Nothing here says what a change is for: the plan quotes what engineering says, the
+    runner looks for each quotation in the pinned files, and the class the plan gives a finding is held to what
+    was measured.
+    """
+    declared = plan["previous"]
+    then_plan, then_world, then_analysis = previous["plan"], previous["world"], previous["analysis"]
+
+    # the pinned files, by path, under whichever commit each was read from
+    def by_path(files: Mapping[str, str]) -> dict[str, str]:
+        return {k.split("/", 1)[1]: v for k, v in files.items()}
+
+    was_files, now_files = by_path(previous["lock"]["files"]), by_path(lock["files"])
+    pins = {
+        "filesPinned": len(now_files),
+        "sameBytes": sum(1 for k, v in now_files.items() if was_files.get(k) == v),
+        "changed": sorted(k for k, v in now_files.items() if k in was_files and was_files[k] != v),
+        "added": sorted(k for k in now_files if k not in was_files),
+        "noLongerRead": sorted(k for k in was_files if k not in now_files),
+        "commitsThen": dict(previous["lock"]["commits"]),
+        "commitsNow": dict(lock["commits"]),
+    }
+
+    # the deployed closures
+    then_code = {d["id"]: d for d in then_world["deployments"]}
+    code = []
+    for c in plan["closures"]:
+        now_d = next(d for d in world["deployments"] if d["id"] == c["contract"])
+        was_d = then_code[c["contract"]]
+        differs = now_d["runtimeSha512"] != was_d["runtimeSha512"]
+        code.append(
+            {
+                "closure": c["id"],
+                "runtimeBytesThen": int(was_d["runtimeBytes"]),
+                "runtimeBytesNow": int(now_d["runtimeBytes"]),
+                "codeDiffers": differs,
+                "asDeclared": differs is declared["closureCodeDiffers"][c["id"]],
+            }
+        )
+
+    # the same labels are meant to give the same keys, parties and addresses in both studies: compared, not assumed
+    def parties(w: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "chainId": w["chainId"],
+            "keys": {k["id"]: (k["handle"], k["pkSha512"], k["blobCodeHash0"], k["blobCodeHash1"]) for k in w["keys"]},
+            "closures": {name: (c["address"], c["asset"]) for name, c in w["closures"].items()},
+        }
+
+    then_parties, now_parties = parties(then_world), parties(world)
+    now_principals = world["principals"]
+    same_parties = then_parties == now_parties and all(now_principals.get(k) == v for k, v in then_world["principals"].items())
+    setting = {
+        "keys": len(now_parties["keys"]),
+        "principalsThen": len(then_world["principals"]),
+        "principalsNow": len(now_principals),
+        "theSameKeysPartiesAndAddresses": same_parties,
+    }
+
+    # the scripted steps
+    def calls(doc: Mapping[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+        return {(c["id"], s["id"]): {k: v for k, v in s.items() if k not in NOT_THE_CALL} for c in doc["closures"] for s in c["script"]}
+
+    then_calls, now_calls = calls(then_plan), calls(plan)
+    then_made = {(m["closure"], m["id"]): m for m in then_world["transitions"]}
+    now_made = {(m["closure"], m["id"]): m for m in world["transitions"]}
+    both = [k for k in now_made if k in then_made]
+    other_call = sorted(f"{c}:{i}" for c, i in both if then_calls[(c, i)] != now_calls[(c, i)])
+    want = {(d["closure"], d["id"]): d for d in declared["differences"]}
+    differences = []
+    for k in both:
+        was, now = then_made[k]["outcome"], now_made[k]["outcome"]
+        if was != now or k in want:
+            d = want.get(k)
+            differences.append(
+                {
+                    "closure": k[0],
+                    "id": k[1],
+                    "was": was,
+                    "now": now,
+                    "declared": d is not None,
+                    "asDeclared": d is not None and (d["was"], d["now"]) == (was, now) and was != now,
+                    "why": d["why"] if d else "",
+                }
+            )
+    # a step that moved the closure on in one study and is a trial in the other
+    left_the_main_line = sorted(k for k in both if then_made[k]["trial"] != now_made[k]["trial"])
+    # where a trial is the same call with the same outcome in both: the state it left before its snapshot was restored,
+    # and the state restored
+    same_trials = [k for k in both if then_made[k]["trial"] and now_made[k]["trial"] and then_made[k]["outcome"] == now_made[k]["outcome"]]
+    same_trial_states = sum(
+        1 for k in same_trials if all(then_made[k].get(x) == now_made[k].get(x) for x in ("restored", "afterTrial", "afterRefusal"))
+    )
+    gone = sorted(k for k in then_made if k not in now_made)
+    gone_declared = sorted((d["closure"], d["id"]) for d in declared["removed"])
+    why_gone = {(d["closure"], d["id"]): d["why"] for d in declared["removed"]}
+    # where a step moved the closure on in both studies, the state it left: what each closure reported after it
+    moved = [k for k in both if not then_made[k]["trial"] and not now_made[k]["trial"]]
+    same_state = sum(1 for k in moved if then_made[k]["after"]["closureReports"] == now_made[k]["after"]["closureReports"])
+    per_closure = []
+    for c in plan["closures"]:
+        mine = [k for k in both if k[0] == c["id"]]
+        accepted = [k for k in mine if then_made[k]["outcome"] == "ACCEPT" == now_made[k]["outcome"]]
+        deltas = [int(now_made[k]["gasUsed"]) - int(then_made[k]["gasUsed"]) for k in accepted]
+        per_closure.append(
+            {
+                "closure": c["id"],
+                "stepsThen": sum(1 for k in then_made if k[0] == c["id"]),
+                "stepsNow": sum(1 for k in now_made if k[0] == c["id"]),
+                "inBoth": len(mine),
+                "sameOutcome": sum(1 for k in mine if then_made[k]["outcome"] == now_made[k]["outcome"]),
+                "added": sum(1 for k in now_made if k[0] == c["id"] and k not in then_made),
+                "removed": sum(1 for k in gone if k[0] == c["id"]),
+                "acceptedInBoth": len(accepted),
+                "acceptedWithTheSameGas": sum(1 for d in deltas if d == 0),
+                "gasDifferenceLeast": min(deltas, default=0),
+                "gasDifferenceMost": max(deltas, default=0),
+            }
+        )
+    steps = {
+        "inBoth": len(both),
+        "notTheSameCall": other_call,
+        "sameOutcome": sum(1 for k in both if then_made[k]["outcome"] == now_made[k]["outcome"]),
+        "differences": differences,
+        "removed": [{"closure": c, "id": i, "why": why_gone.get((c, i), "")} for c, i in gone],
+        "added": sorted(f"{c}:{i}" for c, i in now_made if (c, i) not in then_made),
+        "movedTheClosureOnInBoth": len(moved),
+        "ofWhichLeftTheSameState": same_state,
+        "leftTheMainLine": [f"{c}:{i}" for c, i in left_the_main_line],
+        "trialsWithTheSameOutcomeInBoth": len(same_trials),
+        "ofWhichLeftAndRestoredTheSameStates": same_trial_states,
+        "byClosure": per_closure,
+    }
+
+    # the messages, field by field
+    then_messages = {m["id"]: m for m in then_world["messages"]}
+    same_messages_read = set(then_messages) == {m["id"] for m in world["messages"]}
+    closure_of = {p["id"]: p["stage"].split(":")[0] for p in plan["profiles"]}
+    by_closure: dict[str, dict[str, Any]] = {}
+    for m in world["messages"]:
+        was_m = then_messages.get(m["id"])
+        if was_m is None:
+            raise AnalysisError(f"{m['id']}: the earlier study read no such message")
+        a, b = dict(was_m["fields"]), dict(m["fields"])
+        differing = tuple(sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)))
+        row = by_closure.setdefault(
+            closure_of[m["profile"]], {"messages": 0, "sameBytes": 0, "fieldsThatDiffer": Counter(), "otherLength": 0}
+        )
+        row["messages"] += 1
+        row["sameBytes"] += m["messageSha512"] == was_m["messageSha512"]
+        row["otherLength"] += m["messageBytes"] != was_m["messageBytes"]
+        row["fieldsThatDiffer"][", ".join(differing) or "none"] += 1
+    messages_ = []
+    for c in plan["closures"]:
+        row = by_closure.get(c["id"], {"messages": 0, "sameBytes": 0, "fieldsThatDiffer": Counter(), "otherLength": 0})
+        expected = ", ".join(sorted(declared["messageFieldsThatDiffer"][c["id"]])) or "none"
+        messages_.append(
+            {
+                "closure": c["id"],
+                "messages": row["messages"],
+                "sameBytes": row["sameBytes"],
+                "otherLength": row["otherLength"],
+                "fieldsThatDiffer": dict(sorted(row["fieldsThatDiffer"].items())),
+                "declared": expected,
+                "asDeclared": row["messages"] > 0 and set(row["fieldsThatDiffer"]) == {expected} and row["otherLength"] == 0,
+            }
+        )
+
+    # the conformance part: the same cases, and each party's class on each
+    then_table = {t["id"]: t["classes"] for t in then_analysis["conformance"]["table"]}
+    now_table = {t["id"]: t["classes"] for t in conf["table"]}
+    cases_ = {
+        "casesThen": len(then_table),
+        "casesNow": len(now_table),
+        "sameCaseIds": set(then_table) == set(now_table),
+        "casesWithEveryPartysClassUnchanged": sum(1 for k, v in now_table.items() if then_table.get(k) == v),
+    }
+
+    # the quotations, and the findings
+    # a quotation is stated to be in its file, or, where the plan says so, to be on no line of it; either way the
+    # runner's finding must be what the plan states
+    found = {q["id"]: q for q in world.get("statements", [])}
+    statements = []
+    for q in plan.get("statements", []):
+        seen = found.get(q["id"], {}).get("found")
+        absent = q.get("absent") is True
+        statements.append(
+            {
+                "id": q["id"],
+                "commit": q["commit"],
+                "file": q["file"],
+                "text": q["text"],
+                "statedAbsent": absent,
+                "found": seen is True,
+                "asStated": isinstance(seen, bool) and seen is not absent,
+            }
+        )
+    in_source = {q["id"]: q["asStated"] for q in statements}
+    changed = {(d["closure"], d["id"]) for d in differences if d["asDeclared"]}
+    as_expected = {(m["closure"], m["id"]): m["outcome"] == m["expect"] for m in world["transitions"]}
+    dispositions = []
+    for f in plan.get("dispositions", []):
+        keys = [tuple(x.split(":", 1)) for x in f["steps"]]
+        if f["class"] not in CLASSES or any(k not in as_expected for k in keys):
+            raise AnalysisError(f"{f['id']}: an unknown class, or a step that was not made")
+        earlier = [k for k in keys if k in then_made]
+        unchanged = [k for k in earlier if then_made[k]["outcome"] == now_made[k]["outcome"]]
+        measured = bool(keys) and all(as_expected[k] for k in keys)
+        quoted = bool(f["statements"]) and all(in_source.get(x) is True for x in f["statements"])
+        if f["class"] == "Behavior changed and verified":
+            # a step of the earlier study answers differently now, as declared; and the sources state the change
+            holds = measured and quoted and any(k in changed for k in keys)
+        elif f["class"] == "Documentation clarification confirmed":
+            # nothing measured before answers differently now, and the sources now state it
+            holds = measured and quoted and bool(earlier) and len(unchanged) == len(earlier)
+        elif f["class"] == "Independently confirmed":
+            holds = measured and len(unchanged) == len(earlier)
+        else:
+            holds = bool(f["observed"])
+        dispositions.append(
+            {
+                "id": f["id"],
+                "class": f["class"],
+                "finding": f["finding"],
+                "engineering": f["engineering"],
+                "observed": f["observed"],
+                "parts": [{"class": x["class"], "what": x["what"]} for x in f.get("parts", [])],
+                "steps": len(keys),
+                "stepsAlsoInThePreviousStudy": len(earlier),
+                "ofWhichUnchanged": len(unchanged),
+                "ofWhichChangedAsDeclared": sum(1 for k in keys if k in changed),
+                "quotationsFound": sum(1 for x in f["statements"] if in_source.get(x) is True),
+                "quotations": len(f["statements"]),
+                "holds": holds,
+            }
+        )
+    checks = {
+        "theKeysPartiesAndAddressesAreTheSame": same_parties,
+        "everyCommonStepIsTheSameCall": not other_call and bool(both),
+        "onlyTheDeclaredStepsLeftTheMainLine": left_the_main_line == sorted(want),
+        "theTrialsLeaveAndRestoreTheSameStates": same_trial_states == len(same_trials) > 0,
+        "theSameMessagesAreRead": same_messages_read,
+        "everyUndeclaredStepHasTheSameOutcome": all(d["declared"] for d in differences),
+        "everyDeclaredDifferenceIsObserved": all(d["asDeclared"] for d in differences) and len(differences) == len(want),
+        "theStepsNoLongerMadeAreTheDeclaredOnes": gone == gone_declared,
+        "theMainLineLeavesTheSameStateWhereTheCallsAreTheSame": same_state == len(moved) > 0,
+        "closureCodeDiffersAsDeclared": all(x["asDeclared"] for x in code),
+        "messagesDifferOnlyAsDeclared": all(x["asDeclared"] for x in messages_),
+        "theConformanceCasesAndClassesAreUnchanged": cases_["sameCaseIds"]
+        and cases_["casesWithEveryPartysClassUnchanged"] == cases_["casesNow"] > 0,
+        "everyQuotationIsInThePinnedSources": all(q["asStated"] for q in statements) and bool(statements),
+        "everyDispositionIsSupported": all(d["holds"] for d in dispositions) and bool(dispositions),
+    }
+    return {
+        "previous": {"evidence": declared["evidence"], "identity": declared["identity"]},
+        "setting": setting,
+        "pins": pins,
+        "closureCode": code,
+        "steps": steps,
+        "messages": messages_,
+        "conformance": cases_,
+        "statements": statements,
+        "dispositions": dispositions,
+        "dispositionsByClass": dict(sorted(Counter(d["class"] for d in dispositions).items())),
+        "partsClassedApart": dict(sorted(Counter(x["class"] for d in dispositions for x in d["parts"]).items())),
+        "checks": {**checks, "all": all(checks.values())},
+    }
+
+
 def analyze(
     plan: Mapping[str, Any],
     world: Mapping[str, Any],
@@ -725,7 +1015,11 @@ def analyze(
     evm: Mapping[str, Any],
     emc_cases: Mapping[str, Any],
     baseline: Mapping[str, Any],
+    previous: Mapping[str, Any] | None = None,
+    lock: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if ("previous" in plan) is not (previous is not None and lock is not None):
+        raise AnalysisError("the study a plan follows is read exactly when the plan names one")
     if sorted(native["implementations"]) != sorted(NATIVE):
         raise AnalysisError("the opinions are not those of the six validated implementations")
     conf = conformance(cases_doc["cases"], native, evm["verdicts"]["verdicts"], expected_case_ids(plan))
@@ -785,6 +1079,9 @@ def analyze(
             behaviour["everyAcceptedCallLeavesTheDerivedState"] = tr["acceptedStepsThatLeftTheDerivedState"] == tr["acceptedSteps"] > 0
             behaviour["classicalAccountingWithinItsBound"] = tr["classicalAccountingWithinItsBound"] and bool(tr["classicalCancellations"])
         extra["behaviourObserved"] = {**behaviour, "all": all(behaviour.values())}
+        if previous is not None and lock is not None:
+            # this study beside the sealed one it follows: a third verdict, of neither kind above
+            extra["revision"] = revision(plan, world, conf, previous, lock)
     elif is_version2(plan):
         # what only a version-2 plan has: the head length its sources state, and the requests it makes
         reqs = requests(plan, world)
@@ -836,7 +1133,43 @@ def _load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run(plan: Path, world: Path, cases: Path, native: Path, evm: Path, emc_cases: Path, baseline: Path, out: Path) -> int:
+def previous_study(package: Path, plan_doc: Mapping[str, Any]) -> dict[str, Any]:
+    """The sealed package of the study a plan follows: the one the plan names, with each file read being the file the
+    package lists."""
+    declared = plan_doc["previous"]
+    if package.name != declared["evidence"]:
+        raise AnalysisError("the earlier package is not the one the plan names")
+    if (package / "MANIFEST.wwip.identity.txt").read_text(encoding="ascii").split()[0] != declared["identity"]:
+        raise AnalysisError("the earlier package does not have the identity the plan names")
+    sums: dict[str, str] = {}
+    for ln in (package / "SHA512SUMS").read_text(encoding="ascii").splitlines():
+        if ln.strip():
+            digest, name = ln.split(maxsplit=1)
+            sums[name.strip().lstrip("*")] = digest
+    files = {
+        "plan": "inputs/plan.json",
+        "world": "records/world.json",
+        "analysis": "records/analysis.json",
+        "lock": f"inputs/{declared['lock']}",
+    }
+    for rel in files.values():
+        if sums.get(rel) != _sha512(package / rel):
+            raise AnalysisError(f"the earlier package's {rel} is not the file it lists")
+    return {name: _load(package / rel) for name, rel in files.items()}
+
+
+def run(
+    plan: Path,
+    world: Path,
+    cases: Path,
+    native: Path,
+    evm: Path,
+    emc_cases: Path,
+    baseline: Path,
+    out: Path,
+    previous: Path | None = None,
+    pins: Path | None = None,
+) -> int:
     names = ("environment", "verdicts", "battery")
     evm_doc = {n: _load(evm / f"{n}.json") for n in names}
     env = evm_doc["environment"]
@@ -867,7 +1200,14 @@ def run(plan: Path, world: Path, cases: Path, native: Path, evm: Path, emc_cases
         "verdicts": _load(baseline / "records" / "evm" / "verdicts.json")["verdicts"],
         "environment": _load(baseline / "records" / "evm" / "environment.json"),
     }
-    result = analyze(plan_doc, _load(world), _load(cases), native_doc, evm_doc, _load(emc_cases), base_doc)
+    earlier, lock = None, None
+    if "previous" in plan_doc:
+        if previous is None or pins is None:
+            raise AnalysisError("this plan follows an earlier study: name its package and this study's pin lock")
+        if _sha512(pins) != env["vaultPins"]["lockSha512"]:
+            raise AnalysisError("the pin lock is not the one the measurement was made under")
+        earlier, lock = previous_study(previous, plan_doc), _load(pins)
+    result = analyze(plan_doc, _load(world), _load(cases), native_doc, evm_doc, _load(emc_cases), base_doc, earlier, lock)
     result["inputs"] = {k: v[0] for k, v in bound.items()} | {
         "nativeSha512": _sha512(native),
         "baselineIdentity": identity,
@@ -875,4 +1215,8 @@ def run(plan: Path, world: Path, cases: Path, native: Path, evm: Path, emc_cases
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "analysis.json").write_text(record_text(result), encoding="ascii", newline="\n")
-    return 0 if result["ok"]["all"] and result.get("behaviourObserved", {"all": True})["all"] else 1
+    if earlier is not None and pins is not None:
+        result["inputs"] |= {"previousIdentity": plan_doc["previous"]["identity"], "pinsSha512": _sha512(pins)}
+        (out / "analysis.json").write_text(record_text(result), encoding="ascii", newline="\n")
+    holds = result["ok"]["all"] and result.get("behaviourObserved", {"all": True})["all"]
+    return 0 if holds and result.get("revision", {"checks": {"all": True}})["checks"]["all"] else 1

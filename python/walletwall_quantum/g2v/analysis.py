@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from ..emc.analysis import classify, record_text
-from . import ID, PARAMETER_SET
+from . import ID, PARAMETER_SET, lifecycle
 from .cases import check_messages, expected_case_ids
 
 SCHEMA = "walletwall.quantum-lab/gen2-verifier-conformance-01/analysis.v1"
@@ -190,7 +190,7 @@ def keygen(world: Mapping[str, Any], native: Mapping[str, Any]) -> dict[str, Any
 
 def is_version2(plan: Mapping[str, Any]) -> bool:
     """A plan that states its closures (version 2 or later)."""
-    return str(plan.get("schema", "")).endswith(("/plan.v2", "/plan.v3"))
+    return str(plan.get("schema", "")).endswith(("/plan.v2", "/plan.v3", "/plan.v4"))
 
 
 def is_version3(plan: Mapping[str, Any]) -> bool:
@@ -601,7 +601,10 @@ def messages(plan: Mapping[str, Any], world: Mapping[str, Any]) -> dict[str, Any
         lengths = {int(m["messageBytes"]) for m in mine}
         if lengths != {int(p["messageBytes"])}:
             raise AnalysisError(f"{p['id']}: message lengths {sorted(lengths)}")
-        if version2:
+        if p.get("headless"):
+            # a message with no head (a fixed text that names no closure and no party): nothing is stated of it
+            stated, holds = {}, True
+        elif version2:
             # the source states the head's length, not the message's: the head ends with the party that signs
             closure = closures[p["contract"]]
             names = [f[0] for f in p["layout"]]
@@ -1055,7 +1058,28 @@ def analyze(
         and bat["sameGas"] == bat["cases"],
     }
     extra: dict[str, Any] = {}
-    if is_version3(plan):
+    if lifecycle.is_version4(plan):
+        # a version-4 plan: the head length; the scripted calls against a second derivation of every outcome and state
+        # (behaviour of the closures, observed, a verdict of its own); and every case at every supported deployment
+        # under the same key handles (a third verdict: measured interoperability, which is not assurance)
+        life = lifecycle.lifecycle(plan, world)
+        ok["everyStatedHeadLengthHolds"] = not msgs["statedLengthsThatDoNotHold"]
+        # the answer the vaults commit to is the signature of its case: the same bytes from all six and from noble
+        known = evm["environment"].get("knownAnswer", {})
+        case = next((r for r in sigs["rows"] if r["id"] == known.get("case")), None)
+        life["checks"]["theKnownAnswerIsTheSignatureEveryImplementationProduces"] = (
+            known.get("committedSignatureIsTheCasesSignature") is True
+            and known.get("signatureSha512") == world["lifecycle"]["knownAnswer"]["signatureSha512"]
+            and case is not None
+            and case["identical"] == sorted(NATIVE)
+            and case["nobleEqual"] is True
+        )
+        extra["lifecycle"] = {k: v for k, v in life.items() if k != "checks"}
+        extra["lifecycleObserved"] = {**life["checks"], "all": all(life["checks"].values())}
+        extra["interoperability"] = lifecycle.interoperability(
+            plan, cases_doc["cases"], evm["verdicts"]["verdicts"], evm["battery"]["cases"]
+        )
+    elif is_version3(plan):
         # a version-3 plan: the head length, and the scripted transitions (authorization behaviour, kept apart)
         tr = transitions(plan, world)
         ok["everyStatedHeadLengthHolds"] = not msgs["statedLengthsThatDoNotHold"]
@@ -1219,4 +1243,9 @@ def run(
         result["inputs"] |= {"previousIdentity": plan_doc["previous"]["identity"], "pinsSha512": _sha512(pins)}
         (out / "analysis.json").write_text(record_text(result), encoding="ascii", newline="\n")
     holds = result["ok"]["all"] and result.get("behaviourObserved", {"all": True})["all"]
+    holds = (
+        holds
+        and result.get("lifecycleObserved", {"all": True})["all"]
+        and result.get("interoperability", {"checks": {"all": True}})["checks"]["all"]
+    )
     return 0 if holds and result.get("revision", {"checks": {"all": True}})["checks"]["all"] else 1

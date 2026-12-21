@@ -24,6 +24,7 @@ TITLES = {
     "gen2-stateful-conformance-01": "Gen-2 stateful conformance 01",
     "gen2-stateful-conformance-02": "Gen-2 stateful conformance 02",
     "gen2-stateful-conformance-03": "Gen-2 stateful conformance 03",
+    "gen2-verifier-conformance-02": "Gen-2 verifier conformance 02",
 }
 CHECKS = {
     "sourceUnitsSameSet": "the Vault's build record, its vendored sources and the upstream import closure name the same source units",
@@ -322,6 +323,506 @@ def revision_sections(r: dict) -> list[str]:
     return L
 
 
+LIFECYCLE_CHECKS = {
+    "everyStepIsAsThePlanExpects": "every scripted call answered as the plan expects",
+    "everyOutcomeIsAsDerivedFromThePlanAlone": "every answer is the one derived a second time, from the plan alone, by the order of checks read from the pinned sources",
+    "everyAcceptedCallLeavesTheDerivedState": "after every accepted call the closure reported the derived state, with its storage changed",
+    "everyRefusalLeavesTheStateAndStorageAsTheyWere": "after every refusal the closure reported the state it had, with its storage unchanged",
+    "everyVaultIsBornAsThePlanSays": "every vault reports, at birth, the eligible set and the state the plan gives it",
+    "theVerifiersAreWhatThePlanSays": "two verifiers have the same code hash on chain exactly where the plan says they are the same code",
+    "everyInstallationIsWhole": "every executed recovery installed the credential, and with a replacing request the verifier, in the one call; with an ordinary request the verifier stayed",
+    "everyRefusedExecutionInstallsNothing": "every refused execution left the credential, the verifier and the request as they were",
+    "everyReplacementIsWhole": "every accepted replacement advanced the verifier generation by one, retired the verifier it replaced and kept the credential's key",
+    "classicalAccountingWithinItsBound": "every classical cancellation was counted within the limit and accounted within the bound the closure reports",
+    "everyProfileExpectationHolds": "every message was read in the state the plan expects: the verifier its head names, the generations, the parties",
+    "everyPairOfSlotsIsToldApart": "every message function that carries two verifiers, or two generations, is read at least once where the two differ",
+    "everyQuotationIsFound": "every quotation is on one line of the pinned file it is quoted from",
+    "everyBoundaryAndDiscrepancyHolds": "every step and quotation named in sections 11 and 12 is as stated there",
+    "theKnownAnswerIsTheSignatureEveryImplementationProduces": "the answer the vaults commit to is the signature of its case: the same bytes from all six implementations and noble",
+}
+INTEROPERABILITY_CHECKS = {
+    "everyCaseHasTheSameOutcomeAtEveryDeployment": "every case has the same outcome, of the same kind, at every supported deployment",
+    "everyValidCaseIsAcceptedAtEveryDeployment": "every valid case is accepted at every supported deployment",
+    "noInvalidCaseIsAcceptedAtAnyDeployment": "no invalid case is accepted at any supported deployment",
+    "everyHandlePublishedAgainIsAcceptedEverywhere": "every valid case is accepted at every supported deployment under the handle its key was published under a second time",
+    "theBatteryIsTheSameAtEveryDeployment": "the ML-DSA-65 battery has the same outcomes at every supported deployment",
+}
+NOT_EXERCISED_LIFECYCLE = [
+    "Not exercised, and so not observed: a key blob or a verifier whose code changes after it was pinned (the refusal",
+    "`IdentityChanged`); a spend to the zero address; an asset that misreports a transfer; a handle of another length;",
+    "a constructor refusing its arguments; a gas limit in the narrow band above the probe's allowance where the",
+    "source's own comparison decides whether the probe was funded; a call that goes on past the probe under a stated",
+    "gas limit; a verifier that answers its known answer and refuses everything else; an alternate verifier with",
+    "another key format; the least gas under which a call completes; a limit of zero; a withdrawal by the guardians",
+    "kept and sent against a later request. The errors each contract declares and no scripted call met are listed",
+    "below. A refusal's reason is asked of the node, not traced: where a refusal is said to be decided is derived from",
+    "the order of the source, and is observed only where a call that carries no signature, or two faults, shows it.",
+    "The scripted calls sign the closure's own messages; what is rebuilt without its encoder is the message of each",
+    "profile of section 3. The message of the classical cancellation, signed with ECDSA alone, is not among them.",
+]
+
+
+def lifecycle_stages(lc: dict) -> list[str]:
+    """The stages at which messages are read, and what tells two fields of one width apart."""
+    L = [
+        "Each message is read after a step of a script of state-changing calls (section 9), and compared with the",
+        "fields the plan expects in that state. Every field is obtained without the closure's encoder: the verifier",
+        "a message names is read from the chain by its address, the party from the key handles it was given.",
+        "",
+    ]
+    L += table(
+        [
+            "Stage (vault:step)",
+            "Verifier in place",
+            "Verifier generation",
+            "Credential",
+            "Credential generation",
+            "Recorded request",
+            "Profiles read",
+            "Expectations hold",
+        ],
+        [
+            [
+                st["stage"],
+                st["verifier"],
+                g(st["verifierGeneration"]),
+                st["credential"],
+                "none" if st["credentialGeneration"] is None else g(st["credentialGeneration"]),
+                "none"
+                if st["request"] is None
+                else f"nonce {g(st['request']['requestNonce'])}, to {st['request']['incoming']}, verifier {st['request']['verifier']}"
+                + (" (replacing)" if st["request"]["replacesVerifier"] else ""),
+                g(st["profiles"]),
+                yes(st["expectationsHold"]),
+            ]
+            for st in lc["stages"]
+        ],
+    )
+    L += [
+        "A message that carried one verifier in the slot of another, or one generation in the slot of another, would",
+        "equal the expected message wherever the two are the same. So each message function that carries two verifiers",
+        "is read at least once where their addresses and their code hashes differ, and each that carries the credential",
+        "generation beside the verifier generation at least once where those differ.",
+        "",
+    ]
+    L += table(
+        ["Contract", "Message function", "Profiles that tell two verifiers apart", "Profiles that tell the two generations apart", "Holds"],
+        [
+            [
+                x["contract"],
+                x["messageFunction"],
+                g(len(x["profilesThatTellTheVerifiersApart"])),
+                g(len(x["profilesThatTellTheGenerationsApart"])),
+                yes(x["holds"]),
+            ]
+            for x in lc["slots"]
+        ],
+    )
+    return L
+
+
+def lifecycle_sections(a: dict, world: dict) -> list[str]:
+    """Sections 9 to 13 of a lifecycle study: the scripted calls, the same cases at every deployment, what each
+    property rests on, what is handed to engineering, and the quotations."""
+    lc, io, lw = a["lifecycle"], a["interoperability"], world["lifecycle"]
+    if set(a["lifecycleObserved"]) - {"all"} != set(LIFECYCLE_CHECKS) or set(io["checks"]) - {"all"} != set(INTEROPERABILITY_CHECKS):
+        raise SystemExit("the lifecycle checks are not the ones this report words")
+    L = [
+        "## 9. Verifier lifecycle observed (not verifier conformance)",
+        "",
+        "This section is not about whether the verifier verifies. It records what the two closures did with each",
+        "scripted call, on these inputs only, and it has its own verdict; nothing in it enters the conformance verdict",
+        "of sections 1 to 8. A step of the main line moves a vault on, and the state it leaves is read. A trial is made",
+        "on a snapshot: what an accepted trial did is read, then the snapshot is restored and the restored state is",
+        f"read. Every call is mined at the block time shown (the first block mined was at {g(int(world['firstBlockTime']))},",
+        "as pinned). A refusal is named twice, by the same call asked before the transaction and asked again in the",
+        "block it was mined in, and the two must agree.",
+        "",
+        "Every answer is also derived a second time, from the plan alone and in another language, by the order of",
+        "checks read from the pinned sources. That derivation takes what each verifier does from what the plan says",
+        "the verifier is, not from its code: a build of the code under test verifies; the stand-ins revert, answer",
+        "false, answer true or use up their gas; the switchable fixture forwards while on; the weak fixture answers",
+        "true to everything but the known answer with one bit changed. Where a refusal is decided is derived too:",
+        "before any signature is read; at the known answer, which is a signature by a key that holds no place, hashed",
+        "or put to a verifier before any party's signature is read; or at a party's signature. A refused call is a",
+        "transaction that reverted",
+        f"with an error the closure declares; the SHA-512 of the first {g(int(world['storageSlots']))} storage slots, taken before and",
+        "after every call, is a check on the harness.",
+        "",
+        *NOT_EXERCISED_LIFECYCLE,
+        "",
+    ]
+    L += table(["Check (each must hold)", "Holds"], [[text, yes(a["lifecycleObserved"][k])] for k, text in LIFECYCLE_CHECKS.items()])
+    L += table(
+        ["", "Count"],
+        [
+            ["messages of the profiles of section 3, each rebuilt from the fields the plan expects", g(len(world["messages"]))],
+            ["scripted calls", g(len(lc["steps"]))],
+            ["vaults", g(len(lc["births"]))],
+            ["steps of the main line, all accepted", g(lc["mainLine"])],
+            ["trials", g(lc["trials"])],
+            ["trials accepted (controls)", g(lc["trialsAccepted"])],
+            ["trials refused", g(lc["trialsRefused"])],
+            ["refusals decided before any signature is read", g(lc["decidedBeforeAnySignature"])],
+            [
+                "refusals decided at the known answer (a signature that is no party's), before any party's signature",
+                g(lc["decidedAtTheKnownAnswer"]),
+            ],
+            ["refusals decided at an ECDSA signature", g(lc["decidedAtAnEcdsaSignature"])],
+            ["refusals decided at an ML-DSA-65 signature", g(lc["decidedAtAnMlDsaSignature"])],
+            ["executions refused, each installing nothing", g(lc["executionsRefused"])],
+        ],
+    )
+    per: dict[str, dict[str, int]] = {}
+    kinds = {b["closure"]: b["kind"] for b in lc["births"]}
+    for r in lc["steps"]:
+        row = per.setdefault(r["closure"], {"calls": 0, "main": 0, "accepted": 0, "refused": 0})
+        row["calls"] += 1
+        row["main"] += not r["trial"]
+        row["accepted"] += r["trial"] and r["outcome"] == "ACCEPT"
+        row["refused"] += r["outcome"] != "ACCEPT"
+    totals = {
+        name: {k: sum(v[k] for c, v in per.items() if kinds[c] == kind) for k in ("calls", "main", "accepted", "refused")}
+        for kind, name in (
+            ("verifier", "every vault of the verifier replacement closure"),
+            ("verifierRecovery", "every vault of the verifier-independent recovery closure"),
+        )
+    }
+    L += table(
+        ["Vault", "Scripted calls", "Main line", "Trials accepted", "Refused"],
+        [[c, g(v["calls"]), g(v["main"]), g(v["accepted"]), g(v["refused"])] for c, v in [*per.items(), *totals.items()]],
+    )
+    L += ["### 9.1 The verifiers", ""]
+    L += table(
+        ["Verifier", "What it is", "Runtime bytes", "Code hash (first 16 hex digits)", "Same code as the first"],
+        [
+            [v["id"], v["what"], g(v["runtimeBytes"]), v["codeHash"][:16] or "no code", yes(v["sameCodeAsTheFirst"])]
+            for v in lw["verifiers"]
+        ],
+    )
+    ka = lw["knownAnswer"]
+    L += [
+        f"The known answer is one deterministic signature of {g(ka['signatureBytes'])} bytes by key {ka['key']}, which holds no place in any",
+        "vault, over a fixed text (profile `ra@b1/known-answer`: the six implementations and noble produce the same",
+        f"bytes). A vault commits to its Keccak-256 hash. The damaged answer is that signature with one bit of byte {g(ka['damagedByte'])}",
+        "changed, as the closure changes it.",
+        "",
+    ]
+    for name, r in sorted(lw["republished"].items()):
+        L += [
+            f"Party `{name}` is party `{r['of']}` under a second handle: the same key published again at deployment `{r['publishedAt']}`",
+            f"(another handle: {yes(r['otherHandle'])}; blobs of the same code: {yes(r['sameBlobCode'])}).",
+            "",
+        ]
+    L += ["### 9.2 The vaults", ""]
+    notes = {c["id"]: c for c in load_plan_closures(world, a)}
+    L += table(
+        [
+            "Vault",
+            "Closure",
+            "Born over",
+            "Eligible code named at birth",
+            "Delay, window (seconds) and limit",
+            "Probe allowance",
+            "Known answer committed",
+            "Eligible set and state at birth as the plan says",
+        ],
+        [
+            [
+                b["closure"],
+                "verifier replacement" if b["kind"] == "verifier" else "verifier-independent recovery",
+                b["bornOver"],
+                " and ".join(x if x != "none" else "no other" for x in b["eligible"]),
+                ", ".join(g(notes[b["closure"]]["parameters"][k]["value"]) for k in ("recoveryDelay", "recoveryExpiry", "challengeLimit"))
+                if b["kind"] != "verifier"
+                else "none",
+                g(notes[b["closure"]]["parameters"]["probeGas"]["value"]) if b["kind"] != "verifier" else "none",
+                {"committed": "the valid signature", "damaged": "the damaged one", "another": "a signature over another text"}[
+                    notes[b["closure"]]["knownAnswer"]
+                ]
+                if b["kind"] != "verifier"
+                else "none",
+                yes(b["eligibleSetIsThePlans"] and b["stateAtBirthHolds"]),
+            ]
+            for b in lc["births"]
+        ],
+    )
+    L += ["### 9.3 Replacements accepted (the verifier replacement closure)", ""]
+    L += table(
+        [
+            "Vault",
+            "Step",
+            "Kind",
+            "Verifier",
+            "Same code",
+            "Verifier generation",
+            "Handle the credential stands under",
+            "Key unchanged",
+            "Retired",
+            "Whole",
+        ],
+        [
+            [
+                x["closure"],
+                x["id"],
+                "trial" if x["trial"] else "main line",
+                f"{x['verifier'][0]} to {x['verifier'][1]}",
+                yes(x["sameCode"]),
+                f"{g(x['verifierGeneration'][0])} to {g(x['verifierGeneration'][1])}",
+                f"{x['handle'][0]} to {x['handle'][1]}" if x["handleChanged"] else f"{x['handle'][0]}, unchanged",
+                yes(x["keyUnchanged"]),
+                ", ".join(x["retired"]),
+                yes(x["whole"]),
+            ]
+            for x in lc["replacements"]
+        ],
+    )
+    L += ["### 9.4 Recoveries executed (the verifier-independent recovery closure)", ""]
+    L += table(
+        [
+            "Vault",
+            "Step",
+            "Kind",
+            "Request",
+            "Verifier in place when executed",
+            "Credential",
+            "Credential generation",
+            "Verifier",
+            "Verifier generation",
+            "Retired",
+            "Whole",
+        ],
+        [
+            [
+                x["closure"],
+                x["id"],
+                "trial" if x["trial"] else "main line",
+                "replacing" if x["replacesVerifier"] else "ordinary",
+                {"verifies": "answering", "reverts": "not answering", "burns": "not answering", "false": "answering false"}.get(
+                    x["verifierInPlaceAnswered"], x["verifierInPlaceAnswered"]
+                ),
+                f"{x['credential'][0]} to {x['credential'][1]}",
+                f"{g(x['credentialGeneration'][0])} to {g(x['credentialGeneration'][1])}",
+                f"{x['verifier'][0]} to {x['verifier'][1]}" if x["verifier"][0] != x["verifier"][1] else f"{x['verifier'][0]}, unchanged",
+                f"{g(x['verifierGeneration'][0])} to {g(x['verifierGeneration'][1])}"
+                if x["verifierGeneration"][0] != x["verifierGeneration"][1]
+                else f"{g(x['verifierGeneration'][0])}, unchanged",
+                ", ".join(x["retired"]) or "none",
+                yes(x["whole"]),
+            ]
+            for x in lc["installations"]
+        ],
+    )
+    L += table(
+        ["Classical cancellation accepted", "Vault", "Kind", "Verifier in place", "Count", "Limit", "Seconds accounted", "Bound"],
+        [
+            [
+                x["id"],
+                x["closure"],
+                "trial" if x["trial"] else "main line",
+                "answering" if x["verifierInPlaceAnswered"] == "verifies" else "not answering",
+                g(x["count"]),
+                g(x["limit"]),
+                g(x["seconds"]),
+                g(x["bound"]),
+            ]
+            for x in lc["classicalCancellations"]
+        ],
+    )
+    L += [
+        "The Vault's measurement records give figures for its own deployments (Read). Each is set beside the scripted",
+        "call most like it here (Measured). Gas depends on the addresses a deployment lands at and is not compared;",
+        "the calldata of the same call has the same length wherever it is made.",
+        "",
+    ]
+    L += table(
+        [
+            "Figure of the Vault's record",
+            "What",
+            "Gas the Vault records",
+            "Calldata bytes the Vault records",
+            "Step here",
+            "Gas used here",
+            "Calldata bytes here",
+            "Calldata bytes equal",
+        ],
+        [
+            [
+                x["record"],
+                x["what"],
+                g(x["vaultGasUsed"]),
+                "not recorded" if x["vaultCalldataBytes"] is None else g(x["vaultCalldataBytes"]),
+                x["step"],
+                g(x["gasUsed"]),
+                g(x["calldataBytes"]),
+                "not recorded" if x["calldataBytesEqual"] is None else yes(x["calldataBytesEqual"]),
+            ]
+            for x in lc["recordedFigures"]
+        ],
+    )
+    L += ["### 9.5 Refusals", ""]
+    L += table(["Refusal", "Steps"], [[k, g(n)] for k, n in lc["refusalsByError"].items()])
+    L += table(
+        ["Closure", "Errors it declares that no scripted call met"],
+        [
+            ["verifier replacement" if k == "verifier" else "verifier-independent recovery", ", ".join(v) or "none"]
+            for k, v in sorted(lc["errorsNeverTheOutcome"].items())
+        ],
+    )
+    L += ["### 9.6 Every scripted call", ""]
+    L += table(
+        [
+            "Vault",
+            "Step",
+            "Kind",
+            "Block time",
+            "Verifier in place",
+            "What",
+            "Expected",
+            "Observed",
+            "Derived",
+            "Decided",
+            "State",
+            "Gas used",
+        ],
+        [
+            [
+                r["closure"],
+                r["id"],
+                "trial" if r["trial"] else "main line",
+                g(r["at"]),
+                r["verifierInPlace"]
+                + (
+                    ""
+                    if r["verifierAnswers"] == "verifies"
+                    else f" ({ {'reverts': 'not answering', 'burns': 'uses up its gas', 'false': 'answers false', 'true': 'answers true', 'weak': 'weak'}.get(r['verifierAnswers'], r['verifierAnswers']) })"
+                ),
+                r["what"],
+                r["expect"],
+                r["outcome"],
+                r["derived"],
+                r["decided"],
+                "as derived" if r["stateHolds"] else "NOT as derived",
+                g(r["gasUsed"]) + ("" if int(r["gasLimit"]) == 16_777_216 else f", under a limit of {g(r['gasLimit'])}"),
+            ]
+            for r in lc["steps"]
+        ],
+    )
+    L += [
+        "## 10. The same cases at every supported deployment (measured interoperability, not assurance)",
+        "",
+        f"Every case of sections 5 and 6 was put, under the same key handle, to deployment `{io['first']}` (whose answers are",
+        f"the on-chain verifier's in those sections) and to {g(len(io['others']))} others: {', '.join('`' + d + '`' for d in io['others'])}. Every key was published once,",
+        f"at `{io['first']}`. What is compared is the answer to the same call of the verifier, by its outcome and its detail;",
+        "the gas used in the forwarded call is reported beside it and is not required to be equal. The plan calls these",
+        "deployments supported: they are the ones every case is put to, not a set any vault names. This measures whether",
+        "the deployments answer alike on these inputs. It is not a statement that any of them is correct beyond these",
+        "inputs, and it says nothing of code other than the build under test.",
+        "",
+    ]
+    L += table(["Check (each must hold)", "Holds"], [[text, yes(io["checks"][k])] for k, text in INTEROPERABILITY_CHECKS.items()])
+    L += table(
+        [
+            "Deployment",
+            "Cases",
+            "Same outcome",
+            "Same outcome and detail",
+            "Same gas used in the forwarded call",
+            "Valid cases accepted",
+            "Invalid cases accepted",
+        ],
+        [
+            [
+                d,
+                g(p["cases"]),
+                g(p["sameOutcome"]),
+                g(p["sameDetail"]),
+                g(p["sameGas"]),
+                f"{g(p['validAccepted'])} of {g(io['validCases'])}",
+                g(p["invalidAccepted"]),
+            ]
+            for d, p in io["perDeployment"].items()
+        ],
+    )
+    L += table(
+        ["Handle published again", "Of party", "Published at", "Valid cases", *[f"Accepted at {d}" for d in [io["first"], *io["others"]]]],
+        [
+            [n, r["of"], r["publishedAt"], g(r["validCases"]), *[g(r["acceptedAt"][d]) for d in [io["first"], *io["others"]]]]
+            for n, r in io["handlesPublishedAgain"].items()
+        ],
+    )
+    L += table(
+        ["Battery at deployment", "Cases put to it", "Same outcome", "Same outcome and detail", "Same gas used in the forwarded call"],
+        [[d, g(q["cases"]), g(q["sameOutcome"]), g(q["sameDetail"]), g(q["sameGas"])] for d, q in io["battery"].items()],
+    )
+    L += [
+        "## 11. What each property rests on",
+        "",
+        "Each row names a property of a vault and which of three things it rests on: what was named at genesis, the",
+        'correctness of a verifier, or the availability of a verifier. "Varied here" names those a vault or a call',
+        'was varied in, with the property changing; "Read, not varied" names those the pinned sources state and',
+        'nothing here varied. "Observed" is Measured, on the steps named; the quotations are Read. A row holds when',
+        "every step it names answered as expected and as derived, and every quotation it names is in the pinned",
+        "sources. That a property rests on something is the lab's reading of what was measured; it is not a proof",
+        "that it rests on nothing else.",
+        "",
+    ]
+    L += table(
+        ["Id", "Property", "Varied here", "Read, not varied", "Observed", "Steps", "Quotations", "Holds"],
+        [
+            [
+                b["id"],
+                b["property"],
+                ", ".join(b["dependsOn"]) or "nothing",
+                ", ".join(b.get("read", [])) or "nothing",
+                b["observed"],
+                "; ".join(f"{x['step']} ({x['outcome']})" for x in b["steps"]),
+                ", ".join(x["statement"] for x in b["statements"]) or "none",
+                yes(b["holds"]),
+            ]
+            for b in lc["boundaries"]
+        ],
+    )
+    L += [
+        "## 12. What is handed to Vault engineering",
+        "",
+        '"Stated" is Read; "Measured" is Measured. The lab changed no contract and no document of the Vault.',
+        "",
+    ]
+    L += table(
+        ["Id", "Kind", "Stated", "Measured", "Action", "Steps", "Quotations"],
+        [
+            [
+                d["id"],
+                d["kind"],
+                d["stated"],
+                d["measured"],
+                d["action"],
+                "; ".join(f"{x['step']} ({x['outcome']})" for x in d["steps"]),
+                ", ".join(x["statement"] for x in d["statements"]) or "none",
+            ]
+            for d in lc["discrepancies"]
+        ],
+    )
+    L += ["## 13. Quotations looked for in the pinned sources", ""]
+    L += table(
+        ["Id", "File", "Text", "Found on one line"],
+        [
+            [q["id"], short(q["file"]), "`" + q["text"].replace("|", "\\|").replace("`", "'") + "`", yes(q["found"])]
+            for q in world["statements"]
+        ],
+    )
+    return L
+
+
+def load_plan_closures(world: dict, a: dict) -> list[dict]:
+    """The closures of the plan the package holds beside its records."""
+    return _PLAN["closures"]
+
+
+_PLAN: dict = {}
+
+
 def signed(n: str) -> str:
     """A gas difference with its sign."""
     v = int(n)
@@ -341,11 +842,20 @@ def render(pkg: str) -> str:
         if a["inputs"][f"{name}Sha512"] != sha512_file(os.path.join(rec, rel)):
             raise SystemExit(f"records/{rel} is not the record the analysis read")
     behaviour = a.get("behaviourObserved", {"all": True})
+    for verdict in (a.get("lifecycleObserved", {}), a.get("interoperability", {}).get("checks", {})):
+        if not all(v is True for v in verdict.values()):
+            raise SystemExit(f"the analysis does not hold: {[k for k, v in verdict.items() if v is not True]}")
     if not all(v is True for v in a.get("revision", {"checks": {}})["checks"].values()):
         raise SystemExit(f"the analysis does not hold: {[k for k, v in a['revision']['checks'].items() if v is not True]}")
     if a["ok"]["all"] is not True or not all(v is True for v in a["ok"].values()) or not all(v is True for v in behaviour.values()):
         raise SystemExit(f"the analysis does not hold: {[k for k, v in a['ok'].items() if v is not True]}")
     world = load(os.path.join(rec, "world.json"))
+    if "lifecycle" in a:
+        # the plan the package holds: what each vault was born with is worded from it
+        if a["inputs"]["planSha512"] != sha512_file(os.path.join(pkg, "inputs", "plan.json")):
+            raise SystemExit("inputs/plan.json is not the plan the analysis read")
+        _PLAN.clear()
+        _PLAN.update(load(os.path.join(pkg, "inputs", "plan.json")))
     idn, conf, bat, sig, costs = a["identity"], a["conformance"], a["battery"], a["signatures"], a["costs"]
     s = conf["summary"]
     first = a["id"] == "gen2-verifier-conformance-01"
@@ -435,7 +945,13 @@ def render(pkg: str) -> str:
                 g(p["messages"]),
                 g(p["fields"]),
                 g(p["messageBytes"]),
-                (g(p["statedInSource"]) if first else f"head {g(p['headStatedInSource'])}, measured {g(p['headBytes'])}")
+                (
+                    g(p["statedInSource"])
+                    if first
+                    else "no head: a fixed text"
+                    if "headBytes" not in p
+                    else f"head {g(p['headStatedInSource'])}, measured {g(p['headBytes'])}"
+                )
                 + ("" if p["statedLengthHolds"] else " (does not hold)"),
                 g(p["contextBytes"]),
                 p["signer"],
@@ -444,6 +960,8 @@ def render(pkg: str) -> str:
         ],
     )
     stateful = "transitions" in a
+    if "lifecycle" in a:
+        L += lifecycle_stages(a["lifecycle"])
     if stateful:
         tr = a["transitions"]
         L += [
@@ -484,7 +1002,7 @@ def render(pkg: str) -> str:
             ["Closure", "Message function", "Profiles in which the slots are told apart"],
             [[f["closure"], f["messageFunction"], g(len(f["profilesThatTellTheSlotsApart"]))] for f in tr["messageFunctions"]],
         )
-    elif not first:
+    elif not first and "lifecycle" not in a:
         L += [
             "The generation fields of every message are zero in this run, so which generation sits in which slot is read",
             "from the Vault's source and is not measured. The principals passed to a message function are also derived by",
@@ -636,7 +1154,18 @@ def render(pkg: str) -> str:
     else:
         # every act a closure's measurement record gives a gas figure for, with the verifications it says the act makes
         rows = []
-        for name, rec in sorted(costs["vaultRecorded"].items()):
+        recorded = sorted(costs["vaultRecorded"].items())
+        if "lifecycle" in a:
+            # several vaults of one contract read the same measurement record: it is listed once, under the first
+            seen: dict[str, str] = {}
+            for name, rec in recorded:
+                seen.setdefault(json.dumps(rec, sort_keys=True), name)
+            recorded = [
+                (f"{name} (and every vault of its contract)", rec)
+                for name, rec in recorded
+                if seen[json.dumps(rec, sort_keys=True)] == name
+            ]
+        for name, rec in recorded:
             for act, m in sorted(rec.items()):
                 if isinstance(m, dict) and "gasUsed" in m:
                     n = m.get("mlDsa65VerificationsPerCall")
@@ -788,6 +1317,8 @@ def render(pkg: str) -> str:
         )
     if "revision" in a:
         L += revision_sections(a["revision"])
+    if "lifecycle" in a:
+        L += lifecycle_sections(a, world)
     return "\n".join(L).rstrip("\n") + "\n"
 
 

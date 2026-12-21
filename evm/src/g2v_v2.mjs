@@ -19,7 +19,9 @@ export function vaultFilesV2(plan, name) {
   const spike = SPIKE_FILES.map((f) => f.replace('prototype/vnext-kernel/pq-verifier-spike', plan.vault.spike));
   // a plan may also name documents it quotes: they are pinned with the rest
   const documents = (plan.vault.documents ?? []).filter((d) => d.commit === name).map((d) => d.file);
-  return [...new Set([...spike, ...plan.closures.filter((c) => c.commit === name).flatMap((c) => closureFiles(c)), ...documents])].sort();
+  // and fixtures it compiles from the pinned sources: stand-ins for a verifier, never a closure
+  const fixtures = (plan.vault.fixtures ?? []).filter((f) => f.commit === name).map((f) => f.file);
+  return [...new Set([...spike, ...plan.closures.filter((c) => c.commit === name).flatMap((c) => closureFiles(c)), ...documents, ...fixtures])].sort();
 }
 
 export async function closuresAndMessagesV2({ plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic }) {

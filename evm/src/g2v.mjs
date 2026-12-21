@@ -13,7 +13,8 @@
 //        --solc-zknox DIR --solc-vault DIR --solc-probe DIR --out DIR
 //   (a plan of version 2 names its Vault commits: --vault NAME=DIR for each, in place of the two --vault-... arguments;
 //    it may also state one request, the only state-changing call of a closure the runner ever makes: src/g2v_v2.mjs;
-//    a plan of version 3 states a script of state-changing calls per closure, each at a pinned block time: src/g2v_v3.mjs)
+//    a plan of version 3 states a script of state-changing calls per closure, each at a pinned block time: src/g2v_v3.mjs;
+//    a plan of version 4 also states several verifiers and what each step names and signs: src/g2v_v4.mjs)
 //   node src/g2v.mjs --phase run   (the same arguments) --world WORLD.json --cases CASES.json --battery EMC-CASES.json
 //   node src/g2v.mjs --write-pins --plan PLAN --vault-published DIR --vault-unpublished DIR --pins g2v-vault.lock.json
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -31,10 +32,11 @@ import { ascii, byteLength, calldataGas, hex, keccakHex, sha256Hex, sha512Hex, u
 import { EMC_REMAPPINGS, EMC_VENDOR_COMPILER, EMC_VENDOR_SETTINGS } from './emc_upstream.mjs';
 import {
   CREDENTIAL_RECORDS, CREDENTIAL_UNITS, SPEND_RECORDS, SPEND_UNITS, SPIKE_BUILD_RECORD, SPIKE_SOURCE_PINS, VAULT_FILES,
-  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, readForward,
+  SPIKE_FILES, VENDORED_HELPER, VENDORED_JS, VENDORED_UNITS, fieldOffsets, planProblems, planProblemsV2, planProblemsV3, planProblemsV4, readForward,
 } from './g2v_rules.mjs';
 import { closuresAndMessagesV2, vaultFilesV2 } from './g2v_v2.mjs';
 import { closuresAndMessagesV3 } from './g2v_v3.mjs';
+import { closuresAndMessagesV4 } from './g2v_v4.mjs';
 import { addr, buildIdentity, keccakPlain, plain, settingsOf, solcPathIn, u64, vaultSources, word } from './g2v_build.mjs';
 
 const has = (name) => process.argv.includes(name);
@@ -54,8 +56,10 @@ const CALL_GAS = 16_777_216;
 // ------------------------------------------------------------------------------------------------ Vault pins
 
 /** A plan of version 2 names its Vault commits and is given one checkout per name: --vault NAME=DIR, repeated. */
-const isV2 = (plan) => /\/plan\.v[23]$/.test(String(plan.schema));
+const isV2 = (plan) => /\/plan\.v[234]$/.test(String(plan.schema));
 const isV3 = (plan) => String(plan.schema).endsWith('/plan.v3');
+/** A plan of version 4 scripts its closures as version 3 does, and states the verifiers they move between. */
+const isV4 = (plan) => String(plan.schema).endsWith('/plan.v4');
 function vaultRoots(plan) {
   if (!isV2(plan)) return { published: arg('--vault-published'), unpublished: arg('--vault-unpublished') };
   const given = Object.fromEntries(process.argv.flatMap((a, i) => (a === '--vault' ? [process.argv[i + 1].split('=')] : [])));
@@ -110,7 +114,7 @@ async function buildWorld(A, plan) {
 
   // a version-3 plan pins every block time it depends on, and so the chain's first: its scripts then do not depend on
   // the day they are run
-  if (isV3(plan)) await world.rpc('evm_setNextBlockTimestamp', [ethers.toQuantity(BigInt(plan.firstBlockTime))]);
+  if (isV3(plan) || isV4(plan)) await world.rpc('evm_setNextBlockTimestamp', [ethers.toQuantity(BigInt(plan.firstBlockTime))]);
   // the verifier: the helper first, then the build, then the probe
   const zRoot = worktreeOf(A.zknox, IMPL);
   const zSolc = solcPathIn(A.solcZknox, VENDOR_COMPILER);
@@ -128,9 +132,13 @@ async function buildWorld(A, plan) {
   const verifier = await world.deploy(zC.bytecode + abi.encode(['address'], [helper.address]).slice(2));
   note('verifier', zC, verifier);
   // the code on chain is that build: its runtime with the helper's address written where the immutable is read
-  let expected = plain(zC.deployedBytecode);
   const refs = Object.values(zC.immutableReferences).flat();
-  for (const { start, length } of refs) expected = expected.slice(0, start * 2) + plain(abi.encode(['address'], [helper.address])).slice(64 - length * 2) + expected.slice((start + length) * 2);
+  const runtimeOver = (helperAddress) => {
+    let code = plain(zC.deployedBytecode);
+    for (const { start, length } of refs) code = code.slice(0, start * 2) + plain(abi.encode(['address'], [helperAddress])).slice(64 - length * 2) + code.slice((start + length) * 2);
+    return code;
+  };
+  const expected = runtimeOver(helper.address);
   identity.checks.deployedCodeIsTheVaultsBuild = refs.length > 0 && expected === plain(verifier.code);
   // the unpublished commit must carry the same verifier: every spike file read is the same bytes in both commits
   const sameSpike = (a, b) => SPIKE_FILES.every((rel) => sha512Hex(readFileSync(join(a, rel))) === sha512Hex(readFileSync(join(b, rel))));
@@ -237,8 +245,22 @@ async function buildWorld(A, plan) {
   }
   return { signers, closures, profiles, messages };
   };
-  const ctx = { plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic };
-  const { signers, closures, profiles, messages, principals, requests, transitions, firstBlockTime, statements } = isV3(plan) ? await closuresAndMessagesV3(ctx) : v2 ? await closuresAndMessagesV2(ctx) : await legacy();
+  // what only a plan of version 4 needs: further deployments of the build under test, and a key published again
+  const lifecycle = {
+    helper, build: zC, runtimeOver,
+    deployHelper: () => world.deploy(world.rawInitcode(helperHex)),
+    deployBuild: (helperAddress) => world.deploy(zC.bytecode + abi.encode(['address'], [helperAddress]).slice(2)),
+    publish: async (publicKey, at) => {
+      const data = Z.encodeFunctionData('setKey', [await vendorExpand(zRoot, IMPL, publicKey)]);
+      const handle = Z.decodeFunctionResult('setKey', await world.call(at, data))[0];
+      const t = await world.sendTx({ to: at, data });
+      if (t.status !== '0x1' || byteLength(handle) !== 40) throw new Error('a key could not be published again');
+      const [h0, h1] = ['0x' + plain(handle).slice(0, 40), '0x' + plain(handle).slice(40)];
+      return { handle, h0, h1, blobHash0: await codeHash(h0), blobHash1: await codeHash(h1), setKeyGas: t.gasUsed };
+    },
+  };
+  const ctx = { plan, roots, world, call, codeHash, note, keys, verifier, compileVault, synthetic, lifecycle };
+  const { signers, closures, profiles, messages, principals, requests, transitions, firstBlockTime, statements, lifecycle: lifecycleRecord, verifierAddresses, handles } = isV4(plan) ? await closuresAndMessagesV4(ctx) : isV3(plan) ? await closuresAndMessagesV3(ctx) : v2 ? await closuresAndMessagesV2(ctx) : await legacy();
 
   const record = {
     schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/world.v1`,
@@ -248,14 +270,15 @@ async function buildWorld(A, plan) {
     deployments,
     keys: keyRecords,
     ecdsaSigners: signers,
-    closures: Object.fromEntries(Object.entries(closures).map(([k, c]) => [k, { address: c.address.toLowerCase(), asset: c.asset.toLowerCase(), runtimeBytes: c.runtimeBytes, vaultRecordedRuntimeBytes: c.vaultRecordedRuntimeBytes, source: c.source, vaultMeasurements: c.vaultMeasurements }])),
+    closures: Object.fromEntries(Object.entries(closures).map(([k, c]) => [k, { address: c.address.toLowerCase(), asset: c.asset.toLowerCase(), runtimeBytes: c.runtimeBytes, vaultRecordedRuntimeBytes: c.vaultRecordedRuntimeBytes, source: c.source, vaultMeasurements: c.vaultMeasurements, ...(c.extra ?? {}) }])),
     profiles,
     messages,
     ...(principals ? { principals, requests } : {}),
     ...(transitions ? { firstBlockTime, ...(plan.storageSlots ? { storageSlots: plan.storageSlots } : {}), transitions } : {}),
     ...(statements ? { statements } : {}),
+    ...(lifecycleRecord ? { lifecycle: lifecycleRecord } : {}),
   };
-  return { world, record, keys, verifier, fwd, Z, P, zRoot, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
+  return { world, record, keys, verifier, fwd, Z, P, zRoot, verifierAddresses, handles, solc: { zknox: zSolc.record, vault: vSolc.record, probe: pSolc.record } };
 }
 
 // ------------------------------------------------------------------------------------------------ the phases
@@ -268,7 +291,7 @@ function common() {
   mkdirSync(A.out, { recursive: true });
   const planText = readFileSync(A.plan);
   const plan = JSON.parse(planText.toString('utf8'));
-  const bad = isV3(plan) ? planProblemsV3(plan) : isV2(plan) ? planProblemsV2(plan) : planProblems(plan);
+  const bad = isV4(plan) ? planProblemsV4(plan) : isV3(plan) ? planProblemsV3(plan) : isV2(plan) ? planProblemsV2(plan) : planProblems(plan);
   if (bad.length) throw new Error(`plan: ${bad.join('; ')}`);
   const zLock = checkPins(A.zknox, A.zknoxPins);
   const vLock = checkVaultPins(plan, vaultRoots(plan), A.pins);
@@ -293,8 +316,8 @@ async function phaseRun() {
   writeRecord(again, w.record);
   if (readFileSync(again, 'utf8') !== worldText) throw new Error('the world built now is not the world the cases were made for');
   const { world, keys, verifier, fwd, Z, P } = w;
-  const fwdCall = async (data) => {
-    const [success, ret, gasUsed, gasAvailable] = P.decodeFunctionResult('fwd', await world.call(fwd.address, P.encodeFunctionData('fwd', [verifier.address, data]), CALL_GAS));
+  const fwdCall = async (data, at = verifier.address) => {
+    const [success, ret, gasUsed, gasAvailable] = P.decodeFunctionResult('fwd', await world.call(fwd.address, P.encodeFunctionData('fwd', [at, data]), CALL_GAS));
     const r = readForward({ success, ret, gasUsed, gasAvailable });
     if (r.outcome === 'REVERT') {
       // the detail EVM ML-DSA conformance 01 recorded: the error's name where the interface names it, else the selector
@@ -309,9 +332,20 @@ async function phaseRun() {
     return r;
   };
   const encode = (handle, msg, sig, ctx) => Z.encodeFunctionData('verify(bytes,bytes,bytes,bytes)', [handle, msg, sig, ctx]);
+  // the deployments a plan of version 4 calls supported, the first being the one every earlier plan measures alone
+  const others = isV4(plan) ? plan.supported.slice(1).map((id) => [id, w.verifierAddresses[id]]) : [];
+  const secondHandles = isV4(plan) ? Object.keys(plan.republished ?? {}).map((name) => [name, w.handles[name]]) : [];
 
   // ---- every case of the case file
   const cases = JSON.parse(caseText.toString('utf8')).cases;
+  // a plan of version 4: the answer its vaults commit to must be the very signature the implementations produced for
+  // the known-answer message, or the comparison of that case says nothing of the commitment
+  let knownAnswerCase = null;
+  if (isV4(plan)) {
+    knownAnswerCase = `P/${plan.profiles.find((p) => p.headless).id}/${plan.negativeBaseAct}/deterministic`;
+    const c = cases.find((x) => x.id === knownAnswerCase);
+    if (!c || sha512Hex(unhex(c.signature)) !== w.record.lifecycle.knownAnswer.signatureSha512) throw new Error('the known answer the vaults commit to is not the signature of its case');
+  }
   const verdicts = [];
   for (const c of cases) {
     const k = keys[c.key];
@@ -325,6 +359,16 @@ async function phaseRun() {
       row.nobleSignatureEqual = hex(mine) === c.signature;
       const tx = await world.directTx(verifier.address, data);
       row.transaction = { status: tx.status, gasUsed: tx.gasUsed, executionGas: tx.executionGas, calldataStandardGas: tx.calldata.standard, calldataFloorGas: tx.calldata.floor, floorBinds: tx.floorBinds };
+    }
+    // a plan of version 4: the same case, under the same handle, put to every other deployment the plan calls
+    // supported; and every valid case under each handle the same key was published under again
+    for (const [id, at] of others) (row.deployments ??= {})[id] = await fwdCall(data, at);
+    if (c.family === 'positive') {
+      for (const [name, h] of secondHandles.filter(([, q]) => q.key === c.key)) {
+        row.republished ??= {};
+        row.republished[name] = {};
+        for (const [id, at] of [[plan.supported[0], verifier.address], ...others]) row.republished[name][id] = await fwdCall(encode(h.handle, msg, sig, ctx), at);
+      }
     }
     verdicts.push(row);
   }
@@ -357,6 +401,7 @@ async function phaseRun() {
     const [msg, sig, ctx] = [c.msg, c.sig, c.ctx].map(unhex);
     const row = { id: c.id, noble: nobleVerdict(PS, sig, msg, pk, ctx) };
     row.evm = handle ? await fwdCall(encode(handle, msg, sig, ctx)) : { outcome: 'KEY_REFUSED', detail: 'the vendor key preparation refused this key', gas: 0 };
+    if (handle) for (const [id, at] of others) (row.deployments ??= {})[id] = await fwdCall(encode(handle, msg, sig, ctx), at);
     replay.push(row);
   }
   log('battery', replay.length);
@@ -377,6 +422,7 @@ async function phaseRun() {
     worldSha512: sha512Hex(worldText),
     callGas: CALL_GAS,
     intrinsicGasOfEmptyCalldata: calldataGas(new Uint8Array(0)).standard,
+    ...(knownAnswerCase ? { knownAnswer: { case: knownAnswerCase, committedSignatureIsTheCasesSignature: true, signatureSha512: w.record.lifecycle.knownAnswer.signatureSha512 } } : {}),
   });
   writeRecord(join(A.out, 'verdicts.json'), { schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/verdicts.v1`, verdicts });
   writeRecord(join(A.out, 'battery.json'), { schema: `walletwall.quantum-lab/${plan.evidenceId ?? 'gen2-verifier-conformance-01'}/battery.v1`, entry: IMPL.id, keys: batteryKeys, cases: replay });

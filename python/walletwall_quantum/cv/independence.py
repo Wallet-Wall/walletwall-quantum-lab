@@ -231,8 +231,10 @@ with open(os.path.join(os.path.dirname(__file__), "reviewed-identities.json"), e
     _INVENTORY = json.load(_fh)
 # Preserve the exact inventory exported by the sealed INDEPENDENCE-02 analysis.
 ORIGINAL: dict[str, dict[str, Any]] = _INVENTORY["identities"]
-REVIEWED: dict[str, dict[str, Any]] = ORIGINAL | _INVENTORY["securityUpdate"]
-CURRENT = {key: value for key, value in REVIEWED.items() if key != "fips204 0.5.0"}
+# Patch releases, each reviewed on its own. One takes the place of the original entry of its name in a measurement of
+# exactly that release, and in no other measurement.
+UPDATES: dict[str, dict[str, Any]] = _INVENTORY["securityUpdate"]
+REVIEWED: dict[str, dict[str, Any]] = ORIGINAL | UPDATES
 REVIEW_METHOD: str = _INVENTORY["method"]
 HASH_CODE, LATTICE_ARITHMETIC = "hash code", "lattice arithmetic"
 
@@ -320,8 +322,10 @@ def family_identities(family: str, graph: Mapping[str, Any], env: Mapping[str, A
 
 
 def _inventory(impl: list[str]) -> dict[str, dict[str, Any]]:
-    """Use the original review for historical measurements and the patch review only for its exact identity."""
-    return CURRENT if "fips204 0.5.1" in impl else ORIGINAL
+    """Use the original review for historical measurements and a patch review only for its exact identity."""
+    updates = {i: UPDATES[i] for i in impl if i in UPDATES}
+    patched = {_name(i) for i in updates}
+    return {i: entry for i, entry in ORIGINAL.items() if _name(i) not in patched} | updates
 
 
 def _binding_gap(family: str, impl: list[str]) -> str:

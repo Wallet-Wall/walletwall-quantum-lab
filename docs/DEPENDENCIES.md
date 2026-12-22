@@ -192,11 +192,11 @@ changes or withdraws this one; or a release of `core-models`, `libcrux-ml-dsa` o
 RustSec published RUSTSEC-2026-0707 (GHSA-p9j3-gfcv-m6fg) on 2026-12-20: for some targets, code that
 has no branch in the source is compiled into conditional branches on secret coefficients. Signing
 runs that code, and on some of those targets so do key generation and private-key serialization, so
-their timing could depend on the private key. The advisory says that no timing was measured and that
-no attack is known. The locked 0.5.1 is in the affected range, so the advisory audit failed, as it is
-built to. The remedy is the upgrade: the requirement of `lab-crypto-validation` and `Cargo.lock` name
-0.5.2, the first fixed release, and no other entry of `Cargo.lock` moved. It is a remediation, not an
-exception: nothing was added to `tools/advisory-exceptions.json`.
+their timing could depend on values derived from the private key. The advisory says that no timing was
+measured and that no attack is known. The locked 0.5.1 is in the affected range, so the advisory audit
+failed, as it is built to. The remedy is the upgrade: the requirement of `lab-crypto-validation` and
+`Cargo.lock` name 0.5.2, the first fixed release, and no other entry of `Cargo.lock` moved. It is a
+remediation, not an exception: nothing was added to `tools/advisory-exceptions.json`.
 
 Reassessment of the replaced version, made on 2026-12-22 and limited to the lab's own builds, which
 handle synthetic keys only:
@@ -205,9 +205,15 @@ handle synthetic keys only:
   reports none of these branches in release builds for x86_64 and aarch64. The lab builds for x86_64,
   but with rustc 1.96.0; upstream names 1.85 and 1.100 as the compilers it checked there.
 - **Observation, with a positive control.** The `wwcv` command was built for x86_64 Linux with rustc
-  1.96.0, and every conditional jump in it was traced to its source line. In the release profile none
+  1.96.0, and its conditional jumps were traced to their source lines. In the release profile none
   belongs to a line the fix changed, with 0.5.1 or with 0.5.2; when one of those masks is written as a
-  branch in a copy of 0.5.1, 226 do. The test profile shows none at those lines either.
+  branch in a copy of 0.5.1, 226 do. The test profile shows none at those lines either. The release
+  builds were read with line tables added; for 0.5.1 the `fips204` code is the same without them.
+- **Jumps without a source line.** For some jumps the debug information names no line: 1586 of 26928 in
+  the release build of 0.5.1. Those in code of `fips204` or of the lab's own crate were read as well: 60
+  in that build and 98 with the test profile, the same ones with 0.5.2. They set up large stack frames,
+  control loops, release memory, test a public bound, or check a length, a range or an overflow, and
+  none branches on one of those masks. The others are in the standard library and in other crates.
 
 So no such branch was found in the lab's builds. That is a statement about the x86_64 Linux builds that
 were read, not about `fips204` 0.5.1 in general, and it is no constant-time claim for either version: no

@@ -128,11 +128,11 @@ a development-only dependency of mypy, never redistributed).
 
 Used only by `crates/lab-crypto-validation` and `python/walletwall_quantum/cv`
 (`research/CRYPTO-VALIDATION-01.md`). Advisory history from OSV on 2026-12-05, updated
-for the 2026-12-13 fips204 security release.
+for the fips204 security releases of 2026-12-13 and 2026-12-20.
 
 | Package | Version | Licence | Released | Role | Advisory history |
 | --- | --- | --- | --- | --- | --- |
-| fips204 | 0.5.1 | MIT OR Apache-2.0 | 2026-12-13 | ML-DSA under test (feature `acvp-internal`) | [RUSTSEC-2026-0682](https://rustsec.org/advisories/RUSTSEC-2026-0682.html) (possible verification overflow) and GHSA-76g4-mq38-7mcv (signing branches with overflow checks), fixed in 0.5.1 |
+| fips204 | 0.5.2 | MIT OR Apache-2.0 | 2026-12-20 | ML-DSA under test (feature `acvp-internal`) | [RUSTSEC-2026-0682](https://rustsec.org/advisories/RUSTSEC-2026-0682.html) (possible verification overflow) and GHSA-76g4-mq38-7mcv (signing branches with overflow checks), fixed in 0.5.1; [RUSTSEC-2026-0707](https://rustsec.org/advisories/RUSTSEC-2026-0707.html) / GHSA-p9j3-gfcv-m6fg (compiler-introduced branches on secret coefficients on some targets), fixed in 0.5.2; see the note below |
 | fips205 | 0.5.0 | MIT OR Apache-2.0 | 2026-10-23 | SLH-DSA under test (feature `acvp-internal`) | none |
 | libcrux-ml-dsa | 0.0.12 | Apache-2.0 | 2026-11-19 | ML-DSA under test, portable and AVX2 (features `acvp`, `simd256`) | RUSTSEC-2026-0076 / GHSA-xrf2-5r3p-5wgj (panic in hint decoding) and RUSTSEC-2026-0077 / GHSA-cp57-fq8g-qh6v (signer-response norm check), fixed in 0.0.8; RUSTSEC-2026-0125 / GHSA-fhvh-vw7h-9xf3 (AVX2 verification edge case) and RUSTSEC-2026-0126 (AVX2 incomplete reduction), fixed in 0.0.9 |
 | libcrux-sha3 (transitive) | 0.0.12 | Apache-2.0 | 2026-11-19 | libcrux's SHA-3 | RUSTSEC-2026-0074 / GHSA-q29p-9pfr-j652 (incremental portable SHAKE output), fixed in 0.0.8; RUSTSEC-2026-0207 (repeated squeeze) and RUSTSEC-2026-0208 (AVX2 SHAKE-256 panic), fixed in 0.0.10 |
@@ -145,10 +145,11 @@ for the 2026-12-13 fips204 security release.
 **ML-DSA verification provenance.** The [upstream fix](https://github.com/integritychain/fips204/commit/b8fe6709a2ddd0e45890a3990c066c73d03cbe68)
 reduces inputs before the inverse NTT in FIPS 204 Algorithm 42. All four ML-DSA verification
 interfaces in the IntegrityChain adapter reach that transform. RustSec reports no known triggering
-input. The 0.5.0 measurements remain observations of that version, including the timings.
-Use the original checkout and lockfile for historical replay. New runs record 0.5.1 and the new
-lockfile digest. The independence inventory retains the original review for sealed analyses and
-separately binds the patched release to its crates.io checksum.
+input. The 0.5.0 measurements remain observations of that version, including the timings, and those
+made with 0.5.1 remain observations of 0.5.1. Use the original checkout and lockfile for historical
+replay. New runs record 0.5.2 and the new lockfile digest. The independence inventory retains the
+original review for sealed analyses and separately binds each patched release to its crates.io
+checksum; the review of a patched release applies to a measurement of exactly that release.
 
 **Accepted exception, research only: RUSTSEC-2026-0173.** OSV reports RUSTSEC-2026-0173
 (informational: `proc-macro-error2` is unmaintained; 2.0.1, the locked version, is its last
@@ -185,6 +186,64 @@ happens: the lockfile changes; anything would set `cfg(hax)` (a build flag, a ca
 file, `cargo hax`, a proof or extraction job); OSV publishes another advisory for either crate, or
 changes or withdraws this one; or a release of `core-models`, `libcrux-ml-dsa` or
 `libcrux-intrinsics` leaves the `hax-lib` 0.3 line.
+
+### fips204 0.5.1 to 0.5.2: RUSTSEC-2026-0707 (2026-12-22)
+
+RustSec published RUSTSEC-2026-0707 (GHSA-p9j3-gfcv-m6fg) on 2026-12-20: for some targets, code that
+has no branch in the source is compiled into conditional branches on secret coefficients. Signing
+runs that code, and on some of those targets so do key generation and private-key serialization, so
+their timing could depend on values derived from the private key. The advisory says that no timing was
+measured and that no attack is known. The locked 0.5.1 is in the affected range, so the advisory audit
+failed, as it is built to. The remedy is the upgrade: the requirement of `lab-crypto-validation` and
+`Cargo.lock` name 0.5.2, the first fixed release, and no other entry of `Cargo.lock` moved. It is a
+remediation, not an exception: nothing was added to `tools/advisory-exceptions.json`.
+
+Reassessment of the replaced version, made on 2026-12-22 and limited to the lab's own builds, which
+handle synthetic keys only:
+
+- **Targets.** The advisory lists builds for Cortex-M, big-endian PowerPC, s390x, RISC-V and i586, and
+  reports none of these branches in release builds for x86_64 and aarch64. The lab builds for x86_64,
+  but with rustc 1.96.0; upstream names 1.85 and 1.100 as the compilers it checked there.
+- **Observation, with a positive control.** The `wwcv` command was built for x86_64 Linux with rustc
+  1.96.0, and its conditional jumps were traced to their source lines. In the release profile none
+  belongs to a line the fix changed, with 0.5.1 or with 0.5.2; when one of those masks is written as a
+  branch in a copy of 0.5.1, 226 do. The test profile shows none at those lines either. The release
+  builds were read with line tables added; for 0.5.1 the `fips204` code is the same without them.
+- **Jumps without a source line.** For some jumps the debug information names no line: 1586 of 26928 in
+  the release build of 0.5.1. Those in code of `fips204` or of the lab's own crate were read as well: 60
+  in that build and 98 with the test profile, the same ones with 0.5.2. They set up large stack frames,
+  control loops, release memory, test a public bound, or check a length, a range or an overflow, and
+  none branches on one of those masks. The others are in the standard library and in other crates.
+
+So no such branch was found in the lab's builds. That is a statement about the x86_64 Linux builds that
+were read, not about `fips204` 0.5.1 in general, and it is no constant-time claim for either version: no
+timing was measured, and builds on Windows were not read. The audit is fail-closed by design, and the
+upgrade is the remedy whatever the exposure.
+
+The change between the two releases was read in full from the published sources; the 0.5.2 sources
+equal the upstream repository at tag `v0.5.2` (commit efc34cf316af5b28953ae9b1933bfafbfce491ff).
+Library code changed in three files: the masks now pass through `core::hint::black_box`, which upstream
+itself calls a hint and not a guarantee, and bit packing uses casts instead of absolute values. The
+dependencies, the features and the minimum Rust version are unchanged. Upstream states that results are
+unchanged, and a script outside this repository checked it for the lab's adapter: 27216 ML-DSA requests
+at the three parameter sets (key generation, signing, verification, altered signatures and keys,
+malformed input) gave the same results from `wwcv` built with 0.5.1 and with 0.5.2, in both profiles.
+
+The lockfile changed, which is a trigger to revisit the accepted exception RUSTSEC-2026-0173 (above).
+Revisited on 2026-12-22: its path and versions are the same entries of `Cargo.lock`, the host build
+still neither lists nor builds `proc-macro-error2`, OSV still lists that one informational advisory for
+it and none for `proc-macro-error-attr2`, and `core-models` 0.0.7 is still the latest release and still
+requires `hax-lib ^0.3.7`. The releases of `libcrux-ml-dsa` (0.0.13) and `libcrux-intrinsics` (0.0.11)
+made since still require that `core-models`. The exception stands unchanged.
+
+Sealed evidence keeps the dependency identities of its own time and is not rewritten: the six Gen-2
+packages record 0.5.1 and the `Cargo.lock` digest of their run. The present `Cargo.lock` is no longer
+that file, so `python -m walletwall_quantum.gec integrity` reports the harness of all six as CHANGED, by
+that one check, while their evidence verifies as before
+(`research/gen2-evidence-continuity-01-runbook.md`, section 1). `python/tests/test_gec_repo.py` checks
+that undoing this update alone gives the recorded files back. The derived
+`experiments/gec01/inventory.json` was rebuilt and lists the new digests of `Cargo.lock` and of the
+crate's manifest.
 
 ## External test batteries (crypto resilience 01)
 

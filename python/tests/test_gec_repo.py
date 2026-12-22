@@ -20,6 +20,7 @@ import gec_fixtures as fx
 import pytest
 
 from walletwall_quantum import evidence
+from walletwall_quantum.cv import independence
 from walletwall_quantum.gec import __main__ as cli
 from walletwall_quantum.gec import evaluate as ev
 from walletwall_quantum.gec import inventory as inv
@@ -35,6 +36,9 @@ STUDIES = {
     "gen2-verifier-conformance-02": ("GEN2-VERIFIER-CONFORMANCE-02", "29", "R-46", 28),
 }
 FIRST = "gen2-verifier-conformance-01"
+# The one check of the recorded harness that no longer holds, for every study: fips204 went from 0.5.1 to 0.5.2
+# (RUSTSEC-2026-0707) after they were sealed, and Cargo.lock with it. What a control alters is noticed beside it.
+SINCE_SEALED = ["the-cargo-lockfile-is-the-one-recorded"]
 
 
 def definitions() -> dict[str, Any]:
@@ -221,12 +225,36 @@ def test_a_file_outside_the_plans_directories_must_be_a_document() -> None:
 # --- the sealed packages ---------------------------------------------------------------------------------------------
 
 
-def test_every_sealed_package_verifies_and_the_harness_is_the_one_inventoried() -> None:
+def test_every_sealed_package_verifies_and_only_the_cargo_lockfile_has_moved_on() -> None:
     result = inv.integrity(inv.Repo(REPO), committed())
-    assert {sid: (r["status"], r["harness"]["status"]) for sid, r in result.items()} == dict.fromkeys(STUDIES, ("VERIFIED", "SAME"))
+    assert {sid: (r["status"], r["harness"]["status"]) for sid, r in result.items()} == dict.fromkeys(STUDIES, ("VERIFIED", "CHANGED"))
+    assert all([c["id"] for c in r["harness"]["checks"] if not c["holds"]] == SINCE_SEALED for r in result.values())
     assert all(c["holds"] for r in result.values() for c in r["checks"]) and all(len(r["checks"]) >= 10 for r in result.values())
     assert [c["id"] for c in result["gen2-stateful-conformance-03"]["checks"] if c["id"].startswith("the-study-it-follows")] == [
         "the-study-it-follows-has-the-identity-the-plan-names"
+    ]
+
+
+def test_only_the_fips204_update_separates_the_harness_from_the_one_the_studies_recorded(tmp_path: Path) -> None:
+    now, then = (independence.REVIEWED[f"fips204 {v}"]["checksum"] for v in ("0.5.2", "0.5.1"))
+    undo = {
+        "Cargo.lock": [('name = "fips204"\nversion = "0.5.2"', 'name = "fips204"\nversion = "0.5.1"'), (now, then)],
+        "crates/lab-crypto-validation/Cargo.toml": [('fips204 = { version = "=0.5.2"', 'fips204 = { version = "=0.5.1"')],
+    }
+    before = {rel: tmp_path / Path(rel).name for rel in undo}
+    for rel, edits in undo.items():
+        text = Path(REPO, *rel.split("/")).read_text(encoding="utf-8")
+        for present, recorded in edits:
+            assert text.count(present) == 1
+            text = text.replace(present, recorded)
+        before[rel].write_text(text, encoding="utf-8", newline="\n")
+    package = Path(REPO, "evidence", "gen2-evidence-continuity-01")
+    sealed = json.loads((package / "inputs" / "inventory.json").read_text(encoding="ascii"))
+    result = inv.integrity(inv.Repo(REPO, before), sealed)
+    assert {sid: (r["status"], r["harness"]["status"]) for sid, r in result.items()} == dict.fromkeys(STUDIES, ("VERIFIED", "SAME"))
+    assert list(inv.difference(sealed, committed())) == [
+        *(f"/harness/files/{rel}/sha512" for rel in undo),
+        "/harness/setSha512",
     ]
 
 
@@ -272,20 +300,22 @@ def test_a_changed_harness_file_is_noticed_and_is_not_a_fault_of_the_evidence(tm
     result = inv.integrity(repo, committed())
     for r in result.values():
         assert r["status"] == "VERIFIED" and r["harness"]["status"] == "CHANGED"
-        assert [c["id"] for c in r["harness"]["checks"] if not c["holds"]] == ["harness-file-as-inventoried:evm/src/g2v_v3.mjs"]
+        failed = [c["id"] for c in r["harness"]["checks"] if not c["holds"]]
+        assert failed == [*SINCE_SEALED, "harness-file-as-inventoried:evm/src/g2v_v3.mjs"]
 
 
 def test_a_changed_shared_lockfile_is_a_harness_change(tmp_path: Path) -> None:
     result = inv.integrity(altered_file(tmp_path, "evm/package-lock.json"), committed())
     failed = [c["id"] for c in result[FIRST]["harness"]["checks"] if not c["holds"]]
     assert result[FIRST]["status"] == "VERIFIED" and result[FIRST]["harness"]["status"] == "CHANGED"
-    assert failed == ["the-harness-lockfile-is-the-one-recorded", "harness-file-as-inventoried:evm/package-lock.json"]
+    assert failed == ["the-harness-lockfile-is-the-one-recorded", *SINCE_SEALED, "harness-file-as-inventoried:evm/package-lock.json"]
 
 
 def test_a_committed_plan_that_is_not_the_sealed_plan_is_a_harness_change(tmp_path: Path) -> None:
     result = inv.integrity(altered_file(tmp_path, "experiments/g2v01/plan.json"), committed())
-    assert [c["id"] for c in result[FIRST]["harness"]["checks"] if not c["holds"]] == ["the-committed-plan-is-the-sealed-plan"]
-    assert result[FIRST]["status"] == "VERIFIED" and result["gen2-guardian-conformance-01"]["harness"]["status"] == "SAME"
+    failed = {sid: [c["id"] for c in r["harness"]["checks"] if not c["holds"]] for sid, r in result.items()}
+    assert result[FIRST]["status"] == "VERIFIED" and failed[FIRST] == ["the-committed-plan-is-the-sealed-plan", *SINCE_SEALED]
+    assert failed["gen2-guardian-conformance-01"] == SINCE_SEALED
 
 
 # --- the commands ----------------------------------------------------------------------------------------------------
@@ -296,7 +326,7 @@ def test_the_commands_check_the_repository(capsys: pytest.CaptureFixture[str]) -
     assert "the committed inventory is what the repository gives" in capsys.readouterr().out
     assert cli.main(["--repo", str(REPO), "integrity"]) == 0
     out = capsys.readouterr().out
-    assert out.count("evidence VERIFIED") == 6 and out.count("harness SAME") == 6
+    assert out.count("evidence VERIFIED") == 6 and out.count("harness CHANGED") == out.count(SINCE_SEALED[0]) == 6
 
 
 def test_a_recorded_integrity_result_passes_only_with_checks_that_hold_for_every_study(tmp_path: Path) -> None:
@@ -672,7 +702,8 @@ def test_a_laboratory_file_that_is_gone_is_not_a_fault_of_the_evidence(tmp_path:
     result = inv.integrity(inv.Repo(REPO, {"tools/g2v_revision_controls.py": tmp_path / "gone"}), committed())
     for r in result.values():
         assert (r["status"], r["harness"]["status"]) == ("VERIFIED", "CHANGED")
-        assert [c["id"] for c in r["harness"]["checks"] if not c["holds"]] == ["harness-file-as-inventoried:tools/g2v_revision_controls.py"]
+        failed = [c["id"] for c in r["harness"]["checks"] if not c["holds"]]
+        assert failed == [*SINCE_SEALED, "harness-file-as-inventoried:tools/g2v_revision_controls.py"]
     lost = inv.integrity(inv.Repo(REPO, {"Cargo.lock": tmp_path / "gone"}), committed())[FIRST]
     assert (lost["status"], lost["harness"]["status"]) == ("VERIFIED", "INDETERMINATE")
     assert [(c["id"], c["holds"]) for c in lost["harness"]["checks"]][-1] == ("the-laboratory-inputs-can-be-read", False)

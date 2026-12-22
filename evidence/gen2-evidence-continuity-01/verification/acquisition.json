@@ -1,0 +1,8 @@
+{
+  "compared": "records/observations/main.json",
+  "how": "python -m walletwall_quantum.gec acquire into an empty bare store, by commit identifier; then observe from that store",
+  "observationIdentical": true,
+  "observationSha512": "f643096c04c26339f48028b479f4c3535091200805d3f82d4b78e001f45426286e569b388c38be8c8d573ef75dce73cded1e3d7e5ee527ec6401a8b5f2fbf42d",
+  "revision": "abe413870b9d1dc3df5f42ef4332b0188a222a3a",
+  "url": "https://github.com/Wallet-Wall/walletwall-vault"
+}

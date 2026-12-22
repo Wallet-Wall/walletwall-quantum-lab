@@ -1,0 +1,176 @@
+{
+  "allIdentical": true,
+  "commit": "130d32ab500635033c1432702caa17e10570dd38",
+  "records": [
+    {
+      "identical": true,
+      "record": "records/integrity.json",
+      "sha512Offline": "5d3ee6f63b10649f495bf52225b6f792b5bbee134be5f2df25f77c027a7d47a5ff129d55fb895983aa5ace55bd9410edf87291caff502ff97b8c667eb7a18ac8",
+      "sha512Run1": "5d3ee6f63b10649f495bf52225b6f792b5bbee134be5f2df25f77c027a7d47a5ff129d55fb895983aa5ace55bd9410edf87291caff502ff97b8c667eb7a18ac8",
+      "sha512Run2": "5d3ee6f63b10649f495bf52225b6f792b5bbee134be5f2df25f77c027a7d47a5ff129d55fb895983aa5ace55bd9410edf87291caff502ff97b8c667eb7a18ac8"
+    },
+    {
+      "identical": true,
+      "record": "records/matrix.json",
+      "sha512Offline": "12f8a38a3c737077db848e7d62680153aab8c346bd51171f63971bafeaf9bcd08e06ccc8453e1b054745114ceb4dc46b1ab8042d65a55ee75fffb2d63e8e4d45",
+      "sha512Run1": "12f8a38a3c737077db848e7d62680153aab8c346bd51171f63971bafeaf9bcd08e06ccc8453e1b054745114ceb4dc46b1ab8042d65a55ee75fffb2d63e8e4d45",
+      "sha512Run2": "12f8a38a3c737077db848e7d62680153aab8c346bd51171f63971bafeaf9bcd08e06ccc8453e1b054745114ceb4dc46b1ab8042d65a55ee75fffb2d63e8e4d45"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/spend-pin.json",
+      "sha512Offline": "1b668bd1848e84e90dd1cac42999cef49a267727336803041b80cb9996e887937e6579bb5bebbf9395ff58df6565fa92767e828e48e03b8d2e9ff61c49862697",
+      "sha512Run1": "1b668bd1848e84e90dd1cac42999cef49a267727336803041b80cb9996e887937e6579bb5bebbf9395ff58df6565fa92767e828e48e03b8d2e9ff61c49862697",
+      "sha512Run2": "1b668bd1848e84e90dd1cac42999cef49a267727336803041b80cb9996e887937e6579bb5bebbf9395ff58df6565fa92767e828e48e03b8d2e9ff61c49862697"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/credential-pin.json",
+      "sha512Offline": "84c76c9dc70753ca6e3f0509a3075132121a7daf21fb98f1354c99a66d6f7cef4a32c31436399b8855f56b4a43336ed762ae35132147695b279d3cc1317c88f9",
+      "sha512Run1": "84c76c9dc70753ca6e3f0509a3075132121a7daf21fb98f1354c99a66d6f7cef4a32c31436399b8855f56b4a43336ed762ae35132147695b279d3cc1317c88f9",
+      "sha512Run2": "84c76c9dc70753ca6e3f0509a3075132121a7daf21fb98f1354c99a66d6f7cef4a32c31436399b8855f56b4a43336ed762ae35132147695b279d3cc1317c88f9"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/guardian-pin.json",
+      "sha512Offline": "3dfd54e556c046e02cf99c65223bde919697ee39668ec57c996a28062d09e85804ce0c7ac62f28bf04cf02f92bb1dffb7f370bf6bbb33b17187a5fb50611af6b",
+      "sha512Run1": "3dfd54e556c046e02cf99c65223bde919697ee39668ec57c996a28062d09e85804ce0c7ac62f28bf04cf02f92bb1dffb7f370bf6bbb33b17187a5fb50611af6b",
+      "sha512Run2": "3dfd54e556c046e02cf99c65223bde919697ee39668ec57c996a28062d09e85804ce0c7ac62f28bf04cf02f92bb1dffb7f370bf6bbb33b17187a5fb50611af6b"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/earlier-recovery.json",
+      "sha512Offline": "28b96f1710f643aa545fbe6f46095a20482e536c1840d91aaa832199937c75a3d6923ed191fc7bd43223f57d37392ddc44aa911d486ac39eabb7bccd489220dd",
+      "sha512Run1": "28b96f1710f643aa545fbe6f46095a20482e536c1840d91aaa832199937c75a3d6923ed191fc7bd43223f57d37392ddc44aa911d486ac39eabb7bccd489220dd",
+      "sha512Run2": "28b96f1710f643aa545fbe6f46095a20482e536c1840d91aaa832199937c75a3d6923ed191fc7bd43223f57d37392ddc44aa911d486ac39eabb7bccd489220dd"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/revised-recovery.json",
+      "sha512Offline": "3538435376259f515f54f72a44756153e729b1dc391ba7af577c2605a7f879a267f0eb76a5485244b8185277b3d1f180d4d14d081ae08d00a192810065dcce77",
+      "sha512Run1": "3538435376259f515f54f72a44756153e729b1dc391ba7af577c2605a7f879a267f0eb76a5485244b8185277b3d1f180d4d14d081ae08d00a192810065dcce77",
+      "sha512Run2": "3538435376259f515f54f72a44756153e729b1dc391ba7af577c2605a7f879a267f0eb76a5485244b8185277b3d1f180d4d14d081ae08d00a192810065dcce77"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/first-forward-merge.json",
+      "sha512Offline": "adf1908b5a812f0951a18caf43e3bf72908b507dff792c8c74ea559423f0a7c2e7b7efc3addebb19178c544d1af744c510022806ec2e6f80cf35f6e87140c7f2",
+      "sha512Run1": "adf1908b5a812f0951a18caf43e3bf72908b507dff792c8c74ea559423f0a7c2e7b7efc3addebb19178c544d1af744c510022806ec2e6f80cf35f6e87140c7f2",
+      "sha512Run2": "adf1908b5a812f0951a18caf43e3bf72908b507dff792c8c74ea559423f0a7c2e7b7efc3addebb19178c544d1af744c510022806ec2e6f80cf35f6e87140c7f2"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/second-forward-merge.json",
+      "sha512Offline": "87ec6d874f91623f7ee12029e03e52b90354263a6c862cc3ded66f6ff75b5814a2214fbef711d328a2c650a817136a07d3c340aa1848e255a6dd8e8510dc7b6c",
+      "sha512Run1": "87ec6d874f91623f7ee12029e03e52b90354263a6c862cc3ded66f6ff75b5814a2214fbef711d328a2c650a817136a07d3c340aa1848e255a6dd8e8510dc7b6c",
+      "sha512Run2": "87ec6d874f91623f7ee12029e03e52b90354263a6c862cc3ded66f6ff75b5814a2214fbef711d328a2c650a817136a07d3c340aa1848e255a6dd8e8510dc7b6c"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/integration-head.json",
+      "sha512Offline": "158aa0efd396f4b5ee8c590939af548df138fc78d64d8a037a119f8f7a859de4ac40988402d70569bad75fc94c577858a2cbdd63f9202074c11f5a9543755e20",
+      "sha512Run1": "158aa0efd396f4b5ee8c590939af548df138fc78d64d8a037a119f8f7a859de4ac40988402d70569bad75fc94c577858a2cbdd63f9202074c11f5a9543755e20",
+      "sha512Run2": "158aa0efd396f4b5ee8c590939af548df138fc78d64d8a037a119f8f7a859de4ac40988402d70569bad75fc94c577858a2cbdd63f9202074c11f5a9543755e20"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/integration-main.json",
+      "sha512Offline": "77f85d28072ed5e233bda89789b69cae3d258f8a9ba20b80f96c74987a31e82b858d945247759c986214cc4e9ca6c918a669396ec82ae7f3acc507744da494a0",
+      "sha512Run1": "77f85d28072ed5e233bda89789b69cae3d258f8a9ba20b80f96c74987a31e82b858d945247759c986214cc4e9ca6c918a669396ec82ae7f3acc507744da494a0",
+      "sha512Run2": "77f85d28072ed5e233bda89789b69cae3d258f8a9ba20b80f96c74987a31e82b858d945247759c986214cc4e9ca6c918a669396ec82ae7f3acc507744da494a0"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/assurance-02.json",
+      "sha512Offline": "247d79946478352b354c87d0ce8b62bb410cb874a19e7da2efb09bdee2d800639e734d54b02468a1bc3fae5b4cc9f09f627b5c193892148fa8329798c351e648",
+      "sha512Run1": "247d79946478352b354c87d0ce8b62bb410cb874a19e7da2efb09bdee2d800639e734d54b02468a1bc3fae5b4cc9f09f627b5c193892148fa8329798c351e648",
+      "sha512Run2": "247d79946478352b354c87d0ce8b62bb410cb874a19e7da2efb09bdee2d800639e734d54b02468a1bc3fae5b4cc9f09f627b5c193892148fa8329798c351e648"
+    },
+    {
+      "identical": true,
+      "record": "records/observations/main.json",
+      "sha512Offline": "f643096c04c26339f48028b479f4c3535091200805d3f82d4b78e001f45426286e569b388c38be8c8d573ef75dce73cded1e3d7e5ee527ec6401a8b5f2fbf42d",
+      "sha512Run1": "f643096c04c26339f48028b479f4c3535091200805d3f82d4b78e001f45426286e569b388c38be8c8d573ef75dce73cded1e3d7e5ee527ec6401a8b5f2fbf42d",
+      "sha512Run2": "f643096c04c26339f48028b479f4c3535091200805d3f82d4b78e001f45426286e569b388c38be8c8d573ef75dce73cded1e3d7e5ee527ec6401a8b5f2fbf42d"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/spend-pin.json",
+      "sha512Offline": "d19eb3a051bec74f711cfb74f071adabb00fa4d9cf1e8215685815aa413aee2ffceb1a841f8cf46b7f10eca5ca858fbe1bc2d580b393131b5f1b0341047b9017",
+      "sha512Run1": "d19eb3a051bec74f711cfb74f071adabb00fa4d9cf1e8215685815aa413aee2ffceb1a841f8cf46b7f10eca5ca858fbe1bc2d580b393131b5f1b0341047b9017",
+      "sha512Run2": "d19eb3a051bec74f711cfb74f071adabb00fa4d9cf1e8215685815aa413aee2ffceb1a841f8cf46b7f10eca5ca858fbe1bc2d580b393131b5f1b0341047b9017"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/credential-pin.json",
+      "sha512Offline": "57e0c3ad8b10a17be247c7e30dcd765ac1dce5d6d1e15bf0da3694baaa6db0fc4c3ab4c79c01f3df23a4e59f20cdb4bc6b6a93ae5eea19314de722202755fa9c",
+      "sha512Run1": "57e0c3ad8b10a17be247c7e30dcd765ac1dce5d6d1e15bf0da3694baaa6db0fc4c3ab4c79c01f3df23a4e59f20cdb4bc6b6a93ae5eea19314de722202755fa9c",
+      "sha512Run2": "57e0c3ad8b10a17be247c7e30dcd765ac1dce5d6d1e15bf0da3694baaa6db0fc4c3ab4c79c01f3df23a4e59f20cdb4bc6b6a93ae5eea19314de722202755fa9c"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/guardian-pin.json",
+      "sha512Offline": "4e26a2482dcb4d3d44131234f952058c586de5cc91424e89edf51c71593ec5ee4f26490bca835443d3ae70452d7aede0eca2cd11aa02f26ae48c52ef4502c0ba",
+      "sha512Run1": "4e26a2482dcb4d3d44131234f952058c586de5cc91424e89edf51c71593ec5ee4f26490bca835443d3ae70452d7aede0eca2cd11aa02f26ae48c52ef4502c0ba",
+      "sha512Run2": "4e26a2482dcb4d3d44131234f952058c586de5cc91424e89edf51c71593ec5ee4f26490bca835443d3ae70452d7aede0eca2cd11aa02f26ae48c52ef4502c0ba"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/earlier-recovery.json",
+      "sha512Offline": "fab7fddad5410fa7cece8ea397cccaf86be23a146cccaf54c39fface288e8a3f9145628d716f9a6c23c90e9354d20aa96ca014c41a0cf0c85a51f2bd710a5393",
+      "sha512Run1": "fab7fddad5410fa7cece8ea397cccaf86be23a146cccaf54c39fface288e8a3f9145628d716f9a6c23c90e9354d20aa96ca014c41a0cf0c85a51f2bd710a5393",
+      "sha512Run2": "fab7fddad5410fa7cece8ea397cccaf86be23a146cccaf54c39fface288e8a3f9145628d716f9a6c23c90e9354d20aa96ca014c41a0cf0c85a51f2bd710a5393"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/revised-recovery.json",
+      "sha512Offline": "0fd01161849ffd8f8c011fdd241305eef5cee177edb0b5fdc16fac51ac4f493142fe499f194c1cc422446237f56b13762ef31fe3d1baf0a48f6e5bb111700d4b",
+      "sha512Run1": "0fd01161849ffd8f8c011fdd241305eef5cee177edb0b5fdc16fac51ac4f493142fe499f194c1cc422446237f56b13762ef31fe3d1baf0a48f6e5bb111700d4b",
+      "sha512Run2": "0fd01161849ffd8f8c011fdd241305eef5cee177edb0b5fdc16fac51ac4f493142fe499f194c1cc422446237f56b13762ef31fe3d1baf0a48f6e5bb111700d4b"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/first-forward-merge.json",
+      "sha512Offline": "4fe80731a0281b2f5752f2494666506b3f9d2683bdd12b3ceb84d99566d439d864188665dc51858b5f7a12718d15b73e887bf1e7a6e357203a5edb57c31c1a87",
+      "sha512Run1": "4fe80731a0281b2f5752f2494666506b3f9d2683bdd12b3ceb84d99566d439d864188665dc51858b5f7a12718d15b73e887bf1e7a6e357203a5edb57c31c1a87",
+      "sha512Run2": "4fe80731a0281b2f5752f2494666506b3f9d2683bdd12b3ceb84d99566d439d864188665dc51858b5f7a12718d15b73e887bf1e7a6e357203a5edb57c31c1a87"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/second-forward-merge.json",
+      "sha512Offline": "040feef165f36f654a5ef2b276fbfb4eb8537e778ebb3ef6f001b60639c1ad3850aa832ca17bc3eab061f9f2cc40ad6ae22fc82dc82a50508ab388daaf2b1f4b",
+      "sha512Run1": "040feef165f36f654a5ef2b276fbfb4eb8537e778ebb3ef6f001b60639c1ad3850aa832ca17bc3eab061f9f2cc40ad6ae22fc82dc82a50508ab388daaf2b1f4b",
+      "sha512Run2": "040feef165f36f654a5ef2b276fbfb4eb8537e778ebb3ef6f001b60639c1ad3850aa832ca17bc3eab061f9f2cc40ad6ae22fc82dc82a50508ab388daaf2b1f4b"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/integration-head.json",
+      "sha512Offline": "90df86f2cb6741ec25d613abba96f012af5b440bd419e8e84a8d1245487171ef7a3c1f6aa0a911cfb2688820b24220171d4f2c3ffa9f4420fe9c800f6cc12a0e",
+      "sha512Run1": "90df86f2cb6741ec25d613abba96f012af5b440bd419e8e84a8d1245487171ef7a3c1f6aa0a911cfb2688820b24220171d4f2c3ffa9f4420fe9c800f6cc12a0e",
+      "sha512Run2": "90df86f2cb6741ec25d613abba96f012af5b440bd419e8e84a8d1245487171ef7a3c1f6aa0a911cfb2688820b24220171d4f2c3ffa9f4420fe9c800f6cc12a0e"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/integration-main.json",
+      "sha512Offline": "3909ed97113d84d257137e9bc11b82953a7c8dc7b38993c66586a87a4b3422dc2922a8d726e683ecaec572a42b38e1e3cf91b44bf431e1d668442c72caf58413",
+      "sha512Run1": "3909ed97113d84d257137e9bc11b82953a7c8dc7b38993c66586a87a4b3422dc2922a8d726e683ecaec572a42b38e1e3cf91b44bf431e1d668442c72caf58413",
+      "sha512Run2": "3909ed97113d84d257137e9bc11b82953a7c8dc7b38993c66586a87a4b3422dc2922a8d726e683ecaec572a42b38e1e3cf91b44bf431e1d668442c72caf58413"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/assurance-02.json",
+      "sha512Offline": "851f5a8d0ed9450cd81669b59fa5acc8f8bc6f4fdcc36c6ac97461edb7439136fdf06c9a92a5ca29fc870b7955c0434269b016c5118890b03e9420d6a4c3b066",
+      "sha512Run1": "851f5a8d0ed9450cd81669b59fa5acc8f8bc6f4fdcc36c6ac97461edb7439136fdf06c9a92a5ca29fc870b7955c0434269b016c5118890b03e9420d6a4c3b066",
+      "sha512Run2": "851f5a8d0ed9450cd81669b59fa5acc8f8bc6f4fdcc36c6ac97461edb7439136fdf06c9a92a5ca29fc870b7955c0434269b016c5118890b03e9420d6a4c3b066"
+    },
+    {
+      "identical": true,
+      "record": "records/reports/main.json",
+      "sha512Offline": "e84242a569e1f7e04b073dcaf290c1117d6f308ecbdc78624f4dc5da57f08ed0cee4c56c31843e5dd6e735f65be5421336a9ccda35853c66b0b2c9d7cc7e8bc5",
+      "sha512Run1": "e84242a569e1f7e04b073dcaf290c1117d6f308ecbdc78624f4dc5da57f08ed0cee4c56c31843e5dd6e735f65be5421336a9ccda35853c66b0b2c9d7cc7e8bc5",
+      "sha512Run2": "e84242a569e1f7e04b073dcaf290c1117d6f308ecbdc78624f4dc5da57f08ed0cee4c56c31843e5dd6e735f65be5421336a9ccda35853c66b0b2c9d7cc7e8bc5"
+    }
+  ],
+  "statement": "The declared revisions were evaluated twice from the object store in separate processes, and a third time offline from the first run's observations alone; each file was compared byte for byte. The reports are evaluated without the run record of the six studies, so their reproduction status rests on the sealed reproductions; with the record handed in, the same observations give REPRODUCED for every study and nothing else changes.",
+  "withTheRun": "REPRODUCED for every study at every revision; every other answer unchanged"
+}

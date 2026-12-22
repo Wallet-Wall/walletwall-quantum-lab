@@ -1,0 +1,148 @@
+{
+  "schema": "walletwall.quantum-lab/gen2-evidence-continuity/definitions.v1",
+  "id": "gec01",
+  "evidenceId": "gen2-evidence-continuity-01",
+  "note": "What no record of the six Gen-2 conformance studies states and the inventory needs: the pull request and roadmap item of each study, where its plan, pin lock, record, handoff and tables are committed, what kind of input each pinned path is, how a changed path outside the pins is named, how the verifier's imports are remapped, and where the harness starts. Everything else in the inventory is read from the sealed packages.",
+  "upstream": {
+    "repository": "https://github.com/Wallet-Wall/walletwall-vault"
+  },
+  "studies": [
+    {
+      "id": "gen2-verifier-conformance-01",
+      "name": "GEN2-VERIFIER-CONFORMANCE-01",
+      "title": "Gen-2 verifier conformance 01",
+      "pullRequest": "24",
+      "roadmap": "R-39",
+      "headCommit": "f1fd6a7bd578b60c781a48d40281fce425ff2d20",
+      "mergeCommit": "9bc21da3ecb12929760182c24b692b04c5afdc10",
+      "plan": "experiments/g2v01/plan.json",
+      "lock": "evm/g2v-vault.lock.json",
+      "record": "research/GEN2-VERIFIER-CONFORMANCE-01.md",
+      "handoff": "research/gen2-verifier-conformance-01-handoff.md",
+      "results": "research/gen2-verifier-conformance-01-results.md"
+    },
+    {
+      "id": "gen2-guardian-conformance-01",
+      "name": "GEN2-GUARDIAN-CONFORMANCE-01",
+      "title": "Gen-2 guardian conformance 01",
+      "pullRequest": "25",
+      "roadmap": "R-42",
+      "headCommit": "4a59fe264aad4919416ace5b785c19546589bff9",
+      "mergeCommit": "b91c7a67ac98bd6fe51e5ebaf6bd61986e5ed708",
+      "plan": "experiments/g2g01/plan.json",
+      "lock": "evm/g2g-vault.lock.json",
+      "record": "research/GEN2-GUARDIAN-CONFORMANCE-01.md",
+      "handoff": "research/gen2-guardian-conformance-01-handoff.md",
+      "results": "research/gen2-guardian-conformance-01-results.md"
+    },
+    {
+      "id": "gen2-stateful-conformance-01",
+      "name": "GEN2-STATEFUL-CONFORMANCE-01",
+      "title": "Gen-2 stateful conformance 01",
+      "pullRequest": "26",
+      "roadmap": "R-43",
+      "headCommit": "ef447b63bd557a5d132d019382744c0422da2e3b",
+      "mergeCommit": "6714e318e237be1e1f41ef9319caa670b8671e9d",
+      "plan": "experiments/g2s01/plan.json",
+      "lock": "evm/g2g-vault.lock.json",
+      "record": "research/GEN2-STATEFUL-CONFORMANCE-01.md",
+      "handoff": "research/gen2-stateful-conformance-01-handoff.md",
+      "results": "research/gen2-stateful-conformance-01-results.md"
+    },
+    {
+      "id": "gen2-stateful-conformance-02",
+      "name": "GEN2-STATEFUL-CONFORMANCE-02",
+      "title": "Gen-2 stateful conformance 02",
+      "pullRequest": "27",
+      "roadmap": "R-44",
+      "headCommit": "668878d61685c9c289d4c13d14ad4565de517b46",
+      "mergeCommit": "ecbe074b300334b0cbaf77100be1f1146c814ce3",
+      "plan": "experiments/g2s02/plan.json",
+      "lock": "evm/g2g-vault.lock.json",
+      "record": "research/GEN2-STATEFUL-CONFORMANCE-02.md",
+      "handoff": "research/gen2-stateful-conformance-02-handoff.md",
+      "results": "research/gen2-stateful-conformance-02-results.md"
+    },
+    {
+      "id": "gen2-stateful-conformance-03",
+      "name": "GEN2-STATEFUL-CONFORMANCE-03",
+      "title": "Gen-2 stateful conformance 03",
+      "pullRequest": "28",
+      "roadmap": "R-45",
+      "headCommit": "fb17ced4960ef1d6756cfc3843aced9ca858da49",
+      "mergeCommit": "fab454e035379f29292d403e7fe72d5a41e6f129",
+      "plan": "experiments/g2s03/plan.json",
+      "lock": "evm/g2s03-vault.lock.json",
+      "record": "research/GEN2-STATEFUL-CONFORMANCE-03.md",
+      "handoff": "research/gen2-stateful-conformance-03-handoff.md",
+      "results": "research/gen2-stateful-conformance-03-results.md"
+    },
+    {
+      "id": "gen2-verifier-conformance-02",
+      "name": "GEN2-VERIFIER-CONFORMANCE-02",
+      "title": "Gen-2 verifier conformance 02",
+      "pullRequest": "29",
+      "roadmap": "R-46",
+      "headCommit": "c2a39fbbbcc2937194e2b9573dcc01e0b266e0bf",
+      "mergeCommit": "36deb2e6c1dc7357202bb16a160a7c754373f712",
+      "plan": "experiments/g2v02/plan.json",
+      "lock": "evm/g2v02-vault.lock.json",
+      "record": "research/GEN2-VERIFIER-CONFORMANCE-02.md",
+      "handoff": "research/gen2-verifier-conformance-02-handoff.md",
+      "results": "research/gen2-verifier-conformance-02-results.md"
+    }
+  ],
+  "pathRules": [
+    {"pattern": "/contracts/[^/]+\\.sol$", "category": "executable", "kind": "contract-source"},
+    {"pattern": "/pq-verifier-spike/vendor/.+\\.sol$", "category": "executable", "kind": "contract-source"},
+    {"pattern": "/pq-verifier-spike/vendor/.+\\.hex$", "category": "executable", "kind": "helper-bytecode"},
+    {"pattern": "/pq-verifier-spike/vendor/.+\\.js$", "category": "executable", "kind": "key-expansion-module"},
+    {"pattern": "/hardhat\\.config\\.ts$", "category": "compilation", "kind": "compiler-configuration"},
+    {"pattern": "/pq-verifier-spike/SOURCE_PINS\\.json$", "category": "compilation", "kind": "dependency-pins"},
+    {"pattern": "/pq-verifier-spike/results/build\\.json$", "category": "compilation", "kind": "build-record"},
+    {"pattern": "/MEASUREMENTS\\.json$", "category": "documentary", "kind": "measurement-record"},
+    {"pattern": "\\.md$", "category": "documentary", "kind": "document"}
+  ],
+  "changeRules": [
+    {"pattern": "(^|/)tests?/|\\.test\\.[cm]?[jt]s$|\\.t\\.sol$", "class": "test"},
+    {"pattern": "\\.sol$", "class": "contract-source"},
+    {"pattern": "(^|/)(hardhat\\.config\\.[cm]?[jt]s|foundry\\.toml|remappings\\.txt|tsconfig[^/]*\\.json)$", "class": "compiler-configuration"},
+    {"pattern": "(^|/)(package\\.json|package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|Cargo\\.toml|Cargo\\.lock|SOURCE_PINS\\.json|requirements[^/]*\\.txt)$", "class": "dependency-or-lockfile"},
+    {"pattern": "(^|/)(MEASUREMENTS\\.json|results/[^/]+\\.json)$", "class": "build-or-measurement-record"},
+    {"pattern": "\\.md$", "class": "documentation"},
+    {"pattern": "^\\.github/", "class": "ci-configuration"}
+  ],
+  "importRemappings": {
+    "sstore2/": "prototype/vnext-kernel/pq-verifier-spike/vendor/sstore2-0a28fe61/contracts/",
+    "InterfaceVerifier/": "prototype/vnext-kernel/pq-verifier-spike/vendor/interface-verifier-5ec0596c/src/"
+  },
+  "recordsAffectedBy": {
+    "executable": ["records/world.json", "records/cases-index.json", "records/native.json", "records/evm/verdicts.json", "records/evm/battery.json", "records/analysis.json", "the results tables", "the research record", "the engineering handoff"],
+    "compilation": ["records/world.json", "records/evm/environment.json", "records/analysis.json", "the results tables"],
+    "documentary": ["records/world.json", "records/analysis.json", "the research record", "the engineering handoff"]
+  },
+  "toolchainLineage": "evm/lock-source.json",
+  "harness": {
+    "note": "The harness is one program for the six studies. Its first-party files are the import closure of the entry points below (the runner, and the two tools that install its packages and fetch its compilers), the files it reads by name, and the Rust crates the native implementations are built from. Packages it imports from outside the repository are pinned by the lockfiles in this list; the interpreters and compilers are identified by the versions each sealed package records. A file the harness opens by a path it computes at run time would not be found by this method.",
+    "nodeEntryPoints": ["evm/src/g2v.mjs", "evm/tools/install.mjs", "evm/tools/fetch_solc.mjs"],
+    "pythonRoot": "python",
+    "pythonEntryPoints": ["walletwall_quantum.g2v.__main__", "walletwall_quantum.emc.__main__"],
+    "files": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "evm/hardhat.config.js",
+      "evm/lock-source.json",
+      "evm/package-lock.json",
+      "evm/package.json",
+      "evm/probe/EmcForward.sol",
+      "evm/upstream.lock.json",
+      "pyproject.toml",
+      "python/requirements-cv-lock.txt",
+      "python/requirements-lock.txt",
+      "tools/g2v_lifecycle_controls.py",
+      "tools/g2v_report.py",
+      "tools/g2v_revision_controls.py"
+    ],
+    "patterns": ["crates/**/*.rs", "crates/**/Cargo.toml"]
+  }
+}

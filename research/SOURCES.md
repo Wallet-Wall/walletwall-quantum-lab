@@ -446,6 +446,18 @@ Read or reused on 2026-12-21 (UTC); the SHA-512 of each copy is in the package
 | usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
 | `evidence/evm-mldsa-conformance-01`; the five earlier Gen-2 packages | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the harness must reproduce | read, not changed |
 
+## Which evidence still applies (Gen-2 evidence continuity 01)
+
+Read on 2026-12-22 (UTC); ids are in the package (`evidence/gen2-evidence-continuity-01/inputs/sources.json`).
+Prose that cites them is in `research/GEN2-EVIDENCE-CONTINUITY-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| Wallet-Wall/walletwall-vault, eleven commits from 477da341 to abe41387 | implementation | 2026-12-22 | the bytes at the paths the six studies pin, and the paths that differ between each pinned commit and each revision | used as data: objects read and hashed; nothing compiled or run |
+| Wallet-Wall/walletwall-vault pull request 268, its description | engineering statement | 2026-12-22 | its statement that 49 of the 55 files the two latest pin locks hold are unchanged at its head, compared with what the checker finds | read in full |
+| The six sealed Gen-2 packages of this laboratory, with their plans, pin locks and records | sealed evidence of this laboratory | 2026-12 | the dependency inventory; the records each study must reproduce | read, not changed |
+| `evidence/gen2-verifier-conformance-01`, the build identity in `records/world.json` | sealed evidence of this laboratory | 2026-12-19 | that source text which differs without changing the code (there, line endings) gives deployed code that differs in the compiler's metadata tail: why a comment-only edit is treated as a change | read |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

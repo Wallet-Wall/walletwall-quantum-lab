@@ -1,0 +1,24 @@
+{
+  "schema": "walletwall.quantum-lab/gen2-evidence-continuity/mutation-justifications.v1",
+  "note": "A mutant the tests do not fail must be listed here with the reason it cannot be failed (it computes the same thing) or is not worth failing, or the mutation run fails. An entry matches one mutant by its file, function, statement, operator and the text before and after.",
+  "survivors": [
+    {
+      "file": "python/walletwall_quantum/gec/inventory.py",
+      "function": "_py_closure",
+      "operator": "shift-integer",
+      "context": "for candidate in ['.'.join(inner[:i + 1]) for i in range(len(inner))] + [f'{module}.{n}' for n in names]: found = _py_module(repo, base, candidate) if found is ",
+      "before": "1",
+      "after": "2",
+      "reason": "Computes the same set. The only candidate the changed slice drops is the top-level package, and the packages the entry point lies in, the top-level one included, are always put in first."
+    },
+    {
+      "file": "python/walletwall_quantum/gec/inventory.py",
+      "function": "integrity",
+      "operator": "shift-integer",
+      "context": "_check(checks, 'the-package-is-consistent-with-its-manifest', evidence.passed(report), '; '.join((f'{c} {p}' for c, p in report['findings'][:5])))",
+      "before": "5",
+      "after": "6",
+      "reason": "Changes only how many findings the detail text of one failed check may list (five or six); the check's result and its name are unaffected."
+    }
+  ]
+}

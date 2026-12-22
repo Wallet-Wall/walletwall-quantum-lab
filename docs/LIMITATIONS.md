@@ -340,6 +340,22 @@
 - **The earlier packages describe the closures and revisions they pinned.** They are unchanged.
 - **The other limits of the earlier Gen-2 studies apply unchanged.**
 
+## Which evidence still applies (Gen-2 evidence continuity 01)
+
+- **Bytes are compared; behaviour is not measured.** A study that "applies" pinned the bytes now at the revision.
+  That is not a statement that the contract is correct, and identical compiled code is expected, never observed.
+- **Dispositions are recommendations by fixed rules,** not decisions, and not admissions of anything.
+- **The inventory covers what the harness reads by name and by import.** A file opened by a computed path would be
+  missed; third-party packages are pinned by lockfiles, not kept.
+- **Succession is only what a plan declares.** Another study that measured the same bytes supersedes nothing by
+  itself; that judgment is left to a person.
+- **Comment-only detection is textual and conservative;** quotations are matched as exact bytes on one line.
+- **Producing commits are reachable through pull request heads only,** since each study was merged squashed.
+- **A run is known by its record.** The checker runs nothing; a run record is taken as supplied, and the sealed
+  reports are evaluated without one.
+- **Git only, Linux only.** Submodules and large-file pointers are not followed; an object a partial store lacks is
+  unreadable, never fetched (reads run with no transport allowed); nothing was measured on Windows.
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

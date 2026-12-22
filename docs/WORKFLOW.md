@@ -90,6 +90,16 @@ python -I tools/g2v_report.py evidence/gen2-stateful-conformance-03 research/gen
 # Gen-2 verifier conformance 02: the same commands with experiments/g2v02/plan.json, g2v02-vault.lock.json and one
 # --vault lifecycle=DIR; the controls are derived by tools/g2v_lifecycle_controls.py (see evm/README.md)
 python -I tools/g2v_report.py evidence/gen2-verifier-conformance-02 research/gen2-verifier-conformance-02-results.md --check
+# Gen-2 evidence continuity 01: the inventory against the repository, each sealed Gen-2 package against its recorded
+# identities, the sealed reports recomputed from the package's own sealed inputs, and the results tables (no EVM, no
+# Vault source, no network); evaluating a revision needs a local Git object store
+# (research/gen2-evidence-continuity-01-runbook.md)
+python -m walletwall_quantum.gec inventory --check
+python -m walletwall_quantum.gec integrity
+P=evidence/gen2-evidence-continuity-01
+python -m walletwall_quantum.gec --inventory $P/inputs/inventory.json --integrity $P/records/integrity.json \
+    cases --cases $P/inputs/cases.json --observations $P/records/observations --out OUT   # OUT: $P/records but for its run record
+python -I tools/gec_report.py evidence/gen2-evidence-continuity-01 research/gen2-evidence-continuity-01-results.md --check
 # verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
 # comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
@@ -144,3 +154,11 @@ python tools/negative_controls.py SCRATCH_DIR OUT/negative-controls.json
 
 Copies the repository into SCRATCH_DIR, applies each deliberate defect in turn, and records the
 named tests that catch it. The checkout itself is never modified.
+
+```text
+python -I tools/gec_mutants.py OUT/mutation.json
+```
+
+Makes wrong versions of the Gen-2 evidence continuity checker in a scratch copy of the package, each by one
+change of one of ten kinds, runs its tests against each, and fails if one survives without an entry in
+`experiments/gec01/mutation-justifications.json` (several minutes).

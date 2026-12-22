@@ -1,0 +1,120 @@
+{
+  "baseline": "the tests pass on the unmutated modules",
+  "commit": "130d32ab500635033c1432702caa17e10570dd38",
+  "killed": "1093",
+  "mutants": "1095",
+  "notMutated": {
+    "python/walletwall_quantum/gec/__main__.py": "argument parsing and printing; the commands' results are tested through the functions mutated here and by the command tests",
+    "python/walletwall_quantum/gec/summary.py": "presentation only: it renders a report that already exists and decides nothing"
+  },
+  "operators": [
+    "compare",
+    "and-or",
+    "drop-not",
+    "negate-condition",
+    "negate-filter",
+    "any-all",
+    "flip-boolean",
+    "shift-integer",
+    "misspell",
+    "remove-statement"
+  ],
+  "schema": "walletwall.quantum-lab/gen2-evidence-continuity/mutation.v1",
+  "survived": "2",
+  "survivors": [
+    {
+      "after": "2",
+      "before": "1",
+      "context": "for candidate in ['.'.join(inner[:i + 1]) for i in range(len(inner))] + [f'{module}.{n}' for n in names]: found = _py_module(repo, base, candidate) if found is ",
+      "file": "python/walletwall_quantum/gec/inventory.py",
+      "function": "_py_closure",
+      "justification": "Computes the same set. The only candidate the changed slice drops is the top-level package, and the packages the entry point lies in, the top-level one included, are always put in first.",
+      "operator": "shift-integer"
+    },
+    {
+      "after": "6",
+      "before": "5",
+      "context": "_check(checks, 'the-package-is-consistent-with-its-manifest', evidence.passed(report), '; '.join((f'{c} {p}' for c, p in report['findings'][:5])))",
+      "file": "python/walletwall_quantum/gec/inventory.py",
+      "function": "integrity",
+      "justification": "Changes only how many findings the detail text of one failed check may list (five or six); the check's result and its name are unaffected.",
+      "operator": "shift-integer"
+    }
+  ],
+  "survivorsJustified": "2",
+  "survivorsNotJustified": "0",
+  "targets": [
+    {
+      "file": "python/walletwall_quantum/gec/sol.py",
+      "mutants": "47",
+      "outcomes": {
+        "killed": "39",
+        "killed-by-time-limit": "8"
+      },
+      "sha512": "580e959ee261be719b1f36958a57c2ea08b58122236fa65f35abc835c59bef08472d5d17cacbcdb0eea4b229ca27fb0b5e2a536f39c275a2a286fafaecb63ece",
+      "tests": [
+        "python/tests/test_gec.py"
+      ]
+    },
+    {
+      "file": "python/walletwall_quantum/gec/store.py",
+      "mutants": "113",
+      "outcomes": {
+        "killed": "113"
+      },
+      "sha512": "d3d4256b9fcac9727442d214bc652d0c8bba05636a16b0228715715fd95b9ba3cc3bdb372c4c0fc89db5a63d13c94c58cc44e1332ece25e7adfdef20db8c3c45",
+      "tests": [
+        "python/tests/test_gec.py",
+        "python/tests/test_gec_repo.py"
+      ]
+    },
+    {
+      "file": "python/walletwall_quantum/gec/observe.py",
+      "mutants": "60",
+      "outcomes": {
+        "killed": "60"
+      },
+      "sha512": "a66409f03c4a1309c514f43f5e174efb6b550096115d69003ac48a8a06fe56f0f2d57e94eb5e6c2a5a0a3dbf1b70698a2b54bf39fcd67508e18a1fb3ebb13198",
+      "tests": [
+        "python/tests/test_gec.py"
+      ]
+    },
+    {
+      "file": "python/walletwall_quantum/gec/evaluate.py",
+      "mutants": "624",
+      "outcomes": {
+        "killed": "620",
+        "killed-by-time-limit": "4"
+      },
+      "sha512": "e54e5f1f2846bc33037fb94fdb6c4787c3632932ba874e5bbc568ed1453fc87251779b0170046e7d3d86c26ef72f06e307e2dce12d19f0718af3171564ac1501",
+      "tests": [
+        "python/tests/test_gec.py"
+      ]
+    },
+    {
+      "file": "python/walletwall_quantum/gec/cases.py",
+      "mutants": "24",
+      "outcomes": {
+        "killed": "24"
+      },
+      "sha512": "fa4eb9c097eed8f5c0d1c0a2d398fc6ff0b68df447b7a5bb7ba1adccf2250e78d1aba96626e35642e6a26fe6bf0809449aa5d0365f17a1253e70353e84661bb8",
+      "tests": [
+        "python/tests/test_gec.py"
+      ]
+    },
+    {
+      "file": "python/walletwall_quantum/gec/inventory.py",
+      "mutants": "227",
+      "outcomes": {
+        "killed": "223",
+        "killed-by-time-limit": "2",
+        "survived": "2"
+      },
+      "sha512": "280e7c249b659b10c88b0dc90fa137b59bef9f90e38a700c9fd20f40e3d1b0d517bdab3e90d8e847d71e155269d89804fc86b72cdd47fd9c2d86dfe8a895280d",
+      "tests": [
+        "python/tests/test_gec_repo.py"
+      ]
+    }
+  ],
+  "void": []
+}

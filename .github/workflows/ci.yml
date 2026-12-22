@@ -138,6 +138,14 @@ jobs:
       - name: Gen-2 verifier conformance 02 results tables match the sealed package (Python standard library, offline)
         run: python -I tools/g2v_report.py evidence/gen2-verifier-conformance-02 research/gen2-verifier-conformance-02-results.md --check
 
+      - name: Gen-2 evidence continuity inventory, sealed packages, sealed reports recomputed and results tables (Python standard library, offline)
+        run: |
+          python -m walletwall_quantum.gec inventory --check
+          python -m walletwall_quantum.gec integrity
+          python -m walletwall_quantum.gec --inventory evidence/gen2-evidence-continuity-01/inputs/inventory.json --integrity evidence/gen2-evidence-continuity-01/records/integrity.json cases --cases evidence/gen2-evidence-continuity-01/inputs/cases.json --observations evidence/gen2-evidence-continuity-01/records/observations --out "$RUNNER_TEMP/gec"
+          diff -r --exclude execution.json "$RUNNER_TEMP/gec" evidence/gen2-evidence-continuity-01/records
+          python -I tools/gec_report.py evidence/gen2-evidence-continuity-01 research/gen2-evidence-continuity-01-results.md --check
+
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 

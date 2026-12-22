@@ -1,0 +1,71 @@
+{
+  "allAsDeclared": true,
+  "commit": "ecfe8f12fed6bb1ff174f87593dec8d676b89a57",
+  "controls": [
+    {
+      "asDeclared": true,
+      "closure": "ra",
+      "control": "a-second-replacing-initiation-while-a-request-is-pending-expected-as-available",
+      "exitStatus": "1",
+      "expects": "VerifierAvailable",
+      "mustStopWith": "RecoveryLive",
+      "step": "b4-second-replacing-initiation",
+      "stopped": true,
+      "stoppedWith": "RecoveryLive",
+      "why": "one sentence of the README of the verifier-independent recovery closure can be read to give this answer for a second replacing initiation while a request is pending; it is the answer after a withdrawal",
+      "wroteAWorldRecord": false
+    },
+    {
+      "asDeclared": true,
+      "closure": "rk",
+      "control": "an-invalid-known-answer-expected-to-open-the-path",
+      "exitStatus": "1",
+      "expects": "ACCEPT",
+      "mustStopWith": "VerifierFailsKnownAnswers",
+      "step": "k0-replacing-initiation-with-the-committed-answer",
+      "stopped": true,
+      "stoppedWith": "VerifierFailsKnownAnswers",
+      "why": "one sentence of the trust-boundaries document can be read to say that a known answer that is not a valid signature leaves the replacing path open from birth; it holds of the availability check alone",
+      "wroteAWorldRecord": false
+    },
+    {
+      "asDeclared": true,
+      "closure": "va",
+      "control": "a-retired-verifier-expected-to-return",
+      "exitStatus": "1",
+      "expects": "ACCEPT",
+      "mustStopWith": "VerifierRetired",
+      "step": "a2-return-to-the-first-verifier",
+      "stopped": true,
+      "stoppedWith": "VerifierRetired",
+      "why": "no document states it: a control on the rule that a replaced verifier is never admissible again",
+      "wroteAWorldRecord": false
+    },
+    {
+      "asDeclared": true,
+      "closure": "ra",
+      "control": "a-working-verifier-expected-to-be-replaceable-by-recovery",
+      "exitStatus": "1",
+      "expects": "ACCEPT",
+      "mustStopWith": "VerifierAvailable",
+      "step": "b1-replacing-initiation-while-the-verifier-answers",
+      "stopped": true,
+      "stoppedWith": "VerifierAvailable",
+      "why": "no document states it: a control on the rule that the replacing path is shut while the verifier in place answers",
+      "wroteAWorldRecord": false
+    },
+    {
+      "asDeclared": true,
+      "control": "a-message-expected-at-the-generation-before-the-replacement",
+      "exitStatus": "1",
+      "expects": "verifier generation 0",
+      "mustStopWith": "verifier generation 1",
+      "profile": "va@a3/spend",
+      "stopped": true,
+      "stoppedWith": "verifier generation 1",
+      "why": "no document states it: a control on the rule that every message is read in the state the runner's model holds; what stops the runner here is its model, before any message is read from the closure",
+      "wroteAWorldRecord": false
+    }
+  ],
+  "statement": "A plan states what every scripted call must answer, and a second derivation agrees with it. Both could be wrong together if the runner did not hold a closure to them. Five plans are derived by tools/g2v_lifecycle_controls.py, each the committed plan with one expectation replaced, and run with the ordinary runner under the committed pin lock. Each stopped at the step, or at the profile, whose expectation was replaced, with the answer the committed plan expects observed there, and wrote no world record. Two of them expect what a sentence of a pinned Vault document can be read to say, where the measurement answers otherwise."
+}

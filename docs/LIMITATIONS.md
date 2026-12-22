@@ -207,6 +207,139 @@
 - **Both verifiers are unaudited research code** by their authors' own statements; agreement on these inputs is not a
   correctness claim.
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+- **Agreement on these inputs is not correctness.** The cases are finite: the battery of EVM ML-DSA conformance 01
+  and edits of valid signatures by one stated change. No fuzzing, formal analysis or review of the verifier's source
+  was done, and its authors state that it is unaudited research code.
+- **The negative cases have no published expectation.** Each is an edit of a valid case whose rejection follows from
+  FIPS 204 as read; the expectation stands on that reading and on no party accepting, not on a vector.
+- **The key data is taken as given.** The verifier reads an expanded key that its vendor's module computes off chain.
+  Every key here comes from KeyGen on a labelled seed; key data that is not the expansion of such a key is outside
+  this increment, and EVM ML-DSA conformance 01 records what binds key data to a key.
+- **Only the verifier is tested, not the closures.** The closures are compiled and deployed to read the messages and
+  contexts they compute through view functions. No spend and no rotation is executed, no ECDSA signature is made, and
+  nothing is concluded about the closures' own logic, their trust model or any Vault requirement.
+- **One of the two closures was not public when the evidence was sealed.** The rotation closure's commit has since
+  been published in the Vault repository, and every file pinned under it was found unchanged there (section 10 of the
+  record). The plan and the pin lock inside the sealed package keep the wording of the time; the later commits of that
+  Vault branch were not tested.
+- **The closures were compiled here.** Their runtime sizes equal the sizes the Vault records; their code hashes, which
+  enter the messages, are those of this build and were not compared with a Vault build.
+- **Gas is execution gas on a local simulated EVM** (Hardhat EDR, Osaka rules), read through a forwarding probe or as a
+  direct transaction to the verifier: not the cost of a spend or a rotation, and not a fee on any network.
+- **noble is not independent of the verifier's key expansion,** which is built on it; the six other implementations
+  are.
+
+## Guardian and recovery messages (Gen-2 guardian conformance 01)
+
+- **Verifier conformance, not end-to-end authorization assurance.** The closures' functions that count a quorum,
+  enforce a delay and an expiry, advance a generation or bound a cancellation were not exercised. One recovery was
+  initiated, once, as setup, and nothing is concluded from its being accepted.
+- **Every generation is zero.** No recovery is executed and no roster replaced, so no message after such an act was
+  read, and the comparison of a message with its fields cannot tell the generation slots apart; which generation
+  sits where is taken from the Vault's source.
+- **One request, one pinned block time, one delay and one expiry.** The possession message is reproduced for that
+  window only; the window's boundaries were not exercised. The pinned time must lie after the simulated chain's
+  clock, which the value chosen does until July 2036.
+- **The cases are finite and the invalid ones have no published expectation,** as in Gen-2 verifier conformance 01,
+  whose other limits (key data and key handles taken as given, closures compiled here, gas on a simulated EVM, noble
+  not independent of the key expansion, two libcrux builds of one code base) apply unchanged.
+- **The classical cancellation is outside the study.** It is signed with ECDSA alone and never reaches the verifier.
+- **The two Vault commits were heads of draft pull requests.** A later change to a closure's messages, the verifier
+  pin or the vendored sources makes this evidence describe something else.
+
+## Messages across state transitions (Gen-2 stateful conformance 01)
+
+- **Two kinds of result, kept apart.** Verifier conformance: the messages each closure computes after executed
+  recoveries and roster replacements, the signatures over them and the parties' verdicts. Behaviour observed: what
+  the closures did with 46 scripted calls. The second is an observation on those inputs and is not end-to-end
+  authorization assurance; it is not a review of the closures.
+- **Not exercised.** The classical cancellation and its bound; repeated or decreasing seats and the threshold beyond
+  two valid approvals (every guardian refusal observed is at the first seat given); deadlines of functions other
+  than the initiation and every deadline of the guardian closure; an incoming party that shares a key with a seated
+  one; other orders of the same acts.
+- **One script per closure, one delay and one expiry.** The window's boundaries were exercised for those values only.
+- **Timing rules are read from the pinned sources.** Where the README is silent (whether a deadline is inclusive) the
+  rule is the comparison in the code, so agreement with it says what the code does, not what was intended.
+- **A refusal's reason is asked, not traced.** It is the error the same call gives before the transaction and again
+  in the block the transaction was mined in; the two must agree. The transaction itself is not traced.
+- **Every block time is pinned,** the chain's first included; the values chosen lie after the simulated chain's
+  clock until May 2033.
+- **The other limits of Gen-2 guardian conformance 01 apply unchanged** (finite cases without published
+  expectations, key data and handles taken as given, closures compiled here, gas on a simulated EVM, noble not
+  independent of the key expansion, two libcrux builds of one code base, commits that were heads of draft pull
+  requests).
+
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+- **Behaviour observed on 162 calls, in one order, with one delay, one expiry and one limit.** It is not end-to-end
+  authorization assurance and not a review of the closures. A limit of zero and other parameters were not tried.
+- **"Intended" is what the prototype's own README and comments say** at the pinned commits (Read). It is not a
+  requirement, and the lab neither sets nor assesses one. Agreement between Read and Measured is agreement on the
+  calls made.
+- **A refused call leaving the state unchanged is the EVM's doing, not a finding.** What is observed is that each
+  scripted refusal was a revert with the expected error. The storage hash around each call is a check on the harness;
+  it reads 64 slots, which cover every state variable the two sources declare.
+- **An order of checks is observed only where a call carries two faults,** for the ten pairs the record lists.
+- **Not rebuilt independently:** the classical cancellation's message and digest are the closure's own. The
+  recipient's balance after a spend is not read.
+- **Not exercised:** a spend to the zero address; an asset that misreports a transfer; a key blob or a verifier
+  whose code changes; a wrong proof of possession of an incoming guardian; a party sharing one key with a seated one;
+  a classical cancellation in the second of its request's initiation; malformed cancellation signatures.
+- **The ambiguities reported are questions.** The lab changed no contract and proposes no change.
+- **The other limits of Gen-2 stateful conformance 01 apply unchanged.**
+
+## The revised recovery closure (Gen-2 stateful conformance 03)
+
+- **Behaviour observed on 199 calls at one pinned revision,** in one order, with one delay, one expiry and one limit.
+  Not end-to-end authorization assurance, not a review of the change, and no statement that the change is right.
+- **Intent is quoted, not assessed.** A quotation found in a pinned file shows that the sources say it. A class given
+  to a finding is the lab's reading; the analysis refuses a class the measurement contradicts and cannot show that a
+  class is the best one.
+- **The comparison rests on the same labels in both studies** and compares outcomes, reported states, message fields,
+  deployed code and gas. It does not compare traces.
+- **Of the three kinds of key the revised check compares, two were told apart.** A party sharing only its key hashes,
+  at other key handles, was not built, and the mixed parties were tried against a live request's incoming credential
+  only.
+- **"Unreachable" is not shown.** The one path by which an execution was refused for the roster in the earlier study
+  now stops earlier; no other path was tried.
+- **Not measured:** a classical cancellation in the block of its request's initiation; a limit of zero; the Vault's
+  own suite; any closure other than the two read.
+- **The earlier packages describe the revisions they pinned.** They are unchanged, and are not evidence about this
+  revision.
+- **The other limits of Gen-2 stateful conformance 02 apply unchanged.**
+
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+- **Behaviour observed on 227 calls at one pinned revision,** in one order, with one delay, one window, one limit and
+  two probe allowances. Not end-to-end authorization assurance, not a review of either closure.
+- **Measured interoperability is not implementation assurance.** The four deployments compared are one build: one
+  source, one compiler, one set of settings. That they answer alike on 2,432 cases says nothing of another
+  implementation, of inputs not tried, or of whether the build is correct beyond those cases.
+- **A failing verifier is stood in for.** Stand-ins of a few bytes and two fixtures of the Vault's own sources model
+  ways a verifier can fail. The second derivation takes what each does from what the plan says it is, not from its
+  code. A verifier that answers its known answer and refuses everything else, and one of another key format, were
+  not built.
+- **What a property rests on is the lab's reading** of what was measured, tied to the steps that show it. It is not a
+  proof that the property rests on nothing else. Where the sources state a dependence and nothing here varied it,
+  the row says "read".
+- **What is kept and sent again was shown good for a spend only.** The same bytes were accepted before the change
+  and refused after it, in three vaults. For a kept replacement, kept approvals and a kept proof, that they would
+  have been accepted is derived.
+- **Intent is quoted, not assessed.** A quotation found in a pinned file shows that the sources say it.
+- **Where a refusal is decided is derived,** from the order of the source. It is observed only where a call that
+  carries no signature, or two faults, shows it. A refusal's reason is asked of the node and not traced.
+- **The probe's funding was tried on either side of a band, not in it.** Two gas limits that cannot fund the probe
+  and four that certainly do; between them the source's own comparison decides, and nothing is derived or tried
+  there. That the probe cannot be starved at any limit is not shown.
+- **Not measured:** code that changes after it was pinned; a limit of zero; the least gas of any call; the boundary
+  of the probe allowance; one recovery carried from initiation to execution on ECDSA alone; a spend to the zero
+  address; an asset that misreports a transfer; the Vault's own suites. Five errors each contract declares were met
+  by no scripted call.
+- **The earlier packages describe the closures and revisions they pinned.** They are unchanged.
+- **The other limits of the earlier Gen-2 studies apply unchanged.**
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

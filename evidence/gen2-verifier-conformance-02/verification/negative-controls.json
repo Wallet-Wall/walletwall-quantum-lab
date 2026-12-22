@@ -1,0 +1,2104 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "234",
+  "commit": "ecfe8f12fed6bb1ff174f87593dec8d676b89a57",
+  "killedByIntendedTest": "196",
+  "mutants": "196",
+  "results": [
+    {
+      "change": "a party accepting an invalid case not seen",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who",
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-01",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a valid case refused not counted as a false rejection",
+      "failedTests": [
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-02",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an answer that is no answer read as one",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who",
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-03",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "unanimous refusal reported as a level difference",
+      "failedTests": [
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-04",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a missing opinion passed over",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-05",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "running out of gas read as a rejection",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-06",
+      "intendedTest": "test_conformance_reports_what_is_wrong_and_who",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an on-chain revert read as a rejection by the verification",
+      "failedTests": [
+        "test_a_cost_is_kept_only_beside_an_accepted_signature",
+        "test_conformance_on_answers_that_are_all_as_they_should_be"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-07",
+      "intendedTest": "test_conformance_on_answers_that_are_all_as_they_should_be",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "records about different cases joined anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-08",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an on-chain record with another expectation joined anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-09",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "noble's signature not compared",
+      "failedTests": [
+        "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-10",
+      "intendedTest": "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature from fewer than six implementations counted as from all",
+      "failedTests": [
+        "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-11",
+      "intendedTest": "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a key from fewer than six implementations counted as from all",
+      "failedTests": [
+        "test_keygen_needs_every_implementation"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-12",
+      "intendedTest": "test_keygen_needs_every_implementation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "gas left out of the comparison with the baseline",
+      "failedTests": [
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_replay_that_differs_from_the_baseline_says_where",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replay about other cases compared anyway",
+      "failedTests": [
+        "test_a_replay_about_other_cases_concludes_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-14",
+      "intendedTest": "test_a_replay_about_other_cases_concludes_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the other parameter set's cases taken into the replay",
+      "failedTests": [
+        "test_a_replay_equal_to_the_baseline",
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_replay_equal_to_the_baseline",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a cost kept beside a signature that was not accepted",
+      "failedTests": [
+        "test_a_cost_is_kept_only_beside_an_accepted_signature"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-16",
+      "intendedTest": "test_a_cost_is_kept_only_beside_an_accepted_signature",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a length the source states wrongly reported as holding",
+      "failedTests": [
+        "test_messages_report_a_length_the_source_states_wrongly"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-17",
+      "intendedTest": "test_messages_report_a_length_the_source_states_wrongly",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong answer of the battery not counted",
+      "failedTests": [
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_replay_that_differs_from_the_baseline_says_where",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a run that lacks a case the plan calls for analysed anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-34",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a case whose key was refused counted as put to the verifier",
+      "failedTests": [
+        "test_a_replay_equal_to_the_baseline"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-35",
+      "intendedTest": "test_a_replay_equal_to_the_baseline",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fixed change left out of the cases a plan calls for",
+      "failedTests": [
+        "test_a_superseded_key_makes_two_cases_where_the_plan_names_one",
+        "test_the_cases_a_plan_calls_for",
+        "test_the_cases_a_version_2_plan_calls_for"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-36",
+      "intendedTest": "test_the_cases_a_plan_calls_for",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "profiles that share a context taken as each other's wrong context",
+      "failedTests": [
+        "test_profiles_that_share_a_context_are_not_each_others_wrong_context",
+        "test_the_cases_a_version_2_plan_calls_for"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-37",
+      "intendedTest": "test_profiles_that_share_a_context_are_not_each_others_wrong_context",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message demanded for every act of a profile that names its own",
+      "failedTests": [
+        "test_a_profile_has_a_message_for_every_act_unless_it_names_its_own"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-38",
+      "intendedTest": "test_a_profile_has_a_message_for_every_act_unless_it_names_its_own",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "another act's signature demanded of a profile that has one act",
+      "failedTests": [
+        "test_a_superseded_key_makes_two_cases_where_the_plan_names_one",
+        "test_the_cases_a_version_2_plan_calls_for"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-39",
+      "intendedTest": "test_the_cases_a_version_2_plan_calls_for",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the block time a request was mined at not compared with the pinned time",
+      "failedTests": [
+        "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-40",
+      "intendedTest": "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a request's window not computed again",
+      "failedTests": [
+        "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-41",
+      "intendedTest": "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the head length a source states not compared with the layout",
+      "failedTests": [
+        "test_the_head_length_a_version_2_source_states_is_compared_with_the_layout"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-42",
+      "intendedTest": "test_the_head_length_a_version_2_source_states_is_compared_with_the_layout",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "requests that the plan does not state analysed anyway",
+      "failedTests": [
+        "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-43",
+      "intendedTest": "test_a_request_is_held_to_its_pinned_time_and_its_window_is_computed_again",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "two profiles of one seat under one context accepted",
+      "failedTests": [
+        "the committed version-2 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-44",
+      "intendedTest": "the committed version-2 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a request without a pinned block time accepted",
+      "failedTests": [
+        "the committed version-2 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-45",
+      "intendedTest": "the committed version-2 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one key serving two principals accepted",
+      "failedTests": [
+        "the committed version-2 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-46",
+      "intendedTest": "the committed version-2 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one key serving two principals accepted in a script plan",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-61",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a field of a request read before any request accepted",
+      "failedTests": [
+        "the committed version-2 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-47",
+      "intendedTest": "the committed version-2 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the superseded-key cases not demanded where the plan names a superseded key",
+      "failedTests": [
+        "test_a_superseded_key_makes_two_cases_where_the_plan_names_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-48",
+      "intendedTest": "test_a_superseded_key_makes_two_cases_where_the_plan_names_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the signer's own signature used where the superseded key should have signed",
+      "failedTests": [
+        "test_a_superseded_key_makes_two_cases_where_the_plan_names_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-49",
+      "intendedTest": "test_a_superseded_key_makes_two_cases_where_the_plan_names_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step's outcome not compared with what the plan expects",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-50",
+      "intendedTest": "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the second a request expires taken as still inside its window",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_scripted_steps_of_the_committed_plan_as_derived",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-51",
+      "intendedTest": "test_the_scripted_steps_of_the_committed_plan_as_derived",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the second of a deadline taken as past it",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_scripted_steps_of_the_committed_plan_as_derived",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-52",
+      "intendedTest": "test_the_scripted_steps_of_the_committed_plan_as_derived",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the generations a closure reports not compared with the ones derived",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-53",
+      "intendedTest": "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a profile's expected generations not compared with the ones derived for its stage",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-54",
+      "intendedTest": "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "more steps made than the plan states, analysed anyway",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-55",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step that is not the plan's joined anyway",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-56",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a cancellation in the second a request expires taken as permitted",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_scripted_steps_of_the_committed_plan_as_derived",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-64",
+      "intendedTest": "test_the_scripted_steps_of_the_committed_plan_as_derived",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "another initiation while a request has not expired taken as permitted",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_scripted_steps_of_the_committed_plan_as_derived",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-65",
+      "intendedTest": "test_the_scripted_steps_of_the_committed_plan_as_derived",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recorded request a closure reports not compared with the one derived",
+      "failedTests": [
+        "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-66",
+      "intendedTest": "test_a_step_that_departs_from_the_plan_or_from_the_documented_timing_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message whose two generations are the same counted as telling its slots apart",
+      "failedTests": [
+        "test_a_message_function_never_read_where_its_slots_differ_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-67",
+      "intendedTest": "test_a_message_function_never_read_where_its_slots_differ_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step mined at another time than the pinned one analysed anyway",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-68",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a superseded key other than the one the script derives accepted",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-69",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replay of a step that was never made accepted",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named",
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-70",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a script whose first block time is not pinned accepted",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-71",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an act's nonce equal to the request's nonce accepted in a script plan",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-72",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a timing refusal an executed function can give not demanded of any step",
+      "failedTests": [
+        "test_the_scripted_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-73",
+      "intendedTest": "test_the_scripted_steps_of_the_committed_plan_as_derived",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the second of a deadline taken as past it, in the rule before signatures",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-74",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an expired request taken to refuse another initiation",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-75",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one classical cancellation more than the limit taken as allowed",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen",
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-76",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one seat given twice taken as two seats",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-77",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a seat outside the roster taken as a seat",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-78",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the classical cancellation taken to use the guardians' nonce",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_watched_steps_of_the_committed_plan_as_derived",
+        "test_what_refuses_a_call_before_any_signature_is_read"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-79",
+      "intendedTest": "test_what_refuses_a_call_before_any_signature_is_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the classical count not returned to zero by an execution",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen",
+        "test_the_committed_plan_of_the_revision_study",
+        "test_the_state_an_accepted_call_leaves",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-80",
+      "intendedTest": "test_the_state_an_accepted_call_leaves",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the seconds of a classical cancellation counted from another moment",
+      "failedTests": [
+        "test_the_state_an_accepted_call_leaves",
+        "test_the_watched_steps_of_the_committed_plan_as_derived"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-81",
+      "intendedTest": "test_the_state_an_accepted_call_leaves",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the storage read around a call not held to the call's outcome",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-82",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "what a closure reports after a call not compared with the derived state",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-83",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the state restored after a trial not compared with the state before it",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-84",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an outcome not held to the refusal required before signatures",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-85",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a trial of bad seats whose seats are in order accepted in a plan",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named",
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-86",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsigned step that is no trial of bad seats accepted in a plan",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-87",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a script with the classical cancellation that does not watch its counters accepted",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-88",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a plan that watches counters without reading the storage accepted",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-89",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the bound a closure reports not held to the plan's arithmetic",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-90",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the count and seconds a closure reports after a classical cancellation not held to the derived ones",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-91",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the party a recorded request names not required to be the plan's",
+      "failedTests": [
+        "test_a_watched_step_that_departs_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-92",
+      "intendedTest": "test_a_watched_step_that_departs_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "calldata kept from a refused trial or a step of the main line accepted in a plan",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-93",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a mark of two faults on a step that is accepted or refused for its seats accepted in a plan",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-94",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "fewer storage slots than the recovery closure declares accepted in a plan",
+      "failedTests": [
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-95",
+      "intendedTest": "the committed watching plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an outcome that changed between two studies and was not declared, not seen",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-96",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a declared difference not held to the outcomes observed",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-97",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "steps no longer made not held to the ones the plan declares",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-98",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the state the shared main line leaves not compared between two studies",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-99",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "deployed code not held to what the plan declares of it",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-100",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message that differs in an undeclared field accepted",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-101",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a party's changed class on a conformance case not seen",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-102",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quotation that is not in the pinned source accepted",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-103",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a changed behaviour claimed without a step that answers differently",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-104",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a clarification claimed of something that answers differently or was not measured before",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-105",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step that is another call than the earlier one of the same name compared anyway",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-106",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a plan that follows a study analysed without it",
+      "failedTests": [
+        "test_the_committed_plan_of_the_revision_study"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-107",
+      "intendedTest": "test_the_committed_plan_of_the_revision_study",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a mixed party without a key or an ECDSA key of another accepted in a plan",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-108",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a mixed party seated on the main line accepted in a plan",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-109",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a stand-in signer for an incoming seat outside a trial roster replacement accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-110",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quotation from a file the plan does not pin accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-111",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a finding given a class that is none of the five accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-112",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a plan that answers findings without naming the study they came from accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-113",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "other keys, parties or addresses in the two studies compared anyway",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-114",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step that left the main line between two studies, undeclared, not seen",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-115",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the states a trial leaves and restores not compared between two studies",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-116",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message read by the earlier study and not by this one not seen",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-117",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a text stated to be absent from a file and found there accepted",
+      "failedTests": [
+        "test_what_the_comparison_refuses"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-118",
+      "intendedTest": "test_what_the_comparison_refuses",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a part of a finding classed apart as something other than unresolved or outside scope accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-119",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an outcome on the earlier sources stated for no step accepted",
+      "failedTests": [
+        "the committed revision plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-120",
+      "intendedTest": "the committed revision plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a verifier that verifies accepting a signature by another key, over another message or under another context",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_how_a_verifier_answers",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-121",
+      "intendedTest": "test_how_a_verifier_answers",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a stand-in that answers false read as answering true",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_how_a_verifier_answers"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-122",
+      "intendedTest": "test_how_a_verifier_answers",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the switchable fixture verifying while it is off",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_how_a_verifier_answers",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check",
+        "test_whether_a_gas_limit_funds_the_probe"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-123",
+      "intendedTest": "test_how_a_verifier_answers",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the damaged known answer accepted by a verifier that verifies",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_known_answer_and_the_probe",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-124",
+      "intendedTest": "test_the_known_answer_and_the_probe",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an allowance too small for a verification read as enough",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_the_known_answer_and_the_probe"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-125",
+      "intendedTest": "test_the_known_answer_and_the_probe",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a deadline that has passed not refused first",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-126",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a retired verifier admitted again by a replacement",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-127",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a retired verifier named again by a replacing recovery",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-128",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an incoming verifier's code not read against the set named at birth",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-129",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "another holder's key accepted under a new handle",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-130",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a live request overwritten by another initiation",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-131",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a verifier that answers read as unavailable",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-132",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an incoming verifier not put the two known answers",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-133",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a known answer other than the one committed accepted",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-134",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an execution before the delay has passed accepted",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-135",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an execution in the second the window closes accepted",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-136",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a classical cancellation beyond the limit accepted",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-137",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an ECDSA signature by another key accepted",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-138",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replacing approval taken to be checked by the verifier in place",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-139",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a proof of possession taken to be checked by the verifier in place",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-140",
+      "intendedTest": "test_what_a_call_must_answer_in_the_order_the_sources_check",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an execution derived as installing the credential without the verifier",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-141",
+      "intendedTest": "test_the_state_an_accepted_call_leaves",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replacement derived as leaving the handle in place where the call names another",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_the_state_an_accepted_call_leaves"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-142",
+      "intendedTest": "test_the_state_an_accepted_call_leaves",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the classical count derived as surviving an execution",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_the_state_an_accepted_call_leaves"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-143",
+      "intendedTest": "test_the_state_an_accepted_call_leaves",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an accepted call after which the closure reports another state accepted",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-144",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an accepted call after which the storage read is unchanged accepted",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-145",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the state a trial's snapshot restores not compared",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-146",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an installation counted whole whatever the closure reports",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-147",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replacement counted whole whatever the closure reports",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-148",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a classical cancellation counted within its bound whatever the closure reports",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-149",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a vault born with another eligible set than the plan's accepted",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-150",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "code hashes on chain not held to what the plan says is the same code",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-151",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quotation that is not in the pinned file accepted",
+      "failedTests": [
+        "test_a_record_that_departs_from_the_derivation_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-152",
+      "intendedTest": "test_a_record_that_departs_from_the_derivation_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step made at another time, on or off the main line, or with another expectation compared anyway",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-153",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call mined under another gas limit than the plan states compared anyway",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-154",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "fixtures answering otherwise than derived not seen",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-155",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step of the main line that was refused carried on from",
+      "failedTests": [
+        "test_steps_that_are_not_the_plans_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-156",
+      "intendedTest": "test_steps_that_are_not_the_plans_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message read where its head names another verifier than the plan expects accepted",
+      "failedTests": [
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-157",
+      "intendedTest": "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message function never read where its two verifiers or its two generations differ accepted",
+      "failedTests": [
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-158",
+      "intendedTest": "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an invalid case accepted at another deployment not counted",
+      "failedTests": [
+        "test_a_deployment_that_answers_otherwise_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-159",
+      "intendedTest": "test_a_deployment_that_answers_otherwise_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a valid case not accepted at another deployment not counted",
+      "failedTests": [
+        "test_a_deployment_that_answers_otherwise_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-160",
+      "intendedTest": "test_a_deployment_that_answers_otherwise_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "another outcome, or the same outcome for another reason, at another deployment accepted",
+      "failedTests": [
+        "test_a_deployment_that_answers_otherwise_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-161",
+      "intendedTest": "test_a_deployment_that_answers_otherwise_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a handle published again and refused at some deployment accepted",
+      "failedTests": [
+        "test_a_deployment_that_answers_otherwise_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-162",
+      "intendedTest": "test_a_deployment_that_answers_otherwise_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a battery that answers otherwise at another deployment accepted",
+      "failedTests": [
+        "test_a_deployment_that_answers_otherwise_is_seen"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-163",
+      "intendedTest": "test_a_deployment_that_answers_otherwise_is_seen",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a case not put to every supported deployment passed over",
+      "failedTests": [
+        "test_a_case_not_put_to_every_deployment_concludes_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-164",
+      "intendedTest": "test_a_case_not_put_to_every_deployment_concludes_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a second first deployment, or a first that is not one, accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-165",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a stand-in called a supported deployment accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-166",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an eligible set that does not begin with the verifier a vault is born over accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-167",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a leg left out on the main line accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-168",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsigned call on the main line, or an unsigned call expected to be accepted, accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-169",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fixture flipped in a trial accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-170",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "signatures made for another closure of another contract, or a later one, accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-171",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a profile that does not say which verifier its head names accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-172",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a head that names the request's verifier on a message that does not name the whole request accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-173",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a key that holds a place used as the key that holds no role",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-174",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a boundary that names nothing it rests on accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-175",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a discrepancy that names a step the plan does not script accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-176",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a superseded key other than the one the script derives accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-177",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a lifecycle plan whose first block time is not pinned accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-178",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an act's nonce equal to the request's nonce accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-179",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a trial of bad seats whose seats are in order accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-180",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quotation from a file a lifecycle plan does not pin accepted",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-181",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a block time that goes back accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-182",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step of the main line that expects a refusal accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-183",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a profile read at a stage the main line never reaches accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-184",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a layout that is not as long as its message accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-185",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a mark of two faults on a step that is accepted or refused for its seats accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-186",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a probe under a gas limit at its allowance taken as funded",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_a_profile_read_in_another_state_than_it_expects_is_seen",
+        "test_a_record_of_what_is_derived_holds",
+        "test_a_record_that_departs_from_the_derivation_is_seen",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+        "test_steps_that_are_not_the_plans_conclude_nothing",
+        "test_the_state_an_accepted_call_leaves",
+        "test_what_a_call_must_answer_in_the_order_the_sources_check",
+        "test_whether_a_gas_limit_funds_the_probe"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-187",
+      "intendedTest": "test_whether_a_gas_limit_funds_the_probe",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a gas limit in the band the source's own comparison decides taken as funding the probe",
+      "failedTests": [
+        "test_a_plan_that_expects_what_the_sources_do_not_give_is_seen",
+        "test_whether_a_gas_limit_funds_the_probe"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-188",
+      "intendedTest": "test_whether_a_gas_limit_funds_the_probe",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal at the known answer said to come before any signature",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-189",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call under a stated gas limit derived past the probe",
+      "failedTests": [
+        "test_whether_a_gas_limit_funds_the_probe"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-190",
+      "intendedTest": "test_whether_a_gas_limit_funds_the_probe",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a continuity signature made for another deployment taken as made for the one named",
+      "failedTests": [
+        "test_a_record_of_what_is_derived_holds",
+        "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-191",
+      "intendedTest": "test_every_expected_outcome_of_the_committed_plan_is_the_derived_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a switchable fixture over code that is no build derived all the same",
+      "failedTests": [
+        "test_a_switchable_fixture_is_derived_only_over_a_build"
+      ],
+      "file": "python/walletwall_quantum/g2v/lifecycle.py",
+      "id": "NC-192",
+      "intendedTest": "test_a_switchable_fixture_is_derived_only_over_a_build",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a continuity leg made for a verifier the plan does not state accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-193",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a recovery closure whose constructor does not carry the answer it states accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-194",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a thing a property rests on given both as varied here and as read accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-195",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a thing read that is none of the three a property can rest on accepted in a lifecycle plan",
+      "failedTests": [
+        "the committed lifecycle plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-196",
+      "intendedTest": "the committed lifecycle plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a block time that goes back accepted in a script",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-57",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a step of the main line that expects a refusal accepted in a script",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named",
+        "the committed watching plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-58",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a profile read at a stage the main line never reaches accepted",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-59",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a request field expected by a profile whose layout names none accepted",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-60",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an implementation's refusal read as a rejection",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-19",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsupported operation read as a rejection",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-20",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a panic read as a refusal",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-21",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a field case changing the first byte of the field instead of the last",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-22",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature of the wrong length marked well-formed",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-23",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the key-argument case checked under the signer's own key",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-24",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message that is not its fields accepted",
+      "failedTests": [
+        "test_a_world_record_that_departs_from_the_plan_is_refused"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-25",
+      "intendedTest": "test_a_world_record_that_departs_from_the_plan_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message under another context or signer accepted",
+      "failedTests": [
+        "test_a_world_record_that_departs_from_the_plan_is_refused"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-26",
+      "intendedTest": "test_a_world_record_that_departs_from_the_plan_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "byte strings kept in the index",
+      "failedTests": [
+        "test_the_index_keeps_everything_but_the_byte_strings"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-27",
+      "intendedTest": "test_the_index_keeps_everything_but_the_byte_strings",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "any non-zero word read as an acceptance",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-28",
+      "intendedTest": "a forwarded call is an acceptance only for 32 bytes holding 1",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a revert read as a rejection",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1",
+        "a revert is a refusal and running out of gas is no verdict: neither is a rejection"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-29",
+      "intendedTest": "a revert is a refusal and running out of gas is no verdict: neither is a rejection",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "running out of gas within the margin read as a revert",
+      "failedTests": [
+        "a revert is a refusal and running out of gas is no verdict: neither is a rejection"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-30",
+      "intendedTest": "a revert is a refusal and running out of gas is no verdict: neither is a rejection",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the length of the returned data not checked",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-31",
+      "intendedTest": "a forwarded call is an acceptance only for 32 bytes holding 1",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a layout that is not as long as its message accepted",
+      "failedTests": [
+        "the committed plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-32",
+      "intendedTest": "the committed plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a layout that is not as long as its message accepted in a version-2 plan",
+      "failedTests": [
+        "the committed version-2 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-63",
+      "intendedTest": "the committed version-2 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a layout that is not as long as its message accepted in a script plan",
+      "failedTests": [
+        "the committed version-3 plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-62",
+      "intendedTest": "the committed version-3 plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "two profiles under one context accepted",
+      "failedTests": [
+        "the committed plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-33",
+      "intendedTest": "the committed plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

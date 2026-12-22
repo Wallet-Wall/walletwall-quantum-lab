@@ -81,6 +81,24 @@ python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/sta
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json
 python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --blobs BLOBS --native evidence/crypto-resilience-01/records/wycheproof.json --out OUT
 python -I tools/emc_report.py evidence/evm-mldsa-conformance-01 research/evm-mldsa-conformance-01-results.md --check
+# Gen-2 verifier conformance 01: (from evm/, see evm/README.md) the world, then the cases, then the measurement, then
+# the analysis; the offline checks need no EVM
+python -m walletwall_quantum.g2v cases --plan experiments/g2v01/plan.json --world OUT/world/world.json --openssl OPENSSL_3_5 --out OUT
+python -m walletwall_quantum.g2v analyze --plan experiments/g2v01/plan.json --world OUT/world/world.json --cases OUT/cases.json --native OUT/native.json --evm OUT/evm --emc-cases OUT/emc-cases.json --baseline evidence/evm-mldsa-conformance-01 --out OUT
+python -I tools/g2v_report.py evidence/gen2-verifier-conformance-01 research/gen2-verifier-conformance-01-results.md --check
+node --test evm/test/g2v_rules.test.mjs
+# Gen-2 guardian conformance 01: the same commands with experiments/g2g01/plan.json (from evm/, see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-guardian-conformance-01 research/gen2-guardian-conformance-01-results.md --check
+# Gen-2 stateful conformance 01: the same commands with experiments/g2s01/plan.json (from evm/, see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-stateful-conformance-01 research/gen2-stateful-conformance-01-results.md --check
+# Gen-2 stateful conformance 02: the same commands with experiments/g2s02/plan.json (from evm/, see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-stateful-conformance-02 research/gen2-stateful-conformance-02-results.md --check
+# Gen-2 stateful conformance 03: the same commands with experiments/g2s03/plan.json and g2s03-vault.lock.json; the analysis
+# also takes --previous evidence/gen2-stateful-conformance-02 --pins evm/g2s03-vault.lock.json (see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-stateful-conformance-03 research/gen2-stateful-conformance-03-results.md --check
+# Gen-2 verifier conformance 02: the same commands with experiments/g2v02/plan.json, g2v02-vault.lock.json and one
+# --vault lifecycle=DIR; the controls are derived by tools/g2v_lifecycle_controls.py (see evm/README.md)
+python -I tools/g2v_report.py evidence/gen2-verifier-conformance-02 research/gen2-verifier-conformance-02-results.md --check
 # verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
 # comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json

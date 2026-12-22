@@ -1,0 +1,97 @@
+{
+  "note": "Sources of gen2-verifier-conformance-02, as read on 2026-12-21 (UTC) unless a source says otherwise. Copies made by earlier lanes are reused unchanged. Status says how much was read. Sources pinned by a lock file of the repository carry no copy here.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (section 3.6.2; Table 2; Algorithms 2, 3, 4, 5, 26 and 27; the text extraction of the earlier lanes)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "the domain separation of pure ML-DSA, HashML-DSA and the internal interface; the signature's length and layout; what a verification must return for an input of another length"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-09-16",
+      "id": "S-02",
+      "status": "read-in-part (the verifier's interface and its key-expansion module; every file compiled or run is pinned by SHA-512 in evm/upstream.lock.json)",
+      "title": "ZKNoxHQ/ETHDILITHIUM, branch mldsa-65, commit 4c370bb5ff90d98e1ce8fb96f867126f0fbb9046 (MIT)",
+      "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "usedFor": "the upstream sources the Vault's vendored copy is compared with; the key expansion"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-21",
+      "id": "S-03",
+      "status": "read-in-part (the verifier replacement closure and its README in full; its measurement record; the verifier spike's source pins, build record and vendored sources; every file read is pinned by SHA-512 in evm/g2v02-vault.lock.json). The pull request's head was read from the public repository before pinning and the commit fetched by its hash",
+      "title": "Wallet-Wall/walletwall-vault, commit 24ec370dcb5476d4b91914c40389cc17166a779a (head of public draft pull request 267 when read): the verifier replacement closure and the verifier spike",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the verifier build under test; the closure that replaces a verifier that answers; what its source and README state"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-21",
+      "id": "S-04",
+      "status": "read-in-part (the verifier-independent recovery closure and its README in full; its measurement record; the switchable fixture and the weak fixture in full; pinned by SHA-512 in evm/g2v02-vault.lock.json). Its suite was read in part, to see how its fixtures are used, and was not run",
+      "title": "Wallet-Wall/walletwall-vault, commit 24ec370dcb5476d4b91914c40389cc17166a779a: the verifier-independent recovery closure and its two test fixtures",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the closure that replaces a verifier that does not answer; the fixtures that stand for an outage and for an eligible verifier that is wrong; what its source and README state"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-12-13",
+      "id": "S-05",
+      "status": "used as data (the pin of crypto validation 01; its digest is in the baseline's case index)",
+      "title": "usnistgov/ACVP-Server, commit c719d09b, ML-DSA-sigVer-FIPS204",
+      "url": "https://github.com/usnistgov/ACVP-Server",
+      "usedFor": "the battery's ACVP cases"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-11-29",
+      "id": "S-06",
+      "status": "used as data (the pin of crypto resilience 01; its digest is in the baseline's case index)",
+      "title": "C2SP/wycheproof, commit c0cfeee0654850a5f407628a00381e6e685227cd, mldsa_65_verify_test.json",
+      "url": "https://github.com/C2SP/wycheproof",
+      "usedFor": "the battery's Wycheproof cases"
+    },
+    {
+      "class": "evidence",
+      "date": "2026-12-13",
+      "id": "S-07",
+      "status": "read (its records of the entry zknox-65-code and its case index)",
+      "title": "WalletWall Quantum Lab, evidence/evm-mldsa-conformance-01 (sealed package)",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the baseline the battery replay is compared with"
+    },
+    {
+      "class": "evidence",
+      "date": "2026-12-21",
+      "id": "S-08",
+      "status": "read (their plans, pin locks and records, each compared with a second run of that study by this increment's code); not changed",
+      "title": "WalletWall Quantum Lab, the five sealed Gen-2 packages: evidence/gen2-verifier-conformance-01, gen2-guardian-conformance-01, gen2-stateful-conformance-01, gen2-stateful-conformance-02 and gen2-stateful-conformance-03",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the five studies the extended harness must reproduce byte for byte"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-21",
+      "id": "S-09",
+      "status": "read in full; pinned by SHA-512 in evm/g2v02-vault.lock.json; seven sentences of it, and nineteen of the two closures' READMEs and sources, are looked for in the pinned files by the harness",
+      "title": "Wallet-Wall/walletwall-vault, commit 24ec370dcb5476d4b91914c40389cc17166a779a: prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "what engineering states of genesis, eligibility, availability and correctness, and the decisions it leaves to the owner: the text the trust boundaries of this study are set beside"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-21",
+      "id": "S-10",
+      "status": "used as data (fetched by hash; the tree of each directory the harness reads, and the blob of the recovery closure's contract, compared with those of the pinned commit; at the later heads, the tree of the kernel directory compared with the tree at the head read; no file of them is compiled or run)",
+      "title": "Wallet-Wall/walletwall-vault, commits c8cc933befb90477789e8214496ff9127329dc38 and 27eb6c0bd4039c5f615321f4b3f00d853ca2c693 (heads of public draft pull requests 264 and 266 when read), and the later heads c82fc0d993d5358ac526bcdf5871e43580141b85, 7e1b22c63f208a8cc17fec6ed8d67dcb61cae5bc and 3c15903f8c0e4aa31d0d3b2c2ec84a5c37bc0585 of pull requests 264, 266 and 267",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "that the pinned commit describes the closures of all three pull requests: the replacement closure is the same tree at all three heads, and the recovery closure's contract the same file at the two that carry it; and that the merges of the repository's main that moved each pull request after the pin left the kernel directory, which holds every file read, the same tree"
+    }
+  ]
+}

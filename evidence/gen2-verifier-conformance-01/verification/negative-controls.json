@@ -1,0 +1,376 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "61",
+  "commit": "076f7a9aa5f5dbed412d1a5ace5546c2b0e20db2",
+  "killedByIntendedTest": "36",
+  "mutants": "36",
+  "results": [
+    {
+      "change": "a party accepting an invalid case not seen",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who",
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-01",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a valid case refused not counted as a false rejection",
+      "failedTests": [
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-02",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an answer that is no answer read as one",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who",
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-03",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "unanimous refusal reported as a level difference",
+      "failedTests": [
+        "test_judging_a_case"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-04",
+      "intendedTest": "test_judging_a_case",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a missing opinion passed over",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-05",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "running out of gas read as a rejection",
+      "failedTests": [
+        "test_conformance_reports_what_is_wrong_and_who"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-06",
+      "intendedTest": "test_conformance_reports_what_is_wrong_and_who",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an on-chain revert read as a rejection by the verification",
+      "failedTests": [
+        "test_a_cost_is_kept_only_beside_an_accepted_signature",
+        "test_conformance_on_answers_that_are_all_as_they_should_be"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-07",
+      "intendedTest": "test_conformance_on_answers_that_are_all_as_they_should_be",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "records about different cases joined anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-08",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an on-chain record with another expectation joined anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-09",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "noble's signature not compared",
+      "failedTests": [
+        "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-10",
+      "intendedTest": "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature from fewer than six implementations counted as from all",
+      "failedTests": [
+        "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-11",
+      "intendedTest": "test_signatures_must_be_the_same_bytes_from_all_six_and_from_noble",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a key from fewer than six implementations counted as from all",
+      "failedTests": [
+        "test_keygen_needs_every_implementation"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-12",
+      "intendedTest": "test_keygen_needs_every_implementation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "gas left out of the comparison with the baseline",
+      "failedTests": [
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_replay_that_differs_from_the_baseline_says_where",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replay about other cases compared anyway",
+      "failedTests": [
+        "test_a_replay_about_other_cases_concludes_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-14",
+      "intendedTest": "test_a_replay_about_other_cases_concludes_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the other parameter set's cases taken into the replay",
+      "failedTests": [
+        "test_a_replay_equal_to_the_baseline",
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-15",
+      "intendedTest": "test_a_replay_equal_to_the_baseline",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a cost kept beside a signature that was not accepted",
+      "failedTests": [
+        "test_a_cost_is_kept_only_beside_an_accepted_signature"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-16",
+      "intendedTest": "test_a_cost_is_kept_only_beside_an_accepted_signature",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a length the source states wrongly reported as holding",
+      "failedTests": [
+        "test_messages_report_a_length_the_source_states_wrongly"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-17",
+      "intendedTest": "test_messages_report_a_length_the_source_states_wrongly",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong answer of the battery not counted",
+      "failedTests": [
+        "test_a_replay_that_differs_from_the_baseline_says_where"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_replay_that_differs_from_the_baseline_says_where",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a run that lacks a case the plan calls for analysed anyway",
+      "failedTests": [
+        "test_records_that_do_not_belong_together_conclude_nothing"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-34",
+      "intendedTest": "test_records_that_do_not_belong_together_conclude_nothing",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a case whose key was refused counted as put to the verifier",
+      "failedTests": [
+        "test_a_replay_equal_to_the_baseline"
+      ],
+      "file": "python/walletwall_quantum/g2v/analysis.py",
+      "id": "NC-35",
+      "intendedTest": "test_a_replay_equal_to_the_baseline",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fixed change left out of the cases a plan calls for",
+      "failedTests": [
+        "test_the_cases_a_plan_calls_for"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-36",
+      "intendedTest": "test_the_cases_a_plan_calls_for",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an implementation's refusal read as a rejection",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-19",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an unsupported operation read as a rejection",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-20",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a panic read as a refusal",
+      "failedTests": [
+        "test_one_implementations_answer"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-21",
+      "intendedTest": "test_one_implementations_answer",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a field case changing the first byte of the field instead of the last",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-22",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a signature of the wrong length marked well-formed",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-23",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the key-argument case checked under the signer's own key",
+      "failedTests": [
+        "test_each_negative_case_is_one_stated_change_from_its_base"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-24",
+      "intendedTest": "test_each_negative_case_is_one_stated_change_from_its_base",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message that is not its fields accepted",
+      "failedTests": [
+        "test_a_world_record_that_departs_from_the_plan_is_refused"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-25",
+      "intendedTest": "test_a_world_record_that_departs_from_the_plan_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a message under another context or signer accepted",
+      "failedTests": [
+        "test_a_world_record_that_departs_from_the_plan_is_refused"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-26",
+      "intendedTest": "test_a_world_record_that_departs_from_the_plan_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "byte strings kept in the index",
+      "failedTests": [
+        "test_the_index_keeps_everything_but_the_byte_strings"
+      ],
+      "file": "python/walletwall_quantum/g2v/cases.py",
+      "id": "NC-27",
+      "intendedTest": "test_the_index_keeps_everything_but_the_byte_strings",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "any non-zero word read as an acceptance",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-28",
+      "intendedTest": "a forwarded call is an acceptance only for 32 bytes holding 1",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a revert read as a rejection",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1",
+        "a revert is a refusal and running out of gas is no verdict: neither is a rejection"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-29",
+      "intendedTest": "a revert is a refusal and running out of gas is no verdict: neither is a rejection",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "running out of gas within the margin read as a revert",
+      "failedTests": [
+        "a revert is a refusal and running out of gas is no verdict: neither is a rejection"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-30",
+      "intendedTest": "a revert is a refusal and running out of gas is no verdict: neither is a rejection",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the length of the returned data not checked",
+      "failedTests": [
+        "a forwarded call is an acceptance only for 32 bytes holding 1"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-31",
+      "intendedTest": "a forwarded call is an acceptance only for 32 bytes holding 1",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a layout that is not as long as its message accepted",
+      "failedTests": [
+        "the committed plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-32",
+      "intendedTest": "the committed plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "two profiles under one context accepted",
+      "failedTests": [
+        "the committed plan can be run, and each kind of defect in it is named"
+      ],
+      "file": "evm/src/g2v_rules.mjs",
+      "id": "NC-33",
+      "intendedTest": "the committed plan can be run, and each kind of defect in it is named",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of the new code changed at a time in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last change."
+}

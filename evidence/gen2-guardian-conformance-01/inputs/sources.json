@@ -1,0 +1,79 @@
+{
+  "note": "Sources of gen2-guardian-conformance-01, as read on 2026-12-19 (UTC). Copies made by earlier lanes are reused unchanged. Status says how much was read. Sources pinned by a lock file of the repository carry no copy here.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (section 3.6.2; Table 2; Algorithms 2, 3, 4, 5, 26 and 27; the text extraction of the earlier lanes)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "the domain separation of pure ML-DSA, HashML-DSA and the internal interface; the signature's length and layout; what a verification must return for an input of another length"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-09-16",
+      "id": "S-02",
+      "status": "read-in-part (the verifier's interface and its key-expansion module; every file compiled or run is pinned by SHA-512 in evm/upstream.lock.json)",
+      "title": "ZKNoxHQ/ETHDILITHIUM, branch mldsa-65, commit 4c370bb5ff90d98e1ce8fb96f867126f0fbb9046 (MIT)",
+      "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "usedFor": "the upstream sources the Vault's vendored copy is compared with; the key expansion"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-19",
+      "id": "S-03",
+      "status": "read-in-part (the guardian closure, its README and measurement record; the verifier spike's source pins, build record and vendored sources; every file read is pinned by SHA-512 in evm/g2g-vault.lock.json). Fetched by hash from the public repository",
+      "title": "Wallet-Wall/walletwall-vault, commit 9891c747abc13256dccdf51e50857ef5b2dce7e0 (head of public draft pull request 261)",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the verifier build under test, the guardian closure and its five messages"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-19",
+      "id": "S-04",
+      "status": "read-in-part (the delayed recovery closure, its README and measurement record; pinned by SHA-512 in evm/g2g-vault.lock.json). Fetched by hash from the public repository",
+      "title": "Wallet-Wall/walletwall-vault, commit 829f7fa1f4d1edae1fda118df8664499571d9be1 (head of public draft pull request 262)",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the delayed recovery closure, its six messages signed with ML-DSA-65 and the request they name"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-12-13",
+      "id": "S-05",
+      "status": "used as data (the pin of crypto validation 01; its digest is in the baseline's case index)",
+      "title": "usnistgov/ACVP-Server, commit c719d09b, ML-DSA-sigVer-FIPS204",
+      "url": "https://github.com/usnistgov/ACVP-Server",
+      "usedFor": "the battery's ACVP cases"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-11-29",
+      "id": "S-06",
+      "status": "used as data (the pin of crypto resilience 01; its digest is in the baseline's case index)",
+      "title": "C2SP/wycheproof, commit c0cfeee0654850a5f407628a00381e6e685227cd, mldsa_65_verify_test.json",
+      "url": "https://github.com/C2SP/wycheproof",
+      "usedFor": "the battery's Wycheproof cases"
+    },
+    {
+      "class": "evidence",
+      "date": "2026-12-13",
+      "id": "S-07",
+      "status": "read (its records of the entry zknox-65-code and its case index)",
+      "title": "WalletWall Quantum Lab, evidence/evm-mldsa-conformance-01 (sealed package)",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the baseline the battery replay is compared with"
+    },
+    {
+      "class": "evidence",
+      "date": "2026-12-19",
+      "id": "S-08",
+      "status": "read (its records, compared with a second run of that study by this increment's code)",
+      "title": "WalletWall Quantum Lab, evidence/gen2-verifier-conformance-01 (sealed package)",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the control that the generalised harness reproduces the first study"
+    }
+  ]
+}

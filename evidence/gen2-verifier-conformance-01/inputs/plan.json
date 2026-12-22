@@ -1,0 +1,148 @@
+{
+ "schema": "walletwall.quantum-lab/gen2-verifier-conformance/plan.v1",
+ "id": "g2v01",
+ "title": "Gen-2 verifier conformance 01: the ML-DSA-65 verifier the experimental Generation-2 Vault closures call, on the batteries and on the closures' own messages",
+ "note": "What one run does. Every number is a decimal string. Nothing here is a Vault requirement, a selection or an admission: the closures are experimental prototypes of the public Vault repository, and this plan only names what the lab reads from them and what it puts to the verifier they call.",
+ "parameterSet": "ML-DSA-65",
+ "verifier": {
+  "implementation": "zknox-65-code",
+  "repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+  "commit": "4c370bb5ff90d98e1ce8fb96f867126f0fbb9046",
+  "entry": "verify(bytes,bytes,bytes,bytes)",
+  "keyArgument": "the 40-byte handle setKey returns for the vendor's expanded key",
+  "acceptance": "the call succeeds and returns exactly 32 bytes holding 1 (the rule both closures apply)"
+ },
+ "vault": {
+  "repository": "https://github.com/Wallet-Wall/walletwall-vault",
+  "published": {
+   "commit": "477da34101af4e5b7ffe570359df9966053a1ba7",
+   "status": "head of a public draft pull request of the Vault repository when this plan was written",
+   "spike": "prototype/vnext-kernel/pq-verifier-spike",
+   "closure": "prototype/vnext-kernel/generation-2-pq-spend-closure"
+  },
+  "unpublished": {
+   "commit": "29d88794658906430fcc6ada92dd0da71976b982",
+   "status": "a Vault engineering branch that was not public when this plan was written; its files are pinned by SHA-512 and cannot be fetched by a third party until it is published",
+   "closure": "prototype/vnext-kernel/generation-2-pq-credential-closure"
+  },
+  "compiler": "0.8.24",
+  "settings": {"evmVersion": "cancun", "optimizer": {"enabled": "true", "runs": "200"}}
+ },
+ "labels": {
+  "seed": "walletwall.quantum-lab/gen2-verifier-conformance-01/synthetic-key/",
+  "address": "walletwall.quantum-lab/gen2-verifier-conformance-01/synthetic-address/",
+  "rnd": "walletwall.quantum-lab/gen2-verifier-conformance-01/rnd/"
+ },
+ "keys": [
+  {"id": "K1", "role": "the credential both closures are deployed with"},
+  {"id": "K2", "role": "the incoming credential of the rotation"},
+  {"id": "K3", "role": "a key that holds no role: the other-key cases"}
+ ],
+ "acts": [
+  {"id": "A1", "what": "ordinary values", "to": "recipient-1", "amount": "1000000000000000000", "nonce": "7", "deadline": "1893456000"},
+  {"id": "A2", "what": "every numeric field zero", "to": "recipient-2", "amount": "0", "nonce": "0", "deadline": "0"},
+  {"id": "A3", "what": "every numeric field at its greatest value", "to": "recipient-3", "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639935", "nonce": "115792089237316195423570985008687907853269984665640564039457584007913129639935", "deadline": "18446744073709551615"}
+ ],
+ "profiles": [
+  {
+   "id": "spend-closure/spend",
+   "source": "published",
+   "contract": "VaultPqSpendClosurePrototype",
+   "messageFunction": "authorizationMessage",
+   "contextGetter": "PQ_CONTEXT",
+   "context": "WalletWall/Gen2/spend-closure/1/ML-DSA-65/pure",
+   "signer": "K1",
+   "messageBytes": "436",
+   "statedInSource": "436",
+   "layout": [
+    ["messageType", "32"], ["role", "32"], ["chainId", "32"], ["closure", "20"], ["closureCodeHash", "32"],
+    ["verifier", "20"], ["verifierCodeHash", "32"], ["keyHandle0", "20"], ["keyHandle1", "20"],
+    ["keyBlobHash0", "32"], ["keyBlobHash1", "32"], ["ecdsaSigner", "20"], ["asset", "20"], ["to", "20"],
+    ["amount", "32"], ["nonce", "32"], ["deadline", "8"]
+   ],
+   "typeGetter": "MESSAGE_TYPE",
+   "roleGetter": "ROLE",
+   "typeString": "WalletWall.Gen2.SpendClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential"
+  },
+  {
+   "id": "credential-closure/spend",
+   "source": "unpublished",
+   "contract": "VaultPqCredentialClosurePrototype",
+   "messageFunction": "spendMessage",
+   "contextGetter": "CONTEXT_SPEND",
+   "context": "WalletWall/Gen2/credential-closure/1/spend/ML-DSA-65/pure",
+   "signer": "K1",
+   "messageBytes": "444",
+   "statedInSource": "424",
+   "layout": [
+    ["messageType", "32"], ["role", "32"], ["chainId", "32"], ["closure", "20"], ["closureCodeHash", "32"],
+    ["verifier", "20"], ["verifierCodeHash", "32"], ["generation", "8"],
+    ["signer.ecdsaSigner", "20"], ["signer.keyHandle0", "20"], ["signer.keyHandle1", "20"],
+    ["signer.keyBlobHash0", "32"], ["signer.keyBlobHash1", "32"],
+    ["asset", "20"], ["to", "20"], ["amount", "32"], ["nonce", "32"], ["deadline", "8"]
+   ],
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "typeString": "WalletWall.Gen2.CredentialClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential"
+  },
+  {
+   "id": "credential-closure/rotate-outgoing",
+   "source": "unpublished",
+   "contract": "VaultPqCredentialClosurePrototype",
+   "messageFunction": "rotationMessage",
+   "contextGetter": "CONTEXT_ROTATE",
+   "context": "WalletWall/Gen2/credential-closure/1/rotate/outgoing/ML-DSA-65/pure",
+   "signer": "K1",
+   "messageBytes": "496",
+   "statedInSource": "476",
+   "layout": [
+    ["messageType", "32"], ["role", "32"], ["chainId", "32"], ["closure", "20"], ["closureCodeHash", "32"],
+    ["verifier", "20"], ["verifierCodeHash", "32"], ["generation", "8"],
+    ["signer.ecdsaSigner", "20"], ["signer.keyHandle0", "20"], ["signer.keyHandle1", "20"],
+    ["signer.keyBlobHash0", "32"], ["signer.keyBlobHash1", "32"],
+    ["other.ecdsaSigner", "20"], ["other.keyHandle0", "20"], ["other.keyHandle1", "20"],
+    ["other.keyBlobHash0", "32"], ["other.keyBlobHash1", "32"],
+    ["nonce", "32"], ["deadline", "8"]
+   ],
+   "typeGetter": "TYPE_ROTATE",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "typeString": "WalletWall.Gen2.CredentialClosure.RotateCredential.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential"
+  },
+  {
+   "id": "credential-closure/rotate-incoming",
+   "source": "unpublished",
+   "contract": "VaultPqCredentialClosurePrototype",
+   "messageFunction": "possessionMessage",
+   "contextGetter": "CONTEXT_POSSESSION",
+   "context": "WalletWall/Gen2/credential-closure/1/rotate/incoming/ML-DSA-65/pure",
+   "signer": "K2",
+   "messageBytes": "496",
+   "statedInSource": "476",
+   "layout": [
+    ["messageType", "32"], ["role", "32"], ["chainId", "32"], ["closure", "20"], ["closureCodeHash", "32"],
+    ["verifier", "20"], ["verifierCodeHash", "32"], ["generation", "8"],
+    ["signer.ecdsaSigner", "20"], ["signer.keyHandle0", "20"], ["signer.keyHandle1", "20"],
+    ["signer.keyBlobHash0", "32"], ["signer.keyBlobHash1", "32"],
+    ["other.ecdsaSigner", "20"], ["other.keyHandle0", "20"], ["other.keyHandle1", "20"],
+    ["other.keyBlobHash0", "32"], ["other.keyBlobHash1", "32"],
+    ["nonce", "32"], ["deadline", "8"]
+   ],
+   "typeGetter": "TYPE_POSSESSION",
+   "roleGetter": "ROLE_INCOMING",
+   "typeString": "WalletWall.Gen2.CredentialClosure.IncomingPossession.v1",
+   "roleString": "WalletWall.Gen2.Role.IncomingCredential"
+  }
+ ],
+ "negativeBaseAct": "A1",
+ "battery": {
+  "baseline": "evidence/evm-mldsa-conformance-01",
+  "baselineIdentity": "61d72f09b2ba5d57aded92057f817fb0808dcd01318f4eda678d98690782c20d542270d7ac8d89729895a676bdc7fc910f6e9734a2ff22c790b357ad0a8c3901",
+  "baselineEntry": "zknox-65-code",
+  "builder": "python -m walletwall_quantum.emc build (EVM ML-DSA conformance 01's case builder, unchanged)",
+  "acvp": {"repository": "https://github.com/usnistgov/ACVP-Server", "commit": "c719d09b", "file": "ML-DSA-sigVer-FIPS204/internalProjection.json"},
+  "wycheproof": {"repository": "https://github.com/C2SP/wycheproof", "commit": "c0cfeee0654850a5f407628a00381e6e685227cd", "file": "testvectors_v1/mldsa_65_verify_test.json"}
+ }
+}

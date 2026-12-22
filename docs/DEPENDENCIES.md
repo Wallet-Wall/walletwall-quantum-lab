@@ -268,6 +268,69 @@ to compile if any differs. The ZKNOX builds, the batteries (ACVP and Wycheproof 
 and crypto resilience 01), the compilers (solc 0.8.30 and 0.8.37) and the harness's packages are those of earlier
 lanes, unchanged. No package was installed.
 
+## The inputs of Gen-2 verifier conformance 01
+
+Two commits of the public Vault repository (Wallet-Wall/walletwall-vault), read and never carried in this repository:
+`477da34101af4e5b7ffe570359df9966053a1ba7`, the head of a public draft pull request when it was read (the verifier's
+vendored sources, source pins and build record, and the spend closure), and
+`29d88794658906430fcc6ada92dd0da71976b982`, a Vault engineering branch that was not public when it was read and sealed (the
+rotation closure). `evm/g2v-vault.lock.json` holds the SHA-512 of every file read from each, and the harness refuses to
+run if any differs. The second commit has since been published as the first commit of the Vault's draft pull request
+260, and every file pinned under it was found unchanged there (section 10 of the record). One new
+compiler, the official solc 0.8.24 release binary, which the Vault names for its closures, fetched with
+`evm/tools/fetch_solc.mjs` and accepted only on both digests of the official release list. The verifier's upstream
+(ZKNoxHQ/ETHDILITHIUM at `4c370bb5`, `evm/upstream.lock.json`), solc 0.8.30 and 0.8.37, the batteries, the six
+implementations and the harness's packages are those of earlier studies, unchanged; the packages were installed by
+`evm/tools/install.mjs` from the committed lockfile.
+
+## The inputs of Gen-2 guardian conformance 01
+
+Two more commits of the public Vault repository, read and never carried in this repository:
+`9891c747abc13256dccdf51e50857ef5b2dce7e0` (the guardian closure; the verifier's vendored sources, pins and build
+record) and `829f7fa1f4d1edae1fda118df8664499571d9be1` (the delayed recovery closure), each the head of a public draft
+pull request when read and each fetched by its hash from the public repository. `evm/g2g-vault.lock.json` holds the
+SHA-512 of every file read from each, and the harness refuses to run if any differs. Nothing else is new: the
+verifier's upstream, the three compilers, the batteries, the six implementations and the harness's packages are those
+of Gen-2 verifier conformance 01, and no package was installed.
+
+## The inputs of Gen-2 stateful conformance 01
+
+Nothing new. The two Vault commits, the lock file `evm/g2g-vault.lock.json`, the verifier's upstream, the three
+compilers, the batteries, the six implementations and the harness's packages are those of Gen-2 guardian
+conformance 01, and no package was installed. The script uses four JSON-RPC methods of the simulated EVM the harness
+already ran: `evm_setNextBlockTimestamp`, `evm_snapshot`, `evm_revert` and `eth_call` against a named block.
+
+## The inputs of Gen-2 stateful conformance 02
+
+Nothing new. The two Vault commits, the lock file, the compilers, the batteries, the six implementations and the
+harness's packages are those of the earlier studies, and no package was installed. One more JSON-RPC method of the
+simulated EVM is used, `eth_getStorageAt`.
+
+## The inputs of Gen-2 stateful conformance 03
+
+One more commit of the public Vault repository, read and never carried in this repository:
+`0d4f53364e200eafa970dacf07418bf1f9ab1d23`, the head of a public draft pull request when read, verified against the
+public repository before pinning and fetched by its hash. Both closures, the verifier's vendored sources and the
+engineering response are read from it; `evm/g2s03-vault.lock.json` holds the SHA-512 of each of the 27 files read, and
+the harness refuses to run if any differs. The two commits the earlier studies pinned are still read, unchanged,
+by the replays of those studies and by two crossed controls. Nothing else is new: the compilers, the batteries, the six
+implementations and the harness's packages are those of the earlier studies, and no package was installed.
+
+## The inputs of Gen-2 verifier conformance 02
+
+One more commit of the public Vault repository, read and never carried in this repository:
+`24ec370dcb5476d4b91914c40389cc17166a779a`, the head of public draft pull request 267 when read, verified against the
+public repository before pinning and fetched by its hash. Both closures, two test fixtures, the trust-boundaries
+document and the verifier's vendored sources are read from it; `evm/g2v02-vault.lock.json` holds the SHA-512 of each of
+the 28 files read, and the harness refuses to run if any differs. The heads of pull requests 264 and 266 were fetched
+as well, only to compare the trees of the directories read; no file of them is compiled or run. After the pin each of
+the three pull requests was moved once more, by a merge of the repository's main; those later heads were fetched by
+hash too, and the directory that holds every file read is the same tree at each as at the head read. The fixtures are
+compiled with the closures' compiler and stand for a verifier that fails; they are test code of the Vault and are
+never called verifiers here. The commits the earlier studies pinned are still read, unchanged, by the replays of
+those studies. Nothing else is new: the compilers, the batteries, the six implementations and the harness's packages
+are those of the earlier studies, and no package was installed.
+
 ## The inputs of verifier regression 01
 
 Two new pinned revisions of a source earlier lanes already read, never carried in this repository: ZKNoxHQ/ETHDILITHIUM

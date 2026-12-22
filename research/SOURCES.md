@@ -353,6 +353,99 @@ Retrieved or reused on 2026-12-13 (UTC); their SHA-512 is in the package
 | RFC 9881 | standard (IETF) | 2025 | the public key carried as the FIPS 204 encoding | read-in-part |
 | NSA CNSA 2.0 FAQ and advisory | official | 2026 | nothing depends on it | not read (scripted retrieval refused in earlier lanes) |
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-verifier-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-VERIFIER-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | the domain separation of pure ML-DSA, HashML-DSA and the internal interface; the signature's length and layout; inputs of another length | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| NIST, FIPS 204 potential updates sheet | official | 2026-07-31 | nothing depends on it here | not read again (the copy of EVM ML-DSA conformance 01) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the Vault's vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 477da341 | implementation | 2026-12-19 | the verifier build under test; the spend closure and its message | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 29d88794 | implementation | 2026-12-19 | the rotation closure and its messages | read-in-part; compiled and run locally; not public when read, published since and found unchanged |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01` | sealed evidence of this laboratory | 2026-12-13 | the baseline of the battery replay | read |
+
+## Guardian and recovery messages (Gen-2 guardian conformance 01)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-guardian-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-GUARDIAN-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 9891c747 | implementation | 2026-12-19 | the verifier build under test; the guardian closure and its messages | read-in-part; fetched by hash from the public repository; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 829f7fa1 | implementation | 2026-12-19 | the delayed recovery closure, its messages and the request they name | read-in-part; fetched by hash from the public repository; compiled and run locally |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; `evidence/gen2-verifier-conformance-01` | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the generalised harness must reproduce | read |
+
+## Messages across state transitions (Gen-2 stateful conformance 01)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-stateful-conformance-01/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-STATEFUL-CONFORMANCE-01.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 9891c747 | implementation | 2026-12-19 | the verifier build under test; the guardian closure, its messages and its three state-changing functions | read-in-part (the closure and its README in full); compiled and run locally |
+| Wallet-Wall/walletwall-vault at 829f7fa1 | implementation | 2026-12-19 | the delayed recovery closure, its messages, its state-changing functions and what its sources say of time | read-in-part (the closure and its README in full); compiled and run locally |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; `evidence/gen2-verifier-conformance-01`; `evidence/gen2-guardian-conformance-01` | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the extended harness must reproduce; the open question answered here | read |
+
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+Read or reused on 2026-12-19 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-stateful-conformance-02/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-STATEFUL-CONFORMANCE-02.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 9891c747 | implementation | 2026-12-19 | the guardian closure: its three state-changing functions, their checks and the order of them; what its README states as intended | read-in-part (the closure and its README in full); compiled and run locally |
+| Wallet-Wall/walletwall-vault at 829f7fa1 | implementation | 2026-12-19 | the delayed recovery closure: its six state-changing functions, their checks and the order of them; what its README and comments state as intended | read-in-part (the closure and its README in full); compiled and run locally |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; `evidence/gen2-verifier-conformance-01`; `evidence/gen2-guardian-conformance-01`; `evidence/gen2-stateful-conformance-01` | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the extended harness must reproduce; the list of what was left unexercised | read |
+
+## The revised recovery closure (Gen-2 stateful conformance 03)
+
+Read or reused on 2026-12-20 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-stateful-conformance-03/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-STATEFUL-CONFORMANCE-03.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 0d4f5336 | implementation | 2026-12-20 | both closures at the revised commit: the delayed recovery closure's change, compared line by line with the earlier revision; the guardian closure, unchanged in its contract; what the READMEs and comments now state; the verifier build under test | read-in-part (both closures and both READMEs in full); verified against the public repository, fetched by hash; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 0d4f5336, `QUANTUM_LAB_STATEFUL_02_DISPOSITION.md` and one row of `VERIFIER_TRUST_BOUNDARIES.md` | implementation | 2026-12-20 | the engineering response to the nine findings; the owner decision it points to | the first read in full, the second in part; both pinned and quoted |
+| Wallet-Wall/walletwall-vault at 9891c747 and 829f7fa1 | implementation | 2026-12-19 | the replays of the earlier studies; two crossed controls | read-in-part, as in those studies; unchanged checkouts |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; the four earlier Gen-2 packages | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the harness must reproduce; `evidence/gen2-stateful-conformance-02` as the study compared with, step by step | read |
+
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+Read or reused on 2026-12-21 (UTC); the SHA-512 of each copy is in the package
+(`evidence/gen2-verifier-conformance-02/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-VERIFIER-CONFORMANCE-02.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| NIST FIPS 204 | normative | 2024-08 | as in Gen-2 verifier conformance 01 | read-in-part (section 3.6.2; Table 2; Algorithms 2 to 5, 26, 27) |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the upstream the vendored sources are compared with; the key expansion | read-in-part; compiled and run locally |
+| Wallet-Wall/walletwall-vault at 24ec370d | implementation | 2026-12-21 | the verifier replacement closure and the verifier-independent recovery closure: their state-changing functions, their checks and the order of them; the two fixtures; what the READMEs state | read-in-part (both closures, their READMEs and both fixtures in full); compiled and run locally; the suites read in part and not run |
+| Wallet-Wall/walletwall-vault at 24ec370d, `VERIFIER_TRUST_BOUNDARIES.md` | implementation | 2026-12-21 | what engineering states of genesis, eligibility, availability and correctness, and the decisions it leaves to the owner | read in full; 30 quotations from it and from the closures' READMEs and sources looked for in the pinned files |
+| Wallet-Wall/walletwall-vault at c8cc933b and 27eb6c0b, and at the later heads c82fc0d9, 7e1b22c6 and 3c15903f | implementation | 2026-12-21 | that the pinned commit describes the closures of all three pull requests, and still does after each was moved by a merge of the repository's main | used as data: trees and one blob compared; nothing compiled or run |
+| usnistgov/ACVP-Server at c719d09b; C2SP/wycheproof at c0cfeee0 | vectors | 2026 | the ML-DSA-65 battery | used as data, at the pins of the earlier studies |
+| `evidence/evm-mldsa-conformance-01`; the five earlier Gen-2 packages | sealed evidence of this laboratory | 2026-12 | the baseline of the battery replay; the records the harness must reproduce | read, not changed |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

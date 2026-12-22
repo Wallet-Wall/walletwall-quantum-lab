@@ -1,0 +1,81 @@
+{
+  "note": "Sources of gen2-verifier-conformance-01, as read on 2026-12-19 (UTC). Copies made by earlier lanes are reused unchanged. Status says how much was read. Sources pinned by a lock file of the repository carry no copy here.",
+  "sources": [
+    {
+      "bytes": "3291746",
+      "class": "normative",
+      "date": "2024-08-13",
+      "id": "S-01",
+      "sha512": "bf839a1d8f4f2a212e41b7e5e16906656a9e891a3492f8f87fe7fc4aad0aaadb41c9a4726a38d097b86ae0d429d4707807f28c7ed0db77c8d7937caf367beb8c",
+      "status": "read-in-part (section 3.6.2; Table 2; Algorithms 2, 3, 4, 5, 26 and 27; the text extraction of the earlier lanes)",
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "usedFor": "the domain separation of pure ML-DSA, HashML-DSA and the internal interface; the signature's length and layout; what a verification must return for an input of another length"
+    },
+    {
+      "bytes": "5977",
+      "class": "official",
+      "date": "2026-07-31",
+      "id": "S-02",
+      "sha512": "e85b7170521bb545b5d1ba5477dd020a6a4ff9d7080d3a4a3aad2982ae0e8f4d12c70c5ed92051d8777abb764111aceb75777d977750570a7a0aef0b4cb44a34",
+      "status": "not read again (EVM ML-DSA conformance 01's copy and reading)",
+      "title": "NIST, FIPS 204 potential updates (errata) sheet, last updated 31 July 2026",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "usedFor": "nothing in this record depends on it; named because the earlier study's reading of Algorithm 3 does"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-09-16",
+      "id": "S-03",
+      "status": "read-in-part (the verifier's interface and its key-expansion module; every file compiled or run is pinned by SHA-512 in evm/upstream.lock.json)",
+      "title": "ZKNoxHQ/ETHDILITHIUM, branch mldsa-65, commit 4c370bb5ff90d98e1ce8fb96f867126f0fbb9046 (MIT)",
+      "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "usedFor": "the upstream sources the Vault's vendored copy is compared with; the key expansion"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-19",
+      "id": "S-04",
+      "status": "read-in-part (the spend closure, its README and measurement record; the verifier spike's source pins, build record and vendored sources; every file read is pinned by SHA-512 in evm/g2v-vault.lock.json)",
+      "title": "Wallet-Wall/walletwall-vault, commit 477da34101af4e5b7ffe570359df9966053a1ba7 (head of a public draft pull request)",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the verifier build under test, the spend closure and its message"
+    },
+    {
+      "class": "implementation",
+      "date": "2026-12-19",
+      "id": "S-05",
+      "status": "read-in-part (the rotation closure, its README and measurement record; pinned by SHA-512 in evm/g2v-vault.lock.json). A third party cannot fetch this commit until the Vault repository publishes it",
+      "title": "Wallet-Wall/walletwall-vault, commit 29d88794658906430fcc6ada92dd0da71976b982 (a Vault engineering branch, not public when read)",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the rotation closure and its three messages"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-12-13",
+      "id": "S-06",
+      "status": "used as data (the pin of crypto validation 01; its digest is in the baseline's case index)",
+      "title": "usnistgov/ACVP-Server, commit c719d09b, ML-DSA-sigVer-FIPS204",
+      "url": "https://github.com/usnistgov/ACVP-Server",
+      "usedFor": "the battery's ACVP cases"
+    },
+    {
+      "class": "vectors",
+      "date": "2026-11-29",
+      "id": "S-07",
+      "status": "used as data (the pin of crypto resilience 01; its digest is in the baseline's case index)",
+      "title": "C2SP/wycheproof, commit c0cfeee0654850a5f407628a00381e6e685227cd, mldsa_65_verify_test.json",
+      "url": "https://github.com/C2SP/wycheproof",
+      "usedFor": "the battery's Wycheproof cases"
+    },
+    {
+      "class": "evidence",
+      "date": "2026-12-13",
+      "id": "S-08",
+      "status": "read (its records of the entry zknox-65-code and its case index)",
+      "title": "WalletWall Quantum Lab, evidence/evm-mldsa-conformance-01 (sealed package)",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the baseline the battery replay is compared with"
+    }
+  ]
+}

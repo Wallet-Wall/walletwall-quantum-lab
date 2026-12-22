@@ -257,6 +257,218 @@ python -m walletwall_quantum.emc analyze --cases OUT/cases.json --evm OUT/evm --
 | `verdicts.json` | every case on every entry: outcome, detail and gas; noble's opinion |
 | `derived.json` | the derived inputs on synthetic keys and their outcomes |
 
+## The verifier the Generation-2 closures call (Gen-2 verifier conformance 01)
+
+`src/g2v.mjs` tests one verifier: the ML-DSA-65 build that two experimental closure prototypes of the public Vault
+repository call. Results and their interpretation: `research/GEN2-VERIFIER-CONFORMANCE-01.md`,
+`research/gen2-verifier-conformance-01-results.md`, `evidence/gen2-verifier-conformance-01`.
+
+| Read | From | Notes |
+| --- | --- | --- |
+| the verifier's sources as the Vault vendors them, its source pins and its build record; the spend closure | Wallet-Wall/walletwall-vault at `477da34101af4e5b7ffe570359df9966053a1ba7` | the head of a public draft pull request when read |
+| the rotation closure | Wallet-Wall/walletwall-vault at `29d88794658906430fcc6ada92dd0da71976b982` | not public when read and sealed; published since as the first commit of the Vault's draft pull request 260 and found unchanged there |
+| the upstream sources and key-expansion module | ZKNoxHQ/ETHDILITHIUM at `4c370bb5` (the pin of verifier economics 01) | `upstream.lock.json` |
+
+Both Vault checkouts are refused unless every file read matches `g2v-vault.lock.json` (SHA-512). Nothing of either
+repository is carried here, and nothing in them is changed.
+
+The `world` phase compiles the verifier twice with the vendor's compiler and profile, from the Vault's vendored
+sources and from the upstream checkout, and stops unless the first build has the digests the Vault's build record
+states and the two are the same code once the compiler's metadata tail is set aside. It deploys the first, deposits
+three keys made by noble from labelled seeds (the vendor's own expansion and `setKey`), compiles the two closures as
+the Vault compiles them (solc 0.8.24, cancun, optimizer 200 runs, the legacy pipeline) and calls only their view
+functions, to read the context and the messages each computes for three acts. Each message must equal the
+concatenation of its fields, obtained without the closure's encoder, in the order and at the widths of
+`../experiments/g2v01/plan.json`.
+
+The `run` phase builds the same world again (the record must come out identical), puts every case of the case file to
+the verifier through `probe/EmcForward.sol`, compiled as EVM ML-DSA conformance 01 compiled it, and replays that
+study's ML-DSA-65 battery on this deployment. `src/g2v_rules.mjs` holds what needs nothing installed: the files read,
+the plan's rules and the reading of a forwarded call, which accepts exactly what the closures accept (the call
+succeeds and returns 32 bytes holding 1); a revert is a refusal and a call that ran out of gas gave no verdict, and
+neither is a rejection. `test/g2v_rules.test.mjs` tests it offline.
+
+```text
+node tools/fetch_solc.mjs SOLC_DIR_VAULT 0.8.24
+node src/g2v.mjs --phase world --plan ../experiments/g2v01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault-published VAULT_477DA341 --vault-unpublished VAULT_29D88794 --pins g2v-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+python -m walletwall_quantum.g2v cases --plan ../experiments/g2v01/plan.json --world OUT/world/world.json --openssl OPENSSL_3_5 --out OUT
+python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/emc-cases.json
+HARDHAT_DISABLE_TELEMETRY=true node src/g2v.mjs --phase run (the same arguments) --world OUT/world/world.json \
+     --cases OUT/cases.json --battery OUT/emc-cases.json --out OUT/evm
+python -m walletwall_quantum.g2v analyze --plan ../experiments/g2v01/plan.json --world OUT/world/world.json --cases OUT/cases.json \
+     --native OUT/native.json --evm OUT/evm --emc-cases OUT/emc-cases.json --baseline ../evidence/evm-mldsa-conformance-01 --out OUT
+```
+
+| Record | Content |
+| --- | --- |
+| `world.json` | the build comparison, the deployments, the three keys, the contexts and the twelve messages with their fields |
+| `cases.json`, `cases-index.json`, `native.json` | every case; the same without its byte strings; each implementation's keys, signatures and opinions |
+| `evm/environment.json` | the simulated EVM, packages, compilers, pins and the digests of the plan, the world, the cases and the battery |
+| `evm/verdicts.json` | every case: the forwarded outcome and gas, noble's opinion and signature, and for a valid case a direct transaction |
+| `evm/battery.json` | the ML-DSA-65 battery on this deployment: key preparation, outcome, detail and gas per case |
+| `analysis.json` | every party's answer on every case, the differences between parties, the replay against the baseline, the costs |
+
+One run takes under a minute on the lab's machine.
+
+## Guardian and recovery messages (Gen-2 guardian conformance 01)
+
+The same runner with a plan of version 2, `../experiments/g2g01/plan.json`, which states what the first study wrote
+into the runner: the Vault commits (`--vault NAME=DIR` for each), the closures with their files and constructor
+arguments, the parties, and for each profile the message function, its arguments, its signer and its field layout.
+`src/g2v_v2.mjs` reads it; `src/g2v_build.mjs` holds what both plan formats share. Results and their
+interpretation: `research/GEN2-GUARDIAN-CONFORMANCE-01.md`, `research/gen2-guardian-conformance-01-results.md`,
+`evidence/gen2-guardian-conformance-01`.
+
+| Read | From |
+| --- | --- |
+| the verifier's vendored sources, pins and build record; the guardian closure | Wallet-Wall/walletwall-vault at `9891c747abc13256dccdf51e50857ef5b2dce7e0` |
+| the delayed recovery closure | Wallet-Wall/walletwall-vault at `829f7fa1f4d1edae1fda118df8664499571d9be1` |
+
+Both checkouts are refused unless every file read matches `g2g-vault.lock.json` (SHA-512). A party is a deposited
+ML-DSA-65 key and a secp256k1 key derived from a public label, and must be the party the closure derives from the
+same signer and handle. Each message must equal the concatenation of its fields, obtained without the closure's
+encoder. Where the plan states a request, the runner makes that one state-changing call of the closure, once, at the
+block time the plan pins (`evm_setNextBlockTimestamp`), and refuses to go on unless it was mined at that time: two
+messages of the delayed recovery closure name the recorded request, and one carries the window computed from that
+block time. The call is setup; its gas is recorded and is not a figure of the study.
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2g01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_9891C747 --vault recovery=VAULT_829F7FA1 --pins g2g-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery, the `run` phase and the analysis are the commands of the section above with this plan. One
+run takes about a minute and a half. Running the first study's commands again with this code must give its sealed
+records byte for byte; the sealing run does so and refuses to seal otherwise.
+
+## Messages across state transitions (Gen-2 stateful conformance 01)
+
+The same runner with a plan of version 3, `../experiments/g2s01/plan.json`. Each closure has a `script`: a list of
+state-changing calls, each with the block time it is mined at (`at`), the outcome expected (`expect`, `ACCEPT` or the
+name of an error of the closure) and what it is meant to show. A step marked `trial` is made on a snapshot
+(`evm_snapshot`, `evm_revert`) and leaves no trace; the others form the main line, must be accepted, and move the
+closure on. A profile names the step after which its message is read (`stage`), the party bound to each role
+(`bind`), the generations and request fields expected there (`expect`) and, where its role or seat changed hands,
+the key that held it before (`superseded`). `src/g2v_v3.mjs` reads it. Results and their interpretation:
+`research/GEN2-STATEFUL-CONFORMANCE-01.md`, `research/gen2-stateful-conformance-01-results.md`,
+`evidence/gen2-stateful-conformance-01`.
+
+The Vault checkouts and the lock file are those of the section above. The chain's first block and every scripted
+call are mined at pinned times (`evm_setNextBlockTimestamp`), and the run stops if one is not. After every step and
+every restored snapshot the closure's getters must report what the runner's own model holds. A refusal is named by
+the same call asked before the transaction and again in the block it was mined in.
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2s01/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_9891C747 --vault recovery=VAULT_829F7FA1 --pins g2g-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery, the `run` phase and the analysis are the commands of the first section with this plan. The
+analysis reports two verdicts: `ok` (verifier conformance) and `behaviourObserved` (what the closures did with the
+scripted calls); it exits nonzero if either fails. One run takes about two and a half minutes. Running the two
+earlier studies' commands again with this code must give their sealed records byte for byte; the sealing run does so
+and refuses to seal otherwise.
+
+## Remaining authorization behaviour (Gen-2 stateful conformance 02)
+
+The same runner and the same plan format with `../experiments/g2s02/plan.json`, whose scripts begin with those of the
+section above and go on. What only this plan uses:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `storageSlots` | plan | the closure's first slots are hashed before and after every call: unchanged after a refusal, changed after an accepted call, or the run stops |
+| `observe`, `boundGetter` | closure | counters and the bound read through the closure's getters after every call, with its asset balance, and held to the runner's model |
+| `cancelRecovery` | step `act` | the classical cancellation: `nonce`, `deadline`, `ecdsaBy` |
+| `unsigned` | trial expecting `BadSeats` | no signatures are built (a seat outside the roster has no message) |
+| `alsoBadSeats` | trial | the seats are improper and something checked earlier is expected to refuse first |
+| `keep` | accepted trial | its calldata is kept and can be sent later with `replay` |
+
+After a refused trial the closure's state is read before the snapshot is restored. The analysis derives the state,
+the refusal the order of checks gives before a signature is read, and the classical accounting from the plan alone,
+and reports them under `behaviourObserved`. The commands are those of the section above with this plan; one run
+takes about three minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-02.md`,
+`research/gen2-stateful-conformance-02-results.md`, `evidence/gen2-stateful-conformance-02`.
+
+## The revised recovery closure (Gen-2 stateful conformance 03)
+
+The same runner with `../experiments/g2s03/plan.json` and `g2s03-vault.lock.json`. Both closures are read from one
+Vault commit, so both `--vault` names point at the same checkout. What only this plan uses:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `previous` | plan | the sealed study this one follows, its identity, and what is declared to differ: steps with another outcome, steps no longer made, message fields, deployed code |
+| `statements` | plan | quotations; the runner looks for each, as written, on one line of the pinned file and records whether it is there; with `absent`, the plan states that it is on no line |
+| `dispositions` | plan | the class given to each finding answered, with the steps and quotations it rests on, and any part classed apart |
+| `vault.documents` | plan | files pinned because they are quoted |
+| `mixedPrincipals` | plan | a party with one principal's ECDSA key and another key id's ML-DSA-65 key, for trial rosters only |
+| `rosterBy` | trial roster replacement | who signs the proof of possession of each incoming seat: one party, or a pair for the ECDSA leg and the ML-DSA-65 leg |
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2s03/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault guardian=VAULT_0D4F5336 --vault recovery=VAULT_0D4F5336 --pins g2s03-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases, the battery and the `run` phase are as before. The analysis reads the earlier package and this study's lock
+as well, and reports a third verdict, `revision`, beside `ok` and `behaviourObserved`; it exits nonzero if any fails:
+
+```text
+python -m walletwall_quantum.g2v analyze --plan experiments/g2s03/plan.json ... \
+       --previous evidence/gen2-stateful-conformance-02 --pins evm/g2s03-vault.lock.json --out OUT
+```
+
+The crossed controls: `python -I ../tools/g2v_revision_controls.py ../experiments/g2s03/plan.json
+../experiments/g2s02/plan.json OUT/controls` writes three plans: the earlier script on these sources, this script on
+the earlier sources, and this script on the earlier sources with the expectation of each step listed under
+`previous.onTheEarlierSources` replaced by what the plan states those sources answer. Each is run with a pin lock
+written for it (`--write-pins`). The world phase of the first two must stop at the step the plan declares as
+different, with the line `controls.json` names; the third must run to the end. One run of the study takes about four
+minutes. Results and their interpretation: `research/GEN2-STATEFUL-CONFORMANCE-03.md`,
+`research/gen2-stateful-conformance-03-results.md`, `evidence/gen2-stateful-conformance-03`.
+
+## The verifier lifecycle (Gen-2 verifier conformance 02)
+
+The same runner with `../experiments/g2v02/plan.json` and `g2v02-vault.lock.json`: a plan of version 4
+(`src/g2v_v4.mjs`). Both closures, the fixtures and the documents quoted are read from one Vault commit, under one
+`--vault` name. What only this plan format has:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `verifiers` | plan | the verifiers by name: `primary` (the first deployment, where every key is published), `build` (another deployment of the build under test over a named helper: the same helper gives the same code at another address, another helper other code), `raw` (a stand-in given as runtime bytes), `fixture` (compiled from a pinned Vault source; `switchable` with how it starts), `absent` (an address with no code) |
+| `supported` | plan | the deployments every case and the battery are put to, the first being the one the conformance verdict is about |
+| `republished` | plan | a key published a second time at another deployment: a party of its own with another handle and the same keys |
+| `knownAnswer` | plan | the key, the fixed text and the context of the one signature a recovery closure commits to |
+| `vault.fixtures` | plan | the fixture sources, pinned with the rest |
+| `kind`, `initial.verifier`, `eligible`, `knownAnswer` | closure | which contract it is, the verifier it is born over, the two code hashes named at birth (or `none`), and which answer it commits to |
+| `incomingVerifier`, `handle` | step | the verifier a replacement or a replacing recovery names, and the party whose handle a replacement offers |
+| `omit`, `unsigned`, `continuity`, `continuityFor`, `signedFor`, `pqFrom`, `keep` | trial | a leg left out; no signature at all; another continuity leg; the continuity leg made for another verifier; the ML-DSA-65 legs made over the message for another verifier, credential, kind of recovery or vault; the ML-DSA-65 legs of an earlier step that was kept |
+| `knownAnswer`, `gas` | step | which answer a replacing initiation carries; the gas limit of the transaction. The second derivation refuses a limit in the band just above the probe's allowance, and a call that would go on past the probe under a stated limit |
+| `switch` | step of a main line | flips a switchable fixture: no call of the closure |
+| `head`, `verifiers` | profile | which verifier the head of a message names (the one in place, the incoming one, or the one a recorded request names) and every verifier the message carries |
+| `boundaries`, `discrepancies`, `recordedFigures` | plan | what a property rests on (`dependsOn`: varied here; `read`: stated by the sources, not varied), what is handed to engineering, and which scripted call stands beside which figure of the Vault's records, each tied to steps and quotations |
+
+```text
+node src/g2v.mjs --phase world --plan ../experiments/g2v02/plan.json --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json \
+     --vault lifecycle=VAULT_24EC370D --pins g2v02-vault.lock.json \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/world
+```
+
+The cases and the battery are as before. The `run` phase puts every case to every deployment under `supported`, and
+every valid case to each of them again under a handle published a second time. The analysis derives every outcome
+and state a second time from the plan alone (`python/walletwall_quantum/g2v/lifecycle.py`) and reports two verdicts
+beside `ok`: `lifecycleObserved` and `interoperability`; it exits nonzero if any fails.
+
+The controls: `python -I ../tools/g2v_lifecycle_controls.py ../experiments/g2v02/plan.json OUT/controls` writes five
+plans, each the committed plan with one expectation replaced, and `controls.json`, which says what each must do. The
+world phase of each, under the committed pin lock, must stop at the step or the profile named, with the committed
+plan's answer observed. One run of the study takes about five minutes. Results and their interpretation:
+`research/GEN2-VERIFIER-CONFORMANCE-02.md`, `research/gen2-verifier-conformance-02-results.md`,
+`evidence/gen2-verifier-conformance-02`.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

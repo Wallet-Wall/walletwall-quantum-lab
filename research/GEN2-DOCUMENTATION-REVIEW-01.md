@@ -351,6 +351,28 @@ What the two say together: the checker says that five documents moved and which 
 what a reader found in them. Whether a reading on record should ever become an input of the checker is a question
 for R-47 and is not decided here.
 
+**The lab's lockfile since the studies (added after the review; its own reading is at the end of section 14).** Lab
+pull request 31, merged as `9f705943df8b25f9864012c5933fc20314c123d2`, replaced `fips204` 0.5.1 by 0.5.2, for
+RUSTSEC-2026-0707, and so changed `Cargo.lock`; the six Gen-2 studies recorded the digest it had before. At that
+commit the command named in section 3, `python -m walletwall_quantum.gec integrity`, answers for all six studies
+`evidence VERIFIED` and `harness CHANGED`, the second by one check alone, `the-cargo-lockfile-is-the-one-recorded`.
+That is expected (`docs/DEPENDENCIES.md`), and it is not overridden either.
+
+The first answer is about the sealed packages of the six studies, two of which the rows here rest on. They verify
+as before, and so does the third package of section 2, by its own sealed test. The second answer is about the lab's
+files at that commit: no fault of the evidence, but a run made with them would be a run by another harness
+(section 1 of `research/gen2-evidence-continuity-01-runbook.md`). No study was run for this note, and no status or
+kind here depends on that answer.
+
+What `python -m walletwall_quantum.gec evaluate` answers about the Vault does not depend on that answer either. As
+section 13 gives the command, without a run record, its answers at the revision read here are for all six studies
+those of the sealed report, and its report differs from the sealed one in one field, the digest of the lab's
+inventory, which that pull request rebuilt. The rebuilt inventory does matter to a run record made before that pull
+request: the record names the harness of its time and the inventory lists another, so the checker does not count
+the record (`run-record-names-another-harness`) and recommends MANUAL_REVIEW for each study it covers. The run
+record sealed in the continuity package covers all six. That is the checker's rule (section 6 of the same runbook);
+no run record is used here.
+
 ## 12. What the added document says of the lab, checked
 
 The added document cites the lab's two studies by pull request, by the commit each was merged as, by the first 16
@@ -458,6 +480,28 @@ nine findings of its own, one of the middle level. None reversed a conclusion. A
 The corrections made after the second pass, and this account of it, were not read again by a reviewer. They are
 held, like every sentence quoted and every step named here, to the script of section 3, which was run on the text
 as it now stands.
+
+**Added afterwards.** On 2026-12-22, once lab pull request 31 was merged, the last three paragraphs of section 11
+and this account were added; no other line of the note was changed. Another AI reader, which had no part in the
+review above, was given the added text and points to test, and read it against the checker's source, the sealed and
+the present inventory, the packages and the Git objects. It called the checker's functions in memory, and ran no
+study and no suite. It found no number wrong. It raised five findings on the text as first written, which was one
+paragraph, and three more on the text as then corrected. All were accepted.
+
+| # | Level | Finding on the added text | Disposition |
+|---|---|---|---|
+| 1 | MEDIUM | That no answer about the Vault depends on the lab's present files was too wide: the rebuilt inventory decides whether an earlier run record counts | Applied: the sentence is about the command without a run record, and the other case is stated |
+| 2 | MEDIUM | The note did not say that the added text had been read, nor with what findings | Applied: this account |
+| 3 | LOW | The rows rest on two of the six packages, and on a third that the command does not check | Applied |
+| 4 | LOW | "Now" was tied to no commit | Applied: the merge commit is named |
+| 5 | LOW | The command meant was not named, and "whose digest" could be read as that of the changed file | Applied |
+| 6 | MEDIUM | The corrected text made the harness answer the cause of what an earlier run record changes; the cause is the rebuilt inventory | Applied |
+| 7 | MEDIUM | The corrected text said MANUAL_REVIEW for all six studies of any earlier run record; it is for each study the record covers | Applied |
+| 8 | LOW | This account did not say that the text had been rewritten after the first reading, nor whether the rewrite was read | Applied: the lines below |
+
+What was changed for findings 6 to 8 was not read again by a reviewer. What the three paragraphs say of the
+checker's answers is held to a script, not part of this repository, which put each of those statements to the
+checker.
 
 ## 15. What this does and does not show
 

@@ -1,0 +1,50 @@
+{
+  "note": "Sources of gen2-evidence-continuity-01, as read on 2026-12-22 (UTC). Nothing of the Vault repository is copied here: the package holds object identifiers and SHA-512 digests of the paths the six studies pin. Status says how much was read.",
+  "sources": [
+    {
+      "class": "implementation",
+      "date": "2026-12-22",
+      "id": "S-01",
+      "status": "used as data: the objects at the paths the six studies pin were read and hashed at eleven commits, and the paths that differ between each pinned commit and each revision were listed; nothing was compiled or run",
+      "title": "Wallet-Wall/walletwall-vault, eleven commits: 477da34101af4e5b7ffe570359df9966053a1ba7, 29d88794658906430fcc6ada92dd0da71976b982, 9891c747abc13256dccdf51e50857ef5b2dce7e0, 829f7fa1f4d1edae1fda118df8664499571d9be1, 0d4f53364e200eafa970dacf07418bf1f9ab1d23, 24ec370dcb5476d4b91914c40389cc17166a779a, 3c15903f8c0e4aa31d0d3b2c2ec84a5c37bc0585, 662fad17fdf5812905bca78f19e4ce5fe026930f, 9b3084f7a8911a01d34c44b74f5bc42e6fc902ea, df62c99d78363ffef5e0d990fb0b03d566fe83d7, abe413870b9d1dc3df5f42ef4332b0188a222a3a",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "what each revision holds at the pinned paths; how the revisions are related; what else differs"
+    },
+    {
+      "class": "engineering statement",
+      "date": "2026-12-22",
+      "id": "S-02",
+      "status": "read in full",
+      "title": "Wallet-Wall/walletwall-vault pull request 268 (branch prototype/vnext-gen2-assurance-02), its description",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault/pull/268",
+      "usedFor": "its statement that 49 of the 55 files the two latest pin locks hold are unchanged at its head and that no contract changed, compared with what the checker finds without reading it"
+    },
+    {
+      "class": "sealed evidence of this laboratory",
+      "date": "2026-12",
+      "id": "S-03",
+      "status": "read, not changed; each verified against its recorded identity",
+      "title": "The six sealed Gen-2 conformance packages (gen2-verifier-conformance-01, gen2-guardian-conformance-01, gen2-stateful-conformance-01, gen2-stateful-conformance-02, gen2-stateful-conformance-03, gen2-verifier-conformance-02), with their plans, pin locks, environment records and reproductions",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the dependency inventory; the records each study must reproduce when run again"
+    },
+    {
+      "class": "sealed evidence of this laboratory",
+      "date": "2026-12-19",
+      "id": "S-04",
+      "status": "read",
+      "title": "gen2-verifier-conformance-01, the build identity in records/world.json",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "that source text which differs without changing the code (there, line endings) gives deployed code that differs in the compiler's metadata tail only: why a comment-only edit is treated as a change"
+    },
+    {
+      "class": "sealed evidence of this laboratory",
+      "date": "2026-12",
+      "id": "S-05",
+      "status": "read, not changed",
+      "title": "evm-mldsa-conformance-01 (the baseline every Gen-2 study replays)",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "the identity each study's plan names for its battery baseline"
+    }
+  ]
+}

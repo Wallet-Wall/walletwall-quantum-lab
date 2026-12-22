@@ -1,0 +1,515 @@
+{
+  "schema": "walletwall.quantum-lab/gen2-evidence-continuity/cases.v1",
+  "id": "gec01",
+  "evidenceId": "gen2-evidence-continuity-01",
+  "note": "Revisions of the public Vault history used as controls of the applicability checker. Each is named by its full commit identifier, resolved from the public repository before this file was written. `expect` states, for every study at every revision, the upstream source applicability, the documentation correspondence, the recommended disposition and the standing the checker must report, and the sealing run fails if any cell differs. For the nine revisions up to the main integration commit it was written after exploratory runs of the checker and checked against what the studies' records and the Vault's history say changed; for the two revisions of pull request 268 it was written from that pull request's description before the checker was run on them.",
+  "repository": "https://github.com/Wallet-Wall/walletwall-vault",
+  "expectColumns": [
+    "upstreamSourceApplicability",
+    "documentationCorrespondence",
+    "recommendedDisposition",
+    "standing"
+  ],
+  "revisions": [
+    {
+      "id": "spend-pin",
+      "case": "own pin",
+      "commit": "477da34101af4e5b7ffe570359df9966053a1ba7",
+      "what": "the commit Gen-2 verifier conformance 01 pinned for the spend closure and the verifier; the credential closure does not exist in it yet"
+    },
+    {
+      "id": "credential-pin",
+      "case": "own pin",
+      "commit": "29d88794658906430fcc6ada92dd0da71976b982",
+      "what": "the commit Gen-2 verifier conformance 01 pinned for the credential closure; it holds the spend closure unchanged"
+    },
+    {
+      "id": "guardian-pin",
+      "case": "own pin",
+      "commit": "9891c747abc13256dccdf51e50857ef5b2dce7e0",
+      "what": "the commit the guardian closure was pinned at by the three studies of pull requests 25 to 27; the delayed recovery closure does not exist in it yet"
+    },
+    {
+      "id": "earlier-recovery",
+      "case": "B",
+      "commit": "829f7fa1f4d1edae1fda118df8664499571d9be1",
+      "what": "the earlier delayed-recovery revision: the commit the three studies of pull requests 25 to 27 pinned the recovery closure at"
+    },
+    {
+      "id": "revised-recovery",
+      "case": "A and B",
+      "commit": "0d4f53364e200eafa970dacf07418bf1f9ab1d23",
+      "what": "the revised recovery implementation: the head of Vault pull request 267 that Gen-2 stateful conformance 03 pinned"
+    },
+    {
+      "id": "first-forward-merge",
+      "case": "A",
+      "commit": "24ec370dcb5476d4b91914c40389cc17166a779a",
+      "what": "the head of Vault pull request 267 after its first merge of main: the commit Gen-2 verifier conformance 02 pinned"
+    },
+    {
+      "id": "second-forward-merge",
+      "case": "A",
+      "commit": "3c15903f8c0e4aa31d0d3b2c2ec84a5c37bc0585",
+      "what": "the final head of Vault pull request 267, after its second merge of main"
+    },
+    {
+      "id": "integration-head",
+      "case": "C",
+      "commit": "662fad17fdf5812905bca78f19e4ce5fe026930f",
+      "what": "the final integration head of Vault pull request 266, which carries pull request 267"
+    },
+    {
+      "id": "integration-main",
+      "case": "C",
+      "commit": "9b3084f7a8911a01d34c44b74f5bc42e6fc902ea",
+      "what": "the Vault main integration commit (version 0.13.66), the merge of pull request 266"
+    },
+    {
+      "id": "assurance-02",
+      "case": "D",
+      "commit": "df62c99d78363ffef5e0d990fb0b03d566fe83d7",
+      "what": "the head of Vault pull request 268 (branch prototype/vnext-gen2-assurance-02): documents and tests corrected from the laboratory's findings, with no contract change stated"
+    },
+    {
+      "id": "main",
+      "case": "D",
+      "commit": "abe413870b9d1dc3df5f42ef4332b0188a222a3a",
+      "what": "Vault main after pull request 268 was merged (version 0.13.67)"
+    }
+  ],
+  "expect": {
+    "spend-pin": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-03": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "credential-pin": {
+      "gen2-verifier-conformance-01": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-03": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "guardian-pin": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-03": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "earlier-recovery": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-stateful-conformance-03": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "MANUAL_REVIEW",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "revised-recovery": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "NO_ACTION",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ]
+    },
+    "first-forward-merge": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "NO_ACTION",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ]
+    },
+    "second-forward-merge": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "NO_ACTION",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ]
+    },
+    "integration-head": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "NO_ACTION",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ]
+    },
+    "integration-main": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "NO_ACTION",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CURRENT",
+        "NO_ACTION",
+        "APPLICABLE"
+      ]
+    },
+    "assurance-02": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "APPLICABLE"
+      ]
+    },
+    "main": {
+      "gen2-verifier-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-guardian-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-01": [
+        "CHANGED",
+        "CHANGED",
+        "TARGETED_REVALIDATION",
+        "PARTLY_APPLICABLE"
+      ],
+      "gen2-stateful-conformance-02": [
+        "CHANGED",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "SUPERSEDED"
+      ],
+      "gen2-stateful-conformance-03": [
+        "IDENTICAL",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "APPLICABLE"
+      ],
+      "gen2-verifier-conformance-02": [
+        "IDENTICAL",
+        "CHANGED",
+        "DOCUMENTATION_REVIEW",
+        "APPLICABLE"
+      ]
+    }
+  },
+  "sameContent": [
+    [
+      "revised-recovery",
+      "first-forward-merge",
+      "second-forward-merge",
+      "integration-head",
+      "integration-main"
+    ],
+    [
+      "assurance-02",
+      "main"
+    ]
+  ],
+  "notEvaluated": []
+}

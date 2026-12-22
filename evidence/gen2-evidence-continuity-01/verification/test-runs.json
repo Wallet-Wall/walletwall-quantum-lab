@@ -1,0 +1,8 @@
+{
+  "commit": "130d32ab500635033c1432702caa17e10570dd38",
+  "nodeSuite": "node --test (the harness's offline rule and pin tests)",
+  "nodeSummary": "83 of 83 passed",
+  "passed": "1463",
+  "suite": "python -m pytest (whole suite, WWQL_REQUIRED=1; tests that need external batteries skip when the batteries are not named in the environment)",
+  "summary": "1463 passed, 2 skipped in 105.21s (0:01:45)"
+}

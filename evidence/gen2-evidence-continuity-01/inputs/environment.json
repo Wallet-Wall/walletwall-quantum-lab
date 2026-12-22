@@ -1,0 +1,36 @@
+{
+  "cargoLockSha512": "d79ed18e2526dcf8843c997964b85fd4ff3fd995785c51b8536c48e39d522813bfd1ee3de4d757fd4b4e6a3dde590ac5e8b75eefc70bba8d9cc2603d4d0ee61d",
+  "caseD": {
+    "branch": "prototype/vnext-gen2-assurance-02",
+    "firstSeen": "2026-12-22T02:16Z: not public when this work began (2026-12-22T00:50Z, main at 9b3084f7a8911a01d34c44b74f5bc42e6fc902ea); published and merged while the work was in progress",
+    "head": "df62c99d78363ffef5e0d990fb0b03d566fe83d7",
+    "mergedAs": "abe413870b9d1dc3df5f42ef4332b0188a222a3a",
+    "mergedAt": "2026-12-22T02:06:27Z",
+    "note": "Both commits were fetched into the object store and added to the declared revisions, with the expected outcome of every study at each written before the checker was run on them.",
+    "pullRequest": "268",
+    "what": "the assurance documentation change (Case D), as published in the public Vault repository"
+  },
+  "distribution": "Ubuntu 24.04.4 LTS",
+  "evmPackageLockSha512": "8ffeae48add1c17057dc006a470ad6ba92ac77f09142209188007707b0cc615f7deaa008ce7f68a4da50db025cc9c5e3d5e55112d5900d4d4b56f24bcb41800d",
+  "git": "git version 2.43.0",
+  "gitHead": "130d32ab500635033c1432702caa17e10570dd38",
+  "gitStatus": "",
+  "gitTree": "03d2c72a8f64dbdf589b7060977bf30ced2e692a",
+  "kernel": "6.18.33.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "node": "v24.16.0",
+  "platform": "linux, WSL2 on a Windows host (native Linux filesystem); no Windows result is part of this evidence",
+  "python": "3.13.14 (main, Dec  5 2026, 16:50:17) [GCC 13.3.0]",
+  "pythonPackagesSha512": "04700bb78a05cb985a6937fc78bb7c211ec5609cc8964977fa7ccd6ee24f4ae0e0cd969866a56ceadfb6f0d9f0930553c1f3bec942bd97f48f9d5c955dc3cbcd",
+  "recordedAt": "2026-12-22T06:13:32Z",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "studiesRunAgain": "each study's Vault files were checked out from that store by commit with line-ending conversion off; the compilers, the ZKNOX checkout, the test vectors and the OpenSSL build are the verified copies of the earlier studies",
+  "vaultStore": {
+    "mainWhenFetched": "abe413870b9d1dc3df5f42ef4332b0188a222a3a",
+    "objects": "count: 24; size: 248; in-pack: 7997; packs: 2; size-pack: 11667; prune-packable: 0; garbage: 0; size-garbage: 0",
+    "url": "https://github.com/Wallet-Wall/walletwall-vault.git",
+    "what": "a bare copy of the public Vault repository made with git clone --bare and one fetch of its branches and pull request heads; read with git plumbing only, never checked out or run by the checker"
+  },
+  "wwcvSha512": "89f4282b6deddf20eac3f5a6e00f9089233856d13831fdd41ca0977d02588a0946e35d92f9b9ce33ff7a42b6558182bdebf8c1a044d3664e2b70e239d82d2ba7",
+  "wwqlSha512": "dbcb139eedc6e4948f4db034d8d3734cea9c1f88651799428a06db07d3cabae958b0783983a672ecb3a3a71396ab688d10559746f685f47f6fead1731952afda"
+}

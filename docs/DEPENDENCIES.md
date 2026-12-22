@@ -417,6 +417,16 @@ The Solidity compilers (0.8.30, the vendor's; 0.8.39, the latest release) are of
 run time and accepted only when both digests of the official release list match; they are not dependencies of the
 repository.
 
+## The inputs of Gen-2 evidence continuity 01
+
+No new runtime dependency: the checker is Python standard library plus the `git` command, which it calls for
+plumbing only (`rev-parse`, `cat-file`, `ls-tree`, `merge-base`; `init`, `ls-remote` and `fetch` in the one command
+that acquires a revision on request). It reads the public Vault repository's history from a local object store and
+carries none of its files: the package holds observations (object identifiers and SHA-512 digests at the paths the
+six studies pin) at eleven commits, from `477da34101af4e5b7ffe570359df9966053a1ba7` to main at
+`abe413870b9d1dc3df5f42ef4332b0188a222a3a`. The six studies were run again with their own inputs, as recorded in
+their sections above. The hosted verification needs neither the Vault's history nor a network for these checks.
+
 ## Evaluated and not used
 
 | Candidate | Version | Decision |

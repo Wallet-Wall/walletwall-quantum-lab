@@ -132,18 +132,22 @@ def test_a_changed_version_of_a_known_dependency_is_not_reviewed(family: str, ol
     assert all(hashes[p] == "shared" for p in SHARED_HASH)
 
 
-def test_fips204_patch_is_bound_to_the_reviewed_pair_and_lock() -> None:
+def test_the_locked_fips204_is_a_reviewed_release() -> None:
     with open(repo_path("Cargo.lock"), "rb") as fh:
         pins = [p for p in tomllib.load(fh)["package"] if p["name"] == "fips204"]
-    assert [p["version"] for p in pins] == ["0.5.1"]
-    assert pins[0]["checksum"] == independence.REVIEWED["fips204 0.5.1"]["checksum"]
+    assert [p["version"] for p in pins] == ["0.5.2"]
+    assert pins[0]["checksum"] == independence.REVIEWED["fips204 0.5.2"]["checksum"]
+
+
+@pytest.mark.parametrize("patch", ["0.5.1", "0.5.2"])
+def test_a_fips204_patch_review_applies_to_exactly_its_release(patch: str) -> None:
     graph, env = measured()
-    graph["crates"]["fips204"]["version"] = "0.5.1"
+    graph["crates"]["fips204"]["version"] = patch
     analysis = independence.analyse(graph, env)
     identities = analysis["reviewedIdentities"]["identities"]
-    assert "fips204 0.5.1" in identities and "fips204 0.5.0" not in identities
+    assert [i for i in identities if i.startswith("fips204 ")] == [f"fips204 {patch}"]
     assert cell(analysis["pairwise"], "integritychain / libcrux", "arithmetic")["relation"] == "separate"
-    for name, version in (("fips204", "0.5.2"), ("fips205", "0.5.1")):
+    for name, version in (("fips204", "0.5.3"), ("fips205", "0.5.1")):
         changed = copy.deepcopy(graph)
         changed["crates"][name]["version"] = version
         for level in LEVELS:

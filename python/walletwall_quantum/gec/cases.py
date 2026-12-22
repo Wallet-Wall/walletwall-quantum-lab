@@ -8,15 +8,28 @@ the studies pin are grouped, which is how a moved branch is told from a changed 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from . import SCHEMA
 from .evaluate import TOOL, A, B, C, D, E, EvaluationError, evaluate, inventory_sha512
 
 
-def _content(observation: Mapping[str, Any]) -> tuple[tuple[str, str | None], ...]:
-    return tuple((path, rec.get("sha512") if rec["present"] else None) for path, rec in sorted(observation["entries"].items()))
+def _content(rid: str, observation: Mapping[str, Any], paths: Sequence[str]) -> tuple[tuple[str | None, ...], ...]:
+    """What a revision holds at every pinned path, for grouping revisions with the same content. A file that is not
+    there is the same as another file that is not there; something that could not be read, or that the observation
+    does not cover, is the same as nothing, so a revision with such an input, or one whose tree could not be read, is
+    in a group of its own."""
+    if not observation["target"]["available"]:
+        return ((rid,),)
+    content: list[tuple[str | None, ...]] = []
+    for path in paths:
+        rec = observation["entries"].get(path)
+        if rec is None or (rec["present"] and rec.get("sha512") is None):
+            content.append((path, None, rid))  # not observed, or not read: named by the revision, so it equals nothing
+        else:
+            content.append((path, rec.get("sha512")))  # the digest of the file, or nothing where no file is
+    return tuple(content)
 
 
 def run(
@@ -32,8 +45,9 @@ def run(
     revisions = []
     cells: dict[str, Any] = {}
     unmet = []
-    classes: dict[tuple[tuple[str, str | None], ...], list[str]] = {}
+    classes: dict[tuple[tuple[str | None, ...], ...], list[str]] = {}
     columns = list(cases["expectColumns"])
+    paths = sorted({e["path"] for s in inventory["studies"] for e in s["upstream"]["entries"]})
     for rev in cases["revisions"]:
         rid = rev["id"]
         obs = observations.get(rid)
@@ -44,7 +58,7 @@ def run(
         report = evaluate(inventory, obs, integrity, execution)
         reports[rid] = report
         revisions.append({**rev, "tree": obs["target"]["tree"], "parents": list(obs["target"]["parents"]), "trees": dict(obs["trees"])})
-        classes.setdefault(_content(obs), []).append(rid)
+        classes.setdefault(_content(rid, obs, paths), []).append(rid)
         cells[rid] = {}
         for s in report["studies"]:
             values = {k: s["dimensions"][k]["value"] for k in (A, B, C, D, E)}

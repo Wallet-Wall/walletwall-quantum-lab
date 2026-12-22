@@ -54,9 +54,14 @@ def _changes(old: Mapping[str, Mapping[str, str]], new: Mapping[str, Mapping[str
 def _relation(store: GitStore, pinned: str, target: str) -> str:
     if pinned == target:
         return "same-commit"
-    if store.is_ancestor(pinned, target):
+    forward = store.is_ancestor(pinned, target)
+    if forward:
         return "target-descends-from-pinned"
-    return "pinned-descends-from-target" if store.is_ancestor(target, pinned) else "diverged"
+    back = store.is_ancestor(target, pinned)
+    if back:
+        return "pinned-descends-from-target"
+    # an answer git could not give is not a divergence
+    return "unknown" if forward is None or back is None else "diverged"
 
 
 def _resolved(store: GitStore, revision: str) -> str | None:
@@ -146,7 +151,9 @@ def observe(inventory: Mapping[str, Any], store: GitStore, revision: str) -> dic
                 data = store.read(commit, q["path"])
             except StoreError:
                 data = None
-            found = None if data is None else any(q["text"] in ln for ln in data.decode("utf-8", "replace").splitlines())
+            # as bytes, on one line: nothing is decoded, so no byte is read as another
+            needle = q["text"].encode("utf-8")
+            found = None if data is None else any(needle in ln for ln in data.splitlines())
             obs["statements"].setdefault(q["path"], {})[q["text"]] = found
     again = _resolved(store, revision)
     obs["target"] = {

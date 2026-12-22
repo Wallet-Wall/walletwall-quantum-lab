@@ -299,6 +299,16 @@ def test_the_commands_check_the_repository(capsys: pytest.CaptureFixture[str]) -
     assert out.count("evidence VERIFIED") == 6 and out.count("harness SAME") == 6
 
 
+def test_a_recorded_integrity_result_passes_only_with_checks_that_hold_for_every_study(tmp_path: Path) -> None:
+    recorded = tmp_path / "integrity.json"
+    result = inv.integrity(inv.Repo(REPO), committed())
+    recorded.write_text(ev.report_text(result), encoding="ascii")
+    assert cli.main(["--repo", str(REPO), "--integrity", str(recorded), "integrity"]) == 0
+    for doubtful in ({}, {k: v for k, v in result.items() if k != FIRST}, {**result, FIRST: {**result[FIRST], "checks": []}}):
+        recorded.write_text(ev.report_text(doubtful), encoding="ascii")
+        assert cli.main(["--repo", str(REPO), "--integrity", str(recorded), "integrity"]) == 1
+
+
 def test_a_stale_inventory_fails_the_check(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     stale = copy.deepcopy(committed())
     stale["harness"]["files"][0]["sha512"] = "00" * 64
@@ -323,7 +333,11 @@ def test_evaluate_summary_and_verify_from_the_command_line(tmp_path: Path, capsy
     assert cli.main([*common, "evaluate", "--observation", str(observation), "--out", str(report)]) == 0
     first = report.read_bytes()
     # no sealed package stands behind the fixture study, so nothing affirmative is said of it
-    assert "one                              UNAVAILABLE IDENTICAL CURRENT PREVIOUSLY_REPRODUCED MANUAL_REVIEW" in capsys.readouterr().out
+    # and no reproduction of records that do not verify is counted
+    assert (
+        "one                              UNAVAILABLE IDENTICAL CURRENT UNAVAILABLE MANUAL_REVIEW [INDETERMINATE]"
+        in capsys.readouterr().out
+    )
     assert cli.main([*common, "evaluate", "--checkout", str(up.root), "--revision", "main", "--out", str(report)]) == 0
     assert report.read_bytes() == first
     assert cli.main([*common, "verify-report", str(report)]) == 0
@@ -332,7 +346,7 @@ def test_evaluate_summary_and_verify_from_the_command_line(tmp_path: Path, capsy
     text = (tmp_path / "summary.md").read_text(encoding="ascii")
     assert (
         f"# Evidence applicability at {base}" in text
-        and "| one | UNAVAILABLE | IDENTICAL | CURRENT | PREVIOUSLY_REPRODUCED | MANUAL_REVIEW | INDETERMINATE |" in text
+        and "| one | UNAVAILABLE | IDENTICAL | CURRENT | UNAVAILABLE | MANUAL_REVIEW | INDETERMINATE |" in text
     )
     up.commit("moved on", allow_empty=True)
     assert cli.main([*common, "verify-report", str(report), "--store", str(up.git_dir)]) == 1

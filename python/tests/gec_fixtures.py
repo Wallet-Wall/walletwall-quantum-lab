@@ -58,6 +58,7 @@ CHANGE_RULES = [
     {"pattern": r"\.md$", "class": "documentation"},
 ]
 REMAPPINGS = {"dep/": "kernel/verifier/vendor/d/"}
+HARNESS = "ab" * 64  # the identity of the set of harness files the fixture inventory lists
 
 
 def sha512(data: bytes) -> str:
@@ -173,7 +174,14 @@ def study(
         "historical": {
             "follows": follows,
             "reproductions": [
-                {"kind": "two-runs-at-sealing", "package": f"evidence/{sid}", "labCommit": "c" * 40, "allIdentical": True, "records": "7"}
+                {
+                    "kind": "two-runs-at-sealing",
+                    "package": f"evidence/{sid}",
+                    "labCommit": "c" * 40,
+                    "allIdentical": True,
+                    "namesThisPackage": True,
+                    "records": "7",
+                }
             ],
         },
         "statements": statements or [],
@@ -189,6 +197,8 @@ def inventory(*studies: dict[str, Any]) -> dict[str, Any]:
         "pathRules": PATH_RULES,
         "changeRules": CHANGE_RULES,
         "importRemappings": REMAPPINGS,
+        "harness": {"setSha512": HARNESS},
+        "runRecords": ["records/world.json"],
         "recordsAffectedBy": {
             "executable": ["records/world.json", "records/analysis.json"],
             "compilation": ["records/world.json"],

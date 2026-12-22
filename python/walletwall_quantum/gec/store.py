@@ -2,8 +2,8 @@
 
 Every read is git plumbing on objects (rev-parse, cat-file, ls-tree, merge-base): no checkout, no index, no hooks, no
 replacement objects, no transport, and nothing from the working tree, so line-ending conversion cannot change the
-bytes read. An object a partial or shallow store lacks is reported as missing; it is never fetched. Nothing read is
-executed. Accepting a checkout as a source runs one ``git status`` in it, with optional locks and its file-system
+bytes read. An object a partial or shallow store lacks is reported as missing; it is never fetched: every read runs
+with an empty list of allowed transports, which no configuration of the store can widen. Nothing read is executed. Accepting a checkout as a source runs one ``git status`` in it, with optional locks and its file-system
 monitor off. ``acquire`` is the one function that uses the network, and only when it is called.
 """
 
@@ -41,18 +41,22 @@ _REDIRECTS = (
 )
 
 
-def _env() -> dict[str, str]:
+def _env(offline: bool = True) -> dict[str, str]:
     """The caller's environment without the variables that redirect git, and with: no optional locks (a checkout's
-    index is not refreshed), no replacement objects, no prompt, and no fetching of an object a partial store lacks."""
+    index is not refreshed), no replacement objects, no prompt, and no fetching of an object a partial store lacks.
+    Offline, which every read is, the list of transports git may use is empty as well: that holds whatever the
+    store's own configuration allows, and on versions of git that do not know the variable against fetching."""
     kept = {k: v for k, v in os.environ.items() if k not in _REDIRECTS and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
-    return {**kept, "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"}
+    fixed = {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"}
+    return {**kept, **fixed, "GIT_ALLOW_PROTOCOL": ""} if offline else {**kept, **fixed}
 
 
-def _git(code: str, cmd: list[str], name: str, check: bool = True) -> tuple[bool, bytes]:
-    p = subprocess.run(cmd, capture_output=True, env=_env(), check=False)
+def _git(code: str, cmd: list[str], name: str, check: bool = True, offline: bool = True) -> tuple[int, bytes]:
+    """Run git and return its exit status and what it printed."""
+    p = subprocess.run(cmd, capture_output=True, env=_env(offline), check=False)
     if check and p.returncode != 0:
         raise StoreError(code, f"git {name} failed")
-    return p.returncode == 0, p.stdout
+    return p.returncode, p.stdout
 
 
 class GitStore:
@@ -62,11 +66,11 @@ class GitStore:
         self._trees: dict[str, dict[str, dict[str, str]]] = {}
         if not self.git_dir.is_dir():
             raise StoreError("store-not-found", "not a directory")
-        readable, _ = self._run("rev-parse", "--git-dir", check=False)
-        if not readable:
+        status, _ = self._run("rev-parse", "--git-dir", check=False)
+        if status:
             raise StoreError("store-not-readable", "not a Git directory")
 
-    def _run(self, *args: str, check: bool = True) -> tuple[bool, bytes]:
+    def _run(self, *args: str, check: bool = True) -> tuple[int, bytes]:
         # no transport is allowed on the read path: an object the store lacks is missing, it is not fetched
         cmd = [
             self.git,
@@ -87,7 +91,7 @@ class GitStore:
         """The object store of a checkout, accepted only when the checkout has no change of any kind. The working
         files are not what is read afterwards: the objects are."""
         # git's own ownership check is left on here, and no file-system monitor named by the checkout is started
-        base = [git, "-C", str(path), "-c", "core.fsmonitor=false"]
+        base = [git, "-C", str(path), "-c", "core.fsmonitor=false", "-c", "protocol.allow=never"]
         _, git_dir = _git("checkout-not-readable", [*base, "rev-parse", "--absolute-git-dir"], "rev-parse")
         _, status = _git(
             "checkout-not-readable", [*base, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"], "status"
@@ -108,7 +112,8 @@ class GitStore:
         """Whether the store holds this commit. Only a full identifier is a commit here."""
         if not _HEX40.match(commit):
             return False
-        return self._run("cat-file", "-e", f"{commit}^{{commit}}", check=False)[0]
+        status, _ = self._run("cat-file", "-e", f"{commit}^{{commit}}", check=False)
+        return not status
 
     def commit_info(self, commit: str) -> dict[str, object]:
         _, out = self._run("cat-file", "commit", commit)
@@ -147,8 +152,11 @@ class GitStore:
         rec = self.ls_tree(commit).get(path)
         return self.blob(rec["id"]) if rec is not None and rec["type"] == "blob" else None
 
-    def is_ancestor(self, older: str, newer: str) -> bool:
-        return self._run("merge-base", "--is-ancestor", older, newer, check=False)[0]
+    def is_ancestor(self, older: str, newer: str) -> bool | None:
+        """Whether one commit is an ancestor of another, or None when git could not say (a commit or a part of the
+        history between them that the store does not hold)."""
+        status, _ = self._run("merge-base", "--is-ancestor", older, newer, check=False)
+        return {0: True, 1: False}.get(status)
 
 
 def acquire(store_dir: Path | str, url: str, revision: str, git: str = "git") -> str:
@@ -157,15 +165,15 @@ def acquire(store_dir: Path | str, url: str, revision: str, git: str = "git") ->
     identifier, so what is stored is the commit named in the result and nothing is checked out or run."""
     store = Path(store_dir)
     if not store.is_dir():
-        _git("acquisition-failed", [git, "init", "--quiet", "--bare", str(store)], "init")
+        _git("acquisition-failed", [git, "init", "--quiet", "--bare", str(store)], "init", offline=False)
     commit = revision
     if not _HEX40.match(revision):
-        _, listed = _git("acquisition-failed", [git, "ls-remote", "--end-of-options", url, revision], "ls-remote")
+        _, listed = _git("acquisition-failed", [git, "ls-remote", "--end-of-options", url, revision], "ls-remote", offline=False)
         rows = [ln.split() for ln in listed.decode("utf-8", "replace").splitlines() if ln.strip()]
         exact = {oid for oid, name in rows if name in (revision, f"refs/heads/{revision}", f"refs/tags/{revision}")}
         if len(exact) != 1:
             raise StoreError("unknown-revision", "the remote has no single reference of that name")
         commit = exact.pop()
     fetch = [git, "--git-dir", str(store), "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--end-of-options", url, commit]
-    _git("acquisition-failed", fetch, "fetch")
+    _git("acquisition-failed", fetch, "fetch", offline=False)
     return GitStore(store, git).resolve(commit)

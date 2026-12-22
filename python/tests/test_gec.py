@@ -414,15 +414,23 @@ def test_an_unclassified_dependency_is_an_incomplete_inventory(world: Any) -> No
     assert reasons(r, "two", B) == ["incomplete-inventory"]
 
 
-def test_a_missing_historical_commit_leaves_digests_usable_and_the_disposition_to_a_person(world: Any) -> None:
+def test_a_missing_historical_commit_leaves_the_digests_in_the_report_and_every_answer_to_a_person(world: Any) -> None:
     up, base, inv = world
     gone = json.loads(json.dumps(inv).replace(base, "d" * 40))
     r = run(gone, up, up.commit("later", allow_empty=True))
     assert r["comparisons"]["d" * 40] == {"pinnedAvailable": False, "relation": "unknown", "sameTree": None, "changes": None}
-    assert dims(r, "one") == ("VERIFIED", "IDENTICAL", "CURRENT", "PREVIOUSLY_REPRODUCED", "MANUAL_REVIEW")
-    assert reasons(r, "one", E) == ["changes-since-the-pinned-commit-cannot-be-listed"]
+    # the digests at the target are the recorded ones, and that is not enough: whether the recorded digests are the
+    # pinned files' cannot be seen, and with the commit present an answer could only be the same or less affirmative
+    assert dims(r, "one") == ("VERIFIED", "INDETERMINATE", "INDETERMINATE", "PREVIOUSLY_REPRODUCED", "MANUAL_REVIEW")
+    assert reasons(r, "one", B) == ["pinned-commit-not-in-the-store"] == reasons(r, "one", C)
+    assert reasons(r, "one", E) == ["a-dimension-is-indeterminate"] and ev.study(r, "one")["standing"] == "INDETERMINATE"
+    assert {u["behaviour"] for u in ev.study(r, "one")["units"]} == {"UNKNOWN", "NOT_APPLICABLE"}
+    assert ev.study(r, "one")["changes"] == [] and r["observation"]["entries"]["kernel/closure-b/contracts/B.sol"]["sha512"] == fx.sha512(
+        fx.B_SOL.encode()
+    )
     changed = run(gone, up, up.commit("byte", {"kernel/closure-b/contracts/B.sol": fx.B_SOL + "\n"}))
-    assert dims(changed, "two")[1] == "CHANGED" and ev.study(changed, "two")["changes"][0]["class"] == "contract-source"
+    assert dims(changed, "two")[1] == "INDETERMINATE" and ev.study(changed, "two")["changes"][0]["class"] == "contract-source"
+    assert ev.study(changed, "two")["changes"][0]["status"] == "CHANGED"
 
 
 def test_a_revision_that_moves_during_the_evaluation_is_not_evaluated_as_settled(world: Any) -> None:
@@ -455,6 +463,8 @@ def test_evidence_that_does_not_verify_is_never_called_applicable(world: Any, st
     r = run(inv, up, base, integrity=integ)
     assert dims(r, "two")[0] == status and dims(r, "two")[4] == "MANUAL_REVIEW"
     assert reasons(r, "two", E) == ["historical-evidence-not-verified"] and dims(r, "one")[4] == "NO_ACTION"
+    assert dim(r, "two", D) == {"value": "UNAVAILABLE", "reasons": ["the-sealed-records-are-not-verified"], "evidence": []}
+    assert dims(r, "one")[3] == "PREVIOUSLY_REPRODUCED"
     # the bytes are the same, and still nothing is said to apply or to have been observed on them
     assert dims(r, "two")[1] == "IDENTICAL" and ev.study(r, "two")["standing"] == "INDETERMINATE"
     assert {u["behaviour"] for u in ev.study(r, "two")["units"]} == {"UNKNOWN"}
@@ -472,6 +482,7 @@ def execution(inv: dict[str, Any], sid: str, identical: bool = True, **over: Any
     return {
         "schema": "walletwall.quantum-lab/gen2-evidence-continuity/execution.v1",
         "labCommit": "e" * 40,
+        "harnessSetSha512": inv["harness"]["setSha512"],
         "studies": {
             sid: {
                 "sealedPackageIdentity": s["package"]["identity"],
@@ -873,7 +884,8 @@ def test_a_link_where_a_document_was_leaves_the_sources_identical(world: Any) ->
     r = run(inv, up, link_where_a_file_was(up, "kernel/docs/NOTES.md", base))
     assert dims(r, "one") == ("VERIFIED", "IDENTICAL", "INDETERMINATE", "PREVIOUSLY_REPRODUCED", "MANUAL_REVIEW")
     assert reasons(r, "one", C) == ["target-object-unreadable"] and reasons(r, "one", E) == ["a-dimension-is-indeterminate"]
-    assert unit(r, "one", "docs")["documents"] == "INDETERMINATE" and ev.study(r, "one")["standing"] == "APPLICABLE"
+    assert unit(r, "one", "docs")["documents"] == "INDETERMINATE" and ev.study(r, "one")["standing"] == "INDETERMINATE"
+    assert unit(r, "one", "closure-a")["sourceIdentity"] == "IDENTICAL" and ev.study(r, "two")["standing"] == "APPLICABLE"
     assert dims(r, "two")[4] == "NO_ACTION"
 
 
@@ -927,10 +939,11 @@ def test_an_observation_that_lacks_a_path_gives_no_answer_for_it(world: Any) -> 
 def test_a_run_is_reproduced_only_when_every_record_is_the_same(world: Any) -> None:
     up, base, inv = world
     assert dim(run(inv, up, base, execution=execution(inv, "one")), "one", D)["evidence"] == ["1 records compared"]
+    both = {**inv, "runRecords": ["records/world.json", "records/analysis.json"]}
     mixed = execution(
-        inv, "one", records=[{"record": "records/world.json", "identical": True}, {"record": "records/analysis.json", "identical": False}]
+        both, "one", records=[{"record": "records/world.json", "identical": True}, {"record": "records/analysis.json", "identical": False}]
     )
-    assert dim(run(inv, up, base, execution=mixed), "one", D) == {
+    assert dim(run(both, up, base, execution=mixed), "one", D) == {
         "value": "FAILED",
         "reasons": ["run-record-supplied-differs-from-the-sealed-records"],
         "evidence": ["records/analysis.json"],
@@ -1117,15 +1130,17 @@ def test_a_closure_is_measured_again_only_with_the_verifier_it_calls(tmp_path: P
     ]
 
 
-def test_one_missing_pinned_commit_of_two_still_leaves_the_changes_unlisted(world: Any) -> None:
+def test_one_missing_pinned_commit_of_two_leaves_only_what_was_pinned_there_unknown(world: Any) -> None:
     up, base, inv = world
     split = copy.deepcopy(inv)
     for e in split["studies"][0]["upstream"]["entries"]:
         if e["unit"] == "closure-a":
             e["commit"] = "d" * 40
     r = run(split, up, up.commit("later", allow_empty=True))
-    assert reasons(r, "one", E) == ["changes-since-the-pinned-commit-cannot-be-listed"] and dims(r, "two")[4] == "NO_ACTION"
-    assert unit(r, "one", "closure-a")["sameTree"] is None and unit(r, "one", "closure-b")["sameTree"] is True
+    assert reasons(r, "one", B) == ["pinned-commit-not-in-the-store"] and dims(r, "one")[4] == "MANUAL_REVIEW"
+    assert dims(r, "two")[4] == "NO_ACTION"
+    a, b = unit(r, "one", "closure-a"), unit(r, "one", "closure-b")
+    assert (a["sourceIdentity"], a["sameTree"]) == ("INDETERMINATE", None) and (b["sourceIdentity"], b["sameTree"]) == ("IDENTICAL", True)
 
 
 def test_a_unit_pinned_at_two_commits_has_no_single_tree_to_compare(world: Any) -> None:
@@ -1268,7 +1283,8 @@ def test_a_run_counts_only_when_the_inventoried_harness_made_it(world: Any) -> N
     assert dims(run(bound, up, base, execution=ours), "one")[3] == "REPRODUCED"
     r = run(bound, up, base, execution={**ours, "harnessSetSha512": "bb" * 64})
     assert dims(r, "one")[3:] == ("UNAVAILABLE", "MANUAL_REVIEW") and reasons(r, "one", D) == ["run-record-names-another-harness"]
-    assert dims(run(bound, up, base, execution=execution(bound, "one")), "one")[3] == "UNAVAILABLE"  # a run that names no harness
+    nameless = {k: v for k, v in ours.items() if k != "harnessSetSha512"}
+    assert dims(run(bound, up, base, execution=nameless), "one")[3] == "UNAVAILABLE"  # a run that names no harness
     assert dims(run(bound, up, base), "one")[3] == "PREVIOUSLY_REPRODUCED" and dims(r, "two")[3] == "PREVIOUSLY_REPRODUCED"
 
 
@@ -1481,6 +1497,7 @@ def test_a_follower_that_is_not_itself_established_supersedes_nothing(succession
     ]
     r = run(incomplete, up, revised)
     assert reasons(r, "later", B) == ["incomplete-inventory"] and ev.study(r, "earlier")["remeasuredBy"] == {}
+    assert ev.study(r, "earlier")["rereadBy"] == {} and ev.study(run(inv, up, revised), "earlier")["rereadBy"] != {}
     assert dims(r, "earlier")[4] == "FULL_REVALIDATION" and ev.study(r, "earlier")["standing"] == "NOT_APPLICABLE"
     # the follower's own records were never reproduced, or a sealed reproduction of it differs
     for reproductions in (
@@ -1619,7 +1636,7 @@ def test_an_object_a_partial_store_lacks_is_unreadable_and_never_assumed(world: 
     obs = ob.observe(inv, store, later)
     assert obs["entries"]["kernel/closure-b/contracts/B.sol"]["sha512"] is None and obs["target"]["available"] is True
     r = ev.evaluate(inv, obs, fx.verified(inv))
-    assert reasons(r, "two", B) == ["target-object-unreadable"] and dims(r, "two")[4] == "MANUAL_REVIEW"
+    assert reasons(r, "two", B) == ["pinned-source-unreadable", "target-object-unreadable"] and dims(r, "two")[4] == "MANUAL_REVIEW"
     # a pinned commit whose tree the store does not hold is a missing commit; a target like that is no target
     store = Partial(up.git_dir)
     store.missing = (base,)
@@ -1689,14 +1706,26 @@ def test_the_environment_handed_to_git_is_the_callers_without_what_redirects_it(
     )
     for name in redirecting:
         monkeypatch.setenv(name, "elsewhere")
-    fixed = {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"}
+    fixed = {
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_ALLOW_PROTOCOL": "",
+    }
     for name, value in fixed.items():
         monkeypatch.setenv(name, "1" if value == "0" else "0")  # the caller asks for the opposite of each
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file:https")
     monkeypatch.setenv("GEC_UNRELATED", "kept")
     env = st._env()
     assert not set(redirecting) & set(env)
     assert {k: env[k] for k in fixed} == fixed
     assert env["GEC_UNRELATED"] == "kept" and env["PATH"] == os.environ["PATH"]
+    # the one command that fetches on request keeps a restriction the caller set, and sets none of its own
+    fetching = st._env(offline=False)
+    assert fetching["GIT_ALLOW_PROTOCOL"] == "file:https" and not set(redirecting) & set(fetching)
+    monkeypatch.delenv("GIT_ALLOW_PROTOCOL")
+    assert "GIT_ALLOW_PROTOCOL" not in st._env(offline=False) and st._env()["GIT_ALLOW_PROTOCOL"] == ""
 
 
 def test_a_changed_contract_beside_a_changed_document_is_still_expected_to_give_other_code(world: Any) -> None:
@@ -1747,3 +1776,399 @@ def test_a_study_that_follows_one_of_two_affected_studies_is_indirectly_affected
     # the study no later one follows is the one still open, and the row says that covering it is a judgment
     assert dims(r, "apart")[4] == "FULL_REVALIDATION" and dims(r, "earlier")[4] == "NO_ACTION"
     assert row["interpretation"] == ["another-study-measured-these-bytes:whether-it-covers-this-studys-observations-is-a-research-judgment"]
+
+
+# --- the second review: answers that were still affirmative on something not known ----------------------------------
+
+
+def test_a_pinned_object_the_store_lacks_is_never_taken_to_hold_the_recorded_digest(world: Any) -> None:
+    up, base, inv = world
+    contract, readme = "kernel/closure-b/contracts/B.sol", "kernel/closure-b/README.md"
+    edited = {contract: fx.B_SOL.replace("uint256 public m;", "uint256 public m = 1;"), readme: "# Closure B\n\nIt moves.\n"}
+    later = up.commit("edited", dict(edited))
+    wrong = copy.deepcopy(inv)
+    for s in wrong["studies"]:
+        for e in s["upstream"]["entries"]:
+            if e["path"] in edited:
+                e["sha512"] = fx.sha512(edited[e["path"]].encode())  # not the digest of the file the pinned commit holds
+    # with the whole store, the wrong digests are seen for what they are
+    whole = run(wrong, up, later)
+    assert reasons(whole, "two", B) == ["recorded-digest-is-not-the-pinned-source"] == reasons(whole, "two", C)
+    # with the pinned objects withheld they cannot be seen, and still nothing is called identical or current
+    store = Partial(up.git_dir)
+    store.missing = tuple(up.git("rev-parse", f"{base}:{p}").strip() for p in edited)
+    obs = ob.observe(wrong, store, later)
+    assert obs["entries"][contract]["sha512"] == fx.sha512(edited[contract].encode())
+    assert obs["pinned"][base]["files"][contract]["sha512"] is None and obs["pinned"][base]["files"][contract]["present"] is True
+    r = ev.evaluate(wrong, obs, fx.verified(wrong))
+    assert dim(r, "two", B) == {"value": "INDETERMINATE", "reasons": ["pinned-source-unreadable"], "evidence": []}
+    assert dim(r, "two", C) == {"value": "INDETERMINATE", "reasons": ["pinned-source-unreadable"], "evidence": []}
+    assert dims(r, "two")[4] == "MANUAL_REVIEW" and ev.study(r, "two")["standing"] == "INDETERMINATE"
+    b = unit(r, "two", "closure-b")
+    assert (b["sourceIdentity"], b["documents"], b["artifactIdentity"], b["behaviour"]) == (
+        "INDETERMINATE",
+        "INDETERMINATE",
+        "UNKNOWN",
+        "UNKNOWN",
+    )
+
+
+def test_a_follower_whose_own_verifier_changed_did_not_measure_these_bytes(tmp_path: Path) -> None:
+    up, base = fx.upstream(tmp_path)
+    revised = up.commit("revised", {"kernel/closure-a/contracts/A.sol": fx.A_SOL.replace("n += Lib.one()", "n += 2")})
+    target = up.commit("verifier", {"kernel/verifier/vendor/d/D.sol": fx.D_SOL.replace("return 2;", "return 3;")})
+    inv = fx.inventory(
+        pinned_study(up, "earlier", base, ["closure-a"]), pinned_study(up, "later", revised, ["closure-a", "verifier"], follows="earlier")
+    )
+    r = run(inv, up, target)
+    assert dims(r, "later")[4] == "FULL_REVALIDATION" and unit(r, "later", "closure-a")["behaviour"] == "NOT_OBSERVED_FOR_THESE_INPUTS"
+    earlier = ev.study(r, "earlier")
+    assert earlier["remeasuredBy"] == {} and earlier["standing"] == "NOT_APPLICABLE" and dims(r, "earlier")[4] == "FULL_REVALIDATION"
+    # with the verifier as the later study pinned it, the later study does stand in
+    assert ev.study(run(inv, up, revised), "earlier")["remeasuredBy"] == {"closure-a": "later"}
+
+
+def test_succession_does_not_pass_through_a_study_that_is_itself_in_question(tmp_path: Path) -> None:
+    up, base, second, third = chain(tmp_path)
+    inv = fx.inventory(
+        pinned_study(up, "s1", base, ["closure-a"]),
+        pinned_study(up, "s2", second, ["closure-a"], follows="s1"),
+        pinned_study(up, "s3", third, ["closure-a"], follows="s2"),
+    )
+    integ = fx.verified(inv)
+    integ["s2"] = {"status": "FAILED", "checks": [{"id": "the-package-is-consistent", "holds": False, "detail": ""}]}
+    r = run(inv, up, third, integrity=integ)
+    assert ev.study(r, "s1")["remeasuredBy"] == {} and dims(r, "s1")[4] == "FULL_REVALIDATION" and dims(r, "s3")[4] == "NO_ACTION"
+    never = copy.deepcopy(inv)
+    never["studies"][1]["historical"]["reproductions"] = []
+    assert ev.study(run(never, up, third), "s1")["remeasuredBy"] == {}
+    # the study in between need not apply at the target itself: it only has to be established
+    assert dims(run(inv, up, third), "s2")[1] == "CHANGED" and ev.study(run(inv, up, third), "s1")["remeasuredBy"] == {"closure-a": "s3"}
+
+
+def test_the_units_of_an_incomplete_inventory_are_not_called_identical(world: Any) -> None:
+    up, base, inv = world
+    partial = copy.deepcopy(inv)
+    partial["studies"][0]["upstream"]["entries"] = [
+        e for e in partial["studies"][0]["upstream"]["entries"] if not e["path"].endswith("/Lib.sol")
+    ]
+    r = run(partial, up, up.commit("lib", {"kernel/closure-a/contracts/Lib.sol": fx.LIB_SOL.replace("return 1;", "return 2;")}))
+    assert reasons(r, "one", B) == ["incomplete-inventory"] and ev.study(r, "one")["standing"] == "INDETERMINATE"
+    a = unit(r, "one", "closure-a")
+    assert (a["sourceIdentity"], a["artifactIdentity"], a["behaviour"]) == ("INDETERMINATE", "UNKNOWN", "UNKNOWN")
+    assert [u["sourceIdentity"] for u in ev.study(r, "one")["units"]] == [
+        "INDETERMINATE",
+        "INDETERMINATE",
+        "INDETERMINATE",
+        "NOT_APPLICABLE",
+    ]
+    # the study that pins nothing of it is left alone
+    assert dims(r, "two")[4] == "NO_ACTION" and unit(r, "two", "closure-b")["behaviour"] == "OBSERVED_ON_IDENTICAL_INPUTS"
+
+
+def test_a_follower_row_that_is_itself_in_doubt_settles_nothing_for_the_earlier_study(succession: Any) -> None:
+    up, inv, base, revised = succession
+    readme = "kernel/closure-a/README.md"
+    again = "# Closure A\n\nBy two, said otherwise.\n"
+    target = up.commit("again", {readme: again})
+    doubtful = copy.deepcopy(inv)
+    for e in doubtful["studies"][1]["upstream"]["entries"]:
+        if e["path"] == readme:
+            e["sha512"] = fx.sha512(again.encode())  # the target's bytes, which the follower's own pinned commit does not hold
+    r = run(doubtful, up, target)
+    assert dim(r, "later", C)["value"] == "INDETERMINATE" and reasons(r, "later", C) == ["recorded-digest-is-not-the-pinned-source"]
+    earlier = ev.study(r, "earlier")
+    assert earlier["remeasuredBy"] == {"closure-a": "later"} and earlier["rereadBy"] == {}
+    assert dims(r, "earlier")[4] == "DOCUMENTATION_REVIEW" and earlier["documentsOpen"] == [readme]
+
+
+def test_a_measurement_record_is_compared_again_only_by_a_follower_that_measured_the_unit(tmp_path: Path) -> None:
+    up, base = fx.upstream(tmp_path)
+    record = "kernel/closure-a/MEASUREMENTS.json"
+    target = up.commit("measured", {record: '{"limits": {"closureRuntimeBytes": 120}}\n'})
+    earlier = pinned_study(up, "earlier", base, ["closure-a"])
+    later = pinned_study(up, "later", target, ["closure-a"], follows="earlier")
+    reads_only = copy.deepcopy(later)
+    reads_only["upstream"]["entries"] = [e for e in later["upstream"]["entries"] if e["category"] == "documentary"]
+    r = run(fx.inventory(earlier, reads_only), up, target)
+    assert ev.study(r, "earlier")["rereadBy"] == {} and dims(r, "earlier")[4] == "TARGETED_REVALIDATION"
+    assert reasons(r, "earlier", E) == ["a-recorded-measurement-the-study-compares-with-changed"]
+    # a follower that measured the unit's sources as they are at the target made the comparison again
+    r = run(fx.inventory(earlier, later), up, target)
+    assert ev.study(r, "earlier")["rereadBy"] == {record: "later"} and dims(r, "earlier")[4] == "NO_ACTION"
+
+
+def test_a_study_that_is_not_itself_established_has_no_affirmative_standing(world: Any) -> None:
+    up, base, inv = world
+    failed = run(inv, up, base, execution=execution(inv, "one", identical=False))
+    assert dims(failed, "one")[1:4] == ("IDENTICAL", "CURRENT", "FAILED") and ev.study(failed, "one")["standing"] == "INDETERMINATE"
+    assert [u["behaviour"] for u in ev.study(failed, "one")["units"]] == ["UNKNOWN", "UNKNOWN", "UNKNOWN", "NOT_APPLICABLE"]
+    assert ev.study(failed, "two")["standing"] == "APPLICABLE"
+    never = copy.deepcopy(inv)
+    never["studies"][0]["historical"]["reproductions"] = []
+    r = run(never, up, base)
+    assert dims(r, "one")[3] == "NOT_RUN" and ev.study(r, "one")["standing"] == "INDETERMINATE"
+    assert unit(r, "one", "closure-a")["behaviour"] == "UNKNOWN" and unit(r, "one", "closure-a")["sourceIdentity"] == "IDENTICAL"
+
+
+def test_a_run_record_counts_for_nothing_when_the_inventory_does_not_say_what_a_run_is(world: Any) -> None:
+    up, base, inv = world
+    record = execution(inv, "one")
+    assert dims(run(inv, up, base, execution=record), "one")[3] == "REPRODUCED"
+    for bare in (
+        {k: v for k, v in inv.items() if k != "runRecords"},
+        {k: v for k, v in inv.items() if k != "harness"},
+        {**inv, "runRecords": []},
+    ):
+        r = run(bare, up, base, execution=record)
+        assert dims(r, "one")[3:] == ("UNAVAILABLE", "MANUAL_REVIEW") and dims(r, "two")[3] == "PREVIOUSLY_REPRODUCED"
+        assert reasons(r, "one", D) == ["the-inventory-does-not-say-what-a-run-is"]
+
+
+def test_a_reproduction_on_record_must_say_that_it_is_of_this_package(world: Any) -> None:
+    up, base, inv = world
+    silent = copy.deepcopy(inv)
+    del silent["studies"][0]["historical"]["reproductions"][0]["namesThisPackage"]
+    r = run(silent, up, base)
+    assert dims(r, "one")[3:] == ("FAILED", "MANUAL_REVIEW") and dims(r, "two")[3] == "PREVIOUSLY_REPRODUCED"
+    assert dim(r, "one", D)["evidence"] == ["evidence/one"]
+
+
+def test_a_source_whose_imports_were_not_read_is_not_called_identical(world: Any) -> None:
+    up, base, inv = world
+    obs = ob.observe(inv, GitStore(up.git_dir), base)
+    del obs["sources"][fx.sha512(fx.A_SOL.encode())]
+    r = ev.evaluate(inv, obs, fx.verified(inv))
+    assert dim(r, "one", B) == {"value": "INDETERMINATE", "reasons": ["imports-of-a-recorded-source-were-not-read"], "evidence": []}
+    assert unit(r, "one", "closure-a")["sourceIdentity"] == "INDETERMINATE" and dims(r, "two")[1] == "IDENTICAL"
+    assert ev.study(r, "one")["uncovered"] == []
+
+
+def test_evidence_verifies_only_when_every_study_has_checks_that_hold(world: Any) -> None:
+    _, _, inv = world
+    assert ev.evidence_verifies(inv, fx.verified(inv)) is True and ev.evidence_verifies(inv, {}) is False
+    partial = fx.verified(inv)
+    del partial["two"]
+    bare = fx.verified(inv)
+    bare["two"] = {"status": "VERIFIED", "checks": []}
+    assert ev.evidence_verifies(inv, partial) is False and ev.evidence_verifies(inv, bare) is False
+
+
+def test_revisions_with_an_unreadable_or_absent_input_are_not_grouped_as_the_same_content(world: Any) -> None:
+    up, base, inv = world
+    doc, commits = declared(up, base)
+    obs = copy.deepcopy(observed(inv, up, commits))
+    path = "kernel/docs/NOTES.md"
+    for rid in ("a", "b"):
+        obs[rid]["entries"][path] = {**obs[rid]["entries"][path], "sha512": None, "bytes": None}
+    matrix = cs.run(inv, fx.verified(inv), doc, obs)["matrix"]
+    assert matrix["sameContent"] == [["a"], ["b"], ["c"]] and matrix["expectations"]["sameContentAsDeclared"] is False
+    # gone in one and unreadable in the other is not the same content; gone in both is
+    obs["a"]["entries"][path] = {"present": False}
+    assert cs.run(inv, fx.verified(inv), doc, obs)["matrix"]["sameContent"] == [["a"], ["b"], ["c"]]
+    obs["b"]["entries"][path] = {"present": False}
+    assert cs.run(inv, fx.verified(inv), doc, obs)["matrix"]["sameContent"] == [["a", "b"], ["c"]]
+    # two revisions whose trees could not be read hold nothing that can be compared
+    blind = copy.deepcopy(observed(inv, up, commits))
+    for rid in ("a", "b"):
+        blind[rid]["entries"] = {}
+        blind[rid]["target"] = {**blind[rid]["target"], "available": False}
+    assert cs.run(inv, fx.verified(inv), doc, blind)["matrix"]["sameContent"] == [["a"], ["b"], ["c"]]
+
+
+def test_ancestry_that_git_cannot_decide_is_unknown_and_not_a_divergence(world: Any) -> None:
+    up, base, inv = world
+    later = up.commit("later", allow_empty=True)
+    st = GitStore(up.git_dir)
+    assert st.is_ancestor(base, later) is True and st.is_ancestor(later, base) is False
+    assert st.is_ancestor("0" * 40, later) is None
+
+    class Undecided(GitStore):
+        def is_ancestor(self, older: str, newer: str) -> bool | None:
+            return None
+
+    class HalfDecided(GitStore):
+        def is_ancestor(self, older: str, newer: str) -> bool | None:
+            return False if older == base else None
+
+    class OtherHalf(GitStore):
+        def is_ancestor(self, older: str, newer: str) -> bool | None:
+            return None if older == base else False
+
+    assert ob.observe(inv, Undecided(up.git_dir), later)["pinned"][base]["relation"] == "unknown"
+    assert ob.observe(inv, HalfDecided(up.git_dir), later)["pinned"][base]["relation"] == "unknown"
+    assert ob.observe(inv, OtherHalf(up.git_dir), later)["pinned"][base]["relation"] == "unknown"
+    assert ob.observe(inv, st, later)["pinned"][base]["relation"] == "target-descends-from-pinned"
+
+
+def test_a_real_partial_store_is_read_without_fetching_what_it_lacks(world: Any, tmp_path: Path) -> None:
+    import subprocess
+
+    up, base, inv = world
+    up.git("config", "uploadpack.allowFilter", "true")
+    partial = tmp_path / "partial.git"
+    subprocess.run(
+        ["git", "clone", "-q", "--bare", "--filter=blob:none", f"file://{up.root}", str(partial)],
+        check=True,
+        capture_output=True,
+        env=up.env,
+    )
+    # the store itself allows the transport its remote uses, as a store's own configuration may
+    subprocess.run(
+        ["git", "--git-dir", str(partial), "config", "protocol.file.allow", "always"], check=True, capture_output=True, env=up.env
+    )
+    path = "kernel/docs/NOTES.md"
+    oid = up.git("rev-parse", f"{base}:{path}").strip()
+
+    def held() -> bool:  # asked in a way that cannot fetch
+        quiet = {**up.env, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+        return (
+            subprocess.run(
+                ["git", "--git-dir", str(partial), "cat-file", "-e", oid], check=False, capture_output=True, env=quiet
+            ).returncode
+            == 0
+        )
+
+    assert not held()
+    store = GitStore(partial)
+    with pytest.raises(StoreError):
+        store.read(base, path)
+    obs = ob.observe(inv, store, base)
+    assert obs["target"]["available"] is True and obs["entries"][path]["sha512"] is None and not held()
+    r = ev.evaluate(inv, obs, fx.verified(inv))
+    assert dims(r, "one")[1:3] == ("INDETERMINATE", "INDETERMINATE") and dims(r, "one")[4] == "MANUAL_REVIEW"
+    assert ev.study(r, "one")["standing"] == "INDETERMINATE"
+    # the empty list of allowed transports is enough by itself, whatever a version of git makes of the other setting
+    alone = subprocess.run(
+        ["git", "--git-dir", str(partial), "cat-file", "blob", oid],
+        check=False,
+        capture_output=True,
+        env={**up.env, "GIT_ALLOW_PROTOCOL": ""},
+    )
+    assert alone.returncode != 0 and not held()
+    # positive control: read by plain git, the same object is fetched, so this fixture would have shown a fetch
+    subprocess.run(["git", "--git-dir", str(partial), "cat-file", "blob", oid], check=True, capture_output=True, env=up.env)
+    assert held()
+
+
+def test_a_quotation_is_matched_as_bytes_on_one_line(tmp_path: Path) -> None:
+    up, base = fx.upstream(tmp_path)
+    notes = "kernel/docs/NOTES.md"
+    odd = up.commit("odd", {notes: b"# Notes\n\nA reappointment \xff is an owner decision.\nA reappointment is\nan owner decision.\n"})
+    plain, marked = "A reappointment is an owner decision.", "A reappointment \ufffd is an owner decision."
+    quoted = [{"id": "Q-1", "path": notes, "text": plain, "absent": False}, {"id": "Q-2", "path": notes, "text": marked, "absent": True}]
+    inv = fx.inventory(fx.study("one", base, ["closure-a", "docs"], statements=quoted))
+    assert ob.observe(inv, GitStore(up.git_dir), base)["statements"][notes] == {plain: True, marked: False}
+    # a byte that is not text is not read as the character that stands for one, and a sentence over two lines is not found
+    assert ob.observe(inv, GitStore(up.git_dir), odd)["statements"][notes] == {plain: False, marked: False}
+
+
+def test_every_read_runs_git_with_no_transport_allowed_and_only_acquisition_does_not(
+    world: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from walletwall_quantum.gec import store as st
+
+    up, base, _ = world
+    monkeypatch.delenv("GIT_ALLOW_PROTOCOL", raising=False)
+    seen: list[tuple[list[str], str | None]] = []
+    real = st.subprocess.run
+
+    def spy(cmd: list[str], **kw: Any) -> Any:
+        seen.append((cmd, kw["env"].get("GIT_ALLOW_PROTOCOL")))
+        return real(cmd, **kw)
+
+    monkeypatch.setattr(st.subprocess, "run", spy)
+    store = GitStore.from_checkout(up.root)
+    assert store.resolve("main") == base and store.read(base, "kernel/docs/NOTES.md") is not None
+    assert store.has(base) and store.is_ancestor(base, base) is True and store.tree_id(base, "kernel/docs") is not None
+    assert len(seen) > 6 and {allowed for _, allowed in seen} == {""}
+    assert all("protocol.allow=never" in cmd for cmd, _ in seen)
+    seen.clear()
+    assert st.acquire(tmp_path / "acquired.git", str(up.root), "main") == base
+    asked = [(next(w for w in cmd if w in ("init", "ls-remote", "fetch", "rev-parse")), allowed) for cmd, allowed in seen]
+    assert asked[:3] == [("init", None), ("ls-remote", None), ("fetch", None)]
+    # what acquisition reads back afterwards is read like everything else
+    assert asked[3:] and {allowed for _, allowed in asked[3:]} == {""}
+
+
+# --- the third check: what was still more affirmative with something withheld than with it present ------------------
+
+
+def test_a_follower_pinned_at_a_commit_the_store_does_not_hold_stands_in_for_nothing(succession: Any) -> None:
+    up, inv, base, revised = succession
+    assert ev.study(run(inv, up, revised), "earlier")["remeasuredBy"] == {"closure-a": "later"}
+    ghost = copy.deepcopy(inv)
+    for e in ghost["studies"][1]["upstream"]["entries"]:
+        e["commit"] = "9" * 40  # the digests are the target's; the commit they are said to be of is not in the store
+    r = run(ghost, up, revised)
+    assert dim(r, "later", B) == {"value": "INDETERMINATE", "reasons": ["pinned-commit-not-in-the-store"], "evidence": []}
+    assert dims(r, "later")[4] == "MANUAL_REVIEW" and ev.study(r, "later")["standing"] == "INDETERMINATE"
+    assert [u["behaviour"] for u in ev.study(r, "later")["units"]] == ["UNKNOWN"]
+    earlier = ev.study(r, "earlier")
+    assert earlier["remeasuredBy"] == {} and earlier["rereadBy"] == {} and dims(r, "earlier")[4] == "FULL_REVALIDATION"
+    assert next(x for x in r["matrix"] if x["path"].endswith("/A.sol"))["measuredAtTheTargetBy"] == []
+
+
+def test_an_entry_that_names_no_unit_does_not_stop_the_evaluation(succession: Any) -> None:
+    up, inv, base, revised = succession
+    record = "kernel/closure-a/MEASUREMENTS.json"
+    target = up.commit("measured", {record: '{"limits": {"closureRuntimeBytes": 120}}\n'})
+    astray = copy.deepcopy(inv["studies"][0])
+    for e in astray["upstream"]["entries"]:
+        if e["path"] == record:
+            e["unit"] = "nowhere"
+    r = run(fx.inventory(astray, pinned_study(up, "later", target, ["closure-a"], follows="earlier")), up, target)
+    assert reasons(r, "earlier", B) == ["incomplete-inventory"] and dims(r, "earlier")[4] == "MANUAL_REVIEW"
+    assert record not in ev.study(r, "earlier")["rereadBy"] and dims(r, "later")[4] == "NO_ACTION"
+
+
+def test_revisions_are_compared_at_every_path_of_the_inventory(world: Any) -> None:
+    up, base, inv = world
+    doc, commits = declared(up, base)
+    obs = copy.deepcopy(observed(inv, up, commits))
+    for rid in ("a", "b"):
+        del obs[rid]["entries"]["kernel/docs/NOTES.md"]  # an observation made of fewer paths than the inventory holds
+    assert cs.run(inv, fx.verified(inv), doc, obs)["matrix"]["sameContent"] == [["a"], ["b"], ["c"]]
+
+
+def test_only_an_established_study_with_an_undoubted_pin_is_named_as_having_measured_the_bytes(succession: Any) -> None:
+    up, inv, base, revised = succession
+
+    def measured(report: dict[str, Any]) -> list[str]:
+        return list(next(x for x in report["matrix"] if x["path"].endswith("/A.sol"))["measuredAtTheTargetBy"])
+
+    apart = copy.deepcopy(inv)
+    apart["studies"][1]["historical"]["follows"] = None
+    assert measured(run(apart, up, revised)) == ["later"]
+    integ = fx.verified(apart)
+    integ["later"] = {"status": "FAILED", "checks": [{"id": "the-package-is-consistent", "holds": False, "detail": ""}]}
+    assert measured(run(apart, up, revised, integrity=integ)) == []
+    doubtful = copy.deepcopy(apart)
+    for e in doubtful["studies"][1]["upstream"]["entries"]:
+        if e["path"].endswith("/A.sol"):
+            e["commit"] = base  # the recorded digest is the target's, and the commit named for it holds other bytes
+    assert measured(run(doubtful, up, revised)) == []
+
+
+def test_a_missing_file_is_called_removed_only_when_the_target_descends_from_the_pinned_commit(world: Any) -> None:
+    up, base, inv = world
+    path = "kernel/closure-b/README.md"
+
+    def change(report: dict[str, Any]) -> dict[str, Any]:
+        return next(c for c in ev.study(report, "two")["changes"] if c["path"] == path)
+
+    gone = up.commit("gone", {path: None})
+    assert change(run(inv, up, gone))["class"] == "removed"
+
+    class Undecided(GitStore):
+        def is_ancestor(self, older: str, newer: str) -> bool | None:
+            return None
+
+    r = ev.evaluate(inv, ob.observe(inv, Undecided(up.git_dir), gone), fx.verified(inv))
+    assert r["comparisons"][base]["relation"] == "unknown" and change(r)["class"] == "absent"
+    # on another line of history nothing says that the file was ever taken away
+    up.git("checkout", "-q", "--orphan", "side")
+    side = up.commit("another line", allow_empty=True)
+    r = run(inv, up, side)
+    assert r["comparisons"][base]["relation"] == "diverged" and change(r)["class"] == "absent"
+    assert reasons(r, "two", E) == ["recorded-input-missing-at-the-target"]

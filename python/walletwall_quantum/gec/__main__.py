@@ -163,7 +163,8 @@ def _run(args: argparse.Namespace, repo: inventory.Repo) -> int:
         for sid, r in integ.items():
             failed = [c["id"] for c in r["checks"] if not c["holds"]] + [c["id"] for c in r["harness"]["checks"] if not c["holds"]]
             print(f"{sid:32} evidence {r['status']:11} harness {r['harness']['status']:13} {' '.join(failed)}".rstrip())
-        return 0 if all(r["status"] == "VERIFIED" for r in integ.values()) else 1
+        # verified is every study of the inventory, with checks that all hold: never a result's own word, never none
+        return 0 if evaluate.evidence_verifies(inv, integ) else 1
     if args.cmd == "observe":
         if not args.revision:
             return 64

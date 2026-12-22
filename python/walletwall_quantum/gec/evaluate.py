@@ -14,7 +14,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from walletwall_quantum.vreg.records import record_text
@@ -24,6 +24,7 @@ from .sol import resolve
 from .store import GitStore
 
 TOOL = {"name": "walletwall_quantum.gec", "version": "1"}
+REPRODUCTIONS = ("REPRODUCED", "PREVIOUSLY_REPRODUCED")
 A, B, C, D, E = (
     "historicalEvidenceIntegrity",
     "upstreamSourceApplicability",
@@ -80,23 +81,30 @@ def _status(e: Mapping[str, Any], observation: Mapping[str, Any], blocked: str |
 
 
 def _pinned(e: Mapping[str, Any], observation: Mapping[str, Any]) -> str:
-    """What is wrong with the recorded digest at the pinned commit: nothing (an empty text, also when the store does
-    not hold that commit and nothing can be said), no such file there, or another digest."""
+    """What stands against the recorded digest at the pinned commit: nothing (an empty text), a commit the store does
+    not hold, no such file there, an object there that cannot be read, or another digest. Whatever cannot be seen is
+    named and never passed over: an answer must not be more affirmative with something withheld than with it present."""
     pin = observation["pinned"].get(e["commit"])
     if pin is None or not pin["available"]:
-        return ""
+        return "UNAVAILABLE"
     rec = pin["files"].get(e["path"])
     if rec is None or not rec["present"]:
         return "MISSING"
     if rec.get("sha512") is None:
-        return ""  # the store names the pinned object and does not hold it: nothing can be said of it
+        # the commit is held and names an object here that the store lacks, or that is not a file: whether the recorded
+        # digest is that object's cannot be seen, and it is not assumed
+        return "UNREADABLE"
     return "" if rec["sha512"] == e["sha512"] else "MISMATCH"
 
 
 def _class(e: Mapping[str, Any], status: str, observation: Mapping[str, Any]) -> str:
     if status == "MISSING":
-        earlier = (observation["pinned"].get(e["commit"]) or {}).get("relation") == "pinned-descends-from-target"
-        return "absent-at-an-earlier-revision" if earlier else "removed"
+        relation = (observation["pinned"].get(e["commit"]) or {}).get("relation")
+        if relation == "pinned-descends-from-target":
+            return "absent-at-an-earlier-revision"
+        # removed is said only of a target that descends from the pinned commit; on another line of history, or where
+        # the relation is not known, the file is absent and nothing says it was taken away
+        return "removed" if relation == "target-descends-from-pinned" else "absent"
     if status == "MOVED":
         return "moved"
     if e["kind"] != "contract-source":
@@ -122,9 +130,18 @@ def _assess(s: Mapping[str, Any], inventory: Mapping[str, Any], observation: Map
     rows = [{**e, "status": _status(e, observation, blocked), "pinned": _pinned(e, observation)} for e in entries]
     covered = {(e["commit"], e["path"]) for e in entries}
     uncovered = []
-    for e in entries:
-        src = observation["sources"].get(e["sha512"]) if e["path"].endswith(".sol") else None
-        for spec in src["imports"] if src else []:
+    unread = []
+    for e in rows:
+        if not e["path"].endswith(".sol"):
+            continue
+        src = observation["sources"].get(e["sha512"])
+        if src is None:
+            # the recorded bytes were read nowhere, so what they import is not known; an answer that would otherwise be
+            # affirmative rests on it
+            if e["status"] == "IDENTICAL":
+                unread.append(e["path"])
+            continue
+        for spec in src["imports"]:
             path = resolve(e["path"], spec, inventory.get("importRemappings", {}))
             if path is None or (e["commit"], path) not in covered:
                 uncovered.append({"importer": e["path"], "import": spec, "resolved": path})
@@ -132,19 +149,23 @@ def _assess(s: Mapping[str, Any], inventory: Mapping[str, Any], observation: Map
     astray = any(e["unit"] not in known for e in entries) or any(
         d not in known for u in s["upstream"]["units"] for d in u.get("dependsOn", [])
     )
-    incomplete = bool(uncovered) or astray or any(e["category"] not in CATEGORIES for e in entries)
+    gap = bool(uncovered) or astray or any(e["category"] not in CATEGORIES for e in entries)
+    incomplete = gap or bool(unread)
     units = []
     for u in s["upstream"]["units"]:
         mine = [r for r in rows if r["unit"] == u["id"]]
         src = [r for r in mine if r["category"] in SOURCE]
         doc = [r for r in mine if r["category"] == DOCUMENTARY]
+        source = _worst([r["status"] for r in src], [r["pinned"] for r in src], "CHANGED", "IDENTICAL")
+        if incomplete and source == "IDENTICAL":
+            source = "INDETERMINATE"  # no unit of a study whose inputs are not all known is called identical
         units.append(
             {
                 "id": u["id"],
                 "kind": u["kind"],
                 "directory": u["directory"],
                 "dependsOn": list(u.get("dependsOn", [])),
-                "sourceIdentity": _worst([r["status"] for r in src], [r["pinned"] for r in src], "CHANGED", "IDENTICAL"),
+                "sourceIdentity": source,
                 "documents": _worst([r["status"] for r in doc], [r["pinned"] for r in doc], "CHANGED", "CURRENT"),
                 "sourcePaths": sorted({r["path"] for r in src}),
                 "documentPaths": sorted({r["path"] for r in doc}),
@@ -152,7 +173,7 @@ def _assess(s: Mapping[str, Any], inventory: Mapping[str, Any], observation: Map
                 "sameTree": _same_tree(u, mine, observation),
             }
         )
-    return {"rows": rows, "units": units, "uncovered": uncovered, "incomplete": incomplete}
+    return {"rows": rows, "units": units, "uncovered": uncovered, "unread": sorted(unread), "gap": gap, "incomplete": incomplete}
 
 
 def _same_tree(u: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], observation: Mapping[str, Any]) -> bool | None:
@@ -177,9 +198,12 @@ def _source_dimension(a: Mapping[str, Any], blocked: str | None) -> dict[str, An
     if not src:
         # a study with nothing compiled or run on record is not one whose sources can be called identical
         return _dimension("INDETERMINATE", ["no-source-input-recorded"])
-    reasons = ["incomplete-inventory"] if a["incomplete"] else []
+    reasons = ["incomplete-inventory"] if a["gap"] else []
+    reasons += ["imports-of-a-recorded-source-were-not-read"] if a["unread"] else []
+    reasons += ["pinned-commit-not-in-the-store"] if any(r["pinned"] == "UNAVAILABLE" for r in src) else []
     reasons += ["recorded-digest-is-not-the-pinned-source"] if any(r["pinned"] == "MISMATCH" for r in src) else []
     reasons += ["pinned-source-missing"] if any(r["pinned"] == "MISSING" for r in src) else []
+    reasons += ["pinned-source-unreadable"] if any(r["pinned"] == "UNREADABLE" for r in src) else []
     reasons += ["target-object-unreadable"] if any(r["status"] in UNKNOWN for r in src) else []
     if reasons:
         return _dimension("INDETERMINATE", reasons)
@@ -210,8 +234,10 @@ def _document_dimension(a: Mapping[str, Any], statements: Sequence[Mapping[str, 
     if blocked:
         return _dimension("INDETERMINATE", [blocked])
     reasons = ["incomplete-inventory"] if any(r["category"] not in CATEGORIES for r in a["rows"]) else []
+    reasons += ["pinned-commit-not-in-the-store"] if any(r["pinned"] == "UNAVAILABLE" for r in doc) else []
     reasons += ["recorded-digest-is-not-the-pinned-source"] if any(r["pinned"] == "MISMATCH" for r in doc) else []
     reasons += ["pinned-source-missing"] if any(r["pinned"] == "MISSING" for r in doc) else []
+    reasons += ["pinned-source-unreadable"] if any(r["pinned"] == "UNREADABLE" for r in doc) else []
     reasons += ["target-object-unreadable"] if any(r["status"] in UNKNOWN for r in doc) else []
     if reasons:
         return _dimension("INDETERMINATE", reasons)
@@ -247,15 +273,18 @@ def _reproduction_dimension(s: Mapping[str, Any], execution: Mapping[str, Any] |
     run = (execution or {}).get("studies", {}).get(s["id"])
     if run is not None:
         harness = inventory.get("harness", {}).get("setSha512")
-        if harness is not None and (execution or {}).get("harnessSetSha512") != harness:
+        expected = inventory.get("runRecords")
+        if not harness or not expected:
+            # nothing says which harness a run must be by, or which records it must write: no record can be accepted
+            return _dimension("UNAVAILABLE", ["the-inventory-does-not-say-what-a-run-is"])
+        if (execution or {}).get("harnessSetSha512") != harness:
             return _dimension("UNAVAILABLE", ["run-record-names-another-harness"])
         if run.get("sealedPackageIdentity") != s["package"]["identity"]:
             return _dimension("UNAVAILABLE", ["run-record-is-not-of-this-sealed-package"])
         records = run.get("records") or []
         if not records:
             return _dimension("UNAVAILABLE", ["run-record-has-no-records"])
-        expected = inventory.get("runRecords")
-        if expected is not None and [r.get("record") for r in records] != list(expected):
+        if [r.get("record") for r in records] != list(expected):
             return _dimension("UNAVAILABLE", ["run-record-does-not-cover-what-a-run-writes"])
         if all(r.get("identical") is True for r in records):
             return _dimension(
@@ -268,23 +297,25 @@ def _reproduction_dimension(s: Mapping[str, Any], execution: Mapping[str, Any] |
         return _dimension("UNAVAILABLE", ["reproduction-records-unreadable"])
     if not sealed:
         return _dimension("NOT_RUN", ["no-reproduction-on-record"])
-    if all(r.get("allIdentical") is True and r.get("namesThisPackage", True) is True for r in sealed):
+    if all(r.get("allIdentical") is True and r.get("namesThisPackage") is True for r in sealed):
         return _dimension("PREVIOUSLY_REPRODUCED", ["sealed-reproduction-on-record"], [f"{r['kind']} in {r['package']}" for r in sealed])
     return _dimension(
         "FAILED",
         ["a-sealed-reproduction-differs"],
-        [r["package"] for r in sealed if r.get("allIdentical") is not True or r.get("namesThisPackage", True) is not True],
+        [r["package"] for r in sealed if r.get("allIdentical") is not True or r.get("namesThisPackage") is not True],
     )
 
 
-def _followers(sid: str, studies: Sequence[Mapping[str, Any]]) -> list[str]:
-    """The studies that name this one as the study they follow, directly or through another, in inventory order."""
+def _followers(sid: str, studies: Sequence[Mapping[str, Any]], accept: Callable[[str], bool] | None = None) -> list[str]:
+    """The studies that name this one as the study they follow, directly or through another, in inventory order. With
+    ``accept``, a study counts, and a chain passes through it, only if it is accepted."""
     found: set[str] = set()
     grew = True
     while grew:
         grew = False
         for t in studies:
-            if t["id"] not in found and t.get("historical", {}).get("follows") in ({sid} | found):
+            named = t.get("historical", {}).get("follows") in ({sid} | found)
+            if t["id"] not in found and named and (accept is None or accept(t["id"])):
                 found.add(t["id"])
                 grew = True
     return [t["id"] for t in studies if t["id"] in found]
@@ -303,7 +334,7 @@ def _established(
     return (
         _integrity_dimension(integrity.get(sid))["value"] == "VERIFIED"
         and not assessed[sid]["incomplete"]
-        and _reproduction_dimension(s, execution, inventory)["value"] in ("REPRODUCED", "PREVIOUSLY_REPRODUCED")
+        and _reproduction_dimension(s, execution, inventory)["value"] in REPRODUCTIONS
     )
 
 
@@ -317,10 +348,27 @@ def _remeasured(unit: Mapping[str, Any], mine: Mapping[str, Any], theirs: Mappin
     target's bytes. Documents are a separate matter, settled path by path."""
     needed = [unit, *(u for u in mine["units"] if u["id"] in unit["dependsOn"])]
     for u in needed:
-        t = _unit(theirs, u["directory"])
-        if t is None or t["sourceIdentity"] != "IDENTICAL" or not set(u["sourcePaths"]) <= set(t["sourcePaths"]):
+        t = _measured_at_the_target(theirs, u["directory"])
+        if t is None or not set(u["sourcePaths"]) <= set(t["sourcePaths"]):
             return False
     return True
+
+
+def _measured_at_the_target(theirs: Mapping[str, Any], directory: str) -> Mapping[str, Any] | None:
+    """A follower's unit of a directory, when what the follower measured there is what the target holds: the unit's own
+    sources and the sources of every unit the follower's unit calls are the target's bytes. None otherwise."""
+    t = _unit(theirs, directory)
+    if t is None or t["sourceIdentity"] != "IDENTICAL":
+        return None
+    if any(d["sourceIdentity"] != "IDENTICAL" for d in theirs["units"] if d["id"] in t["dependsOn"]):
+        return None
+    return t
+
+
+def _held(a: Mapping[str, Any]) -> set[str]:
+    """The paths a study pins with the bytes the target holds, leaving out a row that is itself in doubt (a recorded
+    digest that is not its pinned file's, or a pinned file that is missing or cannot be read)."""
+    return {r["path"] for r in a["rows"] if r["status"] == "IDENTICAL" and not r["pinned"]}
 
 
 def _changes_of(a: Mapping[str, Any], observation: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -360,26 +408,41 @@ def _conclude(
     a = assessed[s["id"]]
     units = {u["id"]: u for u in a["units"]}
     statements = _statements(s, observation) if not blocked else []
+    evidence = _integrity_dimension(integrity.get(s["id"]))
+    verified = evidence["value"] == "VERIFIED"
     dims = {
-        A: _integrity_dimension(integrity.get(s["id"])),
+        A: evidence,
         B: _source_dimension(a, blocked),
         C: _document_dimension(a, statements, blocked),
-        D: _reproduction_dimension(s, execution, inventory),
+        # a reproduction is of the sealed records: when those do not verify, none can be counted
+        D: _reproduction_dimension(s, execution, inventory)
+        if verified
+        else _dimension("UNAVAILABLE", ["the-sealed-records-are-not-verified"]),
     }
-    trusted = dims[A]["value"] == "VERIFIED"
+    # a study stands for something only when its own evidence verifies and its own records were reproduced
+    established = verified and dims[D]["value"] in REPRODUCTIONS
     changes = [] if blocked else _changes_of(a, observation)
     # what has to be measured again: a unit whose own inputs changed, and a unit that calls one
     own = [u["id"] for u in a["units"] if u["sourceIdentity"] == "CHANGED"]
     scope = sorted(set(own) | {u["id"] for u in a["units"] if any(d in own for d in u["dependsOn"])})
     # a follower that is itself established may have measured a unit's sources again, or read a document again
-    followers = [f for f in _followers(s["id"], inventory["studies"]) if _established(f, inventory, assessed, integrity, execution)]
+    followers = _followers(s["id"], inventory["studies"], lambda f: _established(f, inventory, assessed, integrity, execution))
     remeasured: dict[str, str] = {}
     reread: dict[str, str] = {}
     for follower in reversed(followers):
         theirs = assessed[follower]
-        held = {r["path"] for r in theirs["rows"] if r["status"] == "IDENTICAL"}
+        held = _held(theirs)
         remeasured.update({uid: follower for uid in scope if _remeasured(units[uid], a, theirs)})
-        reread.update({c["path"]: follower for c in changes if c["category"] == DOCUMENTARY and c["path"] in held})
+        for c in changes:
+            if c["category"] != DOCUMENTARY or c["path"] not in held:
+                continue
+            # a measurement record is compared with what a run measures: only a follower that measured that unit as it
+            # is at the target made the comparison again
+            if c["kind"] == MEASURED:
+                mine = units.get(c["unit"])  # an entry may name a unit the study does not have: it settles nothing
+                if mine is None or _measured_at_the_target(theirs, mine["directory"]) is None:
+                    continue
+            reread[c["path"]] = follower
     open_scope = [u for u in scope if u not in remeasured]
     lost = [c for c in changes if (c["unit"] not in remeasured if c["category"] in SOURCE else c["path"] not in reread)]
     open_documents = sorted({c["path"] for c in lost if c["category"] == DOCUMENTARY and c["kind"] != MEASURED})
@@ -391,8 +454,7 @@ def _conclude(
     notes, added_documents = _notes(a, assessed, comparisons, followers)
     closures = [u["id"] for u in a["units"] if u["kind"] == "closure"]
     whole = bool(open_scope) and all(c in open_scope for c in closures)
-    unlisted = any(not comparisons.get(c, {}).get("pinnedAvailable") for c in sorted({r["commit"] for r in a["rows"]}))
-    if not trusted:
+    if not verified:
         disposition = _dimension("MANUAL_REVIEW", ["historical-evidence-not-verified"])
     elif blocked:
         disposition = _dimension("MANUAL_REVIEW", [blocked])
@@ -409,8 +471,6 @@ def _conclude(
         disposition = _dimension("MANUAL_REVIEW", [reason], [c["path"] for c in missing])
     elif any(c["status"] == "MOVED" for c in lost):
         disposition = _dimension("MANUAL_REVIEW", ["recorded-input-moved"], [c["path"] for c in lost if c["status"] == "MOVED"])
-    elif unlisted:
-        disposition = _dimension("MANUAL_REVIEW", ["changes-since-the-pinned-commit-cannot-be-listed"])
     elif open_scope:
         disposition = _dimension(
             "FULL_REVALIDATION" if whole else "TARGETED_REVALIDATION", ["executable-or-compilation-inputs-changed"], open_scope
@@ -431,8 +491,8 @@ def _conclude(
     else:
         disposition = _dimension("NO_ACTION", ["nothing-this-study-depends-on-changed"])
     dims[E] = disposition
-    if not trusted or dims[B]["value"] == "INDETERMINATE":
-        # nothing is said to apply on the strength of evidence that does not verify
+    if not established or "INDETERMINATE" in (dims[B]["value"], dims[C]["value"]):
+        # nothing is said to apply on evidence that does not verify or was not reproduced, or while an input is unknown
         standing = "INDETERMINATE"
     elif dims[B]["value"] == "IDENTICAL":
         standing = "APPLICABLE"
@@ -446,7 +506,7 @@ def _conclude(
         "id": s["id"],
         "dimensions": dims,
         "standing": standing,
-        "units": [_unit_result(u, a, own, remeasured, changes, still_open, trusted) for u in a["units"]],
+        "units": [_unit_result(u, a, own, remeasured, changes, still_open, established) for u in a["units"]],
         "changes": changes,
         "revalidationScope": open_scope,
         "comparisonScope": sorted({unit_of[p] for p in compared}),
@@ -515,7 +575,7 @@ def _notes(
     """Files added since the pinned commit inside one of the study's unit directories: a contract beside the ones
     measured, or a document beside the ones read. A document that a follower pins, with the bytes it has at the target,
     is not one this study still has to be read against."""
-    pinned_there = {r["path"] for f in followers for r in assessed[f]["rows"] if r["status"] == "IDENTICAL"}
+    pinned_there = {path for f in followers for path in _held(assessed[f])}
     notes: set[str] = set()
     documents: set[str] = set()
     for u in a["units"]:
@@ -566,7 +626,10 @@ def _comparisons(inventory: Mapping[str, Any], observation: Mapping[str, Any]) -
 
 
 def _matrix(
-    inventory: Mapping[str, Any], results: Sequence[Mapping[str, Any]], assessed: Mapping[str, Mapping[str, Any]]
+    inventory: Mapping[str, Any],
+    results: Sequence[Mapping[str, Any]],
+    assessed: Mapping[str, Mapping[str, Any]],
+    established: Sequence[str],
 ) -> list[dict[str, Any]]:
     """One row for each input that differs at the target for some study evaluated. A path can be pinned with other
     bytes by different studies, so what a row says of a pin (its status and class) is said per recorded digest."""
@@ -601,7 +664,8 @@ def _matrix(
     for path in sorted(rows):
         row = rows[path]
         direct = row["directlyAffected"]
-        measured = [s["id"] for s in studies if any(r["path"] == path and r["status"] == "IDENTICAL" for r in assessed[s["id"]]["rows"])]
+        # a study is named as having measured these bytes only if it is itself established and its own pin is not in doubt
+        measured = [sid for sid in order if sid in established and path in _held(assessed[sid])]
         row["indirectlyAffected"] = [sid for sid in order if sid not in direct and any(sid in _followers(d, studies) for d in direct)]
         row["measuredAtTheTargetBy"] = measured
         row["evidenceRecords"] = list(inventory.get("recordsAffectedBy", {}).get(row["category"], []))
@@ -665,8 +729,15 @@ def evaluate(
         "execution": copy.deepcopy(execution),
         "comparisons": comparisons,
         "studies": results,
-        "matrix": _matrix(inventory, results, assessed),
+        "matrix": _matrix(
+            inventory, results, assessed, [sid for sid in ids if _established(sid, inventory, assessed, evidence, execution)]
+        ),
     }
+
+
+def evidence_verifies(inventory: Mapping[str, Any], integrity: Mapping[str, Any]) -> bool:
+    """Whether the sealed evidence of every study of the inventory verifies: each has a result, with checks, all holding."""
+    return all(_integrity_dimension(integrity.get(s["id"]))["value"] == "VERIFIED" for s in inventory["studies"])
 
 
 def verify_report(

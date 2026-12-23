@@ -1,0 +1,1373 @@
+{
+ "schema": "walletwall.quantum-lab/gen2-recovery-conformance/expectations.v1",
+ "id": "g2r04",
+ "evidenceId": "gen2-recovery-conformance-04",
+ "note": "Written and committed before the first run of any of the three plans. Each scripted call's expected answer is in its plan; here is what each question expects of which calls, which pairs of calls one second apart show a boundary, and how each quoted sentence is covered. Basis: documented (the sentences named settle it), read (the pinned source settles it and the documents do not), control (it shows that the instrument could have answered otherwise).",
+ "plans": {
+  "delayed-zero": "plan-delayed-zero.json",
+  "delayed-counted": "plan-delayed-counted.json",
+  "verifier": "plan-verifier.json"
+ },
+ "vaults": {
+  "dz": {
+   "plan": "delayed-zero",
+   "closure": "the delayed recovery closure",
+   "limit": "0",
+   "bound": "0"
+  },
+  "dc": {
+   "plan": "delayed-counted",
+   "closure": "the delayed recovery closure",
+   "limit": "2",
+   "bound": "3628800"
+  },
+  "vz": {
+   "plan": "verifier",
+   "closure": "the verifier-independent recovery closure",
+   "limit": "0",
+   "bound": "0"
+  },
+  "vc": {
+   "plan": "verifier",
+   "closure": "the verifier-independent recovery closure",
+   "limit": "2",
+   "bound": "3628800"
+  },
+  "ve": {
+   "plan": "verifier",
+   "closure": "the verifier-independent recovery closure",
+   "limit": "2",
+   "bound": "3628800"
+  }
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "text": "What happens when a legitimate recovery cancellation allowance is configured to zero?"
+  },
+  {
+   "id": "Q2",
+   "text": "Do both existing recovery implementations behave exactly as their published documentation states?"
+  },
+  {
+   "id": "Q3",
+   "text": "When the verifier is answering again, does a new recovery request receive the documented response after withdrawal, cancellation and expiry?"
+  },
+  {
+   "id": "Q4",
+   "text": "Are the documented deadline and expiry boundaries consistently implemented?"
+  }
+ ],
+ "claims": [
+  {
+   "id": "Z-1",
+   "question": "Q1",
+   "claim": "with a limit of zero, a cancellation the credential signs with the next nonce, inside its deadline, is refused as `ChallengeExhausted` at every time a request is live: one second after the initiation, in the last second before maturity, at maturity and in the last live second",
+   "basis": "documented",
+   "sentences": [
+    "T-cancelled",
+    "V-exhausted",
+    "DC-zero"
+   ],
+   "answers": {
+    "ChallengeExhausted": [
+     "dz/a1-cancellation-one-second-after-the-initiation",
+     "dz/a1-cancellation-in-the-second-of-its-deadline",
+     "dz/a1-cancellation-one-second-before-maturity",
+     "dz/a1-cancellation-at-maturity",
+     "dz/a1-cancellation-in-the-last-live-second",
+     "dz/a4-cancellation-after-an-expiry",
+     "vz/p1-cancellation-with-the-verifier-dead",
+     "vz/p1-cancellation-with-the-verifier-dead-in-the-last-live-second",
+     "vz/p2-cancellation-in-the-second-of-its-deadline",
+     "vz/p2-cancellation-one-second-before-maturity",
+     "vz/p2-cancellation-at-maturity",
+     "vz/p2-cancellation-in-the-last-live-second"
+    ]
+   }
+  },
+  {
+   "id": "Z-2",
+   "question": "Q1",
+   "claim": "the control: the same cancellations are accepted where the limit is two",
+   "basis": "control",
+   "sentences": [
+    "D-counted",
+    "V-dead-cancellation"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "dc/a1-cancellation-one-second-after-the-initiation",
+     "dc/a1-cancellation-in-the-second-of-its-deadline",
+     "dc/a1-cancellation-one-second-before-maturity",
+     "dc/a1-cancellation-at-maturity",
+     "dc/a1-cancellation-in-the-last-live-second",
+     "dc/a4-cancellation-after-an-expiry",
+     "vc/p1-cancellation-with-the-verifier-dead",
+     "vc/p1-cancellation-with-the-verifier-dead-in-the-last-live-second",
+     "vc/p2-cancellation-in-the-second-of-its-deadline",
+     "vc/p2-cancellation-one-second-before-maturity",
+     "vc/p2-cancellation-at-maturity",
+     "vc/p2-cancellation-in-the-last-live-second"
+    ]
+   }
+  },
+  {
+   "id": "Z-3",
+   "question": "Q1",
+   "claim": "with a limit of zero, a cancellation under a wrong nonce, or signed by somebody else, meets the same refusal: the limit is read before the nonce and the signature",
+   "basis": "read",
+   "sentences": [
+    "D-limit",
+    "V-zero"
+   ],
+   "answers": {
+    "ChallengeExhausted": [
+     "dz/a1-cancellation-with-the-wrong-nonce",
+     "dz/a1-cancellation-by-a-guardian",
+     "dz/a1-cancellation-by-the-incoming-credential",
+     "dz/a6-cancellation-by-the-superseded-credential",
+     "vz/p2-cancellation-with-the-wrong-nonce",
+     "vz/p2-cancellation-by-a-guardian",
+     "vz/p4-cancellation-by-the-superseded-credential"
+    ]
+   }
+  },
+  {
+   "id": "Z-4",
+   "question": "Q1",
+   "claim": "the control: where the limit is two, each of those is refused for its own fault",
+   "basis": "read",
+   "sentences": [],
+   "answers": {
+    "BadNonce": [
+     "dc/a1-cancellation-with-the-wrong-nonce",
+     "vc/p2-cancellation-with-the-wrong-nonce"
+    ],
+    "BadSignature": [
+     "dc/a1-cancellation-by-a-guardian",
+     "dc/a1-cancellation-by-the-incoming-credential",
+     "dc/a6-cancellation-by-the-superseded-credential",
+     "vc/p2-cancellation-by-a-guardian",
+     "vc/p4-cancellation-by-the-superseded-credential"
+    ]
+   }
+  },
+  {
+   "id": "Z-5",
+   "question": "Q1",
+   "claim": "a limit of zero does not change what is read before it: a cancellation past its deadline, and one with no live request, are refused for that",
+   "basis": "read",
+   "sentences": [],
+   "answers": {
+    "Expired": [
+     "dz/a1-cancellation-one-second-later",
+     "dz/a1-cancellation-at-the-expiry-past-its-deadline",
+     "vz/p2-cancellation-one-second-later",
+     "vz/p2-cancellation-at-the-expiry-past-its-deadline"
+    ],
+    "NoRecovery": [
+     "dz/a0-cancellation-with-nothing-recorded",
+     "dz/a1-cancellation-at-the-expiry",
+     "dz/a2-cancellation-of-the-withdrawn-request",
+     "dz/a5-cancellation-after-the-execution",
+     "vz/p0-cancellation-with-nothing-recorded",
+     "vz/p2-cancellation-at-the-expiry",
+     "vz/p3-cancellation-after-the-execution",
+     "vz/p4-cancellation-at-the-expiry"
+    ]
+   }
+  },
+  {
+   "id": "Z-6",
+   "question": "Q1",
+   "claim": "with a limit of zero the request is executed after its delay, in the first second it can be and in the last",
+   "basis": "documented",
+   "sentences": [
+    "V-zero",
+    "V-zero-suite",
+    "D-half-open"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "dz/a5",
+     "dz/a7",
+     "dz/a1-execution-at-maturity",
+     "dz/a1-execution-in-the-last-live-second",
+     "vz/p3",
+     "vz/p5",
+     "vz/p2-execution-in-the-last-live-second"
+    ]
+   }
+  },
+  {
+   "id": "Z-7",
+   "question": "Q1",
+   "claim": "an executed recovery gives nothing back where the limit is zero: the credential it installs cannot cancel the next request either",
+   "basis": "documented",
+   "sentences": [
+    "T-cancelled",
+    "D-epoch"
+   ],
+   "answers": {
+    "ChallengeExhausted": [
+     "dz/a6-cancellation-by-the-new-credential",
+     "vz/p4-cancellation-by-the-new-credential",
+     "vz/p4-cancellation-in-the-last-live-second"
+    ]
+   }
+  },
+  {
+   "id": "Z-8",
+   "question": "Q1",
+   "claim": "the guardians' withdrawal does not depend on the limit: it is accepted where the limit is zero, until the last live second",
+   "basis": "documented",
+   "sentences": [
+    "D-counted",
+    "D-withdraw",
+    "V-again",
+    "T-one-refusal-left"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "dz/a1-withdrawal-in-the-second-of-its-deadline",
+     "dz/a1-withdrawal-in-the-last-live-second",
+     "dz/a2",
+     "dz/a6-withdrawal",
+     "vz/p2-withdrawal-in-the-second-of-its-deadline",
+     "vz/p2-withdrawal-in-the-last-live-second",
+     "vz/p4-withdrawal"
+    ]
+   }
+  },
+  {
+   "id": "Z-9",
+   "question": "Q1",
+   "claim": "with a limit of zero and the verifier in place dead, neither refusal is accepted: the credential's meets the limit, the guardians' the dead verifier, until the last live second; and the request is executed at its maturity",
+   "basis": "documented",
+   "sentences": [
+    "V-exhausted",
+    "V-dead-withdrawal",
+    "T-dead",
+    "V-executes"
+   ],
+   "answers": {
+    "ChallengeExhausted": [
+     "vz/p1-cancellation-with-the-verifier-dead",
+     "vz/p1-cancellation-with-the-verifier-dead-in-the-last-live-second"
+    ],
+    "GuardianPqRejected(0)": [
+     "vz/p1-withdrawal-with-the-verifier-dead",
+     "vz/p1-withdrawal-with-the-verifier-dead-in-the-last-live-second"
+    ],
+    "ACCEPT": [
+     "vz/p1-execution-with-the-verifier-dead"
+    ]
+   }
+  },
+  {
+   "id": "Z-10",
+   "question": "Q1",
+   "claim": "the credential still spends while a request it cannot cancel is pending, where the verifier in place answers",
+   "basis": "documented",
+   "sentences": [
+    "D-keeps",
+    "V-again"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "dz/a1-spend-while-pending",
+     "vz/p2-spend-in-the-second-of-its-deadline",
+     "vz/p2-spend-at-maturity"
+    ]
+   }
+  },
+  {
+   "id": "Z-11",
+   "question": "Q1",
+   "claim": "a limit of zero answers as a spent count does: a third cancellation at a limit of two is refused by the same name, valid or not, and an executed recovery gives that count back, which is what a limit of zero never has",
+   "basis": "documented",
+   "sentences": [
+    "D-spent-first",
+    "D-after",
+    "DC-spent",
+    "D-resets",
+    "D-nonce"
+   ],
+   "answers": {
+    "ChallengeExhausted": [
+     "dc/k5-third-cancellation",
+     "dc/k5-third-cancellation-with-the-wrong-nonce",
+     "dc/k5-third-cancellation-by-a-guardian",
+     "ve/e13-cancellation-with-the-count-spent",
+     "ve/e14-cancellation-with-the-count-spent"
+    ],
+    "ACCEPT": [
+     "dc/k2",
+     "dc/k4",
+     "dc/k5-withdrawal",
+     "dc/k6",
+     "dc/k7-cancellation-by-the-new-credential"
+    ],
+    "BadNonce": [
+     "dc/k7-cancellation-with-nonce-zero"
+    ]
+   }
+  },
+  {
+   "id": "A-1",
+   "question": "Q3",
+   "claim": "while a replacing request is live, a new request of either kind is refused as `RecoveryLive`, the verifier in place dead or answering, until the last live second",
+   "basis": "documented",
+   "sentences": [
+    "V-live",
+    "V-second",
+    "T-live"
+   ],
+   "answers": {
+    "RecoveryLive": [
+     "vz/p1-second-replacing-initiation-with-the-verifier-dead",
+     "vz/p1-second-ordinary-initiation-with-the-verifier-dead",
+     "vz/p2-second-replacing-initiation",
+     "vz/p2-second-ordinary-initiation",
+     "vz/p2-second-replacing-initiation-in-the-last-live-second",
+     "vz/p2-second-ordinary-initiation-in-the-last-live-second",
+     "vc/p1-second-replacing-initiation-with-the-verifier-dead",
+     "vc/p1-second-ordinary-initiation-with-the-verifier-dead",
+     "vc/p2-second-replacing-initiation",
+     "vc/p2-second-ordinary-initiation",
+     "vc/p2-second-replacing-initiation-in-the-last-live-second",
+     "vc/p2-second-ordinary-initiation-in-the-last-live-second",
+     "ve/e2-replacing-initiation",
+     "ve/e2-ordinary-initiation",
+     "ve/e14-replacing-initiation-in-the-last-live-second",
+     "ve/e14-ordinary-initiation-in-the-last-live-second",
+     "ve/e15-the-same-initiation-in-the-last-live-second"
+    ]
+   }
+  },
+  {
+   "id": "A-2",
+   "question": "Q3",
+   "claim": "once the request has been withdrawn, cancelled or has expired, and the verifier in place answers, a replacing initiation is refused as `VerifierAvailable`, whether the verifier answered again before the request ended or after",
+   "basis": "documented",
+   "sentences": [
+    "V-ended",
+    "T-ended",
+    "V-second-ended"
+   ],
+   "answers": {
+    "VerifierAvailable": [
+     "ve/e3-replacing-initiation",
+     "ve/e7-replacing-initiation",
+     "ve/e11-the-same-initiation-sent-again",
+     "ve/e14-the-same-initiation-at-the-expiry",
+     "ve/e16-the-same-initiation-sent-again",
+     "vz/p2-second-replacing-initiation-at-the-expiry",
+     "vc/p2-second-replacing-initiation-at-the-expiry"
+    ]
+   }
+  },
+  {
+   "id": "A-3",
+   "question": "Q3",
+   "claim": "the control: the same bytes are accepted where the verifier in place does not answer, so nothing else about the call refuses it",
+   "basis": "control",
+   "sentences": [
+    "V-opens",
+    "V-window-closes"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "ve/e4-the-same-initiation-sent-again",
+     "ve/e8-the-same-initiation-sent-again",
+     "ve/e10-replacing-initiation",
+     "ve/e15-the-same-initiation-at-the-expiry"
+    ]
+   }
+  },
+  {
+   "id": "A-4",
+   "question": "Q3",
+   "claim": "in the same states an ordinary initiation is accepted: the ordinary path is the one open under a verifier that answers",
+   "basis": "documented",
+   "sentences": [
+    "V-ordinary",
+    "V-initiate"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "ve/e3-ordinary-initiation",
+     "ve/e7-ordinary-initiation",
+     "ve/e11-ordinary-initiation",
+     "ve/e14-the-same-ordinary-initiation-at-the-expiry",
+     "ve/e16-the-same-ordinary-initiation-sent-again",
+     "ve/e17",
+     "vz/p2-second-ordinary-initiation-at-the-expiry",
+     "vc/p2-second-ordinary-initiation-at-the-expiry"
+    ]
+   }
+  },
+  {
+   "id": "A-5",
+   "question": "Q3",
+   "claim": "the control on the verifier: beside each of those answers a spend is accepted where it answers and refused where it does not",
+   "basis": "control",
+   "sentences": [
+    "V-again",
+    "V-stranded"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "ve/e2-spend",
+     "ve/e3-spend",
+     "ve/e7-spend",
+     "ve/e11-spend",
+     "ve/e14-spend-at-the-expiry",
+     "ve/e16-spend"
+    ],
+    "PqRejected": [
+     "ve/e0-spend",
+     "ve/e4-spend",
+     "ve/e8-spend",
+     "ve/e15-spend-at-the-expiry"
+    ]
+   }
+  },
+  {
+   "id": "A-6",
+   "question": "Q3",
+   "claim": "with no request before it, or after an executed one, a replacing initiation under a verifier that answers is refused by the same name",
+   "basis": "documented",
+   "sentences": [
+    "V-refused-whatever",
+    "V-available",
+    "V-shut"
+   ],
+   "answers": {
+    "VerifierAvailable": [
+     "vz/p3-replacing-initiation",
+     "vc/p3-replacing-initiation"
+    ]
+   }
+  },
+  {
+   "id": "A-7",
+   "question": "Q3",
+   "claim": "a replacing request recorded while the verifier was dead is executed although the verifier in place answers again, and replaces it",
+   "basis": "documented",
+   "sentences": [
+    "V-executes",
+    "V-asks-nothing",
+    "V-not-again",
+    "V-atomic"
+   ],
+   "answers": {
+    "ACCEPT": [
+     "vz/p2-spend-at-maturity",
+     "vz/p3",
+     "vz/p3-spend-by-the-new-credential",
+     "vc/p2-spend-at-maturity",
+     "vc/p3",
+     "vc/p3-spend-by-the-new-credential"
+    ]
+   }
+  }
+ ],
+ "twins": [
+  {
+   "zero": "dz",
+   "counted": "dc"
+  },
+  {
+   "zero": "vz",
+   "counted": "vc"
+  }
+ ],
+ "endings": [
+  {
+   "vault": "ve",
+   "ending": "the guardians' withdrawal",
+   "verifierAnswersAgain": "before it",
+   "replacing": "e3-replacing-initiation",
+   "ordinary": "e3-ordinary-initiation",
+   "spend": "e3-spend",
+   "sameBytesUnderADeadVerifier": "e4-the-same-initiation-sent-again"
+  },
+  {
+   "vault": "ve",
+   "ending": "the credential's cancellation",
+   "verifierAnswersAgain": "before it",
+   "replacing": "e7-replacing-initiation",
+   "ordinary": "e7-ordinary-initiation",
+   "spend": "e7-spend",
+   "sameBytesUnderADeadVerifier": "e8-the-same-initiation-sent-again"
+  },
+  {
+   "vault": "ve",
+   "ending": "the credential's cancellation",
+   "verifierAnswersAgain": "after it",
+   "replacing": "e11-the-same-initiation-sent-again",
+   "ordinary": "e11-ordinary-initiation",
+   "spend": "e11-spend",
+   "sameBytesUnderADeadVerifier": "e10-replacing-initiation"
+  },
+  {
+   "vault": "ve",
+   "ending": "the expiry",
+   "verifierAnswersAgain": "before it",
+   "replacing": "e14-the-same-initiation-at-the-expiry",
+   "ordinary": "e14-the-same-ordinary-initiation-at-the-expiry",
+   "spend": "e14-spend-at-the-expiry",
+   "sameBytesUnderADeadVerifier": "e15-the-same-initiation-at-the-expiry"
+  },
+  {
+   "vault": "ve",
+   "ending": "the expiry",
+   "verifierAnswersAgain": "after it",
+   "replacing": "e16-the-same-initiation-sent-again",
+   "ordinary": "e16-the-same-ordinary-initiation-sent-again",
+   "spend": "e16-spend",
+   "sameBytesUnderADeadVerifier": "e15-the-same-initiation-at-the-expiry"
+  }
+ ],
+ "boundaries": [
+  {
+   "edge": "deadline",
+   "vault": "dz",
+   "function": "spend",
+   "before": "a0-spend-in-the-second-of-its-deadline",
+   "after": "a0-spend-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dz",
+   "function": "initiateRecovery",
+   "before": "a0-initiation-in-the-second-of-its-deadline",
+   "after": "a0-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dz",
+   "function": "rotateGuardians",
+   "before": "a0-roster-in-the-second-of-its-deadline",
+   "after": "a0-roster-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dz",
+   "function": "cancelRecovery",
+   "before": "a1-cancellation-in-the-second-of-its-deadline",
+   "after": "a1-cancellation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dz",
+   "function": "cancelRecoveryByQuorum",
+   "before": "a1-withdrawal-in-the-second-of-its-deadline",
+   "after": "a1-withdrawal-one-second-later"
+  },
+  {
+   "edge": "maturity",
+   "vault": "dz",
+   "function": "executeRecovery",
+   "before": "a1-execution-one-second-before-maturity",
+   "after": "a1-execution-at-maturity"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dz",
+   "function": "executeRecovery",
+   "before": "a1-execution-in-the-last-live-second",
+   "after": "a1-execution-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dz",
+   "function": "cancelRecovery",
+   "before": "a1-cancellation-in-the-last-live-second",
+   "after": "a1-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dz",
+   "function": "cancelRecoveryByQuorum",
+   "before": "a1-withdrawal-in-the-last-live-second",
+   "after": "a1-withdrawal-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dz",
+   "function": "initiateRecovery",
+   "before": "a1-second-initiation-in-the-last-live-second",
+   "after": "a1-second-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dz",
+   "function": "rotateGuardians",
+   "before": "a1-roster-seating-the-incoming-credential-in-the-last-live-second",
+   "after": "a1-roster-seating-the-incoming-credential-at-the-expiry"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dc",
+   "function": "spend",
+   "before": "a0-spend-in-the-second-of-its-deadline",
+   "after": "a0-spend-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dc",
+   "function": "initiateRecovery",
+   "before": "a0-initiation-in-the-second-of-its-deadline",
+   "after": "a0-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dc",
+   "function": "rotateGuardians",
+   "before": "a0-roster-in-the-second-of-its-deadline",
+   "after": "a0-roster-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dc",
+   "function": "cancelRecovery",
+   "before": "a1-cancellation-in-the-second-of-its-deadline",
+   "after": "a1-cancellation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "dc",
+   "function": "cancelRecoveryByQuorum",
+   "before": "a1-withdrawal-in-the-second-of-its-deadline",
+   "after": "a1-withdrawal-one-second-later"
+  },
+  {
+   "edge": "maturity",
+   "vault": "dc",
+   "function": "executeRecovery",
+   "before": "a1-execution-one-second-before-maturity",
+   "after": "a1-execution-at-maturity"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dc",
+   "function": "executeRecovery",
+   "before": "a1-execution-in-the-last-live-second",
+   "after": "a1-execution-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dc",
+   "function": "cancelRecovery",
+   "before": "a1-cancellation-in-the-last-live-second",
+   "after": "a1-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dc",
+   "function": "cancelRecoveryByQuorum",
+   "before": "a1-withdrawal-in-the-last-live-second",
+   "after": "a1-withdrawal-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dc",
+   "function": "initiateRecovery",
+   "before": "a1-second-initiation-in-the-last-live-second",
+   "after": "a1-second-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "dc",
+   "function": "rotateGuardians",
+   "before": "a1-roster-seating-the-incoming-credential-in-the-last-live-second",
+   "after": "a1-roster-seating-the-incoming-credential-at-the-expiry"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vz",
+   "function": "spend",
+   "before": "p2-spend-in-the-second-of-its-deadline",
+   "after": "p2-spend-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vz",
+   "function": "initiateRecovery",
+   "before": "p3-ordinary-initiation-in-the-second-of-its-deadline",
+   "after": "p3-ordinary-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vz",
+   "function": "initiateVerifierRecovery",
+   "before": "p0-replacing-initiation-in-the-second-of-its-deadline",
+   "after": "p0-replacing-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vz",
+   "function": "cancelRecovery",
+   "before": "p2-cancellation-in-the-second-of-its-deadline",
+   "after": "p2-cancellation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vz",
+   "function": "cancelRecoveryByQuorum",
+   "before": "p2-withdrawal-in-the-second-of-its-deadline",
+   "after": "p2-withdrawal-one-second-later"
+  },
+  {
+   "edge": "maturity",
+   "vault": "vz",
+   "function": "executeRecovery",
+   "before": "p2-execution-one-second-before-maturity",
+   "after": "p3"
+  },
+  {
+   "edge": "maturity",
+   "vault": "vz",
+   "function": "executeRecovery",
+   "before": "p4-execution-one-second-before-maturity",
+   "after": "p4-execution-at-maturity"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "executeRecovery",
+   "before": "p2-execution-in-the-last-live-second",
+   "after": "p2-execution-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "cancelRecovery",
+   "before": "p2-cancellation-in-the-last-live-second",
+   "after": "p2-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "cancelRecovery",
+   "before": "p4-cancellation-in-the-last-live-second",
+   "after": "p4-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "cancelRecoveryByQuorum",
+   "before": "p2-withdrawal-in-the-last-live-second",
+   "after": "p2-withdrawal-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "initiateVerifierRecovery",
+   "before": "p2-second-replacing-initiation-in-the-last-live-second",
+   "after": "p2-second-replacing-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vz",
+   "function": "initiateRecovery",
+   "before": "p2-second-ordinary-initiation-in-the-last-live-second",
+   "after": "p2-second-ordinary-initiation-at-the-expiry"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vc",
+   "function": "spend",
+   "before": "p2-spend-in-the-second-of-its-deadline",
+   "after": "p2-spend-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vc",
+   "function": "initiateRecovery",
+   "before": "p3-ordinary-initiation-in-the-second-of-its-deadline",
+   "after": "p3-ordinary-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vc",
+   "function": "initiateVerifierRecovery",
+   "before": "p0-replacing-initiation-in-the-second-of-its-deadline",
+   "after": "p0-replacing-initiation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vc",
+   "function": "cancelRecovery",
+   "before": "p2-cancellation-in-the-second-of-its-deadline",
+   "after": "p2-cancellation-one-second-later"
+  },
+  {
+   "edge": "deadline",
+   "vault": "vc",
+   "function": "cancelRecoveryByQuorum",
+   "before": "p2-withdrawal-in-the-second-of-its-deadline",
+   "after": "p2-withdrawal-one-second-later"
+  },
+  {
+   "edge": "maturity",
+   "vault": "vc",
+   "function": "executeRecovery",
+   "before": "p2-execution-one-second-before-maturity",
+   "after": "p3"
+  },
+  {
+   "edge": "maturity",
+   "vault": "vc",
+   "function": "executeRecovery",
+   "before": "p4-execution-one-second-before-maturity",
+   "after": "p4-execution-at-maturity"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "executeRecovery",
+   "before": "p2-execution-in-the-last-live-second",
+   "after": "p2-execution-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "cancelRecovery",
+   "before": "p2-cancellation-in-the-last-live-second",
+   "after": "p2-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "cancelRecovery",
+   "before": "p4-cancellation-in-the-last-live-second",
+   "after": "p4-cancellation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "cancelRecoveryByQuorum",
+   "before": "p2-withdrawal-in-the-last-live-second",
+   "after": "p2-withdrawal-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "initiateVerifierRecovery",
+   "before": "p2-second-replacing-initiation-in-the-last-live-second",
+   "after": "p2-second-replacing-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "vc",
+   "function": "initiateRecovery",
+   "before": "p2-second-ordinary-initiation-in-the-last-live-second",
+   "after": "p2-second-ordinary-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "ve",
+   "function": "initiateVerifierRecovery",
+   "before": "e14-replacing-initiation-in-the-last-live-second",
+   "after": "e14-the-same-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "ve",
+   "function": "initiateRecovery",
+   "before": "e14-ordinary-initiation-in-the-last-live-second",
+   "after": "e14-the-same-ordinary-initiation-at-the-expiry"
+  },
+  {
+   "edge": "expiry",
+   "vault": "ve",
+   "function": "initiateVerifierRecovery",
+   "before": "e15-the-same-initiation-in-the-last-live-second",
+   "after": "e15-the-same-initiation-at-the-expiry"
+  }
+ ],
+ "coverage": [
+  {
+   "sentence": "D-window",
+   "how": "state"
+  },
+  {
+   "sentence": "D-counted",
+   "how": "state"
+  },
+  {
+   "sentence": "D-reset",
+   "how": "state"
+  },
+  {
+   "sentence": "D-bound",
+   "how": "state"
+  },
+  {
+   "sentence": "D-seconds",
+   "how": "state"
+  },
+  {
+   "sentence": "D-nonce",
+   "how": "state"
+  },
+  {
+   "sentence": "D-standing",
+   "how": "state",
+   "record": {
+    "study": "gen2-stateful-conformance-03",
+    "steps": [
+     "recovery/r12-classical-cancel-still-beyond-the-limit",
+     "recovery/r12b-classical-cancel-after-an-expiry"
+    ]
+   },
+   "note": "an expiry with a count already spent is made in the verifier-independent closure only; in the delayed one it is on record"
+  },
+  {
+   "sentence": "D-after",
+   "how": "steps",
+   "steps": [
+    "dc/k5-third-cancellation",
+    "dc/k6"
+   ]
+  },
+  {
+   "sentence": "D-count-runs-out",
+   "how": "steps",
+   "steps": [
+    "dc/k4",
+    "dc/k5-third-cancellation"
+   ]
+  },
+  {
+   "sentence": "D-epoch",
+   "how": "steps",
+   "steps": [
+    "dc/k6",
+    "dc/k7-cancellation-by-the-new-credential"
+   ]
+  },
+  {
+   "sentence": "D-resets",
+   "how": "steps",
+   "steps": [
+    "dc/k6",
+    "dc/k7-cancellation-by-the-new-credential"
+   ]
+  },
+  {
+   "sentence": "D-expiry",
+   "how": "steps",
+   "steps": [
+    "dz/a1-execution-in-the-last-live-second",
+    "dz/a1-execution-at-the-expiry",
+    "dz/a1-cancellation-in-the-last-live-second",
+    "dz/a1-cancellation-at-the-expiry",
+    "dz/a1-withdrawal-in-the-last-live-second",
+    "dz/a1-withdrawal-at-the-expiry",
+    "dz/a1-second-initiation-in-the-last-live-second",
+    "dz/a1-second-initiation-at-the-expiry",
+    "dz/a1-roster-seating-the-incoming-credential-in-the-last-live-second",
+    "dz/a1-roster-seating-the-incoming-credential-at-the-expiry",
+    "dc/a1-execution-in-the-last-live-second",
+    "dc/a1-execution-at-the-expiry",
+    "dc/a1-cancellation-in-the-last-live-second",
+    "dc/a1-cancellation-at-the-expiry",
+    "dc/a1-withdrawal-in-the-last-live-second",
+    "dc/a1-withdrawal-at-the-expiry",
+    "dc/a1-second-initiation-in-the-last-live-second",
+    "dc/a1-second-initiation-at-the-expiry",
+    "dc/a1-roster-seating-the-incoming-credential-in-the-last-live-second",
+    "dc/a1-roster-seating-the-incoming-credential-at-the-expiry"
+   ]
+  },
+  {
+   "sentence": "D-upper",
+   "how": "steps",
+   "steps": [
+    "dc/k2"
+   ],
+   "note": "one cancellation in the last live second"
+  },
+  {
+   "sentence": "D-recovered",
+   "how": "steps",
+   "steps": [
+    "dz/a5",
+    "dz/a5-spend-by-the-new-credential",
+    "dc/a5",
+    "dc/a5-spend-by-the-new-credential"
+   ]
+  },
+  {
+   "sentence": "D-superseded",
+   "how": "steps",
+   "steps": [
+    "dc/k1",
+    "dc/k6",
+    "dc/k6-spend-by-the-new-credential"
+   ],
+   "record": {
+    "study": "gen2-stateful-conformance-03",
+    "steps": [
+     "recovery/r2-superseded-guardians-cancel",
+     "recovery/r4b-superseded-guardians-cancel"
+    ]
+   },
+   "note": "the first credential, superseded twice over, is appointed again; a superseded roster is on record"
+  },
+  {
+   "sentence": "D-same-block",
+   "how": "not measured",
+   "note": "the runner mines every call at a later second than the one before, so no request is cancelled in the second of its initiation"
+  },
+  {
+   "sentence": "D-limit",
+   "how": "not measured",
+   "note": "a limit of five: no lab study deploys one. The limit of zero is measured here"
+  },
+  {
+   "sentence": "D-only",
+   "how": "on record",
+   "record": {
+    "study": "gen2-stateful-conformance-03",
+    "steps": [
+     "recovery/r6-classical-cancel-by-the-superseded-credential",
+     "recovery/r14c-cancellation-signed-for-the-withdrawn-request"
+    ]
+   },
+   "note": "a signature by the superseded credential and a cancellation signed for another request; an outsider's cancellation is in no lab record"
+  },
+  {
+   "sentence": "D-survives",
+   "how": "on record",
+   "record": {
+    "study": "gen2-stateful-conformance-03",
+    "steps": [
+     "recovery/r2",
+     "recovery/r3",
+     "recovery/r4b"
+    ]
+   },
+   "note": "the execution of a request after a roster replacement; here the replacement alone is made"
+  },
+  {
+   "sentence": "D-expired",
+   "how": "read",
+   "note": "that an executed request is deleted: the closure's request is read only while it is active"
+  },
+  {
+   "sentence": "V-kept",
+   "how": "steps",
+   "steps": [
+    "vz/p2-execution-one-second-before-maturity",
+    "vz/p2-execution-in-the-last-live-second",
+    "vz/p2-execution-at-the-expiry",
+    "vz/p2-second-ordinary-initiation",
+    "vc/p2-execution-one-second-before-maturity",
+    "vc/p2-execution-in-the-last-live-second",
+    "vc/p2-execution-at-the-expiry",
+    "vc/p2-second-ordinary-initiation"
+   ]
+  },
+  {
+   "sentence": "V-kept-counted",
+   "how": "on record",
+   "record": {
+    "study": "gen2-verifier-conformance-02",
+    "steps": [
+     "ra/b11-third-classical-cancellation",
+     "ra/b12",
+     "ra/b14-cancellation-by-the-installed-credential"
+    ]
+   }
+  },
+  {
+   "sentence": "V-atomic",
+   "how": "state"
+  },
+  {
+   "sentence": "V-only-execution",
+   "how": "state",
+   "note": "for the calls made here"
+  },
+  {
+   "sentence": "V-shut",
+   "how": "steps",
+   "steps": [
+    "ve/e3-replacing-initiation",
+    "ve/e7-replacing-initiation",
+    "ve/e16-the-same-initiation-sent-again"
+   ]
+  },
+  {
+   "sentence": "V-not-again",
+   "how": "steps",
+   "steps": [
+    "vz/p2-spend-at-maturity",
+    "vz/p3",
+    "vc/p2-spend-at-maturity",
+    "vc/p3"
+   ]
+  },
+  {
+   "sentence": "V-one-refusal-left",
+   "how": "on record",
+   "record": {
+    "study": "gen2-verifier-conformance-02",
+    "steps": [
+     "ra/b11a-classical-cancellation-with-the-count-spent",
+     "ra/b11a-quorum-withdrawal"
+    ]
+   },
+   "note": "with the count spent; here with a limit of zero"
+  },
+  {
+   "sentence": "V-second",
+   "how": "steps",
+   "steps": [
+    "vz/p1-second-replacing-initiation-with-the-verifier-dead",
+    "vz/p1-second-ordinary-initiation-with-the-verifier-dead",
+    "vz/p2-second-replacing-initiation",
+    "vz/p2-second-ordinary-initiation",
+    "vc/p1-second-replacing-initiation-with-the-verifier-dead",
+    "vc/p1-second-ordinary-initiation-with-the-verifier-dead",
+    "vc/p2-second-replacing-initiation",
+    "vc/p2-second-ordinary-initiation"
+   ]
+  },
+  {
+   "sentence": "V-second-ended",
+   "how": "steps",
+   "steps": [
+    "ve/e3-replacing-initiation",
+    "ve/e14-the-same-initiation-at-the-expiry"
+   ],
+   "note": "the sentence names a withdrawal and an expiry; the credential's cancellation is in V-ended"
+  },
+  {
+   "sentence": "V-zero-suite",
+   "how": "steps",
+   "steps": [
+    "vz/p2-cancellation-at-maturity",
+    "vz/p3"
+   ]
+  },
+  {
+   "sentence": "V-nonce",
+   "how": "on record",
+   "record": {
+    "study": "gen2-verifier-conformance-02",
+    "steps": [
+     "ra/b14-cancellation-with-nonce-zero",
+     "ra/b14-cancellation-by-the-installed-credential"
+    ]
+   },
+   "note": "that the nonce goes on after an executed recovery"
+  },
+  {
+   "sentence": "V-no-argument",
+   "how": "read",
+   "note": "no call here is refused as `BadIncomingSignature` or `IncomingPqRejected`"
+  },
+  {
+   "sentence": "T-expires",
+   "how": "steps",
+   "steps": [
+    "dz/a1-execution-at-the-expiry",
+    "dz/a1-second-initiation-at-the-expiry",
+    "dc/a1-execution-at-the-expiry",
+    "dc/a1-second-initiation-at-the-expiry",
+    "vz/p2-execution-at-the-expiry",
+    "vz/p2-second-ordinary-initiation-at-the-expiry",
+    "vc/p2-execution-at-the-expiry",
+    "vc/p2-second-ordinary-initiation-at-the-expiry"
+   ]
+  },
+  {
+   "sentence": "T-live",
+   "how": "steps",
+   "steps": [
+    "vz/p1-second-replacing-initiation-with-the-verifier-dead",
+    "vz/p1-second-ordinary-initiation-with-the-verifier-dead",
+    "vz/p2-second-replacing-initiation",
+    "vz/p2-second-ordinary-initiation",
+    "vz/p2-second-replacing-initiation-past-its-deadline",
+    "vz/p2-second-ordinary-initiation-past-its-deadline",
+    "vc/p1-second-replacing-initiation-with-the-verifier-dead",
+    "vc/p1-second-ordinary-initiation-with-the-verifier-dead",
+    "vc/p2-second-replacing-initiation",
+    "vc/p2-second-ordinary-initiation",
+    "vc/p2-second-replacing-initiation-past-its-deadline",
+    "vc/p2-second-ordinary-initiation-past-its-deadline"
+   ]
+  },
+  {
+   "sentence": "T-ended",
+   "how": "steps",
+   "steps": [
+    "ve/e3-replacing-initiation",
+    "ve/e7-replacing-initiation",
+    "ve/e14-the-same-initiation-at-the-expiry"
+   ]
+  },
+  {
+   "sentence": "T-roster",
+   "how": "steps",
+   "steps": [
+    "dz/a1-roster-while-pending",
+    "dz/a1-roster-seating-the-incoming-credential-in-the-last-live-second",
+    "dc/a1-roster-while-pending",
+    "dc/a1-roster-seating-the-incoming-credential-in-the-last-live-second"
+   ],
+   "record": {
+    "study": "gen2-stateful-conformance-03",
+    "steps": [
+     "recovery/r2",
+     "recovery/r3"
+    ]
+   },
+   "note": "that the request then executes is on record"
+  },
+  {
+   "sentence": "T-only-execution",
+   "how": "state",
+   "note": "for the calls made here"
+  },
+  {
+   "sentence": "T-one-refusal-left",
+   "how": "steps",
+   "steps": [
+    "vz/p2-cancellation-in-the-last-live-second",
+    "vz/p2-withdrawal-in-the-last-live-second"
+   ]
+  },
+  {
+   "sentence": "T-dead",
+   "how": "steps",
+   "steps": [
+    "vz/p1-withdrawal-with-the-verifier-dead",
+    "vz/p1-withdrawal-with-the-verifier-dead-in-the-last-live-second",
+    "vc/p1-withdrawal-with-the-verifier-dead",
+    "vc/p1-withdrawal-with-the-verifier-dead-in-the-last-live-second"
+   ]
+  },
+  {
+   "sentence": "T-dead-regret",
+   "how": "steps",
+   "steps": [
+    "vc/p1-cancellation-with-the-verifier-dead",
+    "vz/p1-cancellation-with-the-verifier-dead"
+   ],
+   "note": "a counted number of times, which a limit of zero makes none"
+  },
+  {
+   "sentence": "T-known-answer",
+   "how": "assumption",
+   "note": "the switchable fixture answers everything while on and nothing while off; a verifier that answers its known answer and refuses the rest is not put in place here"
+  },
+  {
+   "sentence": "T-clock",
+   "how": "assumption",
+   "note": "the simulated chain's clock is set by the runner, second by second"
+  },
+  {
+   "sentence": "DC-spent",
+   "how": "steps",
+   "steps": [
+    "dc/k5-third-cancellation"
+   ]
+  },
+  {
+   "sentence": "DC-time",
+   "how": "steps",
+   "steps": [
+    "dz/a0-spend-in-the-second-of-its-deadline",
+    "dz/a0-spend-one-second-later",
+    "dz/a0-initiation-in-the-second-of-its-deadline",
+    "dz/a0-initiation-one-second-later",
+    "dz/a0-roster-in-the-second-of-its-deadline",
+    "dz/a0-roster-one-second-later",
+    "dz/a1-cancellation-in-the-second-of-its-deadline",
+    "dz/a1-cancellation-one-second-later",
+    "dz/a1-withdrawal-in-the-second-of-its-deadline",
+    "dz/a1-withdrawal-one-second-later",
+    "dc/a0-spend-in-the-second-of-its-deadline",
+    "dc/a0-spend-one-second-later",
+    "dc/a0-initiation-in-the-second-of-its-deadline",
+    "dc/a0-initiation-one-second-later",
+    "dc/a0-roster-in-the-second-of-its-deadline",
+    "dc/a0-roster-one-second-later",
+    "dc/a1-cancellation-in-the-second-of-its-deadline",
+    "dc/a1-cancellation-one-second-later",
+    "dc/a1-withdrawal-in-the-second-of-its-deadline",
+    "dc/a1-withdrawal-one-second-later"
+   ]
+  },
+  {
+   "sentence": "DC-zero",
+   "how": "steps",
+   "steps": [
+    "dz/a1-cancellation-one-second-after-the-initiation",
+    "dz/a1-cancellation-in-the-second-of-its-deadline",
+    "dz/a1-cancellation-one-second-before-maturity",
+    "dz/a1-cancellation-at-maturity",
+    "dz/a1-cancellation-in-the-last-live-second",
+    "dz/a4-cancellation-after-an-expiry"
+   ]
+  },
+  {
+   "sentence": "DC-live",
+   "how": "read",
+   "note": "the public view `recoveryIsLive` is not called; the functions that use it are measured on both sides of the expiry"
+  },
+  {
+   "sentence": "VC-replaced",
+   "how": "says more",
+   "steps": [
+    "vz/p2-spend-at-maturity",
+    "vz/p3",
+    "vc/p2-spend-at-maturity",
+    "vc/p3"
+   ],
+   "note": "the path does not open while the verifier in place answers; a request opened while it was dead replaces it although it answers again"
+  },
+  {
+   "sentence": "VC-cancel",
+   "how": "says more",
+   "steps": [
+    "vz/p1-cancellation-with-the-verifier-dead"
+   ],
+   "note": "it needs no verifier; it works while a cancellation is left, and with a limit of zero none is"
+  },
+  {
+   "sentence": "VC-withdraw",
+   "how": "says more",
+   "steps": [
+    "vz/p1-withdrawal-with-the-verifier-dead",
+    "vz/p1-execution-with-the-verifier-dead",
+    "vc/p1-withdrawal-with-the-verifier-dead",
+    "vc/p1-execution-with-the-verifier-dead"
+   ],
+   "note": "the withdrawal does not succeed; the request need not expire: it can be executed"
+  }
+ ],
+ "regression": [
+  {
+   "study": "gen2-stateful-conformance-03",
+   "plan": "experiments/g2s03/plan.json",
+   "closures": "the delayed recovery closure, its guardian closure and the roster cases of stateful conformance 03",
+   "expect": "every call answered and every state reported as sealed"
+  },
+  {
+   "study": "gen2-verifier-conformance-02",
+   "plan": "experiments/g2v02/plan.json",
+   "closures": "the verifier-independent recovery closure and the verifier closure of verifier conformance 02",
+   "expect": "every call answered and every state reported as sealed"
+  }
+ ]
+}

@@ -138,6 +138,9 @@ jobs:
       - name: Gen-2 verifier conformance 02 results tables match the sealed package (Python standard library, offline)
         run: python -I tools/g2v_report.py evidence/gen2-verifier-conformance-02 research/gen2-verifier-conformance-02-results.md --check
 
+      - name: Gen-2 recovery conformance 04 results tables match the sealed package (Python standard library, offline)
+        run: python -I tools/g2r_report.py evidence/gen2-recovery-conformance-04 research/gen2-recovery-conformance-04-results.md --check
+
       - name: Gen-2 evidence continuity inventory, sealed packages, sealed reports recomputed and results tables (Python standard library, offline)
         run: |
           python -m walletwall_quantum.gec inventory --check

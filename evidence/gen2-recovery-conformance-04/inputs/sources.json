@@ -1,0 +1,108 @@
+{
+  "note": "Sources of gen2-recovery-conformance-04, as read on 2026-12-23 (UTC). Every file the harness reads, the quoted documents included, is also pinned by SHA-512 in the two Vault locks beside this list.",
+  "sources": [
+    {
+      "class": "implementation",
+      "files": [
+        {
+          "blob": "754cfd059aa8687e0943e34925d7a74199a28a5d",
+          "bytes": "33295",
+          "path": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+          "sha512": "5da9be868722617dc7086613fd551acb5ddc9db8d05b9e9d855958e9aa9e2b5cdfab76c1719c24b4cf6ad77da425444018871cd498b58f02df3aedeb26b25771"
+        },
+        {
+          "blob": "ed3a0f5405f9dfe5ea1994f5e5825d2ba3465696",
+          "bytes": "36201",
+          "path": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+          "sha512": "967dce64495bc6b755f469bbb2046536bb4e7a9fe65779e6cc718a3941e795d4cd9f9ccb17f80fd4c15c561d9f15b902504216709b5c2b2b85a08303116c06b9"
+        }
+      ],
+      "id": "S-01",
+      "status": "read; compiled and run unmodified",
+      "title": "Wallet-Wall/walletwall-vault, commit bd930014c24757731b08d77d62d16adc765432b6: the two recovery closures",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "the contracts under test; what each call is read to answer"
+    },
+    {
+      "class": "documentation",
+      "files": [
+        {
+          "blob": "67abda15972095e38a71f67a2bd213c18d314a1e",
+          "bytes": "20781",
+          "path": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+          "sha512": "fb89a5718b96e9f0917d16d0863e7b5287d4ec4bf2e08eaa1432f44256a1ef7bb5aa701eaf91806df0a8b62b67c3e9bd43c1c881f84a3e2b986f4b7cd6eee6f8"
+        },
+        {
+          "blob": "c9eff737986d68437930917c22f4a3aa28d678d5",
+          "bytes": "22147",
+          "path": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+          "sha512": "3558d6c92e6041ea21e5bd5876e34db3deeab968b3b25a47deaf3bb70e592e1c9ac53332bd4d20bacf13f350f0c25cfaa996c47129d96c2abc3dd52434a7dbd7"
+        },
+        {
+          "blob": "10b8c7d5fe7224dd95bc32b393016b67e1ea23b6",
+          "bytes": "17792",
+          "path": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+          "sha512": "d7fe04d1a4bc6beb4aabd121ef7c48c6ecebb783f596eb81f79bcc7b515d1d6c5939ff8c43e0d09eb2427a467b97a60b7895ba90db733c909ceda4abed34be2f"
+        }
+      ],
+      "id": "S-02",
+      "status": "read; 80 sentences of them, and 7 comments of the two contracts, are looked for in the pinned files by the harness",
+      "title": "Wallet-Wall/walletwall-vault, commit bd930014c24757731b08d77d62d16adc765432b6: the documents of the two closures",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "what the documents say each call is answered"
+    },
+    {
+      "class": "documentation",
+      "files": [
+        {
+          "blob": "3ec2a37d8a005d0f32ca22f30c279dce6eb1ef6b",
+          "bytes": "19752",
+          "path": "prototype/vnext-kernel/generation-2-pq-coverage/QUANTUM_LAB_VERIFIER_02_STATEFUL_03_DISPOSITION.md",
+          "sha512": "f2672ab890c34fc9545162d7a614ff253801de4974de7770c3b0c98fe9ca3c9315abf0328955762e506a3baa887eb791df4dd23686d23b68d1ecc282c0457e38"
+        }
+      ],
+      "id": "S-03",
+      "status": "read, not quoted by the harness",
+      "title": "Wallet-Wall/walletwall-vault, commit bd930014c24757731b08d77d62d16adc765432b6: the disposition of the two studies before this one",
+      "url": "https://github.com/Wallet-Wall/walletwall-vault",
+      "usedFor": "which comments of the verifier-recovery contract the Vault itself lists as overstated and leaves for an owner's decision"
+    },
+    {
+      "class": "evidence",
+      "files": [
+        {
+          "blob": "05e2209a95049ffa0585fc9febe0a2f9c702d311",
+          "bytes": "68998",
+          "path": "research/GEN2-DOCUMENTATION-REVIEW-01.md",
+          "sha512": "824dd0e70b0d5f38dd102ccb96d82f376bb76e9e826030919d8cc4d54e719bbe2263d23234f441a2e0a13990ae3ef8a072d57de87f45dd6152b82cd5830f5cb4"
+        },
+        {
+          "blob": "3a357e6702af05f4e573641c444591ef15445f6f",
+          "bytes": "29290",
+          "path": "research/GEN2-STATEFUL-CONFORMANCE-03.md",
+          "sha512": "650a167dd9aee73d2be64ce4e295a8861fcf0023ac13e40aff6cb8144b8ab0e908b9fa215984624e77c206f243595f968535fcc0ece54cd1442dd1214c2afe57"
+        },
+        {
+          "blob": "693658c8a3ff50745dabe09a092286cf4dc4c8a3",
+          "bytes": "50017",
+          "path": "research/GEN2-VERIFIER-CONFORMANCE-02.md",
+          "sha512": "ffbe2386003e40bf11e33250452736d61deb3593e1ee2982f5ae1d8be4a22618e7131d37c8d5a4da848299aee597ca48ffdf92d74a2b50b8e3dbdeef60829a75"
+        }
+      ],
+      "id": "S-04",
+      "status": "read, with the two studies' handoffs, plans and sealed records; not changed",
+      "title": "WalletWall Quantum Lab: Gen-2 documentation review 01, Gen-2 stateful conformance 03 and Gen-2 verifier conformance 02",
+      "url": "https://github.com/Wallet-Wall/walletwall-quantum-lab",
+      "usedFor": "findings N-1, N-2 and N-3; which steps are on record already; the records the regression is compared with"
+    },
+    {
+      "class": "implementation",
+      "files": [],
+      "id": "S-05",
+      "status": "used through the harness's existing pins (evm/upstream.lock.json); not measured again here",
+      "title": "ZKNoxHQ/ETHDILITHIUM, branch mldsa-65, commit 4c370bb5ff90d98e1ce8fb96f867126f0fbb9046 (MIT)",
+      "url": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "usedFor": "the verifier the vaults ask: its sources and its key expansion"
+    }
+  ]
+}

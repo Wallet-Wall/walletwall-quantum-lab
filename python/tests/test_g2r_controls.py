@@ -130,7 +130,7 @@ for c in plan["closures"]:
         rows.append({"closure": c["id"], "id": s["id"], "outcome": observed})
 out = pathlib.Path(o["--out"])
 out.mkdir(parents=True)
-(out / "world.json").write_text(json.dumps({"transitions": rows, "statements": []}))
+(out / "world.json").write_text(json.dumps({"transitions": rows, "statements": [{"id": "Q", "found": False}]}))
 """
 
 
@@ -152,7 +152,8 @@ def bench(tmp_path):
     plan = {"vault": {"commits": {"old": {"commit": "0" * 40}}}, "closures": [{"id": "x", "script": script}]}
     (tmp_path / "plan.json").write_text(json.dumps(plan), encoding="ascii")
     (tmp_path / "runner.py").write_text(RUNNER, encoding="ascii")
-    sealed = {"transitions": [{"closure": "x", "id": s["id"], "outcome": "Closed"} for s in script], "statements": [1]}
+    sealed = {"transitions": [{"closure": "x", "id": s["id"], "outcome": "Closed"} for s in script]}
+    sealed["statements"] = [{"id": "Q", "found": True}]
     (tmp_path / "sealed" / "study" / "records").mkdir(parents=True)
     (tmp_path / "sealed" / "study" / "records" / "world.json").write_text(json.dumps(sealed), encoding="ascii")
     return tmp_path
@@ -189,6 +190,8 @@ def test_controls_that_do_what_they_declare(bench):
         "calls": "2",
         "callsThatDiffer": [],
         "blocksThatDiffer": ["statements"],
+        "sentencesNoLongerFound": ["Q"],
+        "sentencesNowFound": [],
         "sameCallsAndStates": True,
     }
     # the pinned checkout is left as it was

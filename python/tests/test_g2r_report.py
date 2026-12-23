@@ -25,6 +25,7 @@ spec.loader.exec_module(REPORT)
 
 CODE = {"runtimeBytes": "16840", "vaultRecordedRuntimeBytes": "16840"}
 AGAIN = {"calls": "199", "callsThatDiffer": [], "blocksThatDiffer": ["statements"], "sameCallsAndStates": True}
+AGAIN |= {"sentencesNoLongerFound": ["R-4", "R-5"], "sentencesNowFound": ["S-1"]}
 STOPPED = {
     "plan": "experiments/g2r04/plan-verifier.json",
     "declared": "stops at vz/p1: expected ACCEPT, observed Expired",
@@ -157,7 +158,7 @@ def test_the_controls_and_the_sealed_scripts(text):
     assert "| S-1 | a fragment altered | g2r04, verifier | `vz/p1`: expected ACCEPT, observed Expired | yes |" in controls
     assert "| S-1 | a fragment altered | g2s03 | it ran to the end | yes |" in controls
     again = section(text, "The sealed studies")
-    assert "| Gen-2 stateful conformance 03 | 199 | none | `statements` | yes |" in again
+    assert "| Gen-2 stateful conformance 03 | 199 | none | `statements` | `R-4`, `R-5` | `S-1` | yes |" in again
     assert "| Gen-2 stateful conformance 03 | `records/world.json` | yes |" in again
     assert "41 of 41" in text and "1500 passed" in text
 

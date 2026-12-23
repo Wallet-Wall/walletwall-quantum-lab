@@ -590,21 +590,26 @@ def test_a_failed_check_reaches_the_questions_that_rest_on_it():
 def test_a_script_made_again_is_compared_field_by_field():
     was = {
         "transitions": [{"closure": "a", "id": "s1", "gasUsed": "5"}, {"closure": "a", "id": "s2", "gasUsed": "6"}],
-        "statements": [1],
+        "statements": [{"id": "Q-1", "found": True}, {"id": "Q-2", "found": False}, {"id": "Q-3", "found": True}],
         "keys": {},
     }
     assert analysis.compare(was, copy.deepcopy(was)) == {
         "calls": 2,
         "callsThatDiffer": [],
         "blocksThatDiffer": [],
+        "sentencesNoLongerFound": [],
+        "sentencesNowFound": [],
         "sameCallsAndStates": True,
     }
-    now = copy.deepcopy(was) | {"statements": [2]}
+    now = copy.deepcopy(was)
     now["transitions"][1]["gasUsed"] = "7"
+    now["statements"][0]["found"], now["statements"][1]["found"] = False, True
     assert analysis.compare(was, now) == {
         "calls": 2,
         "callsThatDiffer": [{"closure": "a", "id": "s2", "fields": ["gasUsed"]}],
         "blocksThatDiffer": ["statements", "transitions"],
+        "sentencesNoLongerFound": ["Q-1"],
+        "sentencesNowFound": ["Q-2"],
         "sameCallsAndStates": False,
     }
 

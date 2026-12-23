@@ -367,7 +367,7 @@ def analyze(expectations: Doc, plans: Doc, worlds: Doc) -> dict[str, Any]:
 
 def compare(sealed: Doc, now: Doc) -> dict[str, Any]:
     """The record of a sealed study's script, and of the same script made again at another pin: which blocks of the
-    two records differ, and for each call that differs, in what."""
+    two records differ, for each call that differs in what, and which quoted sentences are in their files at one pin only."""
     a, b = sealed["transitions"], now["transitions"]
     if [(r["closure"], r["id"]) for r in a] != [(r["closure"], r["id"]) for r in b]:
         raise AnalysisError("the two records hold other calls")
@@ -377,7 +377,15 @@ def compare(sealed: Doc, now: Doc) -> dict[str, Any]:
         if x != y
     ]
     blocks = sorted(k for k in {*sealed, *now} if sealed.get(k) != now.get(k))
-    return {"calls": len(a), "callsThatDiffer": differ, "blocksThatDiffer": blocks, "sameCallsAndStates": not differ}
+    then, today = ({q["id"] for q in doc.get("statements", []) if q["found"]} for doc in (sealed, now))
+    return {
+        "calls": len(a),
+        "callsThatDiffer": differ,
+        "blocksThatDiffer": blocks,
+        "sentencesNoLongerFound": sorted(then - today),
+        "sentencesNowFound": sorted(today - then),
+        "sameCallsAndStates": not differ,
+    }
 
 
 # ------------------------------------------------------------------------------------------------------- the records

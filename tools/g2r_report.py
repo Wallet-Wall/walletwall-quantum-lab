@@ -223,10 +223,12 @@ def again(controls: Any, replays: Any, twice: Any, mutants: Any, tests: Any) -> 
         for r in x["runs"]:
             if "sameAs" in r:
                 c = r["comparison"]
-                differ = ", ".join(code(f"{d['closure']}/{d['id']}") for d in c["callsThatDiffer"]) or "none"
-                blocks = ", ".join(code(b) for b in c["blocksThatDiffer"]) or "none"
-                rows.append([study(r["sameAs"]), c["calls"], differ, blocks, yes(c["sameCallsAndStates"])])
-    head = "Study | Calls | Calls that differ | Blocks of the record that differ | Same calls and states"
+                differ = [f"{d['closure']}/{d['id']}" for d in c["callsThatDiffer"]]
+                lists = (differ, c["blocksThatDiffer"], c["sentencesNoLongerFound"], c["sentencesNowFound"])
+                cells = [", ".join(code(x) for x in xs) or "none" for xs in lists]
+                rows.append([study(r["sameAs"]), c["calls"], *cells, yes(c["sameCallsAndStates"])])
+    head = "Study | Calls | Calls that differ | Blocks of the record that differ | Quoted sentences no longer in their files | "
+    head += "Sentences recorded as absent, now there | Same calls and states"
     own = [[study(i), code(r["record"]), yes(r["identical"])] for i, s in replays["studies"].items() for r in s["records"]]
     same = sum(1 for r in twice["records"] if r["identical"])
     return [

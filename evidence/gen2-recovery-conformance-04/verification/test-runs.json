@@ -1,0 +1,8 @@
+{
+  "commit": "26ac53f1aa5c1bc141598db2b3bfe9ba3c88689b",
+  "nodeSuite": "the Node.js test files of the hosted workflow",
+  "nodeSummary": "190 of 190 passed",
+  "passed": "1597",
+  "suite": "every step of the hosted workflow except the advisory check, which needs the network (40 steps, none failed); the whole Python suite with WWQL_REQUIRED=1, one process for each test file; a test that needs an external battery is skipped where none is named",
+  "summary": "1597 passed, 3 skipped, in 44 files"
+}

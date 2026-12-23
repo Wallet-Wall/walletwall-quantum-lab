@@ -458,6 +458,21 @@ Prose that cites them is in `research/GEN2-EVIDENCE-CONTINUITY-01.md`.
 | The six sealed Gen-2 packages of this laboratory, with their plans, pin locks and records | sealed evidence of this laboratory | 2026-12 | the dependency inventory; the records each study must reproduce | read, not changed |
 | `evidence/gen2-verifier-conformance-01`, the build identity in `records/world.json` | sealed evidence of this laboratory | 2026-12-19 | that source text which differs without changing the code (there, line endings) gives deployed code that differs in the compiler's metadata tail: why a comment-only edit is treated as a change | read |
 
+## A limit of zero, ended requests and boundaries (Gen-2 recovery conformance 04)
+
+Read on 2026-12-23 (UTC); ids, Git objects and SHA-512 digests are in the package
+(`evidence/gen2-recovery-conformance-04/inputs/sources.json`). Prose that cites them is in
+`research/GEN2-RECOVERY-CONFORMANCE-04.md`.
+
+| Source | Class | Date | Used for | Status |
+| --- | --- | --- | --- | --- |
+| Wallet-Wall/walletwall-vault at bd930014, the contracts of the two recovery closures | implementation | 2026-12-22 | the contracts under test; what each call is read to answer | read; compiled and run locally, unmodified |
+| Wallet-Wall/walletwall-vault at bd930014, both closures' READMEs and `VERIFIER_TRUST_BOUNDARIES.md` | documentation | 2026-12-22 | what the documents say each call is answered | read; 80 sentences of them, and 7 comments of the two contracts, looked for in the pinned files |
+| Wallet-Wall/walletwall-vault at bd930014, `QUANTUM_LAB_VERIFIER_02_STATEFUL_03_DISPOSITION.md` | documentation | 2026-12-22 | which comments of a contract the Vault itself lists as overstated and leaves for its owner | read, not quoted by the harness |
+| `research/GEN2-DOCUMENTATION-REVIEW-01.md`; Gen-2 stateful conformance 03 and Gen-2 verifier conformance 02 with their handoffs, plans and sealed records | research and sealed evidence of this laboratory | 2026-12 | findings N-1 to N-3; which steps are on record; the records the regression is compared with | read, not changed |
+| The sealed records and pins of the six Gen-2 conformance studies | sealed evidence of this laboratory | 2026-12 | the records each study must reproduce at its own pin | read, not changed |
+| ZKNoxHQ/ETHDILITHIUM at 4c370bb5 | implementation (MIT) | 2026-09-16 | the verifier the vaults ask; its key expansion | used through the harness's existing pins; not measured again |
+
 ## Verifier regression 01
 
 Retrieved or reused on 2026-12-13 (UTC); ids and SHA-512 digests are in the package

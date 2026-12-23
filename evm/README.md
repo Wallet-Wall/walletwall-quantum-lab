@@ -469,6 +469,40 @@ plan's answer observed. One run of the study takes about five minutes. Results a
 `research/GEN2-VERIFIER-CONFORMANCE-02.md`, `research/gen2-verifier-conformance-02-results.md`,
 `evidence/gen2-verifier-conformance-02`.
 
+## A limit of zero, ended requests and boundaries (Gen-2 recovery conformance 04)
+
+The same runner, unchanged, with three plans and only its world phase: the cases and the battery are not made again.
+`plan-delayed-zero.json` and `plan-delayed-counted.json` are plans of version 3 on the delayed recovery closure, with a
+limit of zero and of two; `plan-verifier.json` is a plan of version 4 with three vaults of the verifier-independent
+closure. From `evm/`, every name in capitals standing for an absolute path (the runs are independent and can be made
+side by side):
+
+```text
+run() { node src/g2v.mjs --phase world --plan ../experiments/g2r04/plan-$1.json --pins g2r04-$2-vault.lock.json \
+     --zknox UPSTREAM_DIR --zknox-pins upstream.lock.json --vault vault=VAULT_BD930014 \
+     --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT --solc-probe SOLC_DIR_0837 --out OUT/worlds/$1; }
+run delayed-zero delayed && run delayed-counted delayed && run verifier verifier
+cd .. && python -m walletwall_quantum.g2r analyze --study experiments/g2r04 --worlds OUT/worlds --out OUT/records
+```
+
+The runner stops at the first call that is not answered as its plan expects. The analysis writes `analysis.json` and
+exits nonzero if any of its checks fails.
+
+The controls, each in a scratch copy or clone, from the repository's root:
+
+```text
+python -I tools/g2r_controls.py --controls experiments/g2r04/controls.json --vault VAULT_BD930014 --work WORK_DIR \
+     --out OUT/controls.json --jobs 7 -- node "$PWD/evm/src/g2v.mjs" --zknox UPSTREAM_DIR \
+     --zknox-pins "$PWD/evm/upstream.lock.json" --solc-zknox SOLC_DIR_0830 --solc-vault SOLC_DIR_VAULT \
+     --solc-probe SOLC_DIR_0837
+```
+
+The controls R-1 and R-2 make a sealed study's script again at this study's pin: the tool copies that study's plan, sets
+its commit to the checkout's and has the runner write a lock for the files that plan reads, some of which this study's
+locks do not name. `python -m walletwall_quantum.g2r compare --sealed WORLD --now WORLD` sets the two `world.json`
+records side by side. Results and their interpretation: `research/GEN2-RECOVERY-CONFORMANCE-04.md`,
+`research/gen2-recovery-conformance-04-results.md`, `evidence/gen2-recovery-conformance-04`.
+
 ## Verifier regression (verifier regression 01)
 
 `src/vreg.mjs` runs a suite (`../experiments/vr01/suite.json`): every subject is one build of a pinned upstream

@@ -356,6 +356,24 @@
 - **Git only, Linux only.** Submodules and large-file pointers are not followed; an object a partial store lacks is
   unreadable, never fetched (reads run with no transport allowed); nothing was measured on Windows.
 
+## A limit of zero, ended requests and boundaries (Gen-2 recovery conformance 04)
+
+- **Behaviour observed on 299 calls at one pinned revision,** with one delay, one window and two limits, zero and two.
+  Not end-to-end authorization assurance and not a review of either closure.
+- **"As documented" is the lab's reading,** stated before the run: what the quoted sentences say of each call. A
+  sentence found in a pinned file shows that the file says it, not that it is true of a call nobody made.
+- **A dead verifier is stood in for** by the Vault's own switchable fixture, which passes every question on to the real
+  verifier or answers none. A verifier that answers its known answer and refuses the rest was not put in place.
+- **The clock is the runner's.** Every call has a block of its own, at a set second later than its parent block's. A
+  cancellation in the second of its own initiation was therefore not made, and nothing is said of a real chain's clock.
+- **That the expectations came before the first run** rests on the date of a commit and on the lane's own log.
+- **Not measured:** a limit of five; a cancellation signed by an outsider; a call that leaves a signature out, a used
+  approval sent again and a proof tried on another request, which the documents state; a dead verifier under the delayed
+  closure; the view `recoveryIsLive()`; the Vault's own suites; the verifier, whose deployed code is that of the two
+  latest sealed studies.
+- **The earlier packages describe the revisions they pinned.** They are unchanged, and the other limits of the earlier
+  Gen-2 studies apply unchanged.
+
 ## Verifier regression (verifier regression 01)
 
 - **No regression detected means none on these inputs.** The batteries and the binding inputs are those of EVM ML-DSA

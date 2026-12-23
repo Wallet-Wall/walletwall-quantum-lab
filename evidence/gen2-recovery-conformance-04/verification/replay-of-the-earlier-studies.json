@@ -1,0 +1,73 @@
+{
+  "allIdentical": true,
+  "commit": "26ac53f1aa5c1bc141598db2b3bfe9ba3c88689b",
+  "statement": "The runner's world phase, the only one this study uses, was run again for each of the six sealed studies that use this harness, from its own plan, locks and Vault revision. Each record is the sealed one byte for byte. Their cases, verdicts and analyses were not made again: this study changes none of that code. Their packages are read, not touched.",
+  "studies": {
+    "gen2-guardian-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "c2cac32c1104457618fb0d68f1eb9065bda0f8fb38782cdfede6ac4a865f7d285d61aeb239d2d0940a1facc58586f60a46e5ce2287ac6714c4a135b8a0a1ad36",
+      "study": "Gen-2 guardian conformance 01"
+    },
+    "gen2-stateful-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "6f343aa86a8fc206c16aa6b52011bbb013130e68cec1965726ba2780ef98abf637ee583b4fef308aa681b3f49f79fc390145115b066aded793ecb49dbd905423",
+      "study": "Gen-2 stateful conformance 01"
+    },
+    "gen2-stateful-conformance-02": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "50aa477d488b06df9302fe0d3aa8451b084b4d8dbdd5c7cdd6bad36c8c8256dd8eef9618c1cee0da9f8665146b1e1113d23fc7c263608568281836809006634f",
+      "study": "Gen-2 stateful conformance 02"
+    },
+    "gen2-stateful-conformance-03": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "96208bf2f8599ec2f091ba6a11c032c30f2b460ce169c1505adaa3794f232c99775da5031e6b35d6b7f7cc288b1a864c8f5a73c165d786df663b0ea539e44e8f",
+      "study": "Gen-2 stateful conformance 03"
+    },
+    "gen2-verifier-conformance-01": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "34feefe6a5571b7cd3a03503211ff29dc78221226a92eea8c512b02e976669756f609d4ad6518f6ea63be627bce63f2585ea6ab74cc670577d96c4fc2bdb22e5",
+      "study": "Gen-2 verifier conformance 01"
+    },
+    "gen2-verifier-conformance-02": {
+      "allIdentical": true,
+      "records": [
+        {
+          "identical": true,
+          "record": "records/world.json"
+        }
+      ],
+      "sealedPackageIdentity": "1a77163165e87194f7addc856fc75194eac5b8f6e7368c3778c28d9ffe11615a129724260d3210a7ef6d71c0b8b80a9826e341d03be25c2c0bb4e2b6c07470d1",
+      "study": "Gen-2 verifier conformance 02"
+    }
+  }
+}

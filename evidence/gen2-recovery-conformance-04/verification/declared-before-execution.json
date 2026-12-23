@@ -1,0 +1,26 @@
+{
+  "committedAt": "2026-12-23T08:40:27-07:00",
+  "declaredAtCommit": "f1febc8dc9ca0fba5d354d2ea1c6954834ccac6e",
+  "filesChangedBetweenTheTwoCommits": [
+    "python/tests/test_g2r.py",
+    "python/tests/test_g2r_controls.py",
+    "python/tests/test_g2r_report.py",
+    "python/walletwall_quantum/g2r/analysis.py",
+    "tools/g2r_report.py"
+  ],
+  "firstExecutionAt": "2026-12-23T15:40:57Z",
+  "firstExecutionSha512": {
+    "delayed-counted": "3b513463bda0f807b438e35862bc854314df2afd0967fdb6c17ae852a44a1d9b7e5f1854f0482f170381524fec4b7236ecc3dd1865f287e59ba3bddd63805323",
+    "delayed-zero": "fc11ed2c36aa35cb889331df9befadb671b54915401ed8b0747918fa3f25141f466c3d0d15e3c4b5de70851d9d99ccf6784280d202467d73e33615e6ffc9b886",
+    "verifier": "9a063b289b27dbd700cb4aebc4c6111bf8ff80a69ef66e39209d8bacf8e671905d6dafbad3b39fa8b759775792cd25984b1aaeae29745492eb7b9a5cdf7c45a0"
+  },
+  "objects": {
+    "evm/g2r04-delayed-vault.lock.json": "19797bed09d36ca5a30785ff0f270aa2c2f75525",
+    "evm/g2r04-verifier-vault.lock.json": "64c03f71de318682e8e46f0ceffceb6b41729284",
+    "experiments/g2r04": "0640c2ac3e393a3b673c5f2999fc0293ff592301"
+  },
+  "sealedFromCommit": "26ac53f1aa5c1bc141598db2b3bfe9ba3c88689b",
+  "statement": "The scripts, the answer expected of every call, the claims, the pairs of calls one second apart and the controls were committed before anything was executed. The first execution was made from that commit, and what it recorded is what is sealed here. The order rests on the date of the commit and on the time this lane logged; nobody else attests it.",
+  "theDeclarationsAreTheSameBytes": true,
+  "theRecordsAreTheSameBytes": true
+}

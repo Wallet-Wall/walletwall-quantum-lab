@@ -1,0 +1,313 @@
+{
+ "schema": "walletwall.quantum-lab/gen2-recovery-conformance/controls.v1",
+ "id": "g2r04",
+ "evidenceId": "gen2-recovery-conformance-04",
+ "note": "What each control alters, and what the unaltered runner must then do; written before any of them was run. E: one expectation of a committed plan, in a copy. S: one fragment of a closure's source, in a scratch copy of the pinned checkout that is used for nothing else; no Vault repository is changed, and none of these alterations is a defect found in one. R: nothing is altered; a sealed script is made again at this study's pin and must give the sealed calls and states.",
+ "controls": [
+  {
+   "id": "E-1",
+   "what": "a limit of zero expected to let a cancellation through at maturity",
+   "expectation": {
+    "call": "dz/a1-cancellation-at-maturity",
+    "expects": "ACCEPT"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-cancellation-at-maturity",
+     "with": "expected ACCEPT, observed ChallengeExhausted"
+    }
+   ]
+  },
+  {
+   "id": "E-2",
+   "what": "the replacing path expected to be open after the credential's cancellation, the verifier answering",
+   "expectation": {
+    "call": "ve/e7-replacing-initiation",
+    "expects": "ACCEPT"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "ve/e7-replacing-initiation",
+     "with": "expected ACCEPT, observed VerifierAvailable"
+    }
+   ]
+  },
+  {
+   "id": "E-3",
+   "what": "an expired request expected to be live still",
+   "expectation": {
+    "call": "ve/e14-the-same-initiation-at-the-expiry",
+    "expects": "RecoveryLive"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "ve/e14-the-same-initiation-at-the-expiry",
+     "with": "expected RecoveryLive, observed VerifierAvailable"
+    }
+   ]
+  },
+  {
+   "id": "E-4",
+   "what": "an execution expected to be accepted at the expiry",
+   "expectation": {
+    "call": "dz/a1-execution-at-the-expiry",
+    "expects": "ACCEPT"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-execution-at-the-expiry",
+     "with": "expected ACCEPT, observed RecoveryExpired"
+    }
+   ]
+  },
+  {
+   "id": "E-5",
+   "what": "a deadline expected to exclude its own second",
+   "expectation": {
+    "call": "vz/p2-cancellation-in-the-second-of-its-deadline",
+    "expects": "Expired"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p2-cancellation-in-the-second-of-its-deadline",
+     "with": "expected Expired, observed ChallengeExhausted"
+    }
+   ]
+  },
+  {
+   "id": "S-1",
+   "what": "a limit of zero read as no limit, in the delayed closure: the sealed script, whose limit is two, does not see it",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+    "find": "if (challengesUsed >= challengeLimit) revert ChallengeExhausted();",
+    "replace": "if (challengeLimit != 0 && challengesUsed >= challengeLimit) revert ChallengeExhausted();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-cancellation-one-second-after-the-initiation",
+     "with": "expected ChallengeExhausted, observed ACCEPT"
+    },
+    {
+     "plan": "experiments/g2s03/plan.json",
+     "completes": true
+    }
+   ]
+  },
+  {
+   "id": "S-2",
+   "what": "a limit of zero read as no limit, in the verifier-independent closure: the sealed script, whose limit is two, does not see it",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "if (challengesUsed >= challengeLimit) revert ChallengeExhausted();",
+    "replace": "if (challengeLimit != 0 && challengesUsed >= challengeLimit) revert ChallengeExhausted();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p1-cancellation-with-the-verifier-dead",
+     "with": "expected ChallengeExhausted, observed ACCEPT"
+    },
+    {
+     "plan": "experiments/g2v02/plan.json",
+     "completes": true
+    }
+   ]
+  },
+  {
+   "id": "S-3",
+   "what": "the replacing path left open once a cancellation has been counted: the sealed script, which asks only after a withdrawal, does not see it",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "        if (\n            pqVerifier.codehash == pqVerifierCodeHash &&",
+    "replace": "        if (\n            challengesUsed == 0 &&\n            pqVerifier.codehash == pqVerifierCodeHash &&"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "ve/e7-replacing-initiation",
+     "with": "expected VerifierAvailable, observed ACCEPT"
+    },
+    {
+     "plan": "experiments/g2v02/plan.json",
+     "completes": true
+    }
+   ]
+  },
+  {
+   "id": "S-4",
+   "what": "the replacing path left open over an expired request: the sealed script, which asks only after a withdrawal, does not see it",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "        if (\n            pqVerifier.codehash == pqVerifierCodeHash &&",
+    "replace": "        if (\n            !recovery.active &&\n            pqVerifier.codehash == pqVerifierCodeHash &&"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p2-second-replacing-initiation-at-the-expiry",
+     "with": "expected VerifierAvailable, observed ACCEPT"
+    },
+    {
+     "plan": "experiments/g2v02/plan.json",
+     "completes": true
+    }
+   ]
+  },
+  {
+   "id": "S-5",
+   "what": "a cancellation's deadline that excludes its own second",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+    "find": "    function cancelRecovery(uint256 nonce, uint64 deadline, bytes calldata ecdsaSig) external {\n        if (block.timestamp > deadline) revert Expired();",
+    "replace": "    function cancelRecovery(uint256 nonce, uint64 deadline, bytes calldata ecdsaSig) external {\n        if (block.timestamp >= deadline) revert Expired();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-cancellation-in-the-second-of-its-deadline",
+     "with": "expected ChallengeExhausted, observed Expired"
+    }
+   ]
+  },
+  {
+   "id": "S-6",
+   "what": "a withdrawal's deadline that admits one second more",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "        if (block.timestamp > deadline) revert Expired();\n        if (!recoveryIsLive()) revert NoRecovery();\n        if (nonce != guardianNonce) revert BadNonce();",
+    "replace": "        if (block.timestamp > deadline + 1) revert Expired();\n        if (!recoveryIsLive()) revert NoRecovery();\n        if (nonce != guardianNonce) revert BadNonce();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p2-withdrawal-one-second-later",
+     "with": "expected Expired, observed ACCEPT"
+    }
+   ]
+  },
+  {
+   "id": "S-7",
+   "what": "a request live one second longer, in the delayed closure",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+    "find": "return recovery.active && block.timestamp < recovery.expiresAt;",
+    "replace": "return recovery.active && block.timestamp <= recovery.expiresAt;"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-cancellation-at-the-expiry",
+     "with": "expected NoRecovery, observed ChallengeExhausted"
+    }
+   ]
+  },
+  {
+   "id": "S-8",
+   "what": "a request live one second less, in the verifier-independent closure",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "return recovery.active && block.timestamp < recovery.expiresAt;",
+    "replace": "return recovery.active && block.timestamp + 1 < recovery.expiresAt;"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p1-cancellation-with-the-verifier-dead-in-the-last-live-second",
+     "with": "expected ChallengeExhausted, observed NoRecovery"
+    }
+   ]
+  },
+  {
+   "id": "S-9",
+   "what": "an execution refused in its first second",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+    "find": "if (block.timestamp < r.executableAt) revert TooEarly();",
+    "replace": "if (block.timestamp <= r.executableAt) revert TooEarly();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-zero.json",
+     "stopsAt": "dz/a1-execution-at-maturity",
+     "with": "expected ACCEPT, observed TooEarly"
+    }
+   ]
+  },
+  {
+   "id": "S-10",
+   "what": "an execution accepted at the expiry",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "if (block.timestamp >= r.expiresAt) revert RecoveryExpired();",
+    "replace": "if (block.timestamp > r.expiresAt) revert RecoveryExpired();"
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p2-execution-at-the-expiry",
+     "with": "expected RecoveryExpired, observed ACCEPT"
+    }
+   ]
+  },
+  {
+   "id": "S-11",
+   "what": "a live request overwritten by the next",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+    "find": "        if (recoveryIsLive()) revert RecoveryLive();\n",
+    "replace": ""
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-verifier.json",
+     "stopsAt": "vz/p1-second-replacing-initiation-with-the-verifier-dead",
+     "with": "expected RecoveryLive, observed ACCEPT"
+    }
+   ]
+  },
+  {
+   "id": "S-12",
+   "what": "a count an executed recovery does not give back",
+   "source": {
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+    "find": "        challengesUsed = 0;\n",
+    "replace": ""
+   },
+   "runs": [
+    {
+     "plan": "experiments/g2r04/plan-delayed-counted.json",
+     "stopsAt": "dc",
+     "with": "the closure's state is not the model's"
+    }
+   ]
+  },
+  {
+   "id": "R-1",
+   "what": "the sealed script of stateful conformance 03, made again at this study's pin",
+   "runs": [
+    {
+     "plan": "experiments/g2s03/plan.json",
+     "completes": true,
+     "sameAs": "gen2-stateful-conformance-03"
+    }
+   ]
+  },
+  {
+   "id": "R-2",
+   "what": "the sealed script of verifier conformance 02, made again at this study's pin",
+   "runs": [
+    {
+     "plan": "experiments/g2v02/plan.json",
+     "completes": true,
+     "sameAs": "gen2-verifier-conformance-02"
+    }
+   ]
+  }
+ ]
+}

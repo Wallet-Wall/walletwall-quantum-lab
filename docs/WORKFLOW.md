@@ -100,6 +100,10 @@ P=evidence/gen2-evidence-continuity-01
 python -m walletwall_quantum.gec --inventory $P/inputs/inventory.json --integrity $P/records/integrity.json \
     cases --cases $P/inputs/cases.json --observations $P/records/observations --out OUT   # OUT: $P/records but for its run record
 python -I tools/gec_report.py evidence/gen2-evidence-continuity-01 research/gen2-evidence-continuity-01-results.md --check
+# Gen-2 recovery conformance 04: (from evm/, see evm/README.md) the world phase of the three plans of experiments/g2r04,
+# then the analysis; the offline check needs no EVM and no Vault source
+python -m walletwall_quantum.g2r analyze --study experiments/g2r04 --worlds OUT/worlds --out OUT/records
+python -I tools/g2r_report.py evidence/gen2-recovery-conformance-04 research/gen2-recovery-conformance-04-results.md --check
 # verifier regression 01: the case file (the baseline's builder), then (from evm/, see evm/README.md) the run, then the
 # comparison; the cheap checks below need no EVM and recompute the sealed comparison's numbers
 python -m walletwall_quantum.emc build --acvp ACVP_DIR --wycheproof WYCHEPROOF_DIR --out OUT/cases.json

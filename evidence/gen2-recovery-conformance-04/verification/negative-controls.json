@@ -1,0 +1,950 @@
+{
+  "baselineAfter": "pass",
+  "baselineBefore": "pass",
+  "baselineTestsSeenPassing": "114",
+  "commit": "26ac53f1aa5c1bc141598db2b3bfe9ba3c88689b",
+  "killedByIntendedTest": "77",
+  "mutants": "77",
+  "results": [
+    {
+      "change": "a deadline read as excluding its own second",
+      "failedTests": [
+        "test_a_deadline_is_inclusive_and_the_refusal_after_it_has_no_printed_name",
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-01",
+      "intendedTest": "test_a_deadline_is_inclusive_and_the_refusal_after_it_has_no_printed_name",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a request live in the second it expires",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+        "test_a_roster_may_seat_the_incoming_credential_only_once_its_request_has_ended",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_an_expired_request_blocks_nothing_and_answers_neither_cancellation",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+        "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path",
+        "test_only_an_executed_recovery_gives_the_count_back",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_delayed_closure_names_what_an_execution_outside_its_window_is_answered",
+        "test_the_expectations_fit_the_plans",
+        "test_the_name_an_expired_request_answers_a_cancellation_with_is_printed_for_the_delayed_closure_only",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_the_verifier_recovery_documents_refuse_outside_the_window_without_a_name",
+        "test_two_records_of_one_script_are_compared_from_their_files",
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-02",
+      "intendedTest": "test_an_expired_request_blocks_nothing_and_answers_neither_cancellation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a live request that refuses no other",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_an_expired_request_blocks_nothing_and_answers_neither_cancellation",
+        "test_an_initiation_past_its_deadline_checks_it_before_the_live_request",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_expectations_fit_the_plans",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_while_a_request_is_live_a_second_initiation_of_either_kind_is_refused_by_name"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-03",
+      "intendedTest": "test_while_a_request_is_live_a_second_initiation_of_either_kind_is_refused_by_name",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an expiry not taken for an ending",
+      "failedTests": [
+        "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-04",
+      "intendedTest": "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the replacing path open once a request has expired",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-05",
+      "intendedTest": "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an ordinary initiation accepted under a dead verifier",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_under_a_dead_verifier_only_the_replacing_path_and_the_classical_cancellation_work"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-06",
+      "intendedTest": "test_under_a_dead_verifier_only_the_replacing_path_and_the_classical_cancellation_work",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a superseded credential that spends",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_superseded_credential_neither_spends_nor_cancels"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-07",
+      "intendedTest": "test_a_superseded_credential_neither_spends_nor_cancels",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an execution refused in its first second",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_replacing_execution_installs_both_and_an_ordinary_one_leaves_the_verifier",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_a_superseded_credential_neither_spends_nor_cancels",
+        "test_after_a_replacing_execution_the_installed_verifier_is_the_one_asked",
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+        "test_only_an_executed_recovery_gives_the_count_back",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_delayed_closure_names_what_an_execution_outside_its_window_is_answered",
+        "test_the_documented_state_counts_accounts_and_resets",
+        "test_the_endings_are_what_they_say",
+        "test_the_expectations_fit_the_plans",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_the_verifier_recovery_documents_refuse_outside_the_window_without_a_name",
+        "test_two_records_of_one_script_are_compared_from_their_files",
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared",
+        "test_under_a_dead_verifier_only_the_replacing_path_and_the_classical_cancellation_work",
+        "test_when_the_verifier_answers_again_the_credential_spends_and_the_guardians_can_withdraw"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-08",
+      "intendedTest": "test_the_delayed_closure_names_what_an_execution_outside_its_window_is_answered",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "one cancellation more than the limit",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_main_line_the_documents_refuse_is_not_walked",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_only_an_executed_recovery_gives_the_count_back",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_delayed_closure_reads_a_spent_count_before_the_nonce_and_the_signature",
+        "test_with_a_limit_of_zero_the_credentials_cancellation_is_refused_by_name",
+        "test_with_a_limit_of_zero_the_documents_do_not_say_what_an_invalid_cancellation_is_refused_as",
+        "test_with_the_count_spent_the_next_cancellation_is_refused_by_name"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-09",
+      "intendedTest": "test_with_the_count_spent_the_next_cancellation_is_refused_by_name",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a limit of zero documented as a spent count is",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_with_a_limit_of_zero_the_documents_do_not_say_what_an_invalid_cancellation_is_refused_as"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-10",
+      "intendedTest": "test_with_a_limit_of_zero_the_documents_do_not_say_what_an_invalid_cancellation_is_refused_as",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong nonce not seen where no cancellation is left",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_the_delayed_closure_reads_a_spent_count_before_the_nonce_and_the_signature",
+        "test_with_a_limit_of_zero_the_documents_do_not_say_what_an_invalid_cancellation_is_refused_as"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-11",
+      "intendedTest": "test_with_a_limit_of_zero_the_documents_do_not_say_what_an_invalid_cancellation_is_refused_as",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "of two refusals the printed one taken",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_an_initiation_past_its_deadline_checks_it_before_the_live_request",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_past_its_deadline_and_refused_for_another_reason_the_documents_do_not_say_which_answers",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-12",
+      "intendedTest": "test_past_its_deadline_and_refused_for_another_reason_the_documents_do_not_say_which_answers",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a wrong nonce documented as accepted",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_wrong_nonce_is_not_in_the_documents",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_wrong_nonce_is_not_in_the_documents",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call on nothing recorded documented",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_endings_are_what_they_say",
+        "test_the_expectations_fit_the_plans",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_two_records_of_one_script_are_compared_from_their_files",
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared",
+        "test_what_a_cancellation_answers_with_no_request_recorded_is_not_in_the_documents"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-14",
+      "intendedTest": "test_what_a_cancellation_answers_with_no_request_recorded_is_not_in_the_documents",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the seconds counted from maturity",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_documented_state_counts_accounts_and_resets"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-15",
+      "intendedTest": "test_the_documented_state_counts_accounts_and_resets",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a window one second longer",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+        "test_a_roster_may_seat_the_incoming_credential_only_once_its_request_has_ended",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_an_expired_request_blocks_nothing_and_answers_neither_cancellation",
+        "test_an_expired_request_keeps_its_fields",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+        "test_once_a_request_has_ended_the_answering_verifier_shuts_the_replacing_path",
+        "test_only_an_executed_recovery_gives_the_count_back",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_delayed_closure_names_what_an_execution_outside_its_window_is_answered",
+        "test_the_documented_state_counts_accounts_and_resets",
+        "test_the_endings_are_what_they_say",
+        "test_the_expectations_fit_the_plans",
+        "test_the_name_an_expired_request_answers_a_cancellation_with_is_printed_for_the_delayed_closure_only",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_the_verifier_recovery_documents_refuse_outside_the_window_without_a_name",
+        "test_two_records_of_one_script_are_compared_from_their_files",
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-16",
+      "intendedTest": "test_the_documented_state_counts_accounts_and_resets",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an executed recovery that keeps the count",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_only_an_executed_recovery_gives_the_count_back",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_documented_state_counts_accounts_and_resets"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-17",
+      "intendedTest": "test_only_an_executed_recovery_gives_the_count_back",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a replacing execution that leaves the verifier",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_replacing_execution_installs_both_and_an_ordinary_one_leaves_the_verifier",
+        "test_after_a_replacing_execution_the_installed_verifier_is_the_one_asked",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_replacing_execution_installs_both_and_an_ordinary_one_leaves_the_verifier",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a bound without the window",
+      "failedTests": [
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_reported_bound_is_the_limit_times_the_delay_and_the_window"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-19",
+      "intendedTest": "test_the_reported_bound_is_the_limit_times_the_delay_and_the_window",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a roster held back by a request that has ended",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_roster_may_seat_the_incoming_credential_only_once_its_request_has_ended",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-20",
+      "intendedTest": "test_a_roster_may_seat_the_incoming_credential_only_once_its_request_has_ended",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a withdrawal accepted under a dead verifier",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_under_a_dead_verifier_only_the_replacing_path_and_the_classical_cancellation_work"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-21",
+      "intendedTest": "test_under_a_dead_verifier_only_the_replacing_path_and_the_classical_cancellation_work",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a switch that only turns on",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_endings_are_what_they_say",
+        "test_the_expectations_fit_the_plans",
+        "test_the_twins_differ_at_the_classical_cancellations_of_a_live_request_and_nowhere_else",
+        "test_two_records_of_one_script_are_compared_from_their_files",
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-22",
+      "intendedTest": "test_the_endings_are_what_they_say",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call sent again judged at its first time",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_a_record_in_which_every_expectation_holds",
+        "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+        "test_the_analysis_is_written_with_the_files_it_was_made_from",
+        "test_the_endings_are_what_they_say"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-23",
+      "intendedTest": "test_a_replayed_call_is_judged_as_the_call_it_sends_again_at_its_own_time",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a main line the documents refuse walked on",
+      "failedTests": [
+        "test_a_main_line_the_documents_refuse_is_not_walked"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-24",
+      "intendedTest": "test_a_main_line_the_documents_refuse_is_not_walked",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "silence taken for agreement",
+      "failedTests": [
+        "test_an_observed_answer_agrees_only_with_what_the_documents_state"
+      ],
+      "file": "python/walletwall_quantum/g2r/documented.py",
+      "id": "NC-25",
+      "intendedTest": "test_an_observed_answer_agrees_only_with_what_the_documents_state",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a vault under another limit not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named",
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-26",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a claim against its plan not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-27",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a documented claim without a sentence not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-28",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quoted sentence nobody accounts for not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-29",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a pair more than a second apart not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-30",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a pair under another function's name not seen",
+      "failedTests": [
+        "test_an_expectation_that_does_not_fit_its_plan_is_named"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-31",
+      "intendedTest": "test_an_expectation_that_does_not_fit_its_plan_is_named",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "twins whose calls are at other times compared",
+      "failedTests": [
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-32",
+      "intendedTest": "test_two_vaults_that_are_not_sent_one_script_are_not_compared",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "twins whose deadlines differ compared",
+      "failedTests": [
+        "test_two_vaults_that_are_not_sent_one_script_are_not_compared"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-33",
+      "intendedTest": "test_two_vaults_that_are_not_sent_one_script_are_not_compared",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a record of other calls read",
+      "failedTests": [
+        "test_a_record_that_does_not_hold_the_plans_calls_is_not_read"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-34",
+      "intendedTest": "test_a_record_that_does_not_hold_the_plans_calls_is_not_read",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an answer the source does not give not seen",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-35",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the party in a vault not compared",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-36",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a trial that was not undone not seen",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-37",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the counts not compared",
+      "failedTests": [
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-38",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the installed parties not compared",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-39",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the window not compared",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-40",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "twins that answer otherwise elsewhere accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-41",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "twins that report otherwise accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-42",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a deadline that excludes its own second accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-43",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a maturity that comes a second late accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-44",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a boundary at another second than the vault reports accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-45",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a refusal that wrote to storage accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-46",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sentence that is not in its file accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-47",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call mined at another second accepted",
+      "failedTests": [
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-48",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a claim answered otherwise accepted",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+        "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-49",
+      "intendedTest": "test_each_fault_in_a_record_is_seen_by_the_checks_it_touches",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a question held whatever it rests on",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-50",
+      "intendedTest": "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a discrepancy left out",
+      "failedTests": [
+        "test_a_failed_check_reaches_the_questions_that_rest_on_it"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-51",
+      "intendedTest": "test_a_failed_check_reaches_the_questions_that_rest_on_it",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "expectations that do not fit read all the same",
+      "failedTests": [
+        "test_expectations_that_do_not_fit_are_not_read_against_a_record"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-52",
+      "intendedTest": "test_expectations_that_do_not_fit_are_not_read_against_a_record",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a call that differs from the sealed one not seen",
+      "failedTests": [
+        "test_a_script_made_again_is_compared_field_by_field",
+        "test_two_records_of_one_script_are_compared_from_their_files"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-53",
+      "intendedTest": "test_a_script_made_again_is_compared_field_by_field",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sentence that is gone from its file not named",
+      "failedTests": [
+        "test_a_script_made_again_is_compared_field_by_field"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-54",
+      "intendedTest": "test_a_script_made_again_is_compared_field_by_field",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a sentence quoted as absent and now there not named",
+      "failedTests": [
+        "test_a_script_made_again_is_compared_field_by_field"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-55",
+      "intendedTest": "test_a_script_made_again_is_compared_field_by_field",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a record of other calls compared",
+      "failedTests": [
+        "test_a_script_made_again_with_other_calls_is_not_the_same_script"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-56",
+      "intendedTest": "test_a_script_made_again_with_other_calls_is_not_the_same_script",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a run that does not hold ended without an error",
+      "failedTests": [
+        "test_a_run_in_which_something_does_not_hold_ends_with_an_error"
+      ],
+      "file": "python/walletwall_quantum/g2r/analysis.py",
+      "id": "NC-57",
+      "intendedTest": "test_a_run_in_which_something_does_not_hold_ends_with_an_error",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fragment that is there twice replaced",
+      "failedTests": [
+        "test_a_fragment_is_replaced_only_if_it_is_there_once"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-58",
+      "intendedTest": "test_a_fragment_is_replaced_only_if_it_is_there_once",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a fragment replaced by itself",
+      "failedTests": [
+        "test_a_fragment_is_replaced_only_if_it_is_there_once"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-59",
+      "intendedTest": "test_a_fragment_is_replaced_only_if_it_is_there_once",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an expectation replaced by itself",
+      "failedTests": [
+        "test_an_expectation_is_replaced_in_a_copy_and_must_be_another_one"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-60",
+      "intendedTest": "test_an_expectation_is_replaced_in_a_copy_and_must_be_another_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the plan itself altered",
+      "failedTests": [
+        "test_an_expectation_is_replaced_in_a_copy_and_must_be_another_one"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-61",
+      "intendedTest": "test_an_expectation_is_replaced_in_a_copy_and_must_be_another_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a stop anywhere accepted",
+      "failedTests": [
+        "test_a_control_that_does_something_else_is_reported"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-62",
+      "intendedTest": "test_a_control_that_does_something_else_is_reported",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a stop that was not declared accepted",
+      "failedTests": [
+        "test_a_control_that_does_something_else_is_reported"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-63",
+      "intendedTest": "test_a_control_that_does_something_else_is_reported",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the comparison with the sealed record not read",
+      "failedTests": [
+        "test_a_script_that_answers_otherwise_than_the_sealed_one_is_reported"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-64",
+      "intendedTest": "test_a_script_that_answers_otherwise_than_the_sealed_one_is_reported",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a checkout that is not clean altered",
+      "failedTests": [
+        "test_an_altered_checkout_is_never_the_pinned_one"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-65",
+      "intendedTest": "test_an_altered_checkout_is_never_the_pinned_one",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a plan left at another commit",
+      "failedTests": [
+        "test_a_control_that_does_something_else_is_reported",
+        "test_a_script_that_answers_otherwise_than_the_sealed_one_is_reported",
+        "test_controls_that_do_what_they_declare"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-66",
+      "intendedTest": "test_controls_that_do_what_they_declare",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the pinned checkout altered",
+      "failedTests": [
+        "test_a_control_that_does_something_else_is_reported",
+        "test_controls_that_do_what_they_declare"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-67",
+      "intendedTest": "test_controls_that_do_what_they_declare",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "controls that failed ended without an error",
+      "failedTests": [
+        "test_a_control_that_does_something_else_is_reported",
+        "test_a_script_that_answers_otherwise_than_the_sealed_one_is_reported"
+      ],
+      "file": "tools/g2r_controls.py",
+      "id": "NC-68",
+      "intendedTest": "test_a_control_that_does_something_else_is_reported",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "records the analysis did not read rendered",
+      "failedTests": [
+        "test_a_package_whose_records_are_not_the_ones_analyzed_is_refused"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-69",
+      "intendedTest": "test_a_package_whose_records_are_not_the_ones_analyzed_is_refused",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a quoted table cell that splits the row",
+      "failedTests": [
+        "test_every_quoted_sentence_is_accounted_for"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-70",
+      "intendedTest": "test_every_quoted_sentence_is_accounted_for",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "an expired request shown as live",
+      "failedTests": [
+        "test_every_step_of_the_main_lines_is_shown_with_the_state_after_it"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-71",
+      "intendedTest": "test_every_step_of_the_main_lines_is_shown_with_the_state_after_it",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a file that differs from the package passed",
+      "failedTests": [
+        "test_a_file_is_written_and_then_checked"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-72",
+      "intendedTest": "test_a_file_is_written_and_then_checked",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a discrepancy not shown",
+      "failedTests": [
+        "test_a_call_answered_otherwise_is_a_result_and_is_shown"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-73",
+      "intendedTest": "test_a_call_answered_otherwise_is_a_result_and_is_shown",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a question shown as held",
+      "failedTests": [
+        "test_a_call_answered_otherwise_is_a_result_and_is_shown"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-74",
+      "intendedTest": "test_a_call_answered_otherwise_is_a_result_and_is_shown",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "code of another size shown as recorded",
+      "failedTests": [
+        "test_code_of_another_size_than_the_vault_records_is_shown"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-75",
+      "intendedTest": "test_code_of_another_size_than_the_vault_records_is_shown",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the sentences that changed not shown",
+      "failedTests": [
+        "test_the_controls_and_the_sealed_scripts"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-76",
+      "intendedTest": "test_the_controls_and_the_sealed_scripts",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the number of pairs not shown",
+      "failedTests": [
+        "test_the_boundaries_are_grouped_by_function_and_none_is_left_out"
+      ],
+      "file": "tools/g2r_report.py",
+      "id": "NC-77",
+      "intendedTest": "test_the_boundaries_are_grouped_by_function_and_none_is_left_out",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "One fragment of this study's code changed at a time, in a scratch copy; each change made the test written for that behaviour fail. The unchanged code passed before the first and after the last."
+}

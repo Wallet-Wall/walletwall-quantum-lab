@@ -486,6 +486,15 @@ six studies pin) at eleven commits, from `477da34101af4e5b7ffe570359df9966053a1b
 `abe413870b9d1dc3df5f42ef4332b0188a222a3a`. The six studies were run again with their own inputs, as recorded in
 their sections above. The hosted verification needs neither the Vault's history nor a network for these checks.
 
+## The inputs of Gen-2 recovery conformance 04
+
+No new dependency: the harness, its lockfile and the three Solidity compilers are those of Gen-2 verifier conformance
+02, and the comparison is Python standard library only. The public Vault repository was read anonymously and fetched by
+hash at `bd930014c24757731b08d77d62d16adc765432b6`; the files its three plans read are pinned by SHA-512 in
+`evm/g2r04-delayed-vault.lock.json` (20 files) and `evm/g2r04-verifier-vault.lock.json` (24), and none of them is part
+of this repository. The verifier is the build of the earlier studies, with the upstream pins of
+`evm/upstream.lock.json`. The hosted verification needs neither the Vault's sources nor an EVM for this study.
+
 ## Evaluated and not used
 
 | Candidate | Version | Decision |

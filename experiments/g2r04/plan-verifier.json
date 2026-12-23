@@ -1,0 +1,3850 @@
+{
+ "schema": "walletwall.quantum-lab/gen2-verifier-conformance/plan.v4",
+ "id": "g2r04-verifier",
+ "evidenceId": "gen2-recovery-conformance-04",
+ "title": "Gen-2 recovery conformance 04: the verifier-independent recovery closure of the public Vault repository, a cancellation limit of zero beside a limit of two, and what a new request is answered once the verifier in place answers again",
+ "note": "Three vaults of one contract, each born over its own deployment of the Vault's switchable fixture, switched off. Two carry one script and differ in the cancellation limit, 0 and 2; the third ends one replacing request after another, by a withdrawal, a cancellation and an expiry, and is asked for a new one each time. Every outcome below was written before the first run. Local simulated EVM, synthetic keys, nothing deployed anywhere.",
+ "parameterSet": "ML-DSA-65",
+ "verifier": {
+  "implementation": "zknox-65-code",
+  "repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+  "commit": "4c370bb5ff90d98e1ce8fb96f867126f0fbb9046",
+  "entry": "verify(bytes,bytes,bytes,bytes)",
+  "keyArgument": "the 40-byte handle setKey returns for the vendor's expanded key",
+  "acceptance": "the call succeeds and returns exactly 32 bytes holding 1 (the rule both closures apply)"
+ },
+ "vault": {
+  "repository": "https://github.com/Wallet-Wall/walletwall-vault",
+  "spike": "prototype/vnext-kernel/pq-verifier-spike",
+  "spikeFrom": "vault",
+  "commits": {
+   "vault": {
+    "commit": "bd930014c24757731b08d77d62d16adc765432b6",
+    "status": "the Vault repository's public main branch when this plan was written (version 0.13.68); both recovery closures, the fixtures, the documents and the verifier's vendored sources are read from it"
+   }
+  },
+  "compiler": "0.8.24",
+  "settings": {
+   "evmVersion": "cancun",
+   "optimizer": {
+    "enabled": "true",
+    "runs": "200"
+   }
+  },
+  "documents": [
+   {
+    "commit": "vault",
+    "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md"
+   },
+   {
+    "commit": "vault",
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md"
+   },
+   {
+    "commit": "vault",
+    "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol"
+   }
+  ],
+  "fixtures": [
+   {
+    "id": "switchable",
+    "commit": "vault",
+    "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VerifierRecoveryClosureSwitchableVerifier.sol",
+    "contract": "VerifierRecoveryClosureSwitchableVerifier"
+   }
+  ]
+ },
+ "labels": {
+  "seed": "walletwall.quantum-lab/gen2-recovery-conformance-04/synthetic-key/",
+  "address": "walletwall.quantum-lab/gen2-recovery-conformance-04/synthetic-address/",
+  "rnd": "walletwall.quantum-lab/gen2-recovery-conformance-04/rnd/"
+ },
+ "keys": [
+  {
+   "id": "X0",
+   "role": "holds no place and belongs to no party"
+  },
+  {
+   "id": "C0",
+   "role": "the credential every vault is born with"
+  },
+  {
+   "id": "C1",
+   "role": "the second credential"
+  },
+  {
+   "id": "C2",
+   "role": "the third credential"
+  },
+  {
+   "id": "G0",
+   "role": "guardian seat 0"
+  },
+  {
+   "id": "G1",
+   "role": "guardian seat 1"
+  },
+  {
+   "id": "G2",
+   "role": "guardian seat 2"
+  },
+  {
+   "id": "KA",
+   "role": "the key of the known answer: it holds no place in any vault"
+  }
+ ],
+ "principals": {
+  "c0": "C0",
+  "c1": "C1",
+  "c2": "C2",
+  "g0": "G0",
+  "g1": "G1",
+  "g2": "G2",
+  "ka": "KA"
+ },
+ "knownAnswer": {
+  "key": "KA",
+  "principal": "ka",
+  "message": "WalletWall/Gen2/verifier-recovery-closure/1/known-answer/message",
+  "context": "WalletWall/Gen2/verifier-recovery-closure/1/known-answer/ML-DSA-65/pure"
+ },
+ "acts": [
+  {
+   "id": "A1",
+   "what": "ordinary values",
+   "to": "recipient-1",
+   "amount": "1000000000000000000",
+   "nonce": "7",
+   "deadline": "1893456000"
+  },
+  {
+   "id": "A2",
+   "what": "every numeric field zero",
+   "to": "recipient-2",
+   "amount": "0",
+   "nonce": "0",
+   "deadline": "0"
+  },
+  {
+   "id": "A3",
+   "what": "every numeric field at its greatest value",
+   "to": "recipient-3",
+   "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "nonce": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+   "deadline": "18446744073709551615"
+  }
+ ],
+ "negativeBaseAct": "A1",
+ "battery": {
+  "baseline": "evidence/evm-mldsa-conformance-01",
+  "baselineIdentity": "61d72f09b2ba5d57aded92057f817fb0808dcd01318f4eda678d98690782c20d542270d7ac8d89729895a676bdc7fc910f6e9734a2ff22c790b357ad0a8c3901",
+  "baselineEntry": "zknox-65-code",
+  "builder": "python -m walletwall_quantum.emc build (EVM ML-DSA conformance 01's case builder, unchanged)",
+  "acvp": {
+   "repository": "https://github.com/usnistgov/ACVP-Server",
+   "commit": "c719d09b",
+   "file": "ML-DSA-sigVer-FIPS204/internalProjection.json"
+  },
+  "wycheproof": {
+   "repository": "https://github.com/C2SP/wycheproof",
+   "commit": "c0cfeee0654850a5f407628a00381e6e685227cd",
+   "file": "testvectors_v1/mldsa_65_verify_test.json"
+  }
+ },
+ "firstBlockTime": "2000000000",
+ "storageSlots": "64",
+ "verifiers": [
+  {
+   "id": "v0",
+   "kind": "primary",
+   "what": "the first deployment of the build under test; every key is published here, once"
+  },
+  {
+   "id": "v1",
+   "kind": "build",
+   "helper": "primary",
+   "what": "the same build over the same helper, at another address: the verifier the replacing requests name"
+  },
+  {
+   "id": "v2",
+   "kind": "build",
+   "helper": "primary",
+   "what": "the same build over the same helper, a third address: what the switchable fixtures forward to"
+  },
+  {
+   "id": "sz",
+   "kind": "fixture",
+   "fixture": "switchable",
+   "args": [
+    "verifier:v2"
+   ],
+   "switchable": true,
+   "initially": "off",
+   "what": "the Vault's switchable fixture over a deployment of the build under test, the verifier the vault with a limit of zero is born with: it forwards every call while on and reverts while off, its code unchanged"
+  },
+  {
+   "id": "sc",
+   "kind": "fixture",
+   "fixture": "switchable",
+   "args": [
+    "verifier:v2"
+   ],
+   "switchable": true,
+   "initially": "off",
+   "what": "the Vault's switchable fixture over a deployment of the build under test, the verifier its twin with a limit of two is born with: it forwards every call while on and reverts while off, its code unchanged"
+  },
+  {
+   "id": "se",
+   "kind": "fixture",
+   "fixture": "switchable",
+   "args": [
+    "verifier:v2"
+   ],
+   "switchable": true,
+   "initially": "off",
+   "what": "the Vault's switchable fixture over a deployment of the build under test, the verifier the vault of the endings is born with: it forwards every call while on and reverts while off, its code unchanged"
+  }
+ ],
+ "supported": [
+  "v0",
+  "v1"
+ ],
+ "closures": [
+  {
+   "id": "vz",
+   "kind": "verifierRecovery",
+   "commit": "vault",
+   "dir": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "contractFile": "contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "asset": "VerifierRecoveryClosureMockAsset",
+   "assetFile": "contracts/VerifierRecoveryClosureMockAsset.sol",
+   "records": [
+    "MEASUREMENTS.json",
+    "README.md",
+    "hardhat.config.ts"
+   ],
+   "constructor": [
+    "$asset",
+    "verifier:sz",
+    "codehash:v0",
+    "signer:c0",
+    "handle:c0",
+    [
+     "signer:g0",
+     "signer:g1",
+     "signer:g2"
+    ],
+    [
+     "handle:g0",
+     "handle:g1",
+     "handle:g2"
+    ],
+    "handle:ka",
+    "commitment:committed",
+    [
+     "parameter:recoveryDelay",
+     "parameter:recoveryExpiry",
+     "parameter:challengeLimit",
+     "parameter:probeGas"
+    ]
+   ],
+   "constructorNote": "born over the switchable fixture, switched off, with a limit of zero classical cancellations. The delay, the window and the probe allowance are the values the Vault's own measurement record states for its deployment; experimental parameters, admitted nowhere",
+   "parameters": {
+    "recoveryDelay": {
+     "getter": "recoveryDelay",
+     "value": "604800"
+    },
+    "recoveryExpiry": {
+     "getter": "recoveryExpiry",
+     "value": "1209600"
+    },
+    "challengeLimit": {
+     "getter": "challengeLimit",
+     "value": "0"
+    },
+    "probeGas": {
+     "getter": "probeGas",
+     "value": "3000000"
+    }
+   },
+   "knownAnswer": "committed",
+   "headStatedInSource": "340",
+   "initial": {
+    "credential": "c0",
+    "roster": [
+     "g0",
+     "g1",
+     "g2"
+    ],
+    "verifier": "sz"
+   },
+   "eligible": [
+    "sz",
+    "v0"
+   ],
+   "mint": "1000000000",
+   "script": [
+    {
+     "id": "p0-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2200000001",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place does not answer"
+    },
+    {
+     "id": "p0-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200000002",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "an ordinary initiation, which the verifier in place would have to check"
+    },
+    {
+     "id": "p0-cancellation-with-nothing-recorded",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200000003",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "NoRecovery",
+     "what": "the credential's cancellation in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-withdrawal-with-nothing-recorded",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200000004",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "the guardians' withdrawal in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-execution-with-nothing-recorded",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2200000005",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "an execution in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-replacing-initiation-in-the-second-of-its-deadline",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200000020",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "2200000020",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats initiate a replacing recovery in the second of the call's deadline"
+    },
+    {
+     "id": "p0-replacing-initiation-one-second-later",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200000021",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "2200000020",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same initiation one second after its deadline"
+    },
+    {
+     "id": "p1",
+     "act": "initiateVerifierRecovery",
+     "at": "2200001000",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats record a request that replaces the credential and the verifier"
+    },
+    {
+     "id": "p1-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2200001001",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place still does not answer"
+    },
+    {
+     "id": "p1-cancellation-with-the-verifier-dead",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200001002",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels while the verifier in place does not answer"
+    },
+    {
+     "id": "p1-withdrawal-with-the-verifier-dead",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200001003",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "two guardian seats withdraw while the verifier in place does not answer"
+    },
+    {
+     "id": "p1-second-replacing-initiation-with-the-verifier-dead",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200001004",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation while the request is live and the verifier does not answer"
+    },
+    {
+     "id": "p1-second-ordinary-initiation-with-the-verifier-dead",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200001005",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation while the request is live and the verifier does not answer"
+    },
+    {
+     "id": "p1-cancellation-with-the-verifier-dead-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201815399",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels one second before the request expires, the verifier in place not answering"
+    },
+    {
+     "id": "p1-withdrawal-with-the-verifier-dead-in-the-last-live-second",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201815399",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "two guardian seats withdraw one second before the request expires, the verifier in place not answering"
+    },
+    {
+     "id": "p1-execution-with-the-verifier-dead",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2200605800",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof in the first second after the delay, the verifier in place not answering"
+    },
+    {
+     "id": "p2",
+     "act": "switch",
+     "at": "2200002000",
+     "fixture": "sz",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again"
+    },
+    {
+     "id": "p2-spend-in-the-second-of-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2200002010",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2200002010",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential spends in the second of the call's deadline: the verifier in place answers"
+    },
+    {
+     "id": "p2-spend-one-second-later",
+     "act": "spend",
+     "trial": true,
+     "at": "2200002011",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2200002010",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same spend one second after its deadline"
+    },
+    {
+     "id": "p2-cancellation-in-the-second-of-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200002050",
+     "nonce": "0",
+     "deadline": "2200002050",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels in the second of the call's deadline"
+    },
+    {
+     "id": "p2-cancellation-one-second-later",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200002051",
+     "nonce": "0",
+     "deadline": "2200002050",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same cancellation one second after its deadline"
+    },
+    {
+     "id": "p2-cancellation-with-the-wrong-nonce",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200002052",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential's cancellation under a nonce that is not the next"
+    },
+    {
+     "id": "p2-cancellation-by-a-guardian",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200002053",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "g0",
+     "expect": "ChallengeExhausted",
+     "what": "a cancellation signed by a guardian"
+    },
+    {
+     "id": "p2-cancellation-one-second-before-maturity",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200605799",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels in the last second in which the request cannot be executed"
+    },
+    {
+     "id": "p2-cancellation-at-maturity",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200605800",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels in the first second in which the request can be executed"
+    },
+    {
+     "id": "p2-cancellation-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201815399",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels one second before the request expires"
+    },
+    {
+     "id": "p2-cancellation-at-the-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201815400",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "NoRecovery",
+     "what": "the credential cancels in the second the request expires"
+    },
+    {
+     "id": "p2-cancellation-at-the-expiry-past-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2201815400",
+     "nonce": "0",
+     "deadline": "2201815399",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same, the call's own deadline one second past"
+    },
+    {
+     "id": "p2-withdrawal-in-the-second-of-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200002060",
+     "nonce": "1",
+     "deadline": "2200002060",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw the request in the second of the call's deadline"
+    },
+    {
+     "id": "p2-withdrawal-one-second-later",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200002061",
+     "nonce": "1",
+     "deadline": "2200002060",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same withdrawal one second after its deadline"
+    },
+    {
+     "id": "p2-withdrawal-in-the-last-live-second",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201815399",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw one second before the request expires"
+    },
+    {
+     "id": "p2-withdrawal-at-the-expiry",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201815400",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "two guardian seats withdraw in the second the request expires"
+    },
+    {
+     "id": "p2-withdrawal-at-the-expiry-past-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2201815400",
+     "nonce": "1",
+     "deadline": "2201815399",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same, the call's own deadline one second past"
+    },
+    {
+     "id": "p2-second-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200002070",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation while the request is live and the verifier answers"
+    },
+    {
+     "id": "p2-second-replacing-initiation-past-its-deadline",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200002071",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "2200002070",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same one second after the call's own deadline"
+    },
+    {
+     "id": "p2-second-replacing-initiation-in-the-last-live-second",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2201815399",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation one second before the request expires"
+    },
+    {
+     "id": "p2-second-replacing-initiation-at-the-expiry",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2201815400",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "VerifierAvailable",
+     "what": "a second replacing initiation in the second the request expires"
+    },
+    {
+     "id": "p2-second-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200002072",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation while the request is live and the verifier answers"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-past-its-deadline",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200002074",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2200002073",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same one second after the call's own deadline"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-in-the-last-live-second",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201815399",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation one second before the request expires"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-at-the-expiry",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2201815400",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an ordinary initiation in the second the request expires"
+    },
+    {
+     "id": "p2-execution-one-second-before-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2200605799",
+     "ecdsaBy": "c1",
+     "expect": "TooEarly",
+     "what": "the incoming credential's proof one second before the delay has passed"
+    },
+    {
+     "id": "p2-execution-in-the-last-live-second",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201815399",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof one second before the request expires"
+    },
+    {
+     "id": "p2-execution-at-the-expiry",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201815400",
+     "ecdsaBy": "c1",
+     "expect": "RecoveryExpired",
+     "what": "the incoming credential's proof in the second the request expires"
+    },
+    {
+     "id": "p2-spend-at-maturity",
+     "act": "spend",
+     "trial": true,
+     "at": "2200605800",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential spends in the first second in which the request can be executed: the verifier in place answers in that second"
+    },
+    {
+     "id": "p3",
+     "act": "executeRecovery",
+     "at": "2200605800",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the request is executed in the first second after its delay, the verifier in place answering: the second credential and the other verifier are installed"
+    },
+    {
+     "id": "p3-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2200605810",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the credential the recovery installed spends under the verifier it installed"
+    },
+    {
+     "id": "p3-spend-by-the-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2200605811",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "BadSignature",
+     "what": "the credential the recovery replaced spends"
+    },
+    {
+     "id": "p3-cancellation-after-the-execution",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200605812",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the new credential's cancellation, the request having been executed"
+    },
+    {
+     "id": "p3-execution-again",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2200605813",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the incoming credential's proof once more, the request having been executed"
+    },
+    {
+     "id": "p3-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2200605814",
+     "incoming": "c2",
+     "incomingVerifier": "v2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "VerifierAvailable",
+     "what": "a replacing initiation while the installed verifier answers"
+    },
+    {
+     "id": "p3-ordinary-initiation-in-the-second-of-its-deadline",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200605820",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2200605820",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats initiate an ordinary recovery in the second of the call's deadline"
+    },
+    {
+     "id": "p3-ordinary-initiation-one-second-later",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2200605821",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2200605820",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same initiation one second after its deadline"
+    },
+    {
+     "id": "p4",
+     "act": "initiateRecovery",
+     "at": "2200606800",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats record an ordinary request to a third credential"
+    },
+    {
+     "id": "p4-cancellation-by-the-new-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200606810",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ChallengeExhausted",
+     "what": "the credential the last recovery installed cancels"
+    },
+    {
+     "id": "p4-cancellation-by-the-superseded-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2200606811",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "a cancellation signed by the credential the last recovery replaced"
+    },
+    {
+     "id": "p4-withdrawal",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2200606812",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw this request too"
+    },
+    {
+     "id": "p4-cancellation-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2202421199",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ChallengeExhausted",
+     "what": "the credential cancels one second before the request expires"
+    },
+    {
+     "id": "p4-cancellation-at-the-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2202421200",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the credential cancels in the second the request expires"
+    },
+    {
+     "id": "p4-execution-one-second-before-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201211599",
+     "ecdsaBy": "c2",
+     "expect": "TooEarly",
+     "what": "the incoming credential's proof one second before the delay has passed"
+    },
+    {
+     "id": "p4-execution-at-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2201211600",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof in the first second after the delay"
+    },
+    {
+     "id": "p4-execution-at-the-expiry",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2202421200",
+     "ecdsaBy": "c2",
+     "expect": "RecoveryExpired",
+     "what": "the incoming credential's proof in the second the request expires"
+    },
+    {
+     "id": "p5",
+     "act": "executeRecovery",
+     "at": "2202421199",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the request is executed in the last second before it expires: the third credential is installed, the verifier stays"
+    },
+    {
+     "id": "p5-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2202421210",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential the recovery installed spends"
+    }
+   ]
+  },
+  {
+   "id": "vc",
+   "kind": "verifierRecovery",
+   "commit": "vault",
+   "dir": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "contractFile": "contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "asset": "VerifierRecoveryClosureMockAsset",
+   "assetFile": "contracts/VerifierRecoveryClosureMockAsset.sol",
+   "records": [
+    "MEASUREMENTS.json",
+    "README.md",
+    "hardhat.config.ts"
+   ],
+   "constructor": [
+    "$asset",
+    "verifier:sc",
+    "codehash:v0",
+    "signer:c0",
+    "handle:c0",
+    [
+     "signer:g0",
+     "signer:g1",
+     "signer:g2"
+    ],
+    [
+     "handle:g0",
+     "handle:g1",
+     "handle:g2"
+    ],
+    "handle:ka",
+    "commitment:committed",
+    [
+     "parameter:recoveryDelay",
+     "parameter:recoveryExpiry",
+     "parameter:challengeLimit",
+     "parameter:probeGas"
+    ]
+   ],
+   "constructorNote": "born over a second deployment of the switchable fixture, switched off, with a limit of two classical cancellations, the value the Vault's own measurement record states: the twin of the vault before it. The delay, the window and the probe allowance are the values the Vault's own measurement record states for its deployment; experimental parameters, admitted nowhere",
+   "parameters": {
+    "recoveryDelay": {
+     "getter": "recoveryDelay",
+     "value": "604800"
+    },
+    "recoveryExpiry": {
+     "getter": "recoveryExpiry",
+     "value": "1209600"
+    },
+    "challengeLimit": {
+     "getter": "challengeLimit",
+     "value": "2"
+    },
+    "probeGas": {
+     "getter": "probeGas",
+     "value": "3000000"
+    }
+   },
+   "knownAnswer": "committed",
+   "headStatedInSource": "340",
+   "initial": {
+    "credential": "c0",
+    "roster": [
+     "g0",
+     "g1",
+     "g2"
+    ],
+    "verifier": "sc"
+   },
+   "eligible": [
+    "sc",
+    "v0"
+   ],
+   "mint": "1000000000",
+   "script": [
+    {
+     "id": "p0-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2210000001",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place does not answer"
+    },
+    {
+     "id": "p0-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210000002",
+     "incoming": "c1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "an ordinary initiation, which the verifier in place would have to check"
+    },
+    {
+     "id": "p0-cancellation-with-nothing-recorded",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210000003",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "NoRecovery",
+     "what": "the credential's cancellation in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-withdrawal-with-nothing-recorded",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2210000004",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "the guardians' withdrawal in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-execution-with-nothing-recorded",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2210000005",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "an execution in a vault that never recorded a request"
+    },
+    {
+     "id": "p0-replacing-initiation-in-the-second-of-its-deadline",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210000020",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "2210000020",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats initiate a replacing recovery in the second of the call's deadline"
+    },
+    {
+     "id": "p0-replacing-initiation-one-second-later",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210000021",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "2210000020",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same initiation one second after its deadline"
+    },
+    {
+     "id": "p1",
+     "act": "initiateVerifierRecovery",
+     "at": "2210001000",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats record a request that replaces the credential and the verifier"
+    },
+    {
+     "id": "p1-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2210001001",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place still does not answer"
+    },
+    {
+     "id": "p1-cancellation-with-the-verifier-dead",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210001002",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels while the verifier in place does not answer"
+    },
+    {
+     "id": "p1-withdrawal-with-the-verifier-dead",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2210001003",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "two guardian seats withdraw while the verifier in place does not answer"
+    },
+    {
+     "id": "p1-second-replacing-initiation-with-the-verifier-dead",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210001004",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation while the request is live and the verifier does not answer"
+    },
+    {
+     "id": "p1-second-ordinary-initiation-with-the-verifier-dead",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210001005",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation while the request is live and the verifier does not answer"
+    },
+    {
+     "id": "p1-cancellation-with-the-verifier-dead-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2211815399",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels one second before the request expires, the verifier in place not answering"
+    },
+    {
+     "id": "p1-withdrawal-with-the-verifier-dead-in-the-last-live-second",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2211815399",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "GuardianPqRejected(0)",
+     "what": "two guardian seats withdraw one second before the request expires, the verifier in place not answering"
+    },
+    {
+     "id": "p1-execution-with-the-verifier-dead",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2210605800",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof in the first second after the delay, the verifier in place not answering"
+    },
+    {
+     "id": "p2",
+     "act": "switch",
+     "at": "2210002000",
+     "fixture": "sc",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again"
+    },
+    {
+     "id": "p2-spend-in-the-second-of-its-deadline",
+     "act": "spend",
+     "trial": true,
+     "at": "2210002010",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2210002010",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential spends in the second of the call's deadline: the verifier in place answers"
+    },
+    {
+     "id": "p2-spend-one-second-later",
+     "act": "spend",
+     "trial": true,
+     "at": "2210002011",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "2210002010",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same spend one second after its deadline"
+    },
+    {
+     "id": "p2-cancellation-in-the-second-of-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210002050",
+     "nonce": "0",
+     "deadline": "2210002050",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels in the second of the call's deadline"
+    },
+    {
+     "id": "p2-cancellation-one-second-later",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210002051",
+     "nonce": "0",
+     "deadline": "2210002050",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same cancellation one second after its deadline"
+    },
+    {
+     "id": "p2-cancellation-with-the-wrong-nonce",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210002052",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "BadNonce",
+     "what": "the credential's cancellation under a nonce that is not the next"
+    },
+    {
+     "id": "p2-cancellation-by-a-guardian",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210002053",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "g0",
+     "expect": "BadSignature",
+     "what": "a cancellation signed by a guardian"
+    },
+    {
+     "id": "p2-cancellation-one-second-before-maturity",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210605799",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels in the last second in which the request cannot be executed"
+    },
+    {
+     "id": "p2-cancellation-at-maturity",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210605800",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels in the first second in which the request can be executed"
+    },
+    {
+     "id": "p2-cancellation-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2211815399",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels one second before the request expires"
+    },
+    {
+     "id": "p2-cancellation-at-the-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2211815400",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "NoRecovery",
+     "what": "the credential cancels in the second the request expires"
+    },
+    {
+     "id": "p2-cancellation-at-the-expiry-past-its-deadline",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2211815400",
+     "nonce": "0",
+     "deadline": "2211815399",
+     "ecdsaBy": "c0",
+     "expect": "Expired",
+     "what": "the same, the call's own deadline one second past"
+    },
+    {
+     "id": "p2-withdrawal-in-the-second-of-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2210002060",
+     "nonce": "1",
+     "deadline": "2210002060",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw the request in the second of the call's deadline"
+    },
+    {
+     "id": "p2-withdrawal-one-second-later",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2210002061",
+     "nonce": "1",
+     "deadline": "2210002060",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same withdrawal one second after its deadline"
+    },
+    {
+     "id": "p2-withdrawal-in-the-last-live-second",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2211815399",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw one second before the request expires"
+    },
+    {
+     "id": "p2-withdrawal-at-the-expiry",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2211815400",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "NoRecovery",
+     "what": "two guardian seats withdraw in the second the request expires"
+    },
+    {
+     "id": "p2-withdrawal-at-the-expiry-past-its-deadline",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2211815400",
+     "nonce": "1",
+     "deadline": "2211815399",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same, the call's own deadline one second past"
+    },
+    {
+     "id": "p2-second-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210002070",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation while the request is live and the verifier answers"
+    },
+    {
+     "id": "p2-second-replacing-initiation-past-its-deadline",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210002071",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "2210002070",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same one second after the call's own deadline"
+    },
+    {
+     "id": "p2-second-replacing-initiation-in-the-last-live-second",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2211815399",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation one second before the request expires"
+    },
+    {
+     "id": "p2-second-replacing-initiation-at-the-expiry",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2211815400",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "VerifierAvailable",
+     "what": "a second replacing initiation in the second the request expires"
+    },
+    {
+     "id": "p2-second-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210002072",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation while the request is live and the verifier answers"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-past-its-deadline",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210002074",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2210002073",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same one second after the call's own deadline"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-in-the-last-live-second",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2211815399",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation one second before the request expires"
+    },
+    {
+     "id": "p2-second-ordinary-initiation-at-the-expiry",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2211815400",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an ordinary initiation in the second the request expires"
+    },
+    {
+     "id": "p2-execution-one-second-before-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2210605799",
+     "ecdsaBy": "c1",
+     "expect": "TooEarly",
+     "what": "the incoming credential's proof one second before the delay has passed"
+    },
+    {
+     "id": "p2-execution-in-the-last-live-second",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2211815399",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof one second before the request expires"
+    },
+    {
+     "id": "p2-execution-at-the-expiry",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2211815400",
+     "ecdsaBy": "c1",
+     "expect": "RecoveryExpired",
+     "what": "the incoming credential's proof in the second the request expires"
+    },
+    {
+     "id": "p2-spend-at-maturity",
+     "act": "spend",
+     "trial": true,
+     "at": "2210605800",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential spends in the first second in which the request can be executed: the verifier in place answers in that second"
+    },
+    {
+     "id": "p3",
+     "act": "executeRecovery",
+     "at": "2210605800",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the request is executed in the first second after its delay, the verifier in place answering: the second credential and the other verifier are installed"
+    },
+    {
+     "id": "p3-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2210605810",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the credential the recovery installed spends under the verifier it installed"
+    },
+    {
+     "id": "p3-spend-by-the-superseded-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2210605811",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "BadSignature",
+     "what": "the credential the recovery replaced spends"
+    },
+    {
+     "id": "p3-cancellation-after-the-execution",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210605812",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the new credential's cancellation, the request having been executed"
+    },
+    {
+     "id": "p3-execution-again",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2210605813",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the incoming credential's proof once more, the request having been executed"
+    },
+    {
+     "id": "p3-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2210605814",
+     "incoming": "c2",
+     "incomingVerifier": "v2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "VerifierAvailable",
+     "what": "a replacing initiation while the installed verifier answers"
+    },
+    {
+     "id": "p3-ordinary-initiation-in-the-second-of-its-deadline",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210605820",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2210605820",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats initiate an ordinary recovery in the second of the call's deadline"
+    },
+    {
+     "id": "p3-ordinary-initiation-one-second-later",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2210605821",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "2210605820",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "Expired",
+     "what": "the same initiation one second after its deadline"
+    },
+    {
+     "id": "p4",
+     "act": "initiateRecovery",
+     "at": "2210606800",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats record an ordinary request to a third credential"
+    },
+    {
+     "id": "p4-cancellation-by-the-new-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210606810",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the credential the last recovery installed cancels"
+    },
+    {
+     "id": "p4-cancellation-by-the-superseded-credential",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2210606811",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "BadSignature",
+     "what": "a cancellation signed by the credential the last recovery replaced"
+    },
+    {
+     "id": "p4-withdrawal",
+     "act": "cancelRecoveryByQuorum",
+     "trial": true,
+     "at": "2210606812",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "two guardian seats withdraw this request too"
+    },
+    {
+     "id": "p4-cancellation-in-the-last-live-second",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2212421199",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "ACCEPT",
+     "what": "the credential cancels one second before the request expires"
+    },
+    {
+     "id": "p4-cancellation-at-the-expiry",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2212421200",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c1",
+     "expect": "NoRecovery",
+     "what": "the credential cancels in the second the request expires"
+    },
+    {
+     "id": "p4-execution-one-second-before-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2211211599",
+     "ecdsaBy": "c2",
+     "expect": "TooEarly",
+     "what": "the incoming credential's proof one second before the delay has passed"
+    },
+    {
+     "id": "p4-execution-at-maturity",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2211211600",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the incoming credential's proof in the first second after the delay"
+    },
+    {
+     "id": "p4-execution-at-the-expiry",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2212421200",
+     "ecdsaBy": "c2",
+     "expect": "RecoveryExpired",
+     "what": "the incoming credential's proof in the second the request expires"
+    },
+    {
+     "id": "p5",
+     "act": "executeRecovery",
+     "at": "2212421199",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the request is executed in the last second before it expires: the third credential is installed, the verifier stays"
+    },
+    {
+     "id": "p5-spend-by-the-new-credential",
+     "act": "spend",
+     "trial": true,
+     "at": "2212421210",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c2",
+     "expect": "ACCEPT",
+     "what": "the credential the recovery installed spends"
+    }
+   ]
+  },
+  {
+   "id": "ve",
+   "kind": "verifierRecovery",
+   "commit": "vault",
+   "dir": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "contractFile": "contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "asset": "VerifierRecoveryClosureMockAsset",
+   "assetFile": "contracts/VerifierRecoveryClosureMockAsset.sol",
+   "records": [
+    "MEASUREMENTS.json",
+    "README.md",
+    "hardhat.config.ts"
+   ],
+   "constructor": [
+    "$asset",
+    "verifier:se",
+    "codehash:v0",
+    "signer:c0",
+    "handle:c0",
+    [
+     "signer:g0",
+     "signer:g1",
+     "signer:g2"
+    ],
+    [
+     "handle:g0",
+     "handle:g1",
+     "handle:g2"
+    ],
+    "handle:ka",
+    "commitment:committed",
+    [
+     "parameter:recoveryDelay",
+     "parameter:recoveryExpiry",
+     "parameter:challengeLimit",
+     "parameter:probeGas"
+    ]
+   ],
+   "constructorNote": "born over a third deployment of the switchable fixture, switched off, with a limit of two classical cancellations. The delay, the window and the probe allowance are the values the Vault's own measurement record states for its deployment; experimental parameters, admitted nowhere",
+   "parameters": {
+    "recoveryDelay": {
+     "getter": "recoveryDelay",
+     "value": "604800"
+    },
+    "recoveryExpiry": {
+     "getter": "recoveryExpiry",
+     "value": "1209600"
+    },
+    "challengeLimit": {
+     "getter": "challengeLimit",
+     "value": "2"
+    },
+    "probeGas": {
+     "getter": "probeGas",
+     "value": "3000000"
+    }
+   },
+   "knownAnswer": "committed",
+   "headStatedInSource": "340",
+   "initial": {
+    "credential": "c0",
+    "roster": [
+     "g0",
+     "g1",
+     "g2"
+    ],
+    "verifier": "se"
+   },
+   "eligible": [
+    "se",
+    "v0"
+   ],
+   "mint": "1000000000",
+   "script": [
+    {
+     "id": "e0-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000001",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place does not answer"
+    },
+    {
+     "id": "e1",
+     "act": "initiateVerifierRecovery",
+     "at": "2220000010",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a replacing request is recorded while the verifier in place does not answer"
+    },
+    {
+     "id": "e2",
+     "act": "switch",
+     "at": "2220000020",
+     "fixture": "se",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again, the request live"
+    },
+    {
+     "id": "e2-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000021",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend: the verifier in place answers"
+    },
+    {
+     "id": "e2-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2220000022",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a second replacing initiation while the request is live"
+    },
+    {
+     "id": "e2-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2220000023",
+     "incoming": "c2",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation while the request is live"
+    },
+    {
+     "id": "e3",
+     "act": "cancelRecoveryByQuorum",
+     "at": "2220000030",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "the guardians withdraw the request"
+    },
+    {
+     "id": "e3-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000031",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend: the verifier in place answers"
+    },
+    {
+     "id": "e3-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2220000032",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "keep": true,
+     "expect": "VerifierAvailable",
+     "what": "after the withdrawal, the verifier answering: a replacing initiation"
+    },
+    {
+     "id": "e3-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2220000033",
+     "incoming": "c2",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the withdrawal, the verifier answering: an ordinary initiation"
+    },
+    {
+     "id": "e4",
+     "act": "switch",
+     "at": "2220000040",
+     "fixture": "se",
+     "to": "off",
+     "expect": "ACCEPT",
+     "what": "the verifier in place stops answering"
+    },
+    {
+     "id": "e4-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000041",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place does not answer"
+    },
+    {
+     "id": "e4-the-same-initiation-sent-again",
+     "act": "replay",
+     "trial": true,
+     "at": "2220000042",
+     "of": "e3-replacing-initiation",
+     "expect": "ACCEPT",
+     "what": "the replacing initiation refused above, byte for byte, with the verifier not answering"
+    },
+    {
+     "id": "e5",
+     "act": "initiateVerifierRecovery",
+     "at": "2220000050",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a second replacing request is recorded"
+    },
+    {
+     "id": "e6",
+     "act": "switch",
+     "at": "2220000060",
+     "fixture": "se",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again, the request live"
+    },
+    {
+     "id": "e7",
+     "act": "cancelRecovery",
+     "at": "2220000070",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels the request: one cancellation counted"
+    },
+    {
+     "id": "e7-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000071",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend: the verifier in place answers"
+    },
+    {
+     "id": "e7-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2220000072",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "keep": true,
+     "expect": "VerifierAvailable",
+     "what": "after the cancellation, the verifier answering: a replacing initiation"
+    },
+    {
+     "id": "e7-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2220000073",
+     "incoming": "c2",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the cancellation, the verifier answering: an ordinary initiation"
+    },
+    {
+     "id": "e8",
+     "act": "switch",
+     "at": "2220000080",
+     "fixture": "se",
+     "to": "off",
+     "expect": "ACCEPT",
+     "what": "the verifier in place stops answering"
+    },
+    {
+     "id": "e8-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000081",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend: the verifier in place does not answer"
+    },
+    {
+     "id": "e8-the-same-initiation-sent-again",
+     "act": "replay",
+     "trial": true,
+     "at": "2220000082",
+     "of": "e7-replacing-initiation",
+     "expect": "ACCEPT",
+     "what": "the replacing initiation refused above, byte for byte, with the verifier not answering"
+    },
+    {
+     "id": "e9",
+     "act": "initiateVerifierRecovery",
+     "at": "2220000090",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "3",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a third replacing request is recorded"
+    },
+    {
+     "id": "e10",
+     "act": "cancelRecovery",
+     "at": "2220000100",
+     "nonce": "1",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "the credential cancels it while the verifier in place does not answer: the count is spent"
+    },
+    {
+     "id": "e10-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2220000101",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "keep": true,
+     "expect": "ACCEPT",
+     "what": "after the cancellation, the verifier not answering: a replacing initiation"
+    },
+    {
+     "id": "e11",
+     "act": "switch",
+     "at": "2220000110",
+     "fixture": "se",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again, after the cancellation"
+    },
+    {
+     "id": "e11-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2220000111",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend: the verifier in place answers"
+    },
+    {
+     "id": "e11-the-same-initiation-sent-again",
+     "act": "replay",
+     "trial": true,
+     "at": "2220000112",
+     "of": "e10-replacing-initiation",
+     "expect": "VerifierAvailable",
+     "what": "the replacing initiation accepted above, byte for byte, with the verifier answering"
+    },
+    {
+     "id": "e11-ordinary-initiation",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2220000113",
+     "incoming": "c2",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "after the cancellation, the verifier answering: an ordinary initiation"
+    },
+    {
+     "id": "e12",
+     "act": "switch",
+     "at": "2220000120",
+     "fixture": "se",
+     "to": "off",
+     "expect": "ACCEPT",
+     "what": "the verifier in place stops answering"
+    },
+    {
+     "id": "e13",
+     "act": "initiateVerifierRecovery",
+     "at": "2220000130",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "4",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "a fourth replacing request is recorded, which nobody ends"
+    },
+    {
+     "id": "e13-cancellation-with-the-count-spent",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2220000131",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "a third cancellation in the epoch, the verifier in place not answering"
+    },
+    {
+     "id": "e14",
+     "act": "switch",
+     "at": "2220000140",
+     "fixture": "se",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again, the request live"
+    },
+    {
+     "id": "e14-cancellation-with-the-count-spent",
+     "act": "cancelRecovery",
+     "trial": true,
+     "at": "2220000141",
+     "nonce": "2",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ChallengeExhausted",
+     "what": "a third cancellation in the epoch, the verifier in place answering"
+    },
+    {
+     "id": "e14-replacing-initiation-in-the-last-live-second",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2221814529",
+     "incoming": "c2",
+     "incomingVerifier": "v1",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "keep": true,
+     "expect": "RecoveryLive",
+     "what": "a replacing initiation one second before the request expires, the verifier answering"
+    },
+    {
+     "id": "e14-the-same-initiation-at-the-expiry",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814530",
+     "of": "e14-replacing-initiation-in-the-last-live-second",
+     "expect": "VerifierAvailable",
+     "what": "the same bytes one second later, in the second the request expires"
+    },
+    {
+     "id": "e14-ordinary-initiation-in-the-last-live-second",
+     "act": "initiateRecovery",
+     "trial": true,
+     "at": "2221814529",
+     "incoming": "c2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "keep": true,
+     "expect": "RecoveryLive",
+     "what": "an ordinary initiation one second before the request expires, the verifier answering"
+    },
+    {
+     "id": "e14-the-same-ordinary-initiation-at-the-expiry",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814530",
+     "of": "e14-ordinary-initiation-in-the-last-live-second",
+     "expect": "ACCEPT",
+     "what": "the same bytes one second later, in the second the request expires"
+    },
+    {
+     "id": "e14-spend-at-the-expiry",
+     "act": "spend",
+     "trial": true,
+     "at": "2221814530",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend in the second the request expires: the verifier in place answers"
+    },
+    {
+     "id": "e14-execution-at-the-expiry",
+     "act": "executeRecovery",
+     "trial": true,
+     "at": "2221814530",
+     "ecdsaBy": "c1",
+     "expect": "RecoveryExpired",
+     "what": "the incoming credential's proof in the second the request expires"
+    },
+    {
+     "id": "e15",
+     "act": "switch",
+     "at": "2221814520",
+     "fixture": "se",
+     "to": "off",
+     "expect": "ACCEPT",
+     "what": "the verifier in place stops answering ten seconds before the request expires"
+    },
+    {
+     "id": "e15-the-same-initiation-in-the-last-live-second",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814529",
+     "of": "e14-replacing-initiation-in-the-last-live-second",
+     "expect": "RecoveryLive",
+     "what": "the replacing initiation, byte for byte, one second before the request expires, the verifier not answering"
+    },
+    {
+     "id": "e15-the-same-initiation-at-the-expiry",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814530",
+     "of": "e14-replacing-initiation-in-the-last-live-second",
+     "expect": "ACCEPT",
+     "what": "the same bytes in the second the request expires, the verifier not answering"
+    },
+    {
+     "id": "e15-spend-at-the-expiry",
+     "act": "spend",
+     "trial": true,
+     "at": "2221814530",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "PqRejected",
+     "what": "a spend in the second the request expires: the verifier in place does not answer"
+    },
+    {
+     "id": "e16",
+     "act": "switch",
+     "at": "2221814630",
+     "fixture": "se",
+     "to": "on",
+     "expect": "ACCEPT",
+     "what": "the verifier in place answers again, after the request expired"
+    },
+    {
+     "id": "e16-spend",
+     "act": "spend",
+     "trial": true,
+     "at": "2221814631",
+     "to": "recipient-1",
+     "amount": "1000",
+     "nonce": "0",
+     "deadline": "4000000000",
+     "ecdsaBy": "c0",
+     "expect": "ACCEPT",
+     "what": "a spend: the verifier in place answers"
+    },
+    {
+     "id": "e16-the-same-initiation-sent-again",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814632",
+     "of": "e14-replacing-initiation-in-the-last-live-second",
+     "expect": "VerifierAvailable",
+     "what": "the replacing initiation, byte for byte, after the expiry, the verifier answering"
+    },
+    {
+     "id": "e16-the-same-ordinary-initiation-sent-again",
+     "act": "replay",
+     "trial": true,
+     "at": "2221814633",
+     "of": "e14-ordinary-initiation-in-the-last-live-second",
+     "expect": "ACCEPT",
+     "what": "the ordinary initiation, byte for byte, after the expiry, the verifier answering"
+    },
+    {
+     "id": "e17",
+     "act": "initiateRecovery",
+     "at": "2221814730",
+     "incoming": "c2",
+     "nonce": "5",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "ACCEPT",
+     "what": "an ordinary request is recorded over the expired replacing one"
+    },
+    {
+     "id": "e17-replacing-initiation",
+     "act": "initiateVerifierRecovery",
+     "trial": true,
+     "at": "2221814731",
+     "incoming": "c1",
+     "incomingVerifier": "v1",
+     "nonce": "6",
+     "deadline": "4000000000",
+     "seats": [
+      [
+       "0",
+       "g0"
+      ],
+      [
+       "1",
+       "g1"
+      ]
+     ],
+     "expect": "RecoveryLive",
+     "what": "a replacing initiation while that request is live"
+    }
+   ]
+  }
+ ],
+ "profiles": [
+  {
+   "id": "vz@p1/spend",
+   "source": "vault",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "closure": "vz",
+   "stage": "vz:p1",
+   "messageFunction": "spendMessage",
+   "args": [
+    "$to",
+    "$amount",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_SPEND",
+   "typeGetter": "TYPE_SPEND",
+   "roleGetter": "ROLE_CREDENTIAL",
+   "context": "WalletWall/Gen2/verifier-recovery-closure/1/spend/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.VerifierRecoveryClosure.Spend.v1",
+   "roleString": "WalletWall.Gen2.Role.Credential",
+   "bind": {
+    "signer": "c0"
+   },
+   "verifiers": {
+    "verifier": "sz"
+   },
+   "head": "inPlace",
+   "signer": "C0",
+   "expect": {
+    "credentialGeneration": "0",
+    "verifierGeneration": "0"
+   },
+   "messageBytes": "452",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "verifierGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "asset",
+     "20"
+    ],
+    [
+     "to",
+     "20"
+    ],
+    [
+     "amount",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "vz@p4/quorum-cancel/seat0",
+   "source": "vault",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "closure": "vz",
+   "stage": "vz:p4",
+   "messageFunction": "quorumCancelMessage",
+   "args": [
+    "$seat",
+    "$nonce",
+    "$deadline"
+   ],
+   "contextGetter": "CONTEXT_CANCEL_QUORUM",
+   "typeGetter": "TYPE_CANCEL_QUORUM",
+   "roleGetter": "ROLE_GUARDIAN",
+   "context": "WalletWall/Gen2/verifier-recovery-closure/1/cancel-recovery/guardian/ML-DSA-65/pure",
+   "typeString": "WalletWall.Gen2.VerifierRecoveryClosure.CancelRecoveryByQuorum.v1",
+   "roleString": "WalletWall.Gen2.Role.Guardian",
+   "bind": {
+    "signer": "g0"
+   },
+   "verifiers": {
+    "verifier": "v1"
+   },
+   "head": "inPlace",
+   "signer": "G0",
+   "expect": {
+    "credentialGeneration": "1",
+    "verifierGeneration": "1",
+    "requestNonce": "1"
+   },
+   "seat": "0",
+   "messageBytes": "413",
+   "layout": [
+    [
+     "messageType",
+     "32"
+    ],
+    [
+     "role",
+     "32"
+    ],
+    [
+     "chainId",
+     "32"
+    ],
+    [
+     "closure",
+     "20"
+    ],
+    [
+     "closureCodeHash",
+     "32"
+    ],
+    [
+     "verifier",
+     "20"
+    ],
+    [
+     "verifierCodeHash",
+     "32"
+    ],
+    [
+     "credentialGeneration",
+     "8"
+    ],
+    [
+     "verifierGeneration",
+     "8"
+    ],
+    [
+     "signer.ecdsaSigner",
+     "20"
+    ],
+    [
+     "signer.keyHandle0",
+     "20"
+    ],
+    [
+     "signer.keyHandle1",
+     "20"
+    ],
+    [
+     "signer.keyBlobHash0",
+     "32"
+    ],
+    [
+     "signer.keyBlobHash1",
+     "32"
+    ],
+    [
+     "seat",
+     "1"
+    ],
+    [
+     "requestNonce",
+     "32"
+    ],
+    [
+     "nonce",
+     "32"
+    ],
+    [
+     "deadline",
+     "8"
+    ]
+   ]
+  },
+  {
+   "id": "vz@p1/known-answer",
+   "source": "vault",
+   "contract": "VaultPqVerifierRecoveryClosurePrototype",
+   "closure": "vz",
+   "stage": "vz:p1",
+   "messageFunction": "KNOWN_ANSWER_MESSAGE",
+   "args": [],
+   "contextGetter": "CONTEXT_KNOWN_ANSWER",
+   "context": "WalletWall/Gen2/verifier-recovery-closure/1/known-answer/ML-DSA-65/pure",
+   "headless": true,
+   "bind": {
+    "signer": "ka"
+   },
+   "verifiers": {},
+   "signer": "KA",
+   "expect": {},
+   "acts": [
+    "A1"
+   ],
+   "messageBytes": "64",
+   "layout": [
+    [
+     "knownAnswerText",
+     "64"
+    ]
+   ]
+  }
+ ],
+ "statements": [
+  {
+   "id": "D-initiate",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `initiateRecovery` | two different guardian seats, each with ECDSA **and** ML-DSA-65, over a message naming the incoming credential | 2 |"
+  },
+  {
+   "id": "D-execute",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `executeRecovery` | the incoming credential, with ECDSA **and** ML-DSA-65, proving possession. Permissionless otherwise | 1 |"
+  },
+  {
+   "id": "D-cancel",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `cancelRecovery` | the credential, **with its ECDSA key alone** | 0 |"
+  },
+  {
+   "id": "D-withdraw",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `cancelRecoveryByQuorum` | two different seats of the current roster, each with ECDSA **and** ML-DSA-65 | 2 |"
+  },
+  {
+   "id": "D-rotate",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `rotateGuardians` | as in the guardian closure: two current seats and every incoming seat, each hybrid | 5 |"
+  },
+  {
+   "id": "D-spend",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| `spend` | the credential, hybrid | 1 |"
+  },
+  {
+   "id": "D-window",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "`recoveryDelay`, and it stays executable for `recoveryExpiry` after that."
+  },
+  {
+   "id": "D-counted",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Counted | at most `challengeLimit` in an epoch | not counted, and neither spends nor refunds the credential's count |"
+  },
+  {
+   "id": "D-reset",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "place: inside `executeRecovery`, which takes post-quantum signatures. Expiry, the guardians' own cancellation, a"
+  },
+  {
+   "id": "D-standing",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "roster replacement and a new initiation all leave it standing. So within an epoch:"
+  },
+  {
+   "id": "D-ends",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "- classical cancellation can end at most `challengeLimit` requests;"
+  },
+  {
+   "id": "D-bound",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "contract reports as `classicalCancellationSecondsBound()` and accounts against in"
+  },
+  {
+   "id": "D-after",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "- after that a classical cancellation is refused, and a recovery the guardians initiate executes after its delay."
+  },
+  {
+   "id": "D-count-runs-out",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "second and still uses one of the count: the count, not the seconds, is what runs out."
+  },
+  {
+   "id": "D-too-early",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| A request cannot execute before its delay | `TooEarly`, shown at one second before |"
+  },
+  {
+   "id": "D-half-open",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The window is half-open: `executableAt <= now < expiresAt` | executable in its last second, `RecoveryExpired` at the second it closes |"
+  },
+  {
+   "id": "D-live",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| A live request is never overwritten, and the refusal burns no nonce | `RecoveryLive` |"
+  },
+  {
+   "id": "D-no-sweeper",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| An expired request blocks nothing and needs no sweeper | a fresh initiation is recorded over it |"
+  },
+  {
+   "id": "D-epoch",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The credential's challenge is bounded, and its epoch resets only at execution | `challengeLimit`, one reset |"
+  },
+  {
+   "id": "D-survives",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| An approved request survives a roster replacement | the request carries the generation that approved it."
+  },
+  {
+   "id": "D-keeps",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The credential keeps the vault until a recovery executes | spending is unaffected by a pending request |"
+  },
+  {
+   "id": "D-deadlines",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Deadlines | **Inclusive.** Every act is accepted in the second of its deadline and refused one second later |"
+  },
+  {
+   "id": "D-expiry",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Expiry | **Exclusive.** A request is live while `now < expiresAt`, and expires at `expiresAt` |"
+  },
+  {
+   "id": "D-nonce",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The cancellation nonce | **Continuous.** It only ever rises. An executed recovery returns the count and the seconds to zero and leaves the nonce where it was, so the next credential does not start again at zero |"
+  },
+  {
+   "id": "D-seconds",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The seconds accounted | For each classically cancelled request, the time **from its initiation to its cancellation**, any time after maturity included."
+  },
+  {
+   "id": "D-same-block",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "A cancellation in the second of initiation accounts zero and still uses one of the count |"
+  },
+  {
+   "id": "D-upper",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "The most one cancellation can account is one second less than `recoveryDelay + recoveryExpiry`, so the attainable maximum is the bound less one second per cancellation |"
+  },
+  {
+   "id": "D-superseded",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| A superseded credential or roster | **Holds no authority.**"
+  },
+  {
+   "id": "D-roster",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| A pending recovery and the roster | A roster replacement may not seat the incoming credential of a live request. After a cancellation or an expiry it may |"
+  },
+  {
+   "id": "D-expired",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| One expired request | Answers `RecoveryExpired` to an execution and `NoRecovery` to either cancellation. It keeps its fields until another request is recorded over it; an executed one is deleted |"
+  },
+  {
+   "id": "D-spent-first",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "With the count spent, a classical cancellation is refused before its nonce or signature is read."
+  },
+  {
+   "id": "D-recovered",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Authorized recovery succeeds after the delay | At the first allowed second: the credential is replaced, its generation advances, and the recovered credential spends |"
+  },
+  {
+   "id": "D-resets",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "An executed recovery resets it, and the recovered credential has a count of its own |"
+  },
+  {
+   "id": "D-limit",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| The limit is the deployment's | At zero, no classical cancellation is accepted; at five, the sixth is refused |"
+  },
+  {
+   "id": "D-only",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Only the credential cancels classically, and only one request | A guardian's, the incoming credential's and an outsider's signature are refused;"
+  },
+  {
+   "id": "D-lose",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/README.md",
+   "text": "| Superseded credentials lose authority | After execution the old credential's pre-signed and fresh spends are refused, and it can no longer cancel |"
+  },
+  {
+   "id": "V-initiate",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| `initiateRecovery` | two guardian seats, each with both factors, as in the delayed-recovery closure | the verifier in place |"
+  },
+  {
+   "id": "V-cancel",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| `cancelRecovery` | the credential, **with its ECDSA key alone**, counted | no verifier |"
+  },
+  {
+   "id": "V-withdraw",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| `cancelRecoveryByQuorum` | two guardian seats, each with both factors | the verifier in place |"
+  },
+  {
+   "id": "V-spend",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| `spend` | the credential, hybrid | the verifier in place |"
+  },
+  {
+   "id": "V-kept",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "Everything the delayed recovery had is kept: the delay, the half-open execution window, a live request never"
+  },
+  {
+   "id": "V-kept-counted",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "counted and reset only inside `executeRecovery`, and no standalone renewal."
+  },
+  {
+   "id": "V-atomic",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "**The credential and the verifier are installed atomically.** `executeRecovery` is the only function that writes"
+  },
+  {
+   "id": "V-shut",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "while the verifier in place passes its known answer, no replacing request can be **opened**"
+  },
+  {
+   "id": "V-dead-withdrawal",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| **The guardians cannot withdraw a request while the verifier in place is dead** | Their withdrawal is checked by the verifier in place."
+  },
+  {
+   "id": "V-dead-cancellation",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "The credential's classical cancellation needs no verifier and still works, while its count for the epoch is not spent |"
+  },
+  {
+   "id": "V-not-again",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| **Availability is tested at initiation, not again at execution** | A request to replace can be executed after its delay whatever the old verifier is doing by then"
+  },
+  {
+   "id": "V-one-refusal-left",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "Once the credential's count is spent, only the guardians' withdrawal can refuse such a request |"
+  },
+  {
+   "id": "V-stranded",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "A vault whose verifier reverts on everything can neither spend nor recover under it."
+  },
+  {
+   "id": "V-delay",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "execution is refused at once and at one second before the delay has passed; at the first allowed second the incoming credential's proof installs the credential and the verifier in one transaction, and the vault spends again."
+  },
+  {
+   "id": "V-refused-whatever",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "While the verifier in place answers its known answer, a replacing initiation is refused whatever is signed."
+  },
+  {
+   "id": "V-window-closes",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "the request is refused at the second its window closes, installs nothing and blocks nothing |"
+  },
+  {
+   "id": "V-ordinary",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "Ordinary recovery replaces the credential after the delay and leaves the verifier where it was; spending and the guardians' withdrawal are as in the delayed recovery |"
+  },
+  {
+   "id": "V-second",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "While a replacing request is live, a second initiation of either kind is refused as `RecoveryLive`, with the verifier dead and with it answering again."
+  },
+  {
+   "id": "V-second-ended",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "After the guardians' withdrawal, and at the second of an expiry, with the verifier answering, a replacing initiation is refused as `VerifierAvailable` |"
+  },
+  {
+   "id": "V-zero-suite",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "With a limit of zero, and the verifier answering again, the cancellation is refused and the request is executed |"
+  },
+  {
+   "id": "V-available",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "where a vault with a valid known answer refuses as `VerifierAvailable`;"
+  },
+  {
+   "id": "V-opens",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "| The verifier in place is unavailable | The replacing path opens."
+  },
+  {
+   "id": "V-zero",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "With a limit of zero no classical cancellation is accepted, and the recovery can be executed after its delay |"
+  },
+  {
+   "id": "V-again",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "The credential spends again, and the guardians can withdraw the request, which they could not while it was dead."
+  },
+  {
+   "id": "V-live",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "a second initiation of either kind is refused as `RecoveryLive`, whether the verifier answers or not: an initiation checks its own deadline first and a live request second."
+  },
+  {
+   "id": "V-ended",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "Once the request has been withdrawn or cancelled, or has expired, an otherwise valid replacing initiation is refused as `VerifierAvailable` while the verifier in place passes its known answer."
+  },
+  {
+   "id": "V-exhausted",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "with the count spent, or a limit of zero, it is refused as `ChallengeExhausted`."
+  },
+  {
+   "id": "V-executes",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "**Unless the guardians withdraw it, or the credential cancels it with a cancellation it still has, the request can be executed after its delay, on the incoming credential's proof, and that replaces a verifier that is answering.**"
+  },
+  {
+   "id": "V-asks-nothing",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "executing a replacing request asks nothing of the verifier in place."
+  },
+  {
+   "id": "V-only-execution",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "while a request is live no second request of either kind is accepted, and only an executed recovery changes the credential or the verifier."
+  },
+  {
+   "id": "V-deadlines",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "Conventions, as in the delayed-recovery closure: deadlines are inclusive and expiries exclusive; the cancellation"
+  },
+  {
+   "id": "V-nonce",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "nonce is continuous across an executed recovery; a superseded credential holds no authority and can be appointed"
+  },
+  {
+   "id": "V-no-argument",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/README.md",
+   "text": "`IncomingPqRejected` carry no argument here, where the guardian and delayed-recovery closures give them one."
+  },
+  {
+   "id": "T-cancelled",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "with that count spent, or a limit of zero, its cancellation is refused as `ChallengeExhausted`. By the guardians, only while the verifier in place answers | both recovery closures |"
+  },
+  {
+   "id": "T-expires",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "| A recovery expires | It is refused at the second its window closes, installs nothing and blocks nothing | both |"
+  },
+  {
+   "id": "T-live",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "While the request is live, a second initiation of either kind is refused as `RecoveryLive`, whether the verifier answers or not: an initiation checks its own deadline first and a live request second."
+  },
+  {
+   "id": "T-ended",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "Once it has been withdrawn or cancelled, or has expired, an otherwise valid replacing initiation is refused as `VerifierAvailable` while the verifier in place passes its known answer."
+  },
+  {
+   "id": "T-roster",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "A roster replacement is accepted unless it would seat the request's incoming credential; the request survives it and executes | delayed recovery |"
+  },
+  {
+   "id": "T-only-execution",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "Only an executed recovery changes the credential. While a request is live, no second request of either kind is accepted | both |"
+  },
+  {
+   "id": "T-one-refusal-left",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "or a limit of zero, it is refused as `ChallengeExhausted`, and the guardians' withdrawal is the one refusal left."
+  },
+  {
+   "id": "T-known-answer",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "2. **A verifier that answers its known answer is a working verifier.** One that answers it and refuses everything else"
+  },
+  {
+   "id": "T-dead",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "6. **The guardians can withdraw a request.** Only while the verifier in place answers. Under a dead verifier a request"
+  },
+  {
+   "id": "T-dead-regret",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "they regret can only be cancelled by the credential, a counted number of times. Otherwise a replacing request"
+  },
+  {
+   "id": "T-clock",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-coverage/VERIFIER_TRUST_BOUNDARIES.md",
+   "text": "7. **Block time is honest enough.** The delay and the window are read from the chain's clock."
+  },
+  {
+   "id": "DC-spent",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "text": "recoveryExpiry` long, and after that it cannot be cancelled classically at all."
+  },
+  {
+   "id": "DC-time",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "text": "* TIME: every deadline is INCLUSIVE (an act is accepted in the second of its deadline) and the execution window is"
+  },
+  {
+   "id": "DC-zero",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "text": "// zero is allowed: it means no classical cancellation at all."
+  },
+  {
+   "id": "DC-live",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-recovery-closure/contracts/VaultPqDelayedRecoveryClosurePrototype.sol",
+   "text": "/// @notice True while a request is active and its window has not closed. Expiry needs no transaction."
+  },
+  {
+   "id": "VC-replaced",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "text": "refused: a working verifier cannot be replaced by this path, so a weaker eligible verifier cannot be swapped"
+  },
+  {
+   "id": "VC-cancel",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "text": "`challengeLimit` times in an epoch. It needs no verifier, so it works when the verifier is dead."
+  },
+  {
+   "id": "VC-withdraw",
+   "commit": "vault",
+   "file": "prototype/vnext-kernel/generation-2-pq-verifier-recovery-closure/contracts/VaultPqVerifierRecoveryClosurePrototype.sol",
+   "text": "PLACE. Not classical and not counted. With a dead verifier it cannot succeed: the request expires."
+  }
+ ]
+}

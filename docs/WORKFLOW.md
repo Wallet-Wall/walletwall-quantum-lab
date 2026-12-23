@@ -54,6 +54,15 @@ python -m walletwall_quantum.margins model --params experiments/ql04/security-ma
 python -m walletwall_quantum.margins validate --params experiments/ql04/generic-attack-validation.params.json --out OUT/ql04/ql04-generic-attack-validation-01.json --run-id RUN-ID
 python -m walletwall_quantum.margins check OUT/ql04/ql04-security-margins-01.json OUT/ql04/ql04-generic-attack-validation-01.json
 python -I tools/margins_report.py evidence/security-margins-01 research/security-margins-01-results.md --check
+# signature margins 01: the few-time exponent of SLH-DSA against signatures issued (seconds), the formula checked at
+# small sizes (under a minute), the independent recount (Node.js built-ins) and the published figures re-extracted
+python -m walletwall_quantum.margins signatures --params experiments/ql04/signature-margins-01.params.json --out OUT/ql04/ql04-signature-margins-01.json --run-id RUN-ID
+python -m walletwall_quantum.margins few-time --params experiments/ql04/few-time-validation.params.json --out OUT/ql04/ql04-few-time-validation-01.json --run-id RUN-ID
+python -m walletwall_quantum.margins check OUT/ql04/ql04-signature-margins-01.json OUT/ql04/ql04-few-time-validation-01.json
+node tools/sigm_recount.mjs OUT/ql04/ql04-signature-margins-01.json
+python -I tools/sigm_known_answers.py UPSTREAM_DIR --check experiments/ql04/signature-margins-01.params.json
+python -I tools/sigm_report.py evidence/signature-margins-01 research/signature-margins-01-results.md --check
+python tools/sigm_negative_controls.py SCRATCH_DIR OUT/negative-controls.json
 python -m walletwall_quantum.cv resilience --wycheproof WYCHEPROOF_DIR --crucible CRUCIBLE_EXE --crucible-source CRUCIBLE_DIR --openssl OPENSSL --out OUT
 python -I tools/cr_report.py evidence/crypto-resilience-01 research/crypto-resilience-01-results.md --check
 # diverse authorization 01: the off-chain steps (under a minute); the EVM measurement is described in evm/README.md

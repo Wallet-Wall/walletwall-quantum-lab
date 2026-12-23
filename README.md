@@ -60,6 +60,7 @@ The conformance validation of ML-DSA public-key handling, and what admission sti
 The proposed authorization message format and its cross-language evidence: `research/AUTHORIZATION-MESSAGE-1.md`, `research/AUTHORIZATION-01.md`.
 What ML-DSA verification costs inside the EVM, measured: `research/VERIFIER-ECONOMICS-01.md`.
 Where an authorization profile's security floor is set, and what moves it: `research/SECURITY-MARGINS-01.md`.
+What the number of signatures a key issues does to an SLH-DSA parameter set, and what a signature limit rests on: `research/SIGNATURE-MARGINS-01.md`.
 How the validated implementations fare on external test batteries, and what each battery can see: `research/CRYPTO-RESILIENCE-01.md`.
 What joining an ML-DSA and an SLH-DSA signature gives and does not give, and what SLH-DSA verification costs inside the EVM: `research/DIVERSE-AUTHORIZATION-01.md`.
 
@@ -77,7 +78,7 @@ python/walletwall_quantum  QL-01 experiment and the Python mirror of the contrac
 typescript/                authorization message format 1: the TypeScript reference serializer
 evm/                       EVM verifier-economics harness (local simulated EVM, research only)
 python/walletwall_quantum/cv  OpenSSL and dilithium-py oracles, NIST ACVP runner, experiments
-python/walletwall_quantum/margins  QL-04 security-margin model and its validation run
+python/walletwall_quantum/margins  QL-04 security-margin model and its validation run; the signature-count model and its formula check
 python/tests               Python tests (including Rust <-> Python compatibility)
 schemas/                   artifact contract 0.1 (JSON Schema 2020-12)
 experiments/               parameter files (the inputs of QL-01, QL-02 and QL-04)

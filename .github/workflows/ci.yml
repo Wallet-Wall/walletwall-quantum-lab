@@ -152,6 +152,12 @@ jobs:
       - name: Stateful hash conformance results tables match the sealed package (Python standard library, offline)
         run: python -I tools/shc_report.py evidence/stateful-hash-conformance-01 research/stateful-hash-conformance-01-results.md --check
 
+      - name: Signature margins results tables match the sealed package, and its independent recount (offline; nothing is installed)
+        run: |
+          python -I tools/sigm_report.py evidence/signature-margins-01 research/signature-margins-01-results.md --check
+          node tools/sigm_recount.mjs evidence/signature-margins-01/ql04/ql04-signature-margins-01.json
+          WWQL_REQUIRED=1 python -m pytest -q python/tests/test_signature_margins.py python/tests/test_signature_margins_sealed.py -k "recount or both_implementations"
+
       - name: Source hygiene (ASCII, no CR)
         run: python -I tools/check_ascii.py $(git ls-files | grep -v -e '^tests/vectors/artifacts/adm-bom.json$' -e '^tests/vectors/artifacts/adm-invalid-utf8.json$')
 

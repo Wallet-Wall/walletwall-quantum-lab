@@ -1,0 +1,410 @@
+{
+  "baselineAfter": "63 passed in 21.84s",
+  "baselineBefore": "63 passed in 26.28s",
+  "commit": "534f7b1215fa476b0a96f72d7b45bf21ee3971b8",
+  "killedByIntendedTest": "32",
+  "mutants": "32",
+  "results": [
+    {
+      "change": "one set too few in the coverage product",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_decimal_sum_matches_exact_rational",
+        "test_few_time_validation_fails_when_the_formula_is_not_the_model",
+        "test_few_time_validation_rows",
+        "test_one_signature_is_worked_by_hand",
+        "test_published_figures_typed_by_hand",
+        "test_rows_agree_with_direct_evaluation",
+        "test_standards_and_published_agreement",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-01",
+      "intendedTest": "test_one_signature_is_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "each set holds half as many values",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_decimal_sum_matches_exact_rational",
+        "test_few_time_validation_rows",
+        "test_one_signature_is_worked_by_hand",
+        "test_published_figures_typed_by_hand",
+        "test_rows_agree_with_direct_evaluation",
+        "test_standards_and_published_agreement",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-02",
+      "intendedTest": "test_one_signature_is_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the binomial weights use 2^h in place of 2^h - 1",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_decimal_sum_matches_exact_rational",
+        "test_few_time_validation_rows",
+        "test_one_signature_is_worked_by_hand",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-03",
+      "intendedTest": "test_decimal_sum_matches_exact_rational",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the sum never runs below its starting point",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_decimal_sum_matches_exact_rational",
+        "test_published_figures_typed_by_hand",
+        "test_standards_and_published_agreement",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-04",
+      "intendedTest": "test_decimal_sum_matches_exact_rational",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the sums stop at one part in a hundred",
+      "failedTests": [
+        "test_decimal_sum_matches_exact_rational",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-05",
+      "intendedTest": "test_decimal_sum_matches_exact_rational",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the Poisson mean is halved",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_poisson_form_is_the_binomial_form_at_cryptographic_sizes",
+        "test_published_figures_typed_by_hand",
+        "test_standards_and_published_agreement"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-06",
+      "intendedTest": "test_poisson_form_is_the_binomial_form_at_cryptographic_sizes",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the threshold is the first hundredth that fails",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_published_figures_typed_by_hand",
+        "test_standards_and_published_agreement",
+        "test_threshold_is_the_last_hundredth_that_holds"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-07",
+      "intendedTest": "test_threshold_is_the_last_hundredth_that_holds",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the published rounding ignores the half-hundredth point",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_published_figures_typed_by_hand",
+        "test_standards_and_published_agreement"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-08",
+      "intendedTest": "test_published_figures_typed_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the exact form drops the 1 - p factor",
+      "failedTests": [
+        "test_cli_signatures_few_time_and_check",
+        "test_decimal_sum_matches_exact_rational",
+        "test_few_time_validation_rows",
+        "test_formula_equals_listing_every_case",
+        "test_two_keys_two_signatures_by_hand"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-09",
+      "intendedTest": "test_two_keys_two_signatures_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the listing treats every signature as using one key",
+      "failedTests": [
+        "test_cli_signatures_few_time_and_check",
+        "test_few_time_validation_rows",
+        "test_formula_equals_listing_every_case",
+        "test_two_keys_two_signatures_by_hand"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-10",
+      "intendedTest": "test_two_keys_two_signatures_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every sampled signature uses the same key",
+      "failedTests": [
+        "test_cli_signatures_few_time_and_check",
+        "test_few_time_validation_rows"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-11",
+      "intendedTest": "test_few_time_validation_rows",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the exponent has the wrong sign",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_exponent_falls_as_signatures_are_issued",
+        "test_few_time_validation_rows",
+        "test_no_grover_figure_where_the_formula_does_not_describe_a_search",
+        "test_one_signature_is_worked_by_hand",
+        "test_published_figures_typed_by_hand",
+        "test_rows_agree_with_direct_evaluation",
+        "test_standards_and_published_agreement",
+        "test_threshold_is_the_last_hundredth_that_holds",
+        "test_thresholds_report_headroom_over_the_stated_limit"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-12",
+      "intendedTest": "test_one_signature_is_worked_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a row that was not computed is given a figure",
+      "failedTests": [
+        "test_a_row_that_was_not_computed_carries_no_figure",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-13",
+      "intendedTest": "test_a_row_that_was_not_computed_carries_no_figure",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the Grover exponent is not halved",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_rows_agree_with_direct_evaluation"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-14",
+      "intendedTest": "test_rows_agree_with_direct_evaluation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the bits used by signing leave out the key index",
+      "failedTests": [
+        "test_a_wrong_normative_list_or_digest_length_is_reported",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_message_binding_rows_by_hand",
+        "test_standards_and_published_agreement"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-15",
+      "intendedTest": "test_message_binding_rows_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the digest length rounds the few-time part down",
+      "failedTests": [
+        "test_a_wrong_normative_list_or_digest_length_is_reported",
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_cli_signatures_few_time_and_check",
+        "test_message_binding_rows_by_hand",
+        "test_standards_and_published_agreement"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-16",
+      "intendedTest": "test_message_binding_rows_by_hand",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "every published figure is reported as agreeing",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_cli_signatures_few_time_and_check"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-17",
+      "intendedTest": "test_a_wrong_published_figure_is_reported_not_hidden",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the standard's list is replaced by the model's own answer",
+      "failedTests": [
+        "test_a_wrong_normative_list_or_digest_length_is_reported"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-18",
+      "intendedTest": "test_a_wrong_normative_list_or_digest_length_is_reported",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the stated limit itself is counted as beyond the limit",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_rows_agree_with_direct_evaluation"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-19",
+      "intendedTest": "test_rows_agree_with_direct_evaluation",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the headroom adds the limit",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+        "test_thresholds_report_headroom_over_the_stated_limit"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-20",
+      "intendedTest": "test_thresholds_report_headroom_over_the_stated_limit",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "sampling rows pass whatever the mean",
+      "failedTests": [
+        "test_few_time_validation_fails_when_the_formula_is_not_the_model"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-21",
+      "intendedTest": "test_few_time_validation_fails_when_the_formula_is_not_the_model",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "listing rows pass whatever the formula",
+      "failedTests": [
+        "test_few_time_validation_fails_when_the_formula_is_not_the_model"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-22",
+      "intendedTest": "test_few_time_validation_fails_when_the_formula_is_not_the_model",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the run succeeds although a published figure disagrees",
+      "failedTests": [
+        "test_a_wrong_published_figure_is_reported_not_hidden",
+        "test_cli_signatures_few_time_and_check"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-23",
+      "intendedTest": "test_a_wrong_published_figure_is_reported_not_hidden",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recount reports no difference",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "tools/sigm_recount.mjs",
+      "id": "NC-24",
+      "intendedTest": "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recount always exits with success",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "tools/sigm_recount.mjs",
+      "id": "NC-25",
+      "intendedTest": "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recount's exponent is off by 2^-12",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "tools/sigm_recount.mjs",
+      "id": "NC-26",
+      "intendedTest": "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recount's closed form does not alternate its signs",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "tools/sigm_recount.mjs",
+      "id": "NC-28",
+      "intendedTest": "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the recount confirms any threshold",
+      "failedTests": [
+        "test_both_implementations_agree_and_the_recount_sees_a_changed_value"
+      ],
+      "file": "tools/sigm_recount.mjs",
+      "id": "NC-29",
+      "intendedTest": "test_both_implementations_agree_and_the_recount_sees_a_changed_value",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "the upward sum stops against the weights, not against the terms",
+      "failedTests": [
+        "test_decimal_sum_matches_exact_rational",
+        "test_sum_matches_the_closed_form_at_full_size"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-30",
+      "intendedTest": "test_decimal_sum_matches_exact_rational",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a Grover figure is given where the formula does not describe a search",
+      "failedTests": [
+        "test_no_grover_figure_where_the_formula_does_not_describe_a_search"
+      ],
+      "file": "python/walletwall_quantum/margins/sigmodel.py",
+      "id": "NC-31",
+      "intendedTest": "test_no_grover_figure_where_the_formula_does_not_describe_a_search",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a level that fails at one signature is printed as one hundredth",
+      "failedTests": [
+        "test_threshold_is_the_last_hundredth_that_holds"
+      ],
+      "file": "python/walletwall_quantum/margins/signatures.py",
+      "id": "NC-32",
+      "intendedTest": "test_threshold_is_the_last_hundredth_that_holds",
+      "verdict": "KILLED"
+    },
+    {
+      "change": "a published figure with one decimal is read as hundredths",
+      "failedTests": [
+        "test_known_answer_extractor_reads_figures_strictly"
+      ],
+      "file": "tools/sigm_known_answers.py",
+      "id": "NC-27",
+      "intendedTest": "test_known_answer_extractor_reads_figures_strictly",
+      "verdict": "KILLED"
+    }
+  ],
+  "statement": "Each deliberate defect was applied alone to a scratch copy; the suite of signature margins 01 was run on the copy; the copy was restored. A defect is counted only when the test written for it fails.",
+  "suite": "python/tests/test_signature_margins.py"
+}

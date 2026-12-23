@@ -1,0 +1,15 @@
+{
+  "bindingRows": "9",
+  "differences": "0",
+  "figuresRecomputed": "696",
+  "groverFiguresWithheld": "9",
+  "publishedAgreeing": "132",
+  "publishedConfirmed": "132",
+  "publishedRows": "132",
+  "rowsNotComputed": "35",
+  "rowsRecounted": "235",
+  "standardsCells": "6",
+  "statement": "tools/sigm_recount.mjs (Node.js built-ins, integer arithmetic, no code shared with the model) recomputed every computed row of the model artifact from the artifact's own inputs and compared every value with the sealed one. Thresholds are not recounted; they are compared with published figures.",
+  "thresholdsConfirmed": "18",
+  "valuesCompared": "3031"
+}

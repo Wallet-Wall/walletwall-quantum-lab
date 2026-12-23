@@ -12,6 +12,8 @@ from __future__ import annotations
 
 MODEL_ID = "ql04-security-margins/0.1"
 VALIDATION_ID = "ql04-generic-attack-validation/0.1"
+SIGNATURE_MODEL_ID = "ql04-signature-margins/0.1"
+FEW_TIME_ID = "ql04-few-time-validation/0.1"
 
 # The closed set of quantity kinds. A row's kind says what sort of statement its value is.
 KINDS = (
